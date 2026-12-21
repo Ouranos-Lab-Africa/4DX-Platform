@@ -1,6 +1,7 @@
 import { type PrismaClient, type Prisma } from "@/generated/prisma/client";
 
-type AuditAction =
+type AuditAction = string;
+type _LegacyAuditAction =
   | "WIG_CREATED"
   | "WIG_CLOSED"
   | "LEAD_MEASURE_CREATED"

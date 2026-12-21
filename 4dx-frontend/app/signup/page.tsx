@@ -48,7 +48,7 @@ export default function SignupPage() {
 
   if (!token) {
     return (
-      <div className="container">
+      <div className="auth-container">
         <div className="left-panel">
           <div className="brand">4DX</div>
           <p className="tagline">
@@ -117,7 +117,7 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="container">
+    <div className="auth-container">
       {/* Left Panel */}
       <div className="left-panel">
         <div className="brand">4DX</div>

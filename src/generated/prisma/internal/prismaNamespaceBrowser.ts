@@ -59,10 +59,11 @@ export const ModelName = {
   TeamMembership: 'TeamMembership',
   WIG: 'WIG',
   LeadMeasure: 'LeadMeasure',
-  LeadMeasureOwner: 'LeadMeasureOwner',
-  ActivityLog: 'ActivityLog',
-  WeeklySession: 'WeeklySession',
-  Commitment: 'Commitment',
+  Task: 'Task',
+  TaskComment: 'TaskComment',
+  HelpRequest: 'HelpRequest',
+  Meeting: 'Meeting',
+  MeetingAttendee: 'MeetingAttendee',
   Notification: 'Notification',
   AuditLog: 'AuditLog',
   ApiKey: 'ApiKey',
@@ -91,7 +92,11 @@ export const OrganizationScalarFieldEnum = {
   name: 'name',
   slug: 'slug',
   timezone: 'timezone',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  meetingDay: 'meetingDay',
+  meetingTime: 'meetingTime',
+  meetingLink: 'meetingLink',
+  meetingReminderSentFor: 'meetingReminderSentFor'
 } as const
 
 export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]
@@ -138,10 +143,14 @@ export const TeamScalarFieldEnum = {
   id: 'id',
   name: 'name',
   slug: 'slug',
+  description: 'description',
   createdAt: 'createdAt',
   archivedAt: 'archivedAt',
-  orgId: 'orgId',
-  leadUserId: 'leadUserId'
+  meetingDay: 'meetingDay',
+  meetingTime: 'meetingTime',
+  meetingLink: 'meetingLink',
+  meetingReminderSentFor: 'meetingReminderSentFor',
+  orgId: 'orgId'
 } as const
 
 export type TeamScalarFieldEnum = (typeof TeamScalarFieldEnum)[keyof typeof TeamScalarFieldEnum]
@@ -169,8 +178,11 @@ export const WIGScalarFieldEnum = {
   deadline: 'deadline',
   status: 'status',
   createdAt: 'createdAt',
+  valueUpdatedAt: 'valueUpdatedAt',
   closedAt: 'closedAt',
+  orgId: 'orgId',
   teamId: 'teamId',
+  parentWigId: 'parentWigId',
   createdByUserId: 'createdByUserId'
 } as const
 
@@ -181,68 +193,85 @@ export const LeadMeasureScalarFieldEnum = {
   id: 'id',
   name: 'name',
   description: 'description',
-  cadence: 'cadence',
-  targetValue: 'targetValue',
   unit: 'unit',
+  target: 'target',
+  targetType: 'targetType',
   createdAt: 'createdAt',
   archivedAt: 'archivedAt',
-  wigId: 'wigId'
+  wigId: 'wigId',
+  parentLeadMeasureId: 'parentLeadMeasureId'
 } as const
 
 export type LeadMeasureScalarFieldEnum = (typeof LeadMeasureScalarFieldEnum)[keyof typeof LeadMeasureScalarFieldEnum]
 
 
-export const LeadMeasureOwnerScalarFieldEnum = {
+export const TaskScalarFieldEnum = {
   id: 'id',
+  title: 'title',
+  description: 'description',
+  deadline: 'deadline',
+  status: 'status',
+  countValue: 'countValue',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  completedAt: 'completedAt',
+  approvedAt: 'approvedAt',
+  declineReason: 'declineReason',
+  orgId: 'orgId',
+  assigneeId: 'assigneeId',
+  createdById: 'createdById',
+  approvedById: 'approvedById',
   leadMeasureId: 'leadMeasureId',
-  userId: 'userId'
+  parentTaskId: 'parentTaskId'
 } as const
 
-export type LeadMeasureOwnerScalarFieldEnum = (typeof LeadMeasureOwnerScalarFieldEnum)[keyof typeof LeadMeasureOwnerScalarFieldEnum]
+export type TaskScalarFieldEnum = (typeof TaskScalarFieldEnum)[keyof typeof TaskScalarFieldEnum]
 
 
-export const ActivityLogScalarFieldEnum = {
+export const TaskCommentScalarFieldEnum = {
   id: 'id',
-  value: 'value',
-  loggedForDate: 'loggedForDate',
-  note: 'note',
+  body: 'body',
+  createdAt: 'createdAt',
+  taskId: 'taskId',
+  authorId: 'authorId'
+} as const
+
+export type TaskCommentScalarFieldEnum = (typeof TaskCommentScalarFieldEnum)[keyof typeof TaskCommentScalarFieldEnum]
+
+
+export const HelpRequestScalarFieldEnum = {
+  id: 'id',
+  message: 'message',
   status: 'status',
   createdAt: 'createdAt',
-  editedAt: 'editedAt',
-  leadMeasureId: 'leadMeasureId',
-  userId: 'userId'
-} as const
-
-export type ActivityLogScalarFieldEnum = (typeof ActivityLogScalarFieldEnum)[keyof typeof ActivityLogScalarFieldEnum]
-
-
-export const WeeklySessionScalarFieldEnum = {
-  id: 'id',
-  weekStarting: 'weekStarting',
-  status: 'status',
-  accountDoneAt: 'accountDoneAt',
-  reviewDoneAt: 'reviewDoneAt',
-  commitDoneAt: 'commitDoneAt',
-  createdAt: 'createdAt',
-  wigId: 'wigId',
-  userId: 'userId'
-} as const
-
-export type WeeklySessionScalarFieldEnum = (typeof WeeklySessionScalarFieldEnum)[keyof typeof WeeklySessionScalarFieldEnum]
-
-
-export const CommitmentScalarFieldEnum = {
-  id: 'id',
-  text: 'text',
-  status: 'status',
-  notDoneReason: 'notDoneReason',
-  reflection: 'reflection',
   resolvedAt: 'resolvedAt',
-  weeklySessionId: 'weeklySessionId',
-  linkedLeadMeasureId: 'linkedLeadMeasureId'
+  taskId: 'taskId',
+  requesterId: 'requesterId',
+  helperId: 'helperId'
 } as const
 
-export type CommitmentScalarFieldEnum = (typeof CommitmentScalarFieldEnum)[keyof typeof CommitmentScalarFieldEnum]
+export type HelpRequestScalarFieldEnum = (typeof HelpRequestScalarFieldEnum)[keyof typeof HelpRequestScalarFieldEnum]
+
+
+export const MeetingScalarFieldEnum = {
+  id: 'id',
+  startedAt: 'startedAt',
+  endedAt: 'endedAt',
+  notes: 'notes',
+  orgId: 'orgId',
+  teamId: 'teamId',
+  startedById: 'startedById'
+} as const
+
+export type MeetingScalarFieldEnum = (typeof MeetingScalarFieldEnum)[keyof typeof MeetingScalarFieldEnum]
+
+
+export const MeetingAttendeeScalarFieldEnum = {
+  meetingId: 'meetingId',
+  userId: 'userId'
+} as const
+
+export type MeetingAttendeeScalarFieldEnum = (typeof MeetingAttendeeScalarFieldEnum)[keyof typeof MeetingAttendeeScalarFieldEnum]
 
 
 export const NotificationScalarFieldEnum = {

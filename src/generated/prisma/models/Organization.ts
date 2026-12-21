@@ -20,8 +20,18 @@ export type OrganizationModel = runtime.Types.Result.DefaultSelection<Prisma.$Or
 
 export type AggregateOrganization = {
   _count: OrganizationCountAggregateOutputType | null
+  _avg: OrganizationAvgAggregateOutputType | null
+  _sum: OrganizationSumAggregateOutputType | null
   _min: OrganizationMinAggregateOutputType | null
   _max: OrganizationMaxAggregateOutputType | null
+}
+
+export type OrganizationAvgAggregateOutputType = {
+  meetingDay: number | null
+}
+
+export type OrganizationSumAggregateOutputType = {
+  meetingDay: number | null
 }
 
 export type OrganizationMinAggregateOutputType = {
@@ -30,6 +40,10 @@ export type OrganizationMinAggregateOutputType = {
   slug: string | null
   timezone: string | null
   createdAt: Date | null
+  meetingDay: number | null
+  meetingTime: string | null
+  meetingLink: string | null
+  meetingReminderSentFor: Date | null
 }
 
 export type OrganizationMaxAggregateOutputType = {
@@ -38,6 +52,10 @@ export type OrganizationMaxAggregateOutputType = {
   slug: string | null
   timezone: string | null
   createdAt: Date | null
+  meetingDay: number | null
+  meetingTime: string | null
+  meetingLink: string | null
+  meetingReminderSentFor: Date | null
 }
 
 export type OrganizationCountAggregateOutputType = {
@@ -46,9 +64,21 @@ export type OrganizationCountAggregateOutputType = {
   slug: number
   timezone: number
   createdAt: number
+  meetingDay: number
+  meetingTime: number
+  meetingLink: number
+  meetingReminderSentFor: number
   _all: number
 }
 
+
+export type OrganizationAvgAggregateInputType = {
+  meetingDay?: true
+}
+
+export type OrganizationSumAggregateInputType = {
+  meetingDay?: true
+}
 
 export type OrganizationMinAggregateInputType = {
   id?: true
@@ -56,6 +86,10 @@ export type OrganizationMinAggregateInputType = {
   slug?: true
   timezone?: true
   createdAt?: true
+  meetingDay?: true
+  meetingTime?: true
+  meetingLink?: true
+  meetingReminderSentFor?: true
 }
 
 export type OrganizationMaxAggregateInputType = {
@@ -64,6 +98,10 @@ export type OrganizationMaxAggregateInputType = {
   slug?: true
   timezone?: true
   createdAt?: true
+  meetingDay?: true
+  meetingTime?: true
+  meetingLink?: true
+  meetingReminderSentFor?: true
 }
 
 export type OrganizationCountAggregateInputType = {
@@ -72,6 +110,10 @@ export type OrganizationCountAggregateInputType = {
   slug?: true
   timezone?: true
   createdAt?: true
+  meetingDay?: true
+  meetingTime?: true
+  meetingLink?: true
+  meetingReminderSentFor?: true
   _all?: true
 }
 
@@ -113,6 +155,18 @@ export type OrganizationAggregateArgs<ExtArgs extends runtime.Types.Extensions.I
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: OrganizationAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: OrganizationSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: OrganizationMinAggregateInputType
@@ -143,6 +197,8 @@ export type OrganizationGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   _count?: OrganizationCountAggregateInputType | true
+  _avg?: OrganizationAvgAggregateInputType
+  _sum?: OrganizationSumAggregateInputType
   _min?: OrganizationMinAggregateInputType
   _max?: OrganizationMaxAggregateInputType
 }
@@ -153,7 +209,13 @@ export type OrganizationGroupByOutputType = {
   slug: string
   timezone: string
   createdAt: Date
+  meetingDay: number | null
+  meetingTime: string | null
+  meetingLink: string | null
+  meetingReminderSentFor: Date | null
   _count: OrganizationCountAggregateOutputType | null
+  _avg: OrganizationAvgAggregateOutputType | null
+  _sum: OrganizationSumAggregateOutputType | null
   _min: OrganizationMinAggregateOutputType | null
   _max: OrganizationMaxAggregateOutputType | null
 }
@@ -182,11 +244,18 @@ export type OrganizationWhereInput = {
   slug?: Prisma.StringFilter<"Organization"> | string
   timezone?: Prisma.StringFilter<"Organization"> | string
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
+  meetingDay?: Prisma.IntNullableFilter<"Organization"> | number | null
+  meetingTime?: Prisma.StringNullableFilter<"Organization"> | string | null
+  meetingLink?: Prisma.StringNullableFilter<"Organization"> | string | null
+  meetingReminderSentFor?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
   memberships?: Prisma.OrgMembershipListRelationFilter
   teams?: Prisma.TeamListRelationFilter
   invites?: Prisma.InviteListRelationFilter
   apiKeys?: Prisma.ApiKeyListRelationFilter
   inviteTokens?: Prisma.InviteTokenListRelationFilter
+  wigs?: Prisma.WIGListRelationFilter
+  tasks?: Prisma.TaskListRelationFilter
+  meetings?: Prisma.MeetingListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -195,11 +264,18 @@ export type OrganizationOrderByWithRelationInput = {
   slug?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  meetingDay?: Prisma.SortOrderInput | Prisma.SortOrder
+  meetingTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  meetingLink?: Prisma.SortOrderInput | Prisma.SortOrder
+  meetingReminderSentFor?: Prisma.SortOrderInput | Prisma.SortOrder
   memberships?: Prisma.OrgMembershipOrderByRelationAggregateInput
   teams?: Prisma.TeamOrderByRelationAggregateInput
   invites?: Prisma.InviteOrderByRelationAggregateInput
   apiKeys?: Prisma.ApiKeyOrderByRelationAggregateInput
   inviteTokens?: Prisma.InviteTokenOrderByRelationAggregateInput
+  wigs?: Prisma.WIGOrderByRelationAggregateInput
+  tasks?: Prisma.TaskOrderByRelationAggregateInput
+  meetings?: Prisma.MeetingOrderByRelationAggregateInput
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -211,11 +287,18 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"Organization"> | string
   timezone?: Prisma.StringFilter<"Organization"> | string
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
+  meetingDay?: Prisma.IntNullableFilter<"Organization"> | number | null
+  meetingTime?: Prisma.StringNullableFilter<"Organization"> | string | null
+  meetingLink?: Prisma.StringNullableFilter<"Organization"> | string | null
+  meetingReminderSentFor?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
   memberships?: Prisma.OrgMembershipListRelationFilter
   teams?: Prisma.TeamListRelationFilter
   invites?: Prisma.InviteListRelationFilter
   apiKeys?: Prisma.ApiKeyListRelationFilter
   inviteTokens?: Prisma.InviteTokenListRelationFilter
+  wigs?: Prisma.WIGListRelationFilter
+  tasks?: Prisma.TaskListRelationFilter
+  meetings?: Prisma.MeetingListRelationFilter
 }, "id" | "slug">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -224,9 +307,15 @@ export type OrganizationOrderByWithAggregationInput = {
   slug?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  meetingDay?: Prisma.SortOrderInput | Prisma.SortOrder
+  meetingTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  meetingLink?: Prisma.SortOrderInput | Prisma.SortOrder
+  meetingReminderSentFor?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.OrganizationCountOrderByAggregateInput
+  _avg?: Prisma.OrganizationAvgOrderByAggregateInput
   _max?: Prisma.OrganizationMaxOrderByAggregateInput
   _min?: Prisma.OrganizationMinOrderByAggregateInput
+  _sum?: Prisma.OrganizationSumOrderByAggregateInput
 }
 
 export type OrganizationScalarWhereWithAggregatesInput = {
@@ -238,6 +327,10 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   slug?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   timezone?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
+  meetingDay?: Prisma.IntNullableWithAggregatesFilter<"Organization"> | number | null
+  meetingTime?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  meetingLink?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  meetingReminderSentFor?: Prisma.DateTimeNullableWithAggregatesFilter<"Organization"> | Date | string | null
 }
 
 export type OrganizationCreateInput = {
@@ -246,11 +339,18 @@ export type OrganizationCreateInput = {
   slug: string
   timezone?: string
   createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
   memberships?: Prisma.OrgMembershipCreateNestedManyWithoutOrgInput
   teams?: Prisma.TeamCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingCreateNestedManyWithoutOrgInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -259,11 +359,18 @@ export type OrganizationUncheckedCreateInput = {
   slug: string
   timezone?: string
   createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
   memberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutOrgInput
   teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutOrgInput
 }
 
 export type OrganizationUpdateInput = {
@@ -272,11 +379,18 @@ export type OrganizationUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrgMembershipUpdateManyWithoutOrgNestedInput
   teams?: Prisma.TeamUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUpdateManyWithoutOrgNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -285,11 +399,18 @@ export type OrganizationUncheckedUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutOrgNestedInput
   teams?: Prisma.TeamUncheckedUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUncheckedUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUncheckedUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUncheckedUpdateManyWithoutOrgNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -298,6 +419,10 @@ export type OrganizationCreateManyInput = {
   slug: string
   timezone?: string
   createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
 }
 
 export type OrganizationUpdateManyMutationInput = {
@@ -306,6 +431,10 @@ export type OrganizationUpdateManyMutationInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type OrganizationUncheckedUpdateManyInput = {
@@ -314,6 +443,10 @@ export type OrganizationUncheckedUpdateManyInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type OrganizationCountOrderByAggregateInput = {
@@ -322,6 +455,14 @@ export type OrganizationCountOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  meetingDay?: Prisma.SortOrder
+  meetingTime?: Prisma.SortOrder
+  meetingLink?: Prisma.SortOrder
+  meetingReminderSentFor?: Prisma.SortOrder
+}
+
+export type OrganizationAvgOrderByAggregateInput = {
+  meetingDay?: Prisma.SortOrder
 }
 
 export type OrganizationMaxOrderByAggregateInput = {
@@ -330,6 +471,10 @@ export type OrganizationMaxOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  meetingDay?: Prisma.SortOrder
+  meetingTime?: Prisma.SortOrder
+  meetingLink?: Prisma.SortOrder
+  meetingReminderSentFor?: Prisma.SortOrder
 }
 
 export type OrganizationMinOrderByAggregateInput = {
@@ -338,6 +483,14 @@ export type OrganizationMinOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  meetingDay?: Prisma.SortOrder
+  meetingTime?: Prisma.SortOrder
+  meetingLink?: Prisma.SortOrder
+  meetingReminderSentFor?: Prisma.SortOrder
+}
+
+export type OrganizationSumOrderByAggregateInput = {
+  meetingDay?: Prisma.SortOrder
 }
 
 export type OrganizationScalarRelationFilter = {
@@ -351,6 +504,22 @@ export type StringFieldUpdateOperationsInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type OrganizationCreateNestedOneWithoutMembershipsInput = {
@@ -395,6 +564,48 @@ export type OrganizationUpdateOneRequiredWithoutTeamsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutTeamsInput, Prisma.OrganizationUpdateWithoutTeamsInput>, Prisma.OrganizationUncheckedUpdateWithoutTeamsInput>
 }
 
+export type OrganizationCreateNestedOneWithoutWigsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutWigsInput, Prisma.OrganizationUncheckedCreateWithoutWigsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutWigsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutWigsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutWigsInput, Prisma.OrganizationUncheckedCreateWithoutWigsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutWigsInput
+  upsert?: Prisma.OrganizationUpsertWithoutWigsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutWigsInput, Prisma.OrganizationUpdateWithoutWigsInput>, Prisma.OrganizationUncheckedUpdateWithoutWigsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutTasksInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutTasksInput, Prisma.OrganizationUncheckedCreateWithoutTasksInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutTasksInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutTasksNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutTasksInput, Prisma.OrganizationUncheckedCreateWithoutTasksInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutTasksInput
+  upsert?: Prisma.OrganizationUpsertWithoutTasksInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutTasksInput, Prisma.OrganizationUpdateWithoutTasksInput>, Prisma.OrganizationUncheckedUpdateWithoutTasksInput>
+}
+
+export type OrganizationCreateNestedOneWithoutMeetingsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutMeetingsInput, Prisma.OrganizationUncheckedCreateWithoutMeetingsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutMeetingsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutMeetingsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutMeetingsInput, Prisma.OrganizationUncheckedCreateWithoutMeetingsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutMeetingsInput
+  upsert?: Prisma.OrganizationUpsertWithoutMeetingsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutMeetingsInput, Prisma.OrganizationUpdateWithoutMeetingsInput>, Prisma.OrganizationUncheckedUpdateWithoutMeetingsInput>
+}
+
 export type OrganizationCreateNestedOneWithoutApiKeysInput = {
   create?: Prisma.XOR<Prisma.OrganizationCreateWithoutApiKeysInput, Prisma.OrganizationUncheckedCreateWithoutApiKeysInput>
   connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutApiKeysInput
@@ -429,10 +640,17 @@ export type OrganizationCreateWithoutMembershipsInput = {
   slug: string
   timezone?: string
   createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
   teams?: Prisma.TeamCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingCreateNestedManyWithoutOrgInput
 }
 
 export type OrganizationUncheckedCreateWithoutMembershipsInput = {
@@ -441,10 +659,17 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   slug: string
   timezone?: string
   createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
   teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutOrgInput
 }
 
 export type OrganizationCreateOrConnectWithoutMembershipsInput = {
@@ -469,10 +694,17 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   teams?: Prisma.TeamUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUpdateManyWithoutOrgNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
@@ -481,10 +713,17 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   teams?: Prisma.TeamUncheckedUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUncheckedUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUncheckedUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUncheckedUpdateManyWithoutOrgNestedInput
 }
 
 export type OrganizationCreateWithoutInvitesInput = {
@@ -493,10 +732,17 @@ export type OrganizationCreateWithoutInvitesInput = {
   slug: string
   timezone?: string
   createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
   memberships?: Prisma.OrgMembershipCreateNestedManyWithoutOrgInput
   teams?: Prisma.TeamCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingCreateNestedManyWithoutOrgInput
 }
 
 export type OrganizationUncheckedCreateWithoutInvitesInput = {
@@ -505,10 +751,17 @@ export type OrganizationUncheckedCreateWithoutInvitesInput = {
   slug: string
   timezone?: string
   createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
   memberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutOrgInput
   teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutOrgInput
 }
 
 export type OrganizationCreateOrConnectWithoutInvitesInput = {
@@ -533,10 +786,17 @@ export type OrganizationUpdateWithoutInvitesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrgMembershipUpdateManyWithoutOrgNestedInput
   teams?: Prisma.TeamUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUpdateManyWithoutOrgNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutInvitesInput = {
@@ -545,10 +805,17 @@ export type OrganizationUncheckedUpdateWithoutInvitesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutOrgNestedInput
   teams?: Prisma.TeamUncheckedUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUncheckedUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUncheckedUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUncheckedUpdateManyWithoutOrgNestedInput
 }
 
 export type OrganizationCreateWithoutTeamsInput = {
@@ -557,10 +824,17 @@ export type OrganizationCreateWithoutTeamsInput = {
   slug: string
   timezone?: string
   createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
   memberships?: Prisma.OrgMembershipCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingCreateNestedManyWithoutOrgInput
 }
 
 export type OrganizationUncheckedCreateWithoutTeamsInput = {
@@ -569,10 +843,17 @@ export type OrganizationUncheckedCreateWithoutTeamsInput = {
   slug: string
   timezone?: string
   createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
   memberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutOrgInput
 }
 
 export type OrganizationCreateOrConnectWithoutTeamsInput = {
@@ -597,10 +878,17 @@ export type OrganizationUpdateWithoutTeamsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrgMembershipUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUpdateManyWithoutOrgNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutTeamsInput = {
@@ -609,10 +897,293 @@ export type OrganizationUncheckedUpdateWithoutTeamsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUncheckedUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUncheckedUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUncheckedUpdateManyWithoutOrgNestedInput
+}
+
+export type OrganizationCreateWithoutWigsInput = {
+  id?: string
+  name: string
+  slug: string
+  timezone?: string
+  createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
+  memberships?: Prisma.OrgMembershipCreateNestedManyWithoutOrgInput
+  teams?: Prisma.TeamCreateNestedManyWithoutOrgInput
+  invites?: Prisma.InviteCreateNestedManyWithoutOrgInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
+  inviteTokens?: Prisma.InviteTokenCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingCreateNestedManyWithoutOrgInput
+}
+
+export type OrganizationUncheckedCreateWithoutWigsInput = {
+  id?: string
+  name: string
+  slug: string
+  timezone?: string
+  createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
+  memberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutOrgInput
+  teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrgInput
+  invites?: Prisma.InviteUncheckedCreateNestedManyWithoutOrgInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
+  inviteTokens?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutOrgInput
+}
+
+export type OrganizationCreateOrConnectWithoutWigsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutWigsInput, Prisma.OrganizationUncheckedCreateWithoutWigsInput>
+}
+
+export type OrganizationUpsertWithoutWigsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutWigsInput, Prisma.OrganizationUncheckedUpdateWithoutWigsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutWigsInput, Prisma.OrganizationUncheckedCreateWithoutWigsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutWigsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutWigsInput, Prisma.OrganizationUncheckedUpdateWithoutWigsInput>
+}
+
+export type OrganizationUpdateWithoutWigsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.OrgMembershipUpdateManyWithoutOrgNestedInput
+  teams?: Prisma.TeamUpdateManyWithoutOrgNestedInput
+  invites?: Prisma.InviteUpdateManyWithoutOrgNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
+  inviteTokens?: Prisma.InviteTokenUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUpdateManyWithoutOrgNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutWigsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutOrgNestedInput
+  teams?: Prisma.TeamUncheckedUpdateManyWithoutOrgNestedInput
+  invites?: Prisma.InviteUncheckedUpdateManyWithoutOrgNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
+  inviteTokens?: Prisma.InviteTokenUncheckedUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUncheckedUpdateManyWithoutOrgNestedInput
+}
+
+export type OrganizationCreateWithoutTasksInput = {
+  id?: string
+  name: string
+  slug: string
+  timezone?: string
+  createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
+  memberships?: Prisma.OrgMembershipCreateNestedManyWithoutOrgInput
+  teams?: Prisma.TeamCreateNestedManyWithoutOrgInput
+  invites?: Prisma.InviteCreateNestedManyWithoutOrgInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
+  inviteTokens?: Prisma.InviteTokenCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingCreateNestedManyWithoutOrgInput
+}
+
+export type OrganizationUncheckedCreateWithoutTasksInput = {
+  id?: string
+  name: string
+  slug: string
+  timezone?: string
+  createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
+  memberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutOrgInput
+  teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrgInput
+  invites?: Prisma.InviteUncheckedCreateNestedManyWithoutOrgInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
+  inviteTokens?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutOrgInput
+}
+
+export type OrganizationCreateOrConnectWithoutTasksInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutTasksInput, Prisma.OrganizationUncheckedCreateWithoutTasksInput>
+}
+
+export type OrganizationUpsertWithoutTasksInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutTasksInput, Prisma.OrganizationUncheckedUpdateWithoutTasksInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutTasksInput, Prisma.OrganizationUncheckedCreateWithoutTasksInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutTasksInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutTasksInput, Prisma.OrganizationUncheckedUpdateWithoutTasksInput>
+}
+
+export type OrganizationUpdateWithoutTasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.OrgMembershipUpdateManyWithoutOrgNestedInput
+  teams?: Prisma.TeamUpdateManyWithoutOrgNestedInput
+  invites?: Prisma.InviteUpdateManyWithoutOrgNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
+  inviteTokens?: Prisma.InviteTokenUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUpdateManyWithoutOrgNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutTasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutOrgNestedInput
+  teams?: Prisma.TeamUncheckedUpdateManyWithoutOrgNestedInput
+  invites?: Prisma.InviteUncheckedUpdateManyWithoutOrgNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
+  inviteTokens?: Prisma.InviteTokenUncheckedUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUncheckedUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUncheckedUpdateManyWithoutOrgNestedInput
+}
+
+export type OrganizationCreateWithoutMeetingsInput = {
+  id?: string
+  name: string
+  slug: string
+  timezone?: string
+  createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
+  memberships?: Prisma.OrgMembershipCreateNestedManyWithoutOrgInput
+  teams?: Prisma.TeamCreateNestedManyWithoutOrgInput
+  invites?: Prisma.InviteCreateNestedManyWithoutOrgInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
+  inviteTokens?: Prisma.InviteTokenCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutOrgInput
+}
+
+export type OrganizationUncheckedCreateWithoutMeetingsInput = {
+  id?: string
+  name: string
+  slug: string
+  timezone?: string
+  createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
+  memberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutOrgInput
+  teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrgInput
+  invites?: Prisma.InviteUncheckedCreateNestedManyWithoutOrgInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
+  inviteTokens?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutOrgInput
+}
+
+export type OrganizationCreateOrConnectWithoutMeetingsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutMeetingsInput, Prisma.OrganizationUncheckedCreateWithoutMeetingsInput>
+}
+
+export type OrganizationUpsertWithoutMeetingsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutMeetingsInput, Prisma.OrganizationUncheckedUpdateWithoutMeetingsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutMeetingsInput, Prisma.OrganizationUncheckedCreateWithoutMeetingsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutMeetingsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutMeetingsInput, Prisma.OrganizationUncheckedUpdateWithoutMeetingsInput>
+}
+
+export type OrganizationUpdateWithoutMeetingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.OrgMembershipUpdateManyWithoutOrgNestedInput
+  teams?: Prisma.TeamUpdateManyWithoutOrgNestedInput
+  invites?: Prisma.InviteUpdateManyWithoutOrgNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
+  inviteTokens?: Prisma.InviteTokenUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutOrgNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutMeetingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutOrgNestedInput
+  teams?: Prisma.TeamUncheckedUpdateManyWithoutOrgNestedInput
+  invites?: Prisma.InviteUncheckedUpdateManyWithoutOrgNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
+  inviteTokens?: Prisma.InviteTokenUncheckedUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUncheckedUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutOrgNestedInput
 }
 
 export type OrganizationCreateWithoutApiKeysInput = {
@@ -621,10 +1192,17 @@ export type OrganizationCreateWithoutApiKeysInput = {
   slug: string
   timezone?: string
   createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
   memberships?: Prisma.OrgMembershipCreateNestedManyWithoutOrgInput
   teams?: Prisma.TeamCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingCreateNestedManyWithoutOrgInput
 }
 
 export type OrganizationUncheckedCreateWithoutApiKeysInput = {
@@ -633,10 +1211,17 @@ export type OrganizationUncheckedCreateWithoutApiKeysInput = {
   slug: string
   timezone?: string
   createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
   memberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutOrgInput
   teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutOrgInput
 }
 
 export type OrganizationCreateOrConnectWithoutApiKeysInput = {
@@ -661,10 +1246,17 @@ export type OrganizationUpdateWithoutApiKeysInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrgMembershipUpdateManyWithoutOrgNestedInput
   teams?: Prisma.TeamUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUpdateManyWithoutOrgNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutApiKeysInput = {
@@ -673,10 +1265,17 @@ export type OrganizationUncheckedUpdateWithoutApiKeysInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutOrgNestedInput
   teams?: Prisma.TeamUncheckedUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUncheckedUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUncheckedUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUncheckedUpdateManyWithoutOrgNestedInput
 }
 
 export type OrganizationCreateWithoutInviteTokensInput = {
@@ -685,10 +1284,17 @@ export type OrganizationCreateWithoutInviteTokensInput = {
   slug: string
   timezone?: string
   createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
   memberships?: Prisma.OrgMembershipCreateNestedManyWithoutOrgInput
   teams?: Prisma.TeamCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingCreateNestedManyWithoutOrgInput
 }
 
 export type OrganizationUncheckedCreateWithoutInviteTokensInput = {
@@ -697,10 +1303,17 @@ export type OrganizationUncheckedCreateWithoutInviteTokensInput = {
   slug: string
   timezone?: string
   createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
   memberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutOrgInput
   teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutOrgInput
 }
 
 export type OrganizationCreateOrConnectWithoutInviteTokensInput = {
@@ -725,10 +1338,17 @@ export type OrganizationUpdateWithoutInviteTokensInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrgMembershipUpdateManyWithoutOrgNestedInput
   teams?: Prisma.TeamUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUpdateManyWithoutOrgNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutInviteTokensInput = {
@@ -737,10 +1357,17 @@ export type OrganizationUncheckedUpdateWithoutInviteTokensInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutOrgNestedInput
   teams?: Prisma.TeamUncheckedUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUncheckedUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUncheckedUpdateManyWithoutOrgNestedInput
 }
 
 
@@ -754,6 +1381,9 @@ export type OrganizationCountOutputType = {
   invites: number
   apiKeys: number
   inviteTokens: number
+  wigs: number
+  tasks: number
+  meetings: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -762,6 +1392,9 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   invites?: boolean | OrganizationCountOutputTypeCountInvitesArgs
   apiKeys?: boolean | OrganizationCountOutputTypeCountApiKeysArgs
   inviteTokens?: boolean | OrganizationCountOutputTypeCountInviteTokensArgs
+  wigs?: boolean | OrganizationCountOutputTypeCountWigsArgs
+  tasks?: boolean | OrganizationCountOutputTypeCountTasksArgs
+  meetings?: boolean | OrganizationCountOutputTypeCountMeetingsArgs
 }
 
 /**
@@ -809,6 +1442,27 @@ export type OrganizationCountOutputTypeCountInviteTokensArgs<ExtArgs extends run
   where?: Prisma.InviteTokenWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountWigsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WIGWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TaskWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountMeetingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MeetingWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -816,11 +1470,18 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   slug?: boolean
   timezone?: boolean
   createdAt?: boolean
+  meetingDay?: boolean
+  meetingTime?: boolean
+  meetingLink?: boolean
+  meetingReminderSentFor?: boolean
   memberships?: boolean | Prisma.Organization$membershipsArgs<ExtArgs>
   teams?: boolean | Prisma.Organization$teamsArgs<ExtArgs>
   invites?: boolean | Prisma.Organization$invitesArgs<ExtArgs>
   apiKeys?: boolean | Prisma.Organization$apiKeysArgs<ExtArgs>
   inviteTokens?: boolean | Prisma.Organization$inviteTokensArgs<ExtArgs>
+  wigs?: boolean | Prisma.Organization$wigsArgs<ExtArgs>
+  tasks?: boolean | Prisma.Organization$tasksArgs<ExtArgs>
+  meetings?: boolean | Prisma.Organization$meetingsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -830,6 +1491,10 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   slug?: boolean
   timezone?: boolean
   createdAt?: boolean
+  meetingDay?: boolean
+  meetingTime?: boolean
+  meetingLink?: boolean
+  meetingReminderSentFor?: boolean
 }, ExtArgs["result"]["organization"]>
 
 export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -838,6 +1503,10 @@ export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   slug?: boolean
   timezone?: boolean
   createdAt?: boolean
+  meetingDay?: boolean
+  meetingTime?: boolean
+  meetingLink?: boolean
+  meetingReminderSentFor?: boolean
 }, ExtArgs["result"]["organization"]>
 
 export type OrganizationSelectScalar = {
@@ -846,15 +1515,22 @@ export type OrganizationSelectScalar = {
   slug?: boolean
   timezone?: boolean
   createdAt?: boolean
+  meetingDay?: boolean
+  meetingTime?: boolean
+  meetingLink?: boolean
+  meetingReminderSentFor?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "timezone" | "createdAt", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "timezone" | "createdAt" | "meetingDay" | "meetingTime" | "meetingLink" | "meetingReminderSentFor", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   memberships?: boolean | Prisma.Organization$membershipsArgs<ExtArgs>
   teams?: boolean | Prisma.Organization$teamsArgs<ExtArgs>
   invites?: boolean | Prisma.Organization$invitesArgs<ExtArgs>
   apiKeys?: boolean | Prisma.Organization$apiKeysArgs<ExtArgs>
   inviteTokens?: boolean | Prisma.Organization$inviteTokensArgs<ExtArgs>
+  wigs?: boolean | Prisma.Organization$wigsArgs<ExtArgs>
+  tasks?: boolean | Prisma.Organization$tasksArgs<ExtArgs>
+  meetings?: boolean | Prisma.Organization$meetingsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -868,6 +1544,9 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     invites: Prisma.$InvitePayload<ExtArgs>[]
     apiKeys: Prisma.$ApiKeyPayload<ExtArgs>[]
     inviteTokens: Prisma.$InviteTokenPayload<ExtArgs>[]
+    wigs: Prisma.$WIGPayload<ExtArgs>[]
+    tasks: Prisma.$TaskPayload<ExtArgs>[]
+    meetings: Prisma.$MeetingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -875,6 +1554,10 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     slug: string
     timezone: string
     createdAt: Date
+    meetingDay: number | null
+    meetingTime: string | null
+    meetingLink: string | null
+    meetingReminderSentFor: Date | null
   }, ExtArgs["result"]["organization"]>
   composites: {}
 }
@@ -1274,6 +1957,9 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   invites<T extends Prisma.Organization$invitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$invitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   apiKeys<T extends Prisma.Organization$apiKeysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$apiKeysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApiKeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inviteTokens<T extends Prisma.Organization$inviteTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$inviteTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InviteTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  wigs<T extends Prisma.Organization$wigsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$wigsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WIGPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tasks<T extends Prisma.Organization$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  meetings<T extends Prisma.Organization$meetingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$meetingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MeetingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1308,6 +1994,10 @@ export interface OrganizationFieldRefs {
   readonly slug: Prisma.FieldRef<"Organization", 'String'>
   readonly timezone: Prisma.FieldRef<"Organization", 'String'>
   readonly createdAt: Prisma.FieldRef<"Organization", 'DateTime'>
+  readonly meetingDay: Prisma.FieldRef<"Organization", 'Int'>
+  readonly meetingTime: Prisma.FieldRef<"Organization", 'String'>
+  readonly meetingLink: Prisma.FieldRef<"Organization", 'String'>
+  readonly meetingReminderSentFor: Prisma.FieldRef<"Organization", 'DateTime'>
 }
     
 
@@ -1818,6 +2508,78 @@ export type Organization$inviteTokensArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.InviteTokenScalarFieldEnum | Prisma.InviteTokenScalarFieldEnum[]
+}
+
+/**
+ * Organization.wigs
+ */
+export type Organization$wigsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WIG
+   */
+  select?: Prisma.WIGSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WIG
+   */
+  omit?: Prisma.WIGOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WIGInclude<ExtArgs> | null
+  where?: Prisma.WIGWhereInput
+  orderBy?: Prisma.WIGOrderByWithRelationInput | Prisma.WIGOrderByWithRelationInput[]
+  cursor?: Prisma.WIGWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WIGScalarFieldEnum | Prisma.WIGScalarFieldEnum[]
+}
+
+/**
+ * Organization.tasks
+ */
+export type Organization$tasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Task
+   */
+  select?: Prisma.TaskSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Task
+   */
+  omit?: Prisma.TaskOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaskInclude<ExtArgs> | null
+  where?: Prisma.TaskWhereInput
+  orderBy?: Prisma.TaskOrderByWithRelationInput | Prisma.TaskOrderByWithRelationInput[]
+  cursor?: Prisma.TaskWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TaskScalarFieldEnum | Prisma.TaskScalarFieldEnum[]
+}
+
+/**
+ * Organization.meetings
+ */
+export type Organization$meetingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Meeting
+   */
+  select?: Prisma.MeetingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Meeting
+   */
+  omit?: Prisma.MeetingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MeetingInclude<ExtArgs> | null
+  where?: Prisma.MeetingWhereInput
+  orderBy?: Prisma.MeetingOrderByWithRelationInput | Prisma.MeetingOrderByWithRelationInput[]
+  cursor?: Prisma.MeetingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MeetingScalarFieldEnum | Prisma.MeetingScalarFieldEnum[]
 }
 
 /**

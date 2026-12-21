@@ -11,6 +11,8 @@
 
 export const OrgRole = {
   ADMIN: 'ADMIN',
+  MD: 'MD',
+  MD_ASSISTANT: 'MD_ASSISTANT',
   MEMBER: 'MEMBER'
 } as const
 
@@ -19,15 +21,14 @@ export type OrgRole = (typeof OrgRole)[keyof typeof OrgRole]
 
 export const TeamRole = {
   LEAD: 'LEAD',
-  MEMBER: 'MEMBER',
-  OBSERVER: 'OBSERVER'
+  DEPUTY: 'DEPUTY',
+  MEMBER: 'MEMBER'
 } as const
 
 export type TeamRole = (typeof TeamRole)[keyof typeof TeamRole]
 
 
 export const WIGStatus = {
-  DRAFT: 'DRAFT',
   ACTIVE: 'ACTIVE',
   ACHIEVED: 'ACHIEVED',
   MISSED: 'MISSED',
@@ -37,48 +38,29 @@ export const WIGStatus = {
 export type WIGStatus = (typeof WIGStatus)[keyof typeof WIGStatus]
 
 
-export const Cadence = {
-  WEEKLY: 'WEEKLY',
-  BIWEEKLY: 'BIWEEKLY'
+export const TargetType = {
+  PER_PERSON: 'PER_PERSON',
+  TOTAL: 'TOTAL'
 } as const
 
-export type Cadence = (typeof Cadence)[keyof typeof Cadence]
+export type TargetType = (typeof TargetType)[keyof typeof TargetType]
 
 
-export const ActivityLogStatus = {
-  PENDING: 'PENDING',
-  APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED'
-} as const
-
-export type ActivityLogStatus = (typeof ActivityLogStatus)[keyof typeof ActivityLogStatus]
-
-
-export const SessionStatus = {
-  PENDING: 'PENDING',
+export const TaskStatus = {
+  AWAITING_APPROVAL: 'AWAITING_APPROVAL',
+  DECLINED: 'DECLINED',
+  TODO: 'TODO',
   IN_PROGRESS: 'IN_PROGRESS',
-  COMPLETE: 'COMPLETE',
-  OVERDUE: 'OVERDUE'
-} as const
-
-export type SessionStatus = (typeof SessionStatus)[keyof typeof SessionStatus]
-
-
-export const CommitmentStatus = {
-  PENDING: 'PENDING',
-  DONE: 'DONE',
-  PARTIAL: 'PARTIAL',
-  NOT_DONE: 'NOT_DONE'
-} as const
-
-export type CommitmentStatus = (typeof CommitmentStatus)[keyof typeof CommitmentStatus]
-
-
-export const NotDoneReason = {
-  WHIRLWIND: 'WHIRLWIND',
-  MISJUDGED: 'MISJUDGED',
   BLOCKED: 'BLOCKED',
-  OTHER: 'OTHER'
+  DONE: 'DONE'
 } as const
 
-export type NotDoneReason = (typeof NotDoneReason)[keyof typeof NotDoneReason]
+export type TaskStatus = (typeof TaskStatus)[keyof typeof TaskStatus]
+
+
+export const HelpRequestStatus = {
+  OPEN: 'OPEN',
+  RESOLVED: 'RESOLVED'
+} as const
+
+export type HelpRequestStatus = (typeof HelpRequestStatus)[keyof typeof HelpRequestStatus]

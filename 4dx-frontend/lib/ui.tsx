@@ -1,0 +1,363 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { create } from "zustand";
+import { initials, type Tone } from "./format";
+import type { Health } from "./types";
+
+export function cn(...classes: (string | false | null | undefined)[]) {
+  return classes.filter(Boolean).join(" ");
+}
+
+export function Icon({ name, className, filled }: { name: string; className?: string; filled?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("material-symbols-outlined select-none leading-none", className)}
+      style={filled ? { fontVariationSettings: "'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24" } : undefined}
+    >
+      {name}
+    </span>
+  );
+}
+
+// ─── Buttons ────────────────────────────────────────────────────────────────
+
+type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary" | "ghost" | "danger" | "success";
+  size?: "sm" | "md";
+  icon?: string;
+  loading?: boolean;
+};
+
+export function Button({ variant = "secondary", size = "md", icon, loading, className, children, disabled, ...rest }: ButtonProps) {
+  const variants = {
+    primary: "bg-zinc-900 text-white hover:bg-zinc-700 disabled:bg-zinc-400",
+    secondary: "bg-white text-zinc-800 border border-zinc-300 hover:bg-zinc-50 disabled:text-zinc-400",
+    ghost: "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 disabled:text-zinc-300",
+    danger: "bg-white text-red-700 border border-red-200 hover:bg-red-50",
+    success: "bg-emerald-700 text-white hover:bg-emerald-600",
+  };
+  const sizes = { sm: "h-8 px-3 text-[13px] gap-1.5", md: "h-10 px-4 text-sm gap-2" };
+  return (
+    <button
+      {...rest}
+      disabled={disabled || loading}
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center rounded-lg font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed",
+        variants[variant],
+        sizes[size],
+        className,
+      )}
+    >
+      {loading ? <Spinner className={size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4"} /> : icon ? <Icon name={icon} className={size === "sm" ? "text-[17px]" : "text-[19px]"} /> : null}
+      {children}
+    </button>
+  );
+}
+
+export function IconButton({ icon, label, className, ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { icon: string; label: string }) {
+  return (
+    <button
+      {...rest}
+      aria-label={label}
+      title={label}
+      className={cn("inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900", className)}
+    >
+      <Icon name={icon} className="text-[20px]" />
+    </button>
+  );
+}
+
+export function Spinner({ className }: { className?: string }) {
+  return <span role="status" aria-label="Loading" className={cn("inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent opacity-70", className)} />;
+}
+
+// ─── Surfaces ───────────────────────────────────────────────────────────────
+
+export function Card({ className, children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div {...rest} className={cn("rounded-xl border border-zinc-200 bg-white", className)}>
+      {children}
+    </div>
+  );
+}
+
+export function SectionTitle({ children, count, action, hint }: { children: ReactNode; count?: number; action?: ReactNode; hint?: ReactNode }) {
+  return (
+    <div className="mb-3 flex items-end justify-between gap-3">
+      <div>
+        <h2 className="text-[15px] font-semibold text-zinc-900">
+          {children}
+          {count !== undefined && <span className="ml-2 font-normal text-zinc-400">{count}</span>}
+        </h2>
+        {hint && <p className="mt-0.5 text-[13px] text-zinc-500">{hint}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+export function PageHeader({ title, subtitle, actions }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{title}</h1>
+        {subtitle && <div className="mt-1 text-sm text-zinc-500">{subtitle}</div>}
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+const TONES: Record<Tone, string> = {
+  neutral: "bg-zinc-100 text-zinc-700",
+  green: "bg-emerald-50 text-emerald-800",
+  amber: "bg-amber-50 text-amber-800",
+  red: "bg-red-50 text-red-700",
+  blue: "bg-sky-50 text-sky-800",
+  dark: "bg-zinc-900 text-white",
+};
+
+export function Badge({ tone = "neutral", icon, children, className }: { tone?: Tone; icon?: string; children: ReactNode; className?: string }) {
+  return (
+    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium", TONES[tone], className)}>
+      {icon && <Icon name={icon} className="text-[14px]" />}
+      {children}
+    </span>
+  );
+}
+
+const HEALTH_DOT: Record<Health, string> = {
+  green: "bg-emerald-500",
+  amber: "bg-amber-500",
+  red: "bg-red-500",
+  neutral: "bg-zinc-300",
+};
+
+export function HealthDot({ health, className }: { health: Health; className?: string }) {
+  return <span className={cn("inline-block h-2.5 w-2.5 shrink-0 rounded-full", HEALTH_DOT[health], className)} />;
+}
+
+const BAR: Record<Health, string> = {
+  green: "bg-emerald-500",
+  amber: "bg-amber-500",
+  red: "bg-red-500",
+  neutral: "bg-zinc-800",
+};
+
+/** value and marker are 0..1. The marker shows where we should be by now. */
+export function Progress({ value, health = "neutral", marker, className, thin }: { value: number; health?: Health; marker?: number; className?: string; thin?: boolean }) {
+  const pct = Math.max(0, Math.min(1, value)) * 100;
+  return (
+    <div className={cn("relative w-full rounded-full bg-zinc-100", thin ? "h-1.5" : "h-2.5", className)}>
+      <div className={cn("h-full rounded-full transition-[width]", BAR[health])} style={{ width: `${pct}%` }} />
+      {marker !== undefined && marker > 0 && marker < 1 && (
+        <div className="absolute -top-1 -bottom-1 w-0.5 rounded bg-zinc-900/60" style={{ left: `${marker * 100}%` }} title="Where we should be by now" />
+      )}
+    </div>
+  );
+}
+
+const AVATAR_COLORS = ["bg-sky-100 text-sky-800", "bg-emerald-100 text-emerald-800", "bg-amber-100 text-amber-800", "bg-rose-100 text-rose-800", "bg-violet-100 text-violet-800", "bg-teal-100 text-teal-800"];
+
+export function Avatar({ name, size = "md" }: { name: string; size?: "sm" | "md" | "lg" }) {
+  const color = AVATAR_COLORS[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR_COLORS.length];
+  const sizes = { sm: "h-6 w-6 text-[10px]", md: "h-8 w-8 text-xs", lg: "h-10 w-10 text-sm" };
+  return (
+    <span title={name} className={cn("inline-flex shrink-0 items-center justify-center rounded-full font-semibold", color, sizes[size])}>
+      {initials(name)}
+    </span>
+  );
+}
+
+export function EmptyState({ icon, title, body, action, compact }: { icon: string; title: string; body?: ReactNode; action?: ReactNode; compact?: boolean }) {
+  return (
+    <div className={cn("flex flex-col items-center text-center", compact ? "py-6" : "py-12")}>
+      <Icon name={icon} className="mb-2 text-[32px] text-zinc-300" />
+      <p className="text-sm font-medium text-zinc-800">{title}</p>
+      {body && <p className="mt-1 max-w-sm text-[13px] text-zinc-500">{body}</p>}
+      {action && <div className="mt-4">{action}</div>}
+    </div>
+  );
+}
+
+export function PageLoading() {
+  return (
+    <div className="flex min-h-[40vh] items-center justify-center text-zinc-400">
+      <Spinner className="h-6 w-6" />
+    </div>
+  );
+}
+
+export function ErrorNote({ error }: { error: { message: string } | null | undefined }) {
+  if (!error) return null;
+  return (
+    <div className="flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-[13px] text-red-800">
+      <Icon name="error" className="mt-px text-[16px]" />
+      <span>{error.message}</span>
+    </div>
+  );
+}
+
+export function Segmented<T extends string>({ value, onChange, options, className }: { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode; count?: number }[]; className?: string }) {
+  return (
+    <div className={cn("inline-flex max-w-full overflow-x-auto rounded-lg bg-zinc-100 p-0.5", className)}>
+      {options.map((o) => (
+        <button
+          key={o.value}
+          onClick={() => onChange(o.value)}
+          className={cn(
+            "whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors",
+            value === o.value ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-800",
+          )}
+        >
+          {o.label}
+          {o.count !== undefined && o.count > 0 && <span className="ml-1.5 text-zinc-400">{o.count}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ─── Forms ──────────────────────────────────────────────────────────────────
+
+export function Field({ label, hint, children, className }: { label: string; hint?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <label className={cn("block", className)}>
+      <span className="mb-1.5 block text-[13px] font-medium text-zinc-800">{label}</span>
+      {children}
+      {hint && <span className="mt-1 block text-xs text-zinc-500">{hint}</span>}
+    </label>
+  );
+}
+
+/** Full width unless the caller sets its own width (cn does not resolve conflicts). */
+const width = (className?: string) => (className && /(^|\s)w-/.test(className) ? "" : "w-full");
+
+const inputCls =
+  "rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 disabled:bg-zinc-50";
+
+export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
+  return <input {...props} className={cn(inputCls, width(props.className), "h-10", props.className)} />;
+}
+
+export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea rows={3} {...props} className={cn(inputCls, width(props.className), "py-2 leading-relaxed", props.className)} />;
+}
+
+export function Select({ children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select {...props} className={cn(inputCls, width(props.className), "h-10 pr-8", props.className)}>
+      {children}
+    </select>
+  );
+}
+
+// ─── Overlays ───────────────────────────────────────────────────────────────
+
+function useEscape(open: boolean, onClose: () => void) {
+  const ref = useRef(onClose);
+  useEffect(() => {
+    ref.current = onClose;
+  });
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: KeyboardEvent) => e.key === "Escape" && ref.current();
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [open]);
+}
+
+export function Modal({ open, onClose, title, children, footer, wide }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+  useEscape(open, onClose);
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-900/40 sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div role="dialog" aria-modal className={cn("flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-xl sm:rounded-2xl", wide ? "sm:max-w-2xl" : "sm:max-w-lg")}>
+        <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
+          <h2 className="text-base font-semibold text-zinc-900">{title}</h2>
+          <IconButton icon="close" label="Close" onClick={onClose} />
+        </div>
+        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        {footer && <div className="flex justify-end gap-2 border-t border-zinc-100 px-5 py-3">{footer}</div>}
+      </div>
+    </div>
+  );
+}
+
+export function Drawer({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
+  useEscape(open, onClose);
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-40 flex justify-end bg-zinc-900/30" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <aside className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl">{children}</aside>
+    </div>
+  );
+}
+
+/** Small anchored menu. */
+export function Menu({ trigger, children, align = "right", up = false }: { trigger: (toggle: () => void) => ReactNode; children: (close: () => void) => ReactNode; align?: "left" | "right"; up?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [open]);
+  return (
+    <div ref={ref} className="relative">
+      {trigger(() => setOpen((o) => !o))}
+      {open && (
+        <div className={cn("absolute z-30 min-w-48 rounded-xl border border-zinc-200 bg-white py-1 shadow-lg", up ? "bottom-full mb-1" : "mt-1", align === "right" ? "right-0" : "left-0")}>
+          {children(() => setOpen(false))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function MenuItem({ icon, children, onClick, danger }: { icon?: string; children: ReactNode; onClick: () => void; danger?: boolean }) {
+  return (
+    <button onClick={onClick} className={cn("flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-zinc-50", danger ? "text-red-700" : "text-zinc-700")}>
+      {icon && <Icon name={icon} className="text-[18px] text-zinc-400" />}
+      {children}
+    </button>
+  );
+}
+
+// ─── Toasts ─────────────────────────────────────────────────────────────────
+
+type Toast = { id: number; text: string; tone: "ok" | "error" };
+const useToasts = create<{ toasts: Toast[]; push: (t: Omit<Toast, "id">) => void; drop: (id: number) => void }>((set) => ({
+  toasts: [],
+  push: (t) => {
+    const id = Date.now() + Math.random();
+    set((s) => ({ toasts: [...s.toasts, { ...t, id }] }));
+    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })), 3500);
+  },
+  drop: (id) => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })),
+}));
+
+export function toast(text: string, tone: "ok" | "error" = "ok") {
+  useToasts.getState().push({ text, tone });
+}
+
+export function Toaster() {
+  const { toasts, drop } = useToasts();
+  return (
+    <div className="pointer-events-none fixed bottom-20 left-1/2 z-[60] flex -translate-x-1/2 flex-col items-center gap-2 md:bottom-6">
+      {toasts.map((t) => (
+        <button
+          key={t.id}
+          onClick={() => drop(t.id)}
+          className={cn("pointer-events-auto flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm text-white shadow-lg", t.tone === "ok" ? "bg-zinc-900" : "bg-red-700")}
+        >
+          <Icon name={t.tone === "ok" ? "check" : "error"} className="text-[18px]" />
+          {t.text}
+        </button>
+      ))}
+    </div>
+  );
+}

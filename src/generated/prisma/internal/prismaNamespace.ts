@@ -392,10 +392,11 @@ export const ModelName = {
   TeamMembership: 'TeamMembership',
   WIG: 'WIG',
   LeadMeasure: 'LeadMeasure',
-  LeadMeasureOwner: 'LeadMeasureOwner',
-  ActivityLog: 'ActivityLog',
-  WeeklySession: 'WeeklySession',
-  Commitment: 'Commitment',
+  Task: 'Task',
+  TaskComment: 'TaskComment',
+  HelpRequest: 'HelpRequest',
+  Meeting: 'Meeting',
+  MeetingAttendee: 'MeetingAttendee',
   Notification: 'Notification',
   AuditLog: 'AuditLog',
   ApiKey: 'ApiKey',
@@ -416,7 +417,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "orgMembership" | "invite" | "team" | "teamMembership" | "wIG" | "leadMeasure" | "leadMeasureOwner" | "activityLog" | "weeklySession" | "commitment" | "notification" | "auditLog" | "apiKey" | "inviteToken" | "passwordResetToken"
+    modelProps: "organization" | "user" | "orgMembership" | "invite" | "team" | "teamMembership" | "wIG" | "leadMeasure" | "task" | "taskComment" | "helpRequest" | "meeting" | "meetingAttendee" | "notification" | "auditLog" | "apiKey" | "inviteToken" | "passwordResetToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1012,299 +1013,373 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    LeadMeasureOwner: {
-      payload: Prisma.$LeadMeasureOwnerPayload<ExtArgs>
-      fields: Prisma.LeadMeasureOwnerFieldRefs
+    Task: {
+      payload: Prisma.$TaskPayload<ExtArgs>
+      fields: Prisma.TaskFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.LeadMeasureOwnerFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadMeasureOwnerPayload> | null
+          args: Prisma.TaskFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.LeadMeasureOwnerFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadMeasureOwnerPayload>
+          args: Prisma.TaskFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload>
         }
         findFirst: {
-          args: Prisma.LeadMeasureOwnerFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadMeasureOwnerPayload> | null
+          args: Prisma.TaskFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.LeadMeasureOwnerFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadMeasureOwnerPayload>
+          args: Prisma.TaskFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload>
         }
         findMany: {
-          args: Prisma.LeadMeasureOwnerFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadMeasureOwnerPayload>[]
+          args: Prisma.TaskFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload>[]
         }
         create: {
-          args: Prisma.LeadMeasureOwnerCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadMeasureOwnerPayload>
+          args: Prisma.TaskCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload>
         }
         createMany: {
-          args: Prisma.LeadMeasureOwnerCreateManyArgs<ExtArgs>
+          args: Prisma.TaskCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.LeadMeasureOwnerCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadMeasureOwnerPayload>[]
+          args: Prisma.TaskCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload>[]
         }
         delete: {
-          args: Prisma.LeadMeasureOwnerDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadMeasureOwnerPayload>
+          args: Prisma.TaskDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload>
         }
         update: {
-          args: Prisma.LeadMeasureOwnerUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadMeasureOwnerPayload>
+          args: Prisma.TaskUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload>
         }
         deleteMany: {
-          args: Prisma.LeadMeasureOwnerDeleteManyArgs<ExtArgs>
+          args: Prisma.TaskDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.LeadMeasureOwnerUpdateManyArgs<ExtArgs>
+          args: Prisma.TaskUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.LeadMeasureOwnerUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadMeasureOwnerPayload>[]
+          args: Prisma.TaskUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload>[]
         }
         upsert: {
-          args: Prisma.LeadMeasureOwnerUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadMeasureOwnerPayload>
+          args: Prisma.TaskUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload>
         }
         aggregate: {
-          args: Prisma.LeadMeasureOwnerAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateLeadMeasureOwner>
+          args: Prisma.TaskAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTask>
         }
         groupBy: {
-          args: Prisma.LeadMeasureOwnerGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.LeadMeasureOwnerGroupByOutputType>[]
+          args: Prisma.TaskGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TaskGroupByOutputType>[]
         }
         count: {
-          args: Prisma.LeadMeasureOwnerCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.LeadMeasureOwnerCountAggregateOutputType> | number
+          args: Prisma.TaskCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TaskCountAggregateOutputType> | number
         }
       }
     }
-    ActivityLog: {
-      payload: Prisma.$ActivityLogPayload<ExtArgs>
-      fields: Prisma.ActivityLogFieldRefs
+    TaskComment: {
+      payload: Prisma.$TaskCommentPayload<ExtArgs>
+      fields: Prisma.TaskCommentFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.ActivityLogFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityLogPayload> | null
+          args: Prisma.TaskCommentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCommentPayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.ActivityLogFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityLogPayload>
+          args: Prisma.TaskCommentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCommentPayload>
         }
         findFirst: {
-          args: Prisma.ActivityLogFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityLogPayload> | null
+          args: Prisma.TaskCommentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCommentPayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.ActivityLogFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityLogPayload>
+          args: Prisma.TaskCommentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCommentPayload>
         }
         findMany: {
-          args: Prisma.ActivityLogFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityLogPayload>[]
+          args: Prisma.TaskCommentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCommentPayload>[]
         }
         create: {
-          args: Prisma.ActivityLogCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityLogPayload>
+          args: Prisma.TaskCommentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCommentPayload>
         }
         createMany: {
-          args: Prisma.ActivityLogCreateManyArgs<ExtArgs>
+          args: Prisma.TaskCommentCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.ActivityLogCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityLogPayload>[]
+          args: Prisma.TaskCommentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCommentPayload>[]
         }
         delete: {
-          args: Prisma.ActivityLogDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityLogPayload>
+          args: Prisma.TaskCommentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCommentPayload>
         }
         update: {
-          args: Prisma.ActivityLogUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityLogPayload>
+          args: Prisma.TaskCommentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCommentPayload>
         }
         deleteMany: {
-          args: Prisma.ActivityLogDeleteManyArgs<ExtArgs>
+          args: Prisma.TaskCommentDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.ActivityLogUpdateManyArgs<ExtArgs>
+          args: Prisma.TaskCommentUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.ActivityLogUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityLogPayload>[]
+          args: Prisma.TaskCommentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCommentPayload>[]
         }
         upsert: {
-          args: Prisma.ActivityLogUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityLogPayload>
+          args: Prisma.TaskCommentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCommentPayload>
         }
         aggregate: {
-          args: Prisma.ActivityLogAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateActivityLog>
+          args: Prisma.TaskCommentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTaskComment>
         }
         groupBy: {
-          args: Prisma.ActivityLogGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ActivityLogGroupByOutputType>[]
+          args: Prisma.TaskCommentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TaskCommentGroupByOutputType>[]
         }
         count: {
-          args: Prisma.ActivityLogCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ActivityLogCountAggregateOutputType> | number
+          args: Prisma.TaskCommentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TaskCommentCountAggregateOutputType> | number
         }
       }
     }
-    WeeklySession: {
-      payload: Prisma.$WeeklySessionPayload<ExtArgs>
-      fields: Prisma.WeeklySessionFieldRefs
+    HelpRequest: {
+      payload: Prisma.$HelpRequestPayload<ExtArgs>
+      fields: Prisma.HelpRequestFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.WeeklySessionFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklySessionPayload> | null
+          args: Prisma.HelpRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpRequestPayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.WeeklySessionFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklySessionPayload>
+          args: Prisma.HelpRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpRequestPayload>
         }
         findFirst: {
-          args: Prisma.WeeklySessionFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklySessionPayload> | null
+          args: Prisma.HelpRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpRequestPayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.WeeklySessionFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklySessionPayload>
+          args: Prisma.HelpRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpRequestPayload>
         }
         findMany: {
-          args: Prisma.WeeklySessionFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklySessionPayload>[]
+          args: Prisma.HelpRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpRequestPayload>[]
         }
         create: {
-          args: Prisma.WeeklySessionCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklySessionPayload>
+          args: Prisma.HelpRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpRequestPayload>
         }
         createMany: {
-          args: Prisma.WeeklySessionCreateManyArgs<ExtArgs>
+          args: Prisma.HelpRequestCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.WeeklySessionCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklySessionPayload>[]
+          args: Prisma.HelpRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpRequestPayload>[]
         }
         delete: {
-          args: Prisma.WeeklySessionDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklySessionPayload>
+          args: Prisma.HelpRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpRequestPayload>
         }
         update: {
-          args: Prisma.WeeklySessionUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklySessionPayload>
+          args: Prisma.HelpRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpRequestPayload>
         }
         deleteMany: {
-          args: Prisma.WeeklySessionDeleteManyArgs<ExtArgs>
+          args: Prisma.HelpRequestDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.WeeklySessionUpdateManyArgs<ExtArgs>
+          args: Prisma.HelpRequestUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.WeeklySessionUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklySessionPayload>[]
+          args: Prisma.HelpRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpRequestPayload>[]
         }
         upsert: {
-          args: Prisma.WeeklySessionUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklySessionPayload>
+          args: Prisma.HelpRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HelpRequestPayload>
         }
         aggregate: {
-          args: Prisma.WeeklySessionAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateWeeklySession>
+          args: Prisma.HelpRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHelpRequest>
         }
         groupBy: {
-          args: Prisma.WeeklySessionGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.WeeklySessionGroupByOutputType>[]
+          args: Prisma.HelpRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HelpRequestGroupByOutputType>[]
         }
         count: {
-          args: Prisma.WeeklySessionCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.WeeklySessionCountAggregateOutputType> | number
+          args: Prisma.HelpRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HelpRequestCountAggregateOutputType> | number
         }
       }
     }
-    Commitment: {
-      payload: Prisma.$CommitmentPayload<ExtArgs>
-      fields: Prisma.CommitmentFieldRefs
+    Meeting: {
+      payload: Prisma.$MeetingPayload<ExtArgs>
+      fields: Prisma.MeetingFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.CommitmentFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CommitmentPayload> | null
+          args: Prisma.MeetingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingPayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.CommitmentFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CommitmentPayload>
+          args: Prisma.MeetingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingPayload>
         }
         findFirst: {
-          args: Prisma.CommitmentFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CommitmentPayload> | null
+          args: Prisma.MeetingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingPayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.CommitmentFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CommitmentPayload>
+          args: Prisma.MeetingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingPayload>
         }
         findMany: {
-          args: Prisma.CommitmentFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CommitmentPayload>[]
+          args: Prisma.MeetingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingPayload>[]
         }
         create: {
-          args: Prisma.CommitmentCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CommitmentPayload>
+          args: Prisma.MeetingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingPayload>
         }
         createMany: {
-          args: Prisma.CommitmentCreateManyArgs<ExtArgs>
+          args: Prisma.MeetingCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.CommitmentCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CommitmentPayload>[]
+          args: Prisma.MeetingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingPayload>[]
         }
         delete: {
-          args: Prisma.CommitmentDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CommitmentPayload>
+          args: Prisma.MeetingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingPayload>
         }
         update: {
-          args: Prisma.CommitmentUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CommitmentPayload>
+          args: Prisma.MeetingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingPayload>
         }
         deleteMany: {
-          args: Prisma.CommitmentDeleteManyArgs<ExtArgs>
+          args: Prisma.MeetingDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.CommitmentUpdateManyArgs<ExtArgs>
+          args: Prisma.MeetingUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.CommitmentUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CommitmentPayload>[]
+          args: Prisma.MeetingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingPayload>[]
         }
         upsert: {
-          args: Prisma.CommitmentUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$CommitmentPayload>
+          args: Prisma.MeetingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingPayload>
         }
         aggregate: {
-          args: Prisma.CommitmentAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateCommitment>
+          args: Prisma.MeetingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMeeting>
         }
         groupBy: {
-          args: Prisma.CommitmentGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.CommitmentGroupByOutputType>[]
+          args: Prisma.MeetingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MeetingGroupByOutputType>[]
         }
         count: {
-          args: Prisma.CommitmentCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.CommitmentCountAggregateOutputType> | number
+          args: Prisma.MeetingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MeetingCountAggregateOutputType> | number
+        }
+      }
+    }
+    MeetingAttendee: {
+      payload: Prisma.$MeetingAttendeePayload<ExtArgs>
+      fields: Prisma.MeetingAttendeeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MeetingAttendeeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingAttendeePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MeetingAttendeeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingAttendeePayload>
+        }
+        findFirst: {
+          args: Prisma.MeetingAttendeeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingAttendeePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MeetingAttendeeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingAttendeePayload>
+        }
+        findMany: {
+          args: Prisma.MeetingAttendeeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingAttendeePayload>[]
+        }
+        create: {
+          args: Prisma.MeetingAttendeeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingAttendeePayload>
+        }
+        createMany: {
+          args: Prisma.MeetingAttendeeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MeetingAttendeeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingAttendeePayload>[]
+        }
+        delete: {
+          args: Prisma.MeetingAttendeeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingAttendeePayload>
+        }
+        update: {
+          args: Prisma.MeetingAttendeeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingAttendeePayload>
+        }
+        deleteMany: {
+          args: Prisma.MeetingAttendeeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MeetingAttendeeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MeetingAttendeeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingAttendeePayload>[]
+        }
+        upsert: {
+          args: Prisma.MeetingAttendeeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingAttendeePayload>
+        }
+        aggregate: {
+          args: Prisma.MeetingAttendeeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMeetingAttendee>
+        }
+        groupBy: {
+          args: Prisma.MeetingAttendeeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MeetingAttendeeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MeetingAttendeeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MeetingAttendeeCountAggregateOutputType> | number
         }
       }
     }
@@ -1722,7 +1797,11 @@ export const OrganizationScalarFieldEnum = {
   name: 'name',
   slug: 'slug',
   timezone: 'timezone',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  meetingDay: 'meetingDay',
+  meetingTime: 'meetingTime',
+  meetingLink: 'meetingLink',
+  meetingReminderSentFor: 'meetingReminderSentFor'
 } as const
 
 export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]
@@ -1769,10 +1848,14 @@ export const TeamScalarFieldEnum = {
   id: 'id',
   name: 'name',
   slug: 'slug',
+  description: 'description',
   createdAt: 'createdAt',
   archivedAt: 'archivedAt',
-  orgId: 'orgId',
-  leadUserId: 'leadUserId'
+  meetingDay: 'meetingDay',
+  meetingTime: 'meetingTime',
+  meetingLink: 'meetingLink',
+  meetingReminderSentFor: 'meetingReminderSentFor',
+  orgId: 'orgId'
 } as const
 
 export type TeamScalarFieldEnum = (typeof TeamScalarFieldEnum)[keyof typeof TeamScalarFieldEnum]
@@ -1800,8 +1883,11 @@ export const WIGScalarFieldEnum = {
   deadline: 'deadline',
   status: 'status',
   createdAt: 'createdAt',
+  valueUpdatedAt: 'valueUpdatedAt',
   closedAt: 'closedAt',
+  orgId: 'orgId',
   teamId: 'teamId',
+  parentWigId: 'parentWigId',
   createdByUserId: 'createdByUserId'
 } as const
 
@@ -1812,68 +1898,85 @@ export const LeadMeasureScalarFieldEnum = {
   id: 'id',
   name: 'name',
   description: 'description',
-  cadence: 'cadence',
-  targetValue: 'targetValue',
   unit: 'unit',
+  target: 'target',
+  targetType: 'targetType',
   createdAt: 'createdAt',
   archivedAt: 'archivedAt',
-  wigId: 'wigId'
+  wigId: 'wigId',
+  parentLeadMeasureId: 'parentLeadMeasureId'
 } as const
 
 export type LeadMeasureScalarFieldEnum = (typeof LeadMeasureScalarFieldEnum)[keyof typeof LeadMeasureScalarFieldEnum]
 
 
-export const LeadMeasureOwnerScalarFieldEnum = {
+export const TaskScalarFieldEnum = {
   id: 'id',
+  title: 'title',
+  description: 'description',
+  deadline: 'deadline',
+  status: 'status',
+  countValue: 'countValue',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  completedAt: 'completedAt',
+  approvedAt: 'approvedAt',
+  declineReason: 'declineReason',
+  orgId: 'orgId',
+  assigneeId: 'assigneeId',
+  createdById: 'createdById',
+  approvedById: 'approvedById',
   leadMeasureId: 'leadMeasureId',
-  userId: 'userId'
+  parentTaskId: 'parentTaskId'
 } as const
 
-export type LeadMeasureOwnerScalarFieldEnum = (typeof LeadMeasureOwnerScalarFieldEnum)[keyof typeof LeadMeasureOwnerScalarFieldEnum]
+export type TaskScalarFieldEnum = (typeof TaskScalarFieldEnum)[keyof typeof TaskScalarFieldEnum]
 
 
-export const ActivityLogScalarFieldEnum = {
+export const TaskCommentScalarFieldEnum = {
   id: 'id',
-  value: 'value',
-  loggedForDate: 'loggedForDate',
-  note: 'note',
+  body: 'body',
+  createdAt: 'createdAt',
+  taskId: 'taskId',
+  authorId: 'authorId'
+} as const
+
+export type TaskCommentScalarFieldEnum = (typeof TaskCommentScalarFieldEnum)[keyof typeof TaskCommentScalarFieldEnum]
+
+
+export const HelpRequestScalarFieldEnum = {
+  id: 'id',
+  message: 'message',
   status: 'status',
   createdAt: 'createdAt',
-  editedAt: 'editedAt',
-  leadMeasureId: 'leadMeasureId',
-  userId: 'userId'
-} as const
-
-export type ActivityLogScalarFieldEnum = (typeof ActivityLogScalarFieldEnum)[keyof typeof ActivityLogScalarFieldEnum]
-
-
-export const WeeklySessionScalarFieldEnum = {
-  id: 'id',
-  weekStarting: 'weekStarting',
-  status: 'status',
-  accountDoneAt: 'accountDoneAt',
-  reviewDoneAt: 'reviewDoneAt',
-  commitDoneAt: 'commitDoneAt',
-  createdAt: 'createdAt',
-  wigId: 'wigId',
-  userId: 'userId'
-} as const
-
-export type WeeklySessionScalarFieldEnum = (typeof WeeklySessionScalarFieldEnum)[keyof typeof WeeklySessionScalarFieldEnum]
-
-
-export const CommitmentScalarFieldEnum = {
-  id: 'id',
-  text: 'text',
-  status: 'status',
-  notDoneReason: 'notDoneReason',
-  reflection: 'reflection',
   resolvedAt: 'resolvedAt',
-  weeklySessionId: 'weeklySessionId',
-  linkedLeadMeasureId: 'linkedLeadMeasureId'
+  taskId: 'taskId',
+  requesterId: 'requesterId',
+  helperId: 'helperId'
 } as const
 
-export type CommitmentScalarFieldEnum = (typeof CommitmentScalarFieldEnum)[keyof typeof CommitmentScalarFieldEnum]
+export type HelpRequestScalarFieldEnum = (typeof HelpRequestScalarFieldEnum)[keyof typeof HelpRequestScalarFieldEnum]
+
+
+export const MeetingScalarFieldEnum = {
+  id: 'id',
+  startedAt: 'startedAt',
+  endedAt: 'endedAt',
+  notes: 'notes',
+  orgId: 'orgId',
+  teamId: 'teamId',
+  startedById: 'startedById'
+} as const
+
+export type MeetingScalarFieldEnum = (typeof MeetingScalarFieldEnum)[keyof typeof MeetingScalarFieldEnum]
+
+
+export const MeetingAttendeeScalarFieldEnum = {
+  meetingId: 'meetingId',
+  userId: 'userId'
+} as const
+
+export type MeetingAttendeeScalarFieldEnum = (typeof MeetingAttendeeScalarFieldEnum)[keyof typeof MeetingAttendeeScalarFieldEnum]
 
 
 export const NotificationScalarFieldEnum = {
@@ -2027,6 +2130,20 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
+ * Reference to a field of type 'Int'
+ */
+export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+/**
+ * Reference to a field of type 'Int[]'
+ */
+export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
  * Reference to a field of type 'OrgRole'
  */
 export type EnumOrgRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrgRole'>
@@ -2083,72 +2200,44 @@ export type ListEnumWIGStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 
 
 /**
- * Reference to a field of type 'Cadence'
+ * Reference to a field of type 'TargetType'
  */
-export type EnumCadenceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Cadence'>
+export type EnumTargetTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TargetType'>
     
 
 
 /**
- * Reference to a field of type 'Cadence[]'
+ * Reference to a field of type 'TargetType[]'
  */
-export type ListEnumCadenceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Cadence[]'>
+export type ListEnumTargetTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TargetType[]'>
     
 
 
 /**
- * Reference to a field of type 'ActivityLogStatus'
+ * Reference to a field of type 'TaskStatus'
  */
-export type EnumActivityLogStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ActivityLogStatus'>
+export type EnumTaskStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaskStatus'>
     
 
 
 /**
- * Reference to a field of type 'ActivityLogStatus[]'
+ * Reference to a field of type 'TaskStatus[]'
  */
-export type ListEnumActivityLogStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ActivityLogStatus[]'>
+export type ListEnumTaskStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaskStatus[]'>
     
 
 
 /**
- * Reference to a field of type 'SessionStatus'
+ * Reference to a field of type 'HelpRequestStatus'
  */
-export type EnumSessionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SessionStatus'>
+export type EnumHelpRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HelpRequestStatus'>
     
 
 
 /**
- * Reference to a field of type 'SessionStatus[]'
+ * Reference to a field of type 'HelpRequestStatus[]'
  */
-export type ListEnumSessionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SessionStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'CommitmentStatus'
- */
-export type EnumCommitmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CommitmentStatus'>
-    
-
-
-/**
- * Reference to a field of type 'CommitmentStatus[]'
- */
-export type ListEnumCommitmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CommitmentStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'NotDoneReason'
- */
-export type EnumNotDoneReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotDoneReason'>
-    
-
-
-/**
- * Reference to a field of type 'NotDoneReason[]'
- */
-export type ListEnumNotDoneReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotDoneReason[]'>
+export type ListEnumHelpRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HelpRequestStatus[]'>
     
 
 
@@ -2163,20 +2252,6 @@ export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'J
  * Reference to a field of type 'QueryMode'
  */
 export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
-    
-
-
-/**
- * Reference to a field of type 'Int'
- */
-export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
-    
-
-
-/**
- * Reference to a field of type 'Int[]'
- */
-export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
     
 
 /**
@@ -2297,10 +2372,11 @@ export type GlobalOmitConfig = {
   teamMembership?: Prisma.TeamMembershipOmit
   wIG?: Prisma.WIGOmit
   leadMeasure?: Prisma.LeadMeasureOmit
-  leadMeasureOwner?: Prisma.LeadMeasureOwnerOmit
-  activityLog?: Prisma.ActivityLogOmit
-  weeklySession?: Prisma.WeeklySessionOmit
-  commitment?: Prisma.CommitmentOmit
+  task?: Prisma.TaskOmit
+  taskComment?: Prisma.TaskCommentOmit
+  helpRequest?: Prisma.HelpRequestOmit
+  meeting?: Prisma.MeetingOmit
+  meetingAttendee?: Prisma.MeetingAttendeeOmit
   notification?: Prisma.NotificationOmit
   auditLog?: Prisma.AuditLogOmit
   apiKey?: Prisma.ApiKeyOmit

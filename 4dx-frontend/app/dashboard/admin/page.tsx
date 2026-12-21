@@ -1,686 +1,510 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
-import Link from "next/link";
-import { useOrgDashboard, useOrgUsers, useDeleteUser } from "@/lib/hooks";
-import { useTimedMessage } from "@/lib/useTimedMessage";
-import { useUserStore } from "@/lib/stores/user-store";
-import { ErrorState, EmptyState } from "@/lib/components/states";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { trpc } from "@/lib/trpc";
-import type { WIG, LeadMeasure, User } from "@/lib/types";
+import { useAction, useMe } from "@/lib/app-state";
+import { ORG_ROLE_LABEL, TEAM_ROLE_LABEL } from "@/lib/format";
+import type { RouterOutputs } from "@/lib/types";
+import { Avatar, Badge, Button, Card, EmptyState, ErrorNote, Field, Icon, IconButton, Input, Menu, MenuItem, Modal, PageHeader, PageLoading, Segmented, Select } from "@/lib/ui";
 
-// ─── Component ────────────────────────────────────────────────────────────────
+type Overview = RouterOutputs["admin"]["overview"];
+type Tab = "people" | "teams" | "org";
+
+const ORG_ROLES = ["MEMBER", "MD", "MD_ASSISTANT", "ADMIN"] as const;
+const TEAM_ROLES = ["MEMBER", "DEPUTY", "LEAD"] as const;
 
 export default function AdminPage() {
-  const { orgSlug } = useUserStore();
-  const { org, isLoading, error } = useOrgDashboard(orgSlug);
-  const [newUserName, setNewUserName] = useState("");
-  const [newUserEmail, setNewUserEmail] = useState("");
-  const [newUserPassword, setNewUserPassword] = useState("");
-  const [newUserTeam, setNewUserTeam] = useState("");
-  const [adminError, setAdminError] = useState("");
-  const [adminSuccess, setAdminSuccess] = useTimedMessage("");
-
-  const createUserMutation = trpc.auth.adminCreateUser.useMutation({
-    onSuccess: () => {
-      setAdminSuccess("User created successfully.");
-      setAdminError("");
-      setNewUserName("");
-      setNewUserEmail("");
-      setNewUserPassword("");
-      setNewUserTeam("");
-    },
-    onError: (err) => {
-      setAdminError(err.message || "Unable to create user.");
-      setAdminSuccess("");
-    },
-  });
-
-  const isCreatingUser = createUserMutation.status === "pending";
-
-  const {
-    users,
-    isLoading: isUsersLoading,
-    error: usersError,
-    refetch: refetchUsers,
-  } = useOrgUsers(orgSlug);
-
-  const {
-    deleteUser,
-    isLoading: isDeletingUser,
-    error: deleteUserError,
-  } = useDeleteUser();
-
-  const [userActionError, setUserActionError] = useState<string | null>(null);
-  const [userActionSuccess, setUserActionSuccess] = useTimedMessage<string | null>(null);
-
-  const handleCreateUser = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setAdminError("");
-    setAdminSuccess("");
-
-    if (!newUserName || !newUserEmail || !newUserPassword) {
-      setAdminError("Name, email, and password are required.");
-      return;
-    }
-
-    if (newUserPassword.length < 8) {
-      setAdminError("Password must be at least 8 characters.");
-      return;
-    }
-
-    const activeOrgSlug = orgSlug || org?.slug;
-
-    if (!activeOrgSlug) {
-      setAdminError("Unable to determine organization.");
-      return;
-    }
-
-    createUserMutation.mutate({
-      name: newUserName,
-      email: newUserEmail,
-      password: newUserPassword,
-      orgSlug: activeOrgSlug,
-      teamSlug: newUserTeam || undefined,
-    });
-  };
-
-  const handleDeleteUser = async (userId: string, userEmail: string) => {
-    if (!window.confirm(`Delete user ${userEmail}? This cannot be undone.`)) {
-      return;
-    }
-
-    try {
-      setUserActionError(null);
-      setUserActionSuccess(null);
-      await deleteUser({ userId });
-      setUserActionSuccess(`Deleted ${userEmail}`);
-      refetchUsers();
-    } catch (err: any) {
-      setUserActionError(err?.message || "Unable to delete user.");
-    }
-  };
-
-  // Move useMemo before early returns (React Hook rules)
-  const weekBars = useMemo(() => Array.from({ length: 6 }).map((_, i) => {
-    const baseHeight = 40 + (i * 8 + Math.sin(i) * 20) % 50;
-    return {
-      label: `W${i + 1}`,
-      heightPercent: Math.round(baseHeight),
-      isActive: i === 5,
-    };
-  }), []);
-
-  if (error) return <ErrorState error={error} />;
-  if (isLoading) {
-    return (
-      <main style={{ flex: 1, overflowY: "auto", padding: "32px" }}>
-        <div style={{ textAlign: "center", color: "#71717a" }}>Loading dashboard...</div>
-      </main>
-    );
-  }
-
-  if (!org || !org.teams) {
-    return (
-      <EmptyState
-        title="No organization data"
-        description="Unable to load organization dashboard"
-      />
-    );
-  }
-
-  // ─── Compute KPIs from real data ───────────────────────────────────────────
-
-  // Get all active WIGs across all teams
-  const orgTeams = (org?.teams || []) as Array<{ id: string; slug: string; name: string; wigs?: WIG[] }>;
-  const allWIGs = orgTeams.flatMap((team) => team.wigs || []);
-
-  // Global Lag Measure: aggregate current value / target as a percent
-  const totalCurrentValue = allWIGs.reduce((sum: number, wig: WIG) => sum + (wig.currentValue || 0), 0);
-  const totalTargetValue = allWIGs.reduce((sum: number, wig: WIG) => sum + (wig.toValue || 0), 0);
-  const globalLagPercent = totalTargetValue > 0 ? Math.round((totalCurrentValue / totalTargetValue) * 100) : 0;
-  const globalLagDisplay = `${globalLagPercent}%`;
-
-  // Execution Score: calculate from lead measure completion
-  const allLeadMeasures = allWIGs.flatMap((wig: WIG) => wig.leadMeasures || []);
-  const executionScore = allLeadMeasures.length > 0
-    ? Math.round(
-        allLeadMeasures.reduce((sum: number, lm: LeadMeasure) => {
-          const currentValue = lm.activityLogs?.[0]?.value || 0;
-          const onTrack = currentValue >= (lm.targetValue || 0) ? 100 : (currentValue / (lm.targetValue || 1)) * 100;
-          return sum + Math.min(onTrack, 100);
-        }, 0) / allLeadMeasures.length
-      )
-    : 0;
-
-  // At Risk WIGs: count WIGs where current < midpoint
-  const atRiskWIGs = allWIGs.filter((wig: WIG) => {
-    const midpoint = wig.fromValue + (wig.toValue - wig.fromValue) * 0.5;
-    return wig.currentValue < midpoint;
-  }).length;
-
-  // ─── Generate week bars for trends ─────────────────────────────────────────
-  // (already computed above with useMemo)
-
-  // Completion stats
-  const onTrackCount = allLeadMeasures.filter(
-    (lm: LeadMeasure) => (lm.activityLogs?.[0]?.value || 0) >= lm.targetValue
-  ).length;
-  const completionRate = allLeadMeasures.length > 0 ? Math.round((onTrackCount / allLeadMeasures.length) * 100) : 0;
-
-  // ─── Generate critical alerts ─────────────────────────────────────────────
-  const criticalAlerts: Array<{ tag: string; tagVariant: "error" | "default"; timestamp: string; team: string; description: string; href?: string }> = [];
-
-  // Alert 1: Teams with low execution score (< 60%)
-  const lowScoreTeams = orgTeams.filter((team) => {
-    const teamWIGs = team.wigs || [];
-    const teamLMs = teamWIGs.flatMap((w: WIG) => w.leadMeasures || []);
-    const avgScore =
-      teamLMs.length > 0
-        ? Math.round(
-            teamLMs.reduce((sum: number, lm: LeadMeasure) => {
-              const current = lm.activityLogs?.[0]?.value || 0;
-              return sum + Math.min((current / (lm.targetValue || 1)) * 100, 100);
-            }, 0) / teamLMs.length
-          )
-        : 0;
-    return avgScore < 60;
-  });
-
-  if (lowScoreTeams.length > 0) {
-    const worstTeam = lowScoreTeams[0];
-    const teamWIGs = worstTeam.wigs || [];
-    const teamLMs = teamWIGs.flatMap((w: WIG) => w.leadMeasures || []);
-    const avgScore = teamLMs.length > 0
-      ? Math.round(
-          teamLMs.reduce((sum: number, lm: LeadMeasure) => {
-            const current = lm.activityLogs?.[0]?.value || 0;
-            return sum + Math.min((current / (lm.targetValue || 1)) * 100, 100);
-          }, 0) / teamLMs.length
-        )
-      : 0;
-
-    criticalAlerts.push({
-      tag: "EXECUTION BEHIND",
-      tagVariant: "error",
-      timestamp: "Just now",
-      team: worstTeam.name,
-      description: `Execution score is ${avgScore}%. ${teamLMs.filter((lm: LeadMeasure) => (lm.activityLogs?.[0]?.value || 0) < lm.targetValue).length} lead measures need attention.`,
-      href: "/dashboard/admin/execution-details",
-    });
-  }
-
-  // Alert 2: Teams with stale data (no activity in 7 days)
-  const staleTeams = orgTeams.filter((team) => {
-    const teamWIGs = team.wigs || [];
-    // Calculate if team has no recent activity
-    const hasRecentActivity = teamWIGs.flatMap((w: WIG) =>
-      (w.leadMeasures || []).map((lm: LeadMeasure) =>
-        lm.activityLogs?.[0]?.loggedForDate ? new Date(lm.activityLogs[0].loggedForDate).getTime() : 0
-      )
-    ).some((date: number) => date > Date.now() - 7 * 24 * 60 * 60 * 1000);
-    return !hasRecentActivity && teamWIGs.length > 0;
-  });
-
-  if (staleTeams.length > 0) {
-    criticalAlerts.push({
-      tag: "STALE DATA",
-      tagVariant: "default",
-      timestamp: "3d ago",
-      team: staleTeams[0].name,
-      description: `No activity logged in the past 7 days. ${staleTeams.length} team(s) affected.`,
-      href: "/dashboard/admin/activity",
-    });
-  }
-
-  // Alert 3: WIGs at risk (progress < 30% with < 30 days left - simplified for demo)
-  const riskyWIGs = allWIGs.filter((wig: WIG) => {
-    const progressPercent = wig.toValue > wig.fromValue ? (wig.currentValue - wig.fromValue) / (wig.toValue - wig.fromValue) : 0;
-    return progressPercent < 0.3;
-  });
-
-  if (riskyWIGs.length > 0) {
-    criticalAlerts.push({
-      tag: "WIG AT RISK",
-      tagVariant: "error",
-      timestamp: "2d ago",
-      team: riskyWIGs[0].title.substring(0, 20) + "...",
-      description: `${riskyWIGs.length} WIG(s) have less than 30% progress toward target.`,
-      href: "/dashboard/admin/at-risk-details",
-    });
-  }
-
-  // Ensure 3 alerts
-  while (criticalAlerts.length < 3) {
-    criticalAlerts.push({
-      tag: "SYSTEM OK",
-      tagVariant: "default",
-      timestamp: "6h ago",
-      team: "All Systems",
-      description: "System operational and all metrics nominal.",
-      href: "/dashboard/admin",
-    });
-  }
-
-  // ─── Build team health rows ────────────────────────────────────────────────
-  const teamHealthRows = orgTeams.map((team) => {
-    const teamWIGs = team.wigs || [];
-    const teamLMs = teamWIGs.flatMap((w: WIG) => w.leadMeasures || []);
-
-    const teamExecutionScore =
-      teamLMs.length > 0
-        ? Math.round(
-            teamLMs.reduce((sum: number, lm: LeadMeasure) => {
-              const current = lm.activityLogs?.[0]?.value || 0;
-              return sum + Math.min((current / (lm.targetValue || 1)) * 100, 100);
-            }, 0) / teamLMs.length
-          )
-        : 50;
-
-    const onTrackLMs = teamLMs.filter((lm: LeadMeasure) => (lm.activityLogs?.[0]?.value || 0) >= lm.targetValue).length;
-    const leadMeasureHealth = teamLMs.length > 0 ? Math.round((onTrackLMs / teamLMs.length) * 100) : 50;
-
-    let status: "on-track" | "warning" | "critical" = "on-track";
-    if (teamExecutionScore < 60) status = "critical";
-    else if (teamExecutionScore < 75) status = "warning";
-
-    return {
-      name: team.name,
-      activeWIGs: teamWIGs.length,
-      executionScore: teamExecutionScore,
-      leadMeasureHealth,
-      status,
-    };
-  });
-
   return (
-    <main style={{ flex: 1, overflowY: "auto", padding: "32px" }}>
-      <style jsx global>{`
-        .click-animation {
-          transition: transform 0.1s ease-in-out;
-        }
-        .click-animation:active {
-          transform: scale(0.95);
-        }
-        .click-animation:hover {
-          cursor: pointer;
-        }
-      `}</style>
-      <div style={{ maxWidth: "1200px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "32px" }}>
-
-        {/* Page Header */}
-        <div style={{
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "space-between",
-          alignItems: "flex-end",
-          gap: "16px",
-          borderBottom: "1px solid #e4e4e7",
-          paddingBottom: "16px",
-        }}>
-          <div>
-            <h1 style={{ fontSize: "24px", fontWeight: 600, color: "#18181b", letterSpacing: "-0.02em" }}>
-              Organization Dashboard
-            </h1>
-            <p style={{ fontSize: "16px", color: "#71717a", marginTop: "4px" }}>
-              High-level command center and macro execution trends.
-            </p>
-          </div>
-
-        </div>
-
-        {/* Links to dedicated admin pages */}
-        <section style={{ border: "1px solid #e4e4e7", borderRadius: "24px", padding: "24px", backgroundColor: "#ffffff", boxShadow: "0 24px 60px rgba(15, 23, 42, 0.04)" }}>
-          <div>
-            <h2 style={{ fontSize: "20px", fontWeight: 700, color: "#18181b", marginBottom: "16px" }}>Admin Tools</h2>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-              <Link
-                href="/dashboard/admin/users"
-                className="click-animation"
-                style={{
-                  padding: "20px",
-                  border: "1px solid #e4e4e7",
-                  borderRadius: "12px",
-                  textDecoration: "none",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "8px",
-                  backgroundColor: "#f9fafb",
-                  transition: "all 200ms",
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.backgroundColor = "#f3f4f6";
-                  (e.currentTarget as HTMLElement).style.borderColor = "#d1d5db";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.backgroundColor = "#f9fafb";
-                  (e.currentTarget as HTMLElement).style.borderColor = "#e4e4e7";
-                }}
-              >
-                <span style={{ fontSize: "16px", fontWeight: "600", color: "#111827" }}>Manage Users</span>
-                <span style={{ fontSize: "12px", color: "#71717a" }}>View all organization users and delete as needed</span>
-              </Link>
-              <Link
-                href="/dashboard/admin/users/new"
-                className="click-animation"
-                style={{
-                  padding: "20px",
-                  border: "1px solid #e4e4e7",
-                  borderRadius: "12px",
-                  textDecoration: "none",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "8px",
-                  backgroundColor: "#f9fafb",
-                  transition: "all 200ms",
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.backgroundColor = "#f3f4f6";
-                  (e.currentTarget as HTMLElement).style.borderColor = "#d1d5db";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.backgroundColor = "#f9fafb";
-                  (e.currentTarget as HTMLElement).style.borderColor = "#e4e4e7";
-                }}
-              >
-                <span style={{ fontSize: "16px", fontWeight: "600", color: "#111827" }}>Create User</span>
-                <span style={{ fontSize: "12px", color: "#71717a" }}>Register new users directly in the system</span>
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Quick admin actions */}
-        <section style={{ display: "flex", flexWrap: "wrap", gap: "14px", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
-            <Link
-              href="#create-user"
-              className="click-animation"
-              style={{
-                padding: "12px 18px",
-                borderRadius: "14px",
-                backgroundColor: "#0f172a",
-                color: "#ffffff",
-                textDecoration: "none",
-                fontWeight: 700,
-                fontSize: "12px",
-                textTransform: "uppercase",
-              }}
-            >
-              Invite new user
-            </Link>
-            <Link
-              href="/dashboard/admin/teams"
-              className="click-animation"
-              style={{
-                padding: "12px 18px",
-                borderRadius: "14px",
-                backgroundColor: "#f8fafc",
-                color: "#0f172a",
-                textDecoration: "none",
-                border: "1px solid #e2e8f0",
-                fontWeight: 700,
-                fontSize: "12px",
-                textTransform: "uppercase",
-              }}
-            >
-              Manage teams
-            </Link>
-            <Link
-              href="/dashboard/admin/activity"
-              className="click-animation"
-              style={{
-                padding: "12px 18px",
-                borderRadius: "14px",
-                backgroundColor: "#f8fafc",
-                color: "#0f172a",
-                textDecoration: "none",
-                border: "1px solid #e2e8f0",
-                fontWeight: 700,
-                fontSize: "12px",
-                textTransform: "uppercase",
-              }}
-            >
-              Org activity
-            </Link>
-          </div>
-        </section>
-
-        {/* KPI Cards */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "16px" }}>
-          {/* Global Lag Measure */}
-          <Link
-            href="/dashboard/admin/lag-details"
-            style={{ textDecoration: "none" }}
-            className="click-animation"
-          >
-            <div style={cardStyle}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                <span style={labelCapsStyle}>GLOBAL LAG MEASURE</span>
-                <span className="material-symbols-outlined" style={{ color: "#18181b" }}>monitoring</span>
-              </div>
-              <div>
-                <div style={dataDisplayStyle}>{globalLagDisplay}</div>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "8px" }}>
-                  <div style={{ flex: 1, height: "4px", backgroundColor: "#e0e2e6" }}>
-                    <div style={{ height: "100%", backgroundColor: "#18181b", width: `${Math.min(globalLagPercent, 100)}%` }} />
-                  </div>
-                  <span style={{ fontSize: "12px", fontWeight: 500, color: "#18181b" }}>Target: 100%</span>
-                </div>
-              </div>
-            </div>
-          </Link>
-
-          {/* Execution Score */}
-          <Link
-            href="/dashboard/admin/execution-details"
-            style={{ textDecoration: "none" }}
-            className="click-animation"
-          >
-            <div style={cardStyle}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                <span style={labelCapsStyle}>EXECUTION SCORE</span>
-                <span className="material-symbols-outlined" style={{ color: "#18181b" }}>fact_check</span>
-              </div>
-              <div>
-                <div style={dataDisplayStyle}>{executionScore}%</div>
-                <div style={{ display: "flex", alignItems: "center", gap: "4px", marginTop: "8px", fontSize: "14px", color: "#71717a" }}>
-                  <span className="material-symbols-outlined" style={{ fontSize: "16px" }}>
-                    {executionScore >= 80 ? "arrow_upward" : "arrow_downward"}
-                  </span>
-                  <span>{executionScore >= 80 ? "+" : ""}3% vs last week</span>
-                </div>
-              </div>
-            </div>
-          </Link>
-
-          {/* At Risk WIGs */}
-          <Link
-            href="/dashboard/admin/at-risk-details"
-            style={{ textDecoration: "none" }}
-            className="click-animation"
-          >
-            <div style={{ ...cardStyle, position: "relative", overflow: "hidden" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", position: "relative", zIndex: 1 }}>
-                <span style={labelCapsStyle}>AT RISK WIGS</span>
-                <span className="material-symbols-outlined" style={{ color: "#71717a" }}>warning</span>
-              </div>
-              <div style={{ position: "relative", zIndex: 1 }}>
-                <div style={{ ...dataDisplayStyle, color: "#18181b" }}>{atRiskWIGs}</div>
-                <div style={{ fontSize: "14px", color: "#71717a", marginTop: "8px" }}>Requires immediate attention</div>
-              </div>
-            </div>
-          </Link>
-        </div>
-
-        {/* Trends + Alerts Row */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "16px" }}>
-
-          {/* Critical Alerts */}
-          <div style={{ border: "1px solid #e4e4e7", backgroundColor: "#ffffff", display: "flex", flexDirection: "column" }}>
-            <div style={sectionHeaderStyle}>
-              <h2 style={{ ...h2Style, display: "flex", alignItems: "center", gap: "8px" }}>
-                <span className="material-symbols-outlined" style={{ color: "#ba1a1a" }}>error</span>
-                Critical Alerts
-              </h2>
-            </div>
-            <div style={{ flex: 1, overflowY: "auto" }}>
-              {criticalAlerts.map((alert, i) => (
-                <Link
-                  key={i}
-                  href={alert.href || "#"}
-                  className="click-animation"
-                  style={{
-                    padding: "20px",
-                    borderBottom: i < criticalAlerts.length - 1 ? "1px solid #e4e4e7" : "none",
-                    textDecoration: "none",
-                    color: "inherit",
-                    display: "block",
-                  }}
-                >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "8px" }}>
-                    <span style={{
-                      fontSize: "12px",
-                      fontWeight: 600,
-                      letterSpacing: "0.05em",
-                      textTransform: "uppercase",
-                      color: alert.tagVariant === "error" ? "#ba1a1a" : "#18181b",
-                      border: `1px solid ${alert.tagVariant === "error" ? "#ba1a1a" : "#18181b"}`,
-                      padding: "2px 8px",
-                    }}>
-                      {alert.tag}
-                    </span>
-                    <span style={{ fontSize: "14px", color: "#71717a" }}>{alert.timestamp}</span>
-                  </div>
-                  <h3 style={{ fontSize: "16px", fontWeight: 600, color: "#18181b" }}>{alert.team}</h3>
-                  <p style={{ fontSize: "14px", color: "#71717a", marginTop: "4px" }}>{alert.description}</p>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Org Health Matrix */}
-        <div style={{ border: "1px solid #e4e4e7", backgroundColor: "#ffffff" }}>
-          <div style={{ ...sectionHeaderStyle, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <h2 style={h2Style}>Team Health Matrix</h2>
-            <div style={{ display: "flex", alignItems: "center", gap: "16px", fontSize: "12px", fontWeight: 500 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                <div style={{ width: "12px", height: "12px", backgroundColor: "#18181b" }} />
-                On Track
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                <div style={{ width: "12px", height: "12px", border: "1px solid #18181b" }} />
-                Warning
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                <div style={{ width: "12px", height: "12px", backgroundColor: "#ba1a1a" }} />
-                Critical
-              </div>
-            </div>
-          </div>
-
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
-              <thead>
-                <tr style={{ borderBottom: "1px solid #e4e4e7", backgroundColor: "#f7f9fd" }}>
-                  {(["TEAM", "ACTIVE WIGS", "EXECUTION SCORE", "LEAD MEASURE HEALTH"] as const).map((h, i) => (
-                    <th key={h} style={{
-                      padding: "20px",
-                      fontSize: "12px",
-                      fontWeight: 600,
-                      letterSpacing: "0.05em",
-                      textTransform: "uppercase",
-                      color: "#71717a",
-                      textAlign: i === 3 ? "right" : "left",
-                    }}>
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {teamHealthRows.map((row: { name: string; activeWIGs: number; executionScore: number; leadMeasureHealth: number; status: "on-track" | "warning" | "critical" }, i: number) => {
-                  const isCritical = row.status === "critical";
-                  const isWarning = row.status === "warning";
-                  const barColor = isCritical ? "#ba1a1a" : "#18181b";
-                  const isLast = i === teamHealthRows.length - 1;
-
-                  return (
-                    <tr
-                      key={row.name}
-                      className="click-animation"
-                      style={{ borderBottom: isLast ? "none" : "1px solid #e4e4e7" }}
-                      onMouseEnter={(e) => { (e.currentTarget as HTMLTableRowElement).style.backgroundColor = "#f7f9fd"; }}
-                      onMouseLeave={(e) => { (e.currentTarget as HTMLTableRowElement).style.backgroundColor = "transparent"; }}
-                    >
-                      <td style={{ padding: "20px", fontWeight: 500, color: isCritical ? "#ba1a1a" : "#18181b" }}>
-                        {row.name}
-                      </td>
-                      <td style={{ padding: "20px", color: "#18181b" }}>{row.activeWIGs}</td>
-                      <td style={{ padding: "20px", fontWeight: isCritical ? 700 : 400, color: isCritical ? "#ba1a1a" : "#18181b" }}>
-                        {row.executionScore}%
-                      </td>
-                      <td style={{ padding: "20px" }}>
-                        <div style={{
-                          width: "100%",
-                          height: "8px",
-                          backgroundColor: "#e0e2e6",
-                          border: isWarning ? "1px solid #18181b" : "none",
-                        }}>
-                          <div style={{ height: "100%", backgroundColor: barColor, width: `${row.leadMeasureHealth}%` }} />
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-      </div>
-    </main>
+    <Suspense fallback={<PageLoading />}>
+      <Admin />
+    </Suspense>
   );
 }
 
-// ─── Shared Styles ────────────────────────────────────────────────────────────
+function Admin() {
+  const { data: me } = useMe();
+  const params = useSearchParams();
+  const router = useRouter();
+  const tab = (params.get("tab") as Tab) || "people";
+  const { data, isLoading } = trpc.admin.overview.useQuery(undefined, { enabled: Boolean(me?.isAdmin) });
 
-const cardStyle: React.CSSProperties = {
-  border: "1px solid #e4e4e7",
-  backgroundColor: "#ffffff",
-  padding: "20px",
-  display: "flex",
-  flexDirection: "column",
-  justifyContent: "space-between",
-  height: "192px",
-};
+  if (!me) return <PageLoading />;
+  if (!me.isAdmin) return <EmptyState icon="lock" title="Admins only" />;
+  if (isLoading || !data) return <PageLoading />;
 
-const labelCapsStyle: React.CSSProperties = {
-  fontSize: "12px",
-  fontWeight: 600,
-  letterSpacing: "0.05em",
-  textTransform: "uppercase",
-  color: "#71717a",
-};
+  return (
+    <div>
+      <PageHeader
+        title="Admin"
+        subtitle={`${data.org.name} · ${data.users.length} people · ${data.teams.length} teams`}
+        actions={
+          <Segmented
+            value={tab}
+            onChange={(v) => router.replace(v === "people" ? "/dashboard/admin" : `/dashboard/admin?tab=${v}`)}
+            options={[
+              { value: "people", label: "People" },
+              { value: "teams", label: "Teams" },
+              { value: "org", label: "Organization" },
+            ]}
+          />
+        }
+      />
+      {tab === "people" && <People data={data} meId={me.id} />}
+      {tab === "teams" && <Teams data={data} />}
+      {tab === "org" && <Org data={data} />}
+    </div>
+  );
+}
 
-const dataDisplayStyle: React.CSSProperties = {
-  fontSize: "32px",
-  fontWeight: 700,
-  letterSpacing: "-0.03em",
-  color: "#18181b",
-  lineHeight: 1,
-};
+// ─── People ─────────────────────────────────────────────────────────────────
 
-const sectionHeaderStyle: React.CSSProperties = {
-  borderBottom: "1px solid #e4e4e7",
-  padding: "20px",
-  backgroundColor: "#f4f4f5",
-};
+function People({ data, meId }: { data: Overview; meId: string }) {
+  const [adding, setAdding] = useState(false);
+  const [resetting, setResetting] = useState<{ id: string; name: string } | null>(null);
+  const action = useAction();
+  const setRole = trpc.admin.setOrgRole.useMutation({ onSuccess: () => action.onSuccess("Role updated"), onError: action.onError });
+  const del = trpc.admin.deleteUser.useMutation({ onSuccess: () => action.onSuccess("Person removed"), onError: action.onError });
+  const hasMd = data.users.some((u) => u.orgRole === "MD");
 
-const h2Style: React.CSSProperties = {
-  fontSize: "20px",
-  fontWeight: 600,
-  color: "#18181b",
-  letterSpacing: "-0.01em",
-};
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-2xl text-[13px] text-zinc-600">
+          <span className="font-medium text-zinc-800">MD</span> sets company goals and can give anyone a task. The <span className="font-medium text-zinc-800">MD Assistant</span> does the same, except assign to the MD. Both sit above teams. One of each.
+          {!hasMd && <span className="text-amber-700"> Nobody is MD yet.</span>}
+        </p>
+        <Button variant="primary" icon="person_add" onClick={() => setAdding(true)}>
+          Add person
+        </Button>
+      </div>
+      <Card className="overflow-x-auto">
+        <table className="w-full min-w-[720px] text-sm">
+          <thead>
+            <tr className="border-b border-zinc-100 text-left text-xs text-zinc-500">
+              <th className="px-5 py-2.5 font-medium">Person</th>
+              <th className="px-3 py-2.5 font-medium">Role</th>
+              <th className="px-3 py-2.5 font-medium">Teams</th>
+              <th className="w-12 px-3 py-2.5" />
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-zinc-50">
+            {data.users.map((u) => (
+              <tr key={u.id}>
+                <td className="px-5 py-3">
+                  <div className="flex items-center gap-2.5">
+                    <Avatar name={u.name} />
+                    <div>
+                      <p className="font-medium text-zinc-900">
+                        {u.name}
+                        {u.id === meId && <span className="font-normal text-zinc-400"> (you)</span>}
+                      </p>
+                      <p className="text-xs text-zinc-500">{u.email}</p>
+                    </div>
+                  </div>
+                </td>
+                <td className="px-3 py-3">
+                  <Select value={u.orgRole} onChange={(e) => setRole.mutate({ userId: u.id, role: e.target.value as (typeof ORG_ROLES)[number] })} className="h-9 w-40">
+                    {ORG_ROLES.map((r) => (
+                      <option key={r} value={r}>
+                        {ORG_ROLE_LABEL[r]}
+                      </option>
+                    ))}
+                  </Select>
+                </td>
+                <td className="px-3 py-3">
+                  <div className="flex flex-wrap gap-1">
+                    {u.teams.length === 0 && <span className="text-xs text-zinc-400">{u.orgRole === "MD" || u.orgRole === "MD_ASSISTANT" ? "Above teams" : "None"}</span>}
+                    {u.teams.map((t) => (
+                      <Badge key={t.team.id} tone={t.role === "LEAD" ? "dark" : "neutral"}>
+                        {t.team.name}
+                        {t.role !== "MEMBER" && ` · ${TEAM_ROLE_LABEL[t.role]}`}
+                      </Badge>
+                    ))}
+                  </div>
+                </td>
+                <td className="px-3 py-3">
+                  <Menu trigger={(toggle) => <IconButton icon="more_horiz" label="More" onClick={toggle} />}>
+                    {(close) => (
+                      <>
+                        <MenuItem icon="key" onClick={() => { close(); setResetting({ id: u.id, name: u.name }); }}>
+                          Set a new password
+                        </MenuItem>
+                        {u.id !== meId && (
+                          <MenuItem icon="delete" danger onClick={() => { close(); if (confirm(`Delete ${u.name}?`)) del.mutate({ userId: u.id }); }}>
+                            Delete
+                          </MenuItem>
+                        )}
+                      </>
+                    )}
+                  </Menu>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+      <AddPerson open={adding} onClose={() => setAdding(false)} data={data} />
+      {resetting && <ResetPassword person={resetting} onClose={() => setResetting(null)} />}
+    </div>
+  );
+}
+
+function AddPerson({ open, onClose, data }: { open: boolean; onClose: () => void; data: Overview }) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [orgRole, setOrgRole] = useState<(typeof ORG_ROLES)[number]>("MEMBER");
+  const [teamId, setTeamId] = useState("");
+  const [teamRole, setTeamRole] = useState<(typeof TEAM_ROLES)[number]>("MEMBER");
+  const action = useAction();
+  useEffect(() => {
+    if (open) {
+      setName("");
+      setEmail("");
+      setPassword("");
+      setOrgRole("MEMBER");
+      setTeamId("");
+      setTeamRole("MEMBER");
+    }
+  }, [open]);
+  const create = trpc.admin.createUser.useMutation({
+    onSuccess: () => {
+      action.onSuccess(`${name} added — share their email and password with them`);
+      onClose();
+    },
+    onError: action.onError,
+  });
+  const aboveTeams = orgRole === "MD" || orgRole === "MD_ASSISTANT";
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Add a person"
+      footer={
+        <>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button
+            variant="primary"
+            loading={create.isPending}
+            disabled={!name.trim() || !email.trim() || password.length < 8}
+            onClick={() => create.mutate({ name: name.trim(), email: email.trim(), password, orgRole, teamId: aboveTeams ? undefined : teamId || undefined, teamRole })}
+          >
+            Add
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Full name">
+            <Input value={name} onChange={(e) => setName(e.target.value)} />
+          </Field>
+          <Field label="Work email">
+            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          </Field>
+        </div>
+        <Field label="Temporary password" hint="At least 8 characters. They can change it in Account settings.">
+          <Input value={password} onChange={(e) => setPassword(e.target.value)} />
+        </Field>
+        <Field label="Role">
+          <Select value={orgRole} onChange={(e) => setOrgRole(e.target.value as (typeof ORG_ROLES)[number])}>
+            {ORG_ROLES.map((r) => (
+              <option key={r} value={r}>
+                {ORG_ROLE_LABEL[r]}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        {!aboveTeams && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Team (optional)">
+              <Select value={teamId} onChange={(e) => setTeamId(e.target.value)}>
+                <option value="">No team yet</option>
+                {data.teams.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            {teamId && (
+              <Field label="Role on the team" hint={teamRole !== "MEMBER" ? "Replaces the current holder, if any." : undefined}>
+                <Select value={teamRole} onChange={(e) => setTeamRole(e.target.value as (typeof TEAM_ROLES)[number])}>
+                  {TEAM_ROLES.map((r) => (
+                    <option key={r} value={r}>
+                      {TEAM_ROLE_LABEL[r]}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            )}
+          </div>
+        )}
+        <ErrorNote error={create.error} />
+      </div>
+    </Modal>
+  );
+}
+
+function ResetPassword({ person, onClose }: { person: { id: string; name: string }; onClose: () => void }) {
+  const [password, setPassword] = useState("");
+  const action = useAction();
+  const reset = trpc.admin.resetPassword.useMutation({
+    onSuccess: () => {
+      action.onSuccess("Password set");
+      onClose();
+    },
+    onError: action.onError,
+  });
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={`New password for ${person.name}`}
+      footer={
+        <>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button variant="primary" disabled={password.length < 8} loading={reset.isPending} onClick={() => reset.mutate({ userId: person.id, password })}>
+            Set password
+          </Button>
+        </>
+      }
+    >
+      <Field label="New password" hint="At least 8 characters. Share it with them privately.">
+        <Input autoFocus value={password} onChange={(e) => setPassword(e.target.value)} />
+      </Field>
+    </Modal>
+  );
+}
+
+// ─── Teams ──────────────────────────────────────────────────────────────────
+
+function Teams({ data }: { data: Overview }) {
+  const [creating, setCreating] = useState(false);
+  const [managing, setManaging] = useState<string | null>(null);
+  const team = data.teams.find((t) => t.id === managing);
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[13px] text-zinc-600">Each team has one Team Lead and one Deputy. The Deputy runs the team day-to-day alongside the Lead.</p>
+        <Button variant="primary" icon="add" onClick={() => setCreating(true)}>
+          New team
+        </Button>
+      </div>
+      {data.teams.length === 0 ? (
+        <Card>
+          <EmptyState icon="groups" title="No teams yet" body="Create your first team, then choose its Lead and Deputy." />
+        </Card>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2">
+          {data.teams.map((t) => (
+            <Card key={t.id} className="p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-base font-semibold text-zinc-900">{t.name}</h3>
+                  {t.description && <p className="text-[13px] text-zinc-500">{t.description}</p>}
+                </div>
+                <Button size="sm" onClick={() => setManaging(t.id)}>
+                  Manage
+                </Button>
+              </div>
+              <dl className="mt-4 grid grid-cols-[5rem_1fr] gap-y-1.5 text-[13px]">
+                <dt className="text-zinc-500">Lead</dt>
+                <dd className={t.lead ? "text-zinc-900" : "text-amber-700"}>{t.lead?.name ?? "Not set"}</dd>
+                <dt className="text-zinc-500">Deputy</dt>
+                <dd className={t.deputy ? "text-zinc-900" : "text-zinc-400"}>{t.deputy?.name ?? "Not set"}</dd>
+                <dt className="text-zinc-500">Members</dt>
+                <dd className="text-zinc-900">{t.members.filter((m) => m.role === "MEMBER").length}</dd>
+              </dl>
+            </Card>
+          ))}
+        </div>
+      )}
+      <CreateTeam open={creating} onClose={() => setCreating(false)} data={data} />
+      {team && <ManageTeam team={team} data={data} onClose={() => setManaging(null)} />}
+    </div>
+  );
+}
+
+function eligible(data: Overview) {
+  return data.users.filter((u) => u.orgRole === "MEMBER" || u.orgRole === "ADMIN");
+}
+
+function CreateTeam({ open, onClose, data }: { open: boolean; onClose: () => void; data: Overview }) {
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [leadId, setLeadId] = useState("");
+  const [deputyId, setDeputyId] = useState("");
+  const action = useAction();
+  useEffect(() => {
+    if (open) {
+      setName("");
+      setDescription("");
+      setLeadId("");
+      setDeputyId("");
+    }
+  }, [open]);
+  const create = trpc.admin.createTeam.useMutation({
+    onSuccess: () => {
+      action.onSuccess("Team created");
+      onClose();
+    },
+    onError: action.onError,
+  });
+  const people = eligible(data);
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="New team"
+      footer={
+        <>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button variant="primary" disabled={name.trim().length < 2} loading={create.isPending} onClick={() => create.mutate({ name: name.trim(), description: description.trim() || undefined, leadId: leadId || undefined, deputyId: deputyId || undefined })}>
+            Create team
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <Field label="Team name">
+          <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Sales" />
+        </Field>
+        <Field label="What does the team do? (optional)">
+          <Input value={description} onChange={(e) => setDescription(e.target.value)} />
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Team Lead">
+            <Select value={leadId} onChange={(e) => setLeadId(e.target.value)}>
+              <option value="">Choose later</option>
+              {people.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Deputy">
+            <Select value={deputyId} onChange={(e) => setDeputyId(e.target.value)}>
+              <option value="">Choose later</option>
+              {people.filter((u) => u.id !== leadId).map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+function ManageTeam({ team, data, onClose }: { team: Overview["teams"][number]; data: Overview; onClose: () => void }) {
+  const [addId, setAddId] = useState("");
+  const [addRole, setAddRole] = useState<(typeof TEAM_ROLES)[number]>("MEMBER");
+  const action = useAction();
+  const add = trpc.teams.addMember.useMutation({ onSuccess: () => { setAddId(""); action.onSuccess("Added"); }, onError: action.onError });
+  const setRole = trpc.teams.setRole.useMutation({ onSuccess: () => action.onSuccess("Role updated"), onError: action.onError });
+  const remove = trpc.teams.removeMember.useMutation({ onSuccess: () => action.onSuccess("Removed"), onError: action.onError });
+  const archive = trpc.admin.archiveTeam.useMutation({ onSuccess: () => { action.onSuccess("Team archived"); onClose(); }, onError: action.onError });
+  const ids = new Set(team.members.map((m) => m.id));
+  const candidates = eligible(data).filter((u) => !ids.has(u.id));
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={team.name}
+      wide
+      footer={
+        <>
+          <Button variant="danger" className="mr-auto" loading={archive.isPending} onClick={() => confirm(`Archive ${team.name}? Its people stay in the company.`) && archive.mutate({ teamId: team.id })}>
+            Archive team
+          </Button>
+          <Button variant="primary" onClick={onClose}>
+            Done
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <div className="divide-y divide-zinc-100 rounded-lg border border-zinc-200">
+          {team.members.length === 0 && <p className="px-3 py-4 text-[13px] text-zinc-500">Nobody on this team yet.</p>}
+          {team.members.map((m) => (
+            <div key={m.id} className="flex items-center gap-3 px-3 py-2">
+              <Avatar name={m.name} size="sm" />
+              <span className="flex-1 text-sm text-zinc-900">{m.name}</span>
+              <Select value={m.role} onChange={(e) => setRole.mutate({ teamId: team.id, userId: m.id, role: e.target.value as (typeof TEAM_ROLES)[number] })} className="h-8 w-36 text-[13px]">
+                {TEAM_ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {TEAM_ROLE_LABEL[r]}
+                  </option>
+                ))}
+              </Select>
+              <IconButton icon="close" label="Remove" onClick={() => remove.mutate({ teamId: team.id, userId: m.id })} />
+            </div>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-end gap-2">
+          <Field label="Add someone" className="min-w-48 flex-1">
+            <Select value={addId} onChange={(e) => setAddId(e.target.value)}>
+              <option value="">Choose…</option>
+              {candidates.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="As">
+            <Select value={addRole} onChange={(e) => setAddRole(e.target.value as (typeof TEAM_ROLES)[number])} className="w-36">
+              {TEAM_ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {TEAM_ROLE_LABEL[r]}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Button variant="primary" disabled={!addId} loading={add.isPending} onClick={() => add.mutate({ teamId: team.id, userId: addId, role: addRole })}>
+            <Icon name="person_add" className="text-[18px]" />
+            Add
+          </Button>
+        </div>
+        <p className="text-xs text-zinc-500">Making someone Lead or Deputy turns the current holder into a Member.</p>
+      </div>
+    </Modal>
+  );
+}
+
+// ─── Organization ───────────────────────────────────────────────────────────
+
+const ZONES = ["Africa/Lagos", "Africa/Accra", "Africa/Nairobi", "Africa/Johannesburg", "Africa/Cairo", "Europe/London", "Europe/Paris", "America/New_York", "Asia/Dubai", "UTC"];
+
+function Org({ data }: { data: Overview }) {
+  const [name, setName] = useState(data.org.name);
+  const [timezone, setTimezone] = useState(data.org.timezone);
+  const action = useAction();
+  const save = trpc.admin.updateOrg.useMutation({ onSuccess: () => action.onSuccess("Saved"), onError: action.onError });
+  const zones = ZONES.includes(data.org.timezone) ? ZONES : [data.org.timezone, ...ZONES];
+  return (
+    <Card className="max-w-xl space-y-4 p-5">
+      <Field label="Organization name">
+        <Input value={name} onChange={(e) => setName(e.target.value)} />
+      </Field>
+      <Field label="Timezone" hint="Weeks start Monday 00:00 here, and meeting times use it.">
+        <Select value={timezone} onChange={(e) => setTimezone(e.target.value)}>
+          {zones.map((z) => (
+            <option key={z} value={z}>
+              {z}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Button variant="primary" loading={save.isPending} onClick={() => save.mutate({ name: name.trim(), timezone })}>
+        Save
+      </Button>
+    </Card>
+  );
+}

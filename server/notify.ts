@@ -1,48 +1,90 @@
-import { Prisma, type PrismaClient } from "@/generated/prisma/client";
+import type { PrismaClient } from "@/generated/prisma/client";
+import { escapeHtml, sendEmail } from "./email";
 
-type NotificationType =
-  | "SESSION_READY"
-  | "SESSION_OVERDUE"
-  | "WIG_CLOSED"
-  | "TEAM_INVITE"
+export type NotificationType =
+  | "TASK_ASSIGNED"
+  | "TASK_APPROVAL_NEEDED"
+  | "TASK_APPROVED"
+  | "TASK_DECLINED"
+  | "TASK_DONE"
+  | "TASK_COMMENT"
+  | "HELP_REQUESTED"
+  | "HELP_RESOLVED"
+  | "MEETING_SOON"
+  | "MEETING_STARTED"
   | "TEAM_MEMBER_ADDED"
-  | "TEAM_MEMBER_REMOVED"
-  | "WIG_AT_RISK"
   | "PASSWORD_CHANGED";
 
-interface NotifyPayload {
-  db: PrismaClient;
-  userId: string;
-  type: NotificationType;
-  payload: Prisma.JsonValue;
+export type NotificationPayload = {
+  title: string;
+  body?: string;
+  /** In-app path, e.g. /dashboard/tasks?task=abc */
+  link?: string;
+};
+
+export function appUrl() {
+  return (
+    process.env.NEXT_PUBLIC_APP_URL ||
+    process.env.NEXTAUTH_URL ||
+    process.env.NEXT_PUBLIC_NEXTAUTH_URL ||
+    "http://localhost:3000"
+  ).replace(/\/$/, "");
 }
 
-export async function notify({ db, userId, type, payload }: NotifyPayload) {
-  return db.notification.create({
-    data: {
-      userId,
-      type,
-      payloadJson: payload === null ? Prisma.JsonNull : payload,
-    },
-  });
-}
+/**
+ * In-app notification for each user; optionally an email too. Never throws:
+ * a failed notification must not fail the action that caused it.
+ */
+export async function notify(
+  db: PrismaClient,
+  {
+    userIds,
+    type,
+    payload,
+    email = false,
+    excludeUserId,
+  }: {
+    userIds: string[];
+    type: NotificationType;
+    payload: NotificationPayload;
+    email?: boolean;
+    /** Usually the actor: nobody needs to be told about their own action. */
+    excludeUserId?: string;
+  },
+) {
+  const recipients = [...new Set(userIds)].filter((id) => id && id !== excludeUserId);
+  if (recipients.length === 0) return;
 
-export async function notifyMany({
-  db,
-  userIds,
-  type,
-  payload,
-}: {
-  db: PrismaClient;
-  userIds: string[];
-  type: NotificationType;
-  payload: Prisma.JsonValue;
-}) {
-  return db.notification.createMany({
-    data: userIds.map((userId) => ({
-      userId,
-      type,
-      payloadJson: payload === null ? Prisma.JsonNull : payload,
-    })),
-  });
+  try {
+    await db.notification.createMany({
+      data: recipients.map((userId) => ({ userId, type, payloadJson: payload })),
+    });
+  } catch (error) {
+    console.error("[notify] failed to store notifications", error);
+  }
+
+  if (!email) return;
+  try {
+    const users = await db.user.findMany({
+      where: { id: { in: recipients } },
+      select: { email: true, name: true },
+    });
+    const href = `${appUrl()}${payload.link ?? "/dashboard"}`;
+    await Promise.all(
+      users.map((user) =>
+        sendEmail({
+          to: user.email,
+          subject: payload.title,
+          html: `<div style="font-family:Inter,Arial,sans-serif;max-width:520px;color:#18181b">
+  <p>Hi ${escapeHtml(user.name)},</p>
+  <p style="font-size:16px;font-weight:600">${escapeHtml(payload.title)}</p>
+  ${payload.body ? `<p style="white-space:pre-line">${escapeHtml(payload.body)}</p>` : ""}
+  <p><a href="${href}" style="display:inline-block;background:#18181b;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">Open 4DX</a></p>
+</div>`,
+        }).catch((error) => console.error("[notify] email failed", error)),
+      ),
+    );
+  } catch (error) {
+    console.error("[notify] email lookup failed", error);
+  }
 }

@@ -10,6 +10,16 @@ export const notificationsRouter = router({
         readAt: null,
       },
       orderBy: { createdAt: "desc" },
+      take: 50,
+    });
+  }),
+
+  // Recent notifications (read and unread) for the bell menu
+  recent: protectedProcedure.query(async ({ ctx }) => {
+    return ctx.db.notification.findMany({
+      where: { userId: (ctx.session.user as any).id },
+      orderBy: { createdAt: "desc" },
+      take: 30,
     });
   }),
 
@@ -17,10 +27,11 @@ export const notificationsRouter = router({
   markRead: protectedProcedure
     .input(z.object({ notificationId: z.string() }))
     .mutation(async ({ ctx, input }) => {
-      return ctx.db.notification.update({
-        where: { id: input.notificationId },
+      await ctx.db.notification.updateMany({
+        where: { id: input.notificationId, userId: (ctx.session.user as any).id },
         data: { readAt: new Date() },
       });
+      return { ok: true };
     }),
 
   // Mark all notifications as read

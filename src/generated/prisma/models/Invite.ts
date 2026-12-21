@@ -493,10 +493,6 @@ export type InviteUncheckedUpdateManyWithoutInvitedByNestedInput = {
   deleteMany?: Prisma.InviteScalarWhereInput | Prisma.InviteScalarWhereInput[]
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type InviteCreateNestedManyWithoutTeamInput = {
   create?: Prisma.XOR<Prisma.InviteCreateWithoutTeamInput, Prisma.InviteUncheckedCreateWithoutTeamInput> | Prisma.InviteCreateWithoutTeamInput[] | Prisma.InviteUncheckedCreateWithoutTeamInput[]
   connectOrCreate?: Prisma.InviteCreateOrConnectWithoutTeamInput | Prisma.InviteCreateOrConnectWithoutTeamInput[]

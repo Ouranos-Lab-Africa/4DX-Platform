@@ -1,360 +1,318 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useEffect } from "react";
-import { useSession } from "next-auth/react";
-import { useCurrentUser, useMyTeams, usePendingActivityRequests } from "@/lib/hooks";
-import { useUserStore } from "@/lib/stores/user-store";
-import { useTeamStore } from "@/lib/stores/team-store";
-import { LoadingSpinner } from "@/lib/components/loading-spinner";
-import { getDefaultRouteForRole, getTeamRole, isRouteAllowedForRole } from "@/lib/team-routing";
-import type { MyTeamsResponse } from "@/lib/types";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
+import { trpc } from "@/lib/trpc";
+import { useMe, useTaskUi } from "@/lib/app-state";
+import { NewTaskDialog, TaskDrawer } from "@/lib/components/tasks";
+import { ORG_ROLE_LABEL, TEAM_ROLE_LABEL, fmtTime, timeAgo } from "@/lib/format";
+import type { Me } from "@/lib/types";
+import { Avatar, Button, cn, Icon, Menu, MenuItem, PageLoading, Toaster } from "@/lib/ui";
 
-interface NavItem {
-  icon: string;
-  label: string;
-  href: string;
-  roles?: ("ADMIN" | "TEAM_LEAD" | "MEMBER")[];
-}
+type NavItem = { href: string; label: string; icon: string; show: (me: Me) => boolean };
 
-const allNavItems: NavItem[] = [
-  { icon: "scoreboard", label: "Scoreboard", href: "/dashboard/scoreboard", roles: ["TEAM_LEAD", "MEMBER"] },
-  { icon: "emoji_events", label: "WIGs", href: "/dashboard/wigs", roles: ["TEAM_LEAD", "MEMBER"] },
-  { icon: "history", label: "Activity Log", href: "/dashboard/activity", roles: ["TEAM_LEAD", "MEMBER"] },
-  { icon: "event", label: "Weekly Session", href: "/dashboard/session", roles: ["TEAM_LEAD", "MEMBER"] },
-  { icon: "groups", label: "Members", href: "/dashboard/members", roles: ["TEAM_LEAD", "MEMBER"] },
-  { icon: "dashboard_customize", label: "Org Dashboard", href: "/dashboard", roles: ["TEAM_LEAD"] },
-  { icon: "leaderboard", label: "Team Lead Dashboard", href: "/dashboard/team-lead", roles: ["TEAM_LEAD"] },
-  { icon: "pending_actions", label: "Requests", href: "/dashboard/team-lead/requests", roles: ["TEAM_LEAD"] },
-  { icon: "bar_chart", label: "Team Reports", href: "/dashboard/team-lead/reports", roles: ["TEAM_LEAD"] },
-  { icon: "admin_panel_settings", label: "Dashboard", href: "/dashboard/admin", roles: ["ADMIN"] },
-  { icon: "groups", label: "Teams", href: "/dashboard/admin/teams", roles: ["ADMIN"] },
-  { icon: "people", label: "Users", href: "/dashboard/admin/users", roles: ["ADMIN"] },
-  { icon: "person_add", label: "Create User", href: "/dashboard/admin/users/new", roles: ["ADMIN"] },
-  { icon: "insights", label: "Org Activity", href: "/dashboard/admin/activity", roles: ["ADMIN"] },
+const inTeam = (me: Me) => me.teams.length > 0;
+
+const NAV: NavItem[] = [
+  { href: "/dashboard", label: "My Week", icon: "today", show: (me) => !me.isAdmin || inTeam(me) },
+  { href: "/dashboard/tasks", label: "Tasks", icon: "checklist", show: (me) => !me.isAdmin || inTeam(me) },
+  { href: "/dashboard/scoreboard", label: "Scoreboard", icon: "scoreboard", show: () => true },
+  { href: "/dashboard/meeting", label: "Meeting", icon: "groups", show: (me) => inTeam(me) || me.isOrgLeader },
+  { href: "/dashboard/team", label: "Team", icon: "diversity_3", show: inTeam },
+  { href: "/dashboard/admin", label: "Admin", icon: "admin_panel_settings", show: (me) => me.isAdmin },
 ];
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const pathname = usePathname();
-  const router = useRouter();
+function roleSummary(me: Me) {
+  if (me.orgRole && me.orgRole !== "MEMBER") return ORG_ROLE_LABEL[me.orgRole];
+  const top = me.teams.find((t) => t.role === "LEAD") ?? me.teams.find((t) => t.role === "DEPUTY") ?? me.teams[0];
+  return top ? `${TEAM_ROLE_LABEL[top.role]} · ${top.name}` : "Member";
+}
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <Shell>{children}</Shell>
+    </Suspense>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
   const { status } = useSession();
-  
-  // Fetch current user profile with role from backend
-  const { isLoading: userLoading } = useCurrentUser();
-  
-  const { user, userRole, clearUser, orgSlug } = useUserStore();
-  const setUserRole = useUserStore((state) => state.setUserRole);
-  const { currentTeamSlug, setCurrentTeamSlug } = useTeamStore();
-  const { teams, isLoading: teamsLoading } = useMyTeams(orgSlug);
-  const { pendingRequests } = usePendingActivityRequests(currentTeamSlug);
-  const pendingRequestCount = pendingRequests.length;
-
-  const handleTeamChange = (nextTeamSlug: string) => {
-    const nextTeam = teams.find((team: MyTeamsResponse) => team.slug === nextTeamSlug);
-    const nextRole = getTeamRole(nextTeam);
-
-    setCurrentTeamSlug(nextTeamSlug || null);
-
-    if (nextRole) {
-      setUserRole(nextRole);
-      router.replace(getDefaultRouteForRole(nextRole));
-      router.refresh();
-    }
-  };
-
-  // Auto-select first team if none selected yet or if the selected team is no longer valid
-  useEffect(() => {
-    if (!teamsLoading && teams.length > 0 && (!currentTeamSlug || !teams.some((team: MyTeamsResponse) => team.slug === currentTeamSlug))) {
-      setCurrentTeamSlug(teams[0]?.slug || null);
-    }
-  }, [currentTeamSlug, teamsLoading, teams, setCurrentTeamSlug]);
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const { data: me, isLoading, error } = useMe();
+  const openTask = useTaskUi((s) => s.openTask);
+  const openNewTask = useTaskUi((s) => s.openNewTask);
 
   useEffect(() => {
-    if (!user || user.role === "ADMIN" || teamsLoading) return;
+    if (status === "unauthenticated") router.replace("/login");
+  }, [status, router]);
 
-    const activeTeam = teams.find((team: MyTeamsResponse) => team.slug === currentTeamSlug) || teams[0];
-    const activeRole = getTeamRole(activeTeam);
-    if (activeRole) {
-      setUserRole(activeRole);
-    }
-  }, [currentTeamSlug, setUserRole, teams, teamsLoading, user]);
-
-  // Clear user store if session is lost
+  // Deep links from notifications and emails: ?task=<id>, ?new=1
+  const taskParam = params.get("task");
+  const newParam = params.get("new");
   useEffect(() => {
-    if (status === "unauthenticated") {
-      clearUser();
-      router.replace("/login");
-    }
-  }, [status, clearUser, router]);
-
-  // Redirect to appropriate dashboard based on role
+    if (taskParam) openTask(taskParam);
+  }, [taskParam, openTask]);
   useEffect(() => {
-    if (pathname === "/dashboard" && userRole) {
-      router.replace(getDefaultRouteForRole(userRole));
-      return;
-    }
+    if (newParam) openNewTask({});
+  }, [newParam, openNewTask]);
 
-    if (userRole && !isRouteAllowedForRole(pathname, userRole)) {
-      router.replace(getDefaultRouteForRole(userRole));
-    }
-  }, [pathname, userRole, router]);
-
-  // Show loading spinner while session or user data is loading
-  if (status === "loading" || userLoading || (status === "authenticated" && !userRole) || (userRole && teamsLoading)) {
-    return <LoadingSpinner size="large" text="Loading dashboard..." className="min-h-screen flex items-center justify-center" />;
+  if (status === "loading" || isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-zinc-50">
+        <PageLoading />
+      </div>
+    );
+  }
+  if (error || !me) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-zinc-50 p-6 text-center text-sm text-zinc-600">
+        Couldn't load your account. <button className="ml-1 underline" onClick={() => location.reload()}>Try again</button>
+      </div>
+    );
+  }
+  if (!me.org) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-zinc-50 p-6 text-center">
+        <p className="text-base font-medium text-zinc-900">You're not part of an organization yet.</p>
+        <p className="text-sm text-zinc-500">Ask your Admin to add you.</p>
+        <Button onClick={() => signOut({ callbackUrl: "/login" })}>Sign out</Button>
+      </div>
+    );
   }
 
-  // Filter nav items based on user role
-  const navItems = allNavItems.filter((item) => {
-    if (!item.roles) return true;
-    return userRole ? item.roles.includes(userRole) : false;
-  });
-
-  const activeHref = navItems.reduce<string | null>((currentActive, item) => {
-    if (pathname === item.href) {
-      return item.href;
-    }
-
-    if (pathname.startsWith(`${item.href}/`)) {
-      if (!currentActive || item.href.length > currentActive.length) {
-        return item.href;
-      }
-    }
-
-    return currentActive;
-  }, null);
-
-  const isActive = (href: string): boolean => {
-    return pathname === href || activeHref === href;
-  };
+  const nav = NAV.filter((n) => n.show(me));
+  const isActive = (href: string) => (href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(href));
 
   return (
-    <div
-      style={{
-        display: "flex",
-        minHeight: "100vh",
-        fontFamily: "'Inter', sans-serif",
-        backgroundColor: "#f7f9fd",
-      }}
-    >
-      <style jsx global>{`
-        .click-animation {
-          transition: transform 0.1s ease-in-out;
-        }
-        .click-animation:active {
-          transform: scale(0.95);
-        }
-        .click-animation:hover {
-          cursor: pointer;
-        }
-      `}</style>
-      {/* Sidebar */}
-      <nav
-        style={{
-          width: "256px",
-          backgroundColor: "#ffffff",
-          borderRight: "1px solid #e4e4e7",
-          position: "fixed",
-          left: 0,
-          top: 0,
-          height: "100vh",
-          display: "flex",
-          flexDirection: "column",
-          paddingTop: "24px",
-          paddingBottom: "24px",
-          zIndex: 40,
-        }}
-      >
-        <div
-          style={{
-            paddingLeft: "24px",
-            paddingRight: "24px",
-            marginBottom: "32px",
-          }}
-        >
-          <h2
-            style={{
-              fontSize: "20px",
-              fontWeight: 600,
-              color: "#18181b",
-              letterSpacing: "-0.01em",
-              textTransform: "uppercase",
-            }}
-          >
-            STRATEGY
-          </h2>
-          <p
-            style={{
-              fontSize: "12px",
-              fontWeight: 500,
-              color: "#71717a",
-              marginTop: "4px",
-              textTransform: "uppercase",
-            }}
-          >
-            Operational Discipline
-          </p>
-          {user?.name && (
-            <p
-              style={{
-                fontSize: "14px",
-                fontWeight: 500,
-                color: "#18181b",
-                marginTop: "12px",
-                textTransform: "none",
-              }}
+    <div className="min-h-screen bg-zinc-50 text-zinc-900">
+      {/* Sidebar (desktop) */}
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-zinc-200 bg-white md:flex">
+        <div className="flex h-16 items-center gap-2.5 px-5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-[13px] font-bold text-white">4DX</span>
+          <span className="truncate text-sm font-semibold">{me.org.name}</span>
+        </div>
+        <nav className="flex-1 space-y-0.5 px-3 py-2">
+          {nav.map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                isActive(n.href) ? "bg-zinc-100 text-zinc-900" : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900",
+              )}
             >
-              Welcome, {user.name}
-            </p>
-          )}
-          {teams.length > 0 && (
-            <label
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "6px",
-                marginTop: "16px",
-                fontSize: "11px",
-                fontWeight: 700,
-                color: "#71717a",
-                textTransform: "uppercase",
-              }}
-            >
-              Active team
-              <select
-                value={currentTeamSlug || ""}
-                onChange={(event) => handleTeamChange(event.target.value)}
-                style={{
-                  width: "100%",
-                  border: "1px solid #d4d4d8",
-                  borderRadius: "6px",
-                  padding: "9px 10px",
-                  backgroundColor: "#ffffff",
-                  color: "#18181b",
-                  fontSize: "13px",
-                  fontWeight: 600,
-                  textTransform: "none",
-                }}
-              >
-                {teams.map((team: MyTeamsResponse) => {
-                  const role = getTeamRole(team) === "TEAM_LEAD" ? "Lead" : "Member";
-                  return (
-                    <option key={team.slug} value={team.slug}>
-                      {team.name} - {role}
-                    </option>
-                  );
-                })}
-              </select>
-            </label>
-          )}
+              <Icon name={n.icon} filled={isActive(n.href)} className="text-[20px]" />
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+        {(!me.isAdmin || me.teams.length > 0) && (
+          <div className="px-3 pb-3">
+            <Button variant="primary" icon="add" className="w-full" onClick={() => openNewTask({})}>
+              New task
+            </Button>
+          </div>
+        )}
+        <div className="border-t border-zinc-100 p-3">
+          <UserMenu me={me} />
         </div>
+      </aside>
 
-        <div style={{ flex: 1, overflowY: "auto" }}>
-          <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
-            {navItems.map((item) => (
-              <li key={item.label}>
-                <Link
-                  href={item.href}
-                  className="click-animation"
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "12px",
-                    padding: "12px 16px",
-                    fontSize: "12px",
-                    fontWeight: isActive(item.href) ? 700 : 600,
-                    letterSpacing: "0.05em",
-                    textTransform: "uppercase",
-                    color: isActive(item.href) ? "#ffffff" : "#71717a",
-                    backgroundColor: isActive(item.href)
-                      ? "#18181b"
-                      : "transparent",
-                    borderRight: isActive(item.href)
-                      ? "4px solid #000000"
-                      : "none",
-                    textDecoration: "none ",
-                  }}
-                >
-                  <span
-                    className="material-symbols-outlined"
-                    style={{ fontSize: "20px" }}
-                  >
-                    {item.icon}
-                  </span>
-                  <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    {item.label}
-                    {item.href === "/dashboard/team-lead/requests" && pendingRequestCount > 0 && (
-                      <span
-                        style={{
-                          minWidth: "24px",
-                          borderRadius: "999px",
-                          backgroundColor: "#ef4444",
-                          color: "#ffffff",
-                          fontSize: "11px",
-                          fontWeight: 700,
-                          padding: "2px 8px",
-                          textAlign: "center",
-                        }}
-                      >
-                        {pendingRequestCount}
-                      </span>
-                    )}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+      {/* Top bar (mobile) */}
+      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-zinc-200 bg-white px-4 md:hidden">
+        <span className="flex items-center gap-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900 text-[11px] font-bold text-white">4DX</span>
+          <span className="text-sm font-semibold">{me.org.name}</span>
+        </span>
+        <div className="flex items-center gap-1">
+          <Notifications />
+          <UserMenu me={me} compact />
         </div>
+      </header>
 
-        {/* Settings */}
-        <div style={{ borderTop: "1px solid #e4e4e7" }}>
-          <Link
-            href="/dashboard/settings"
-            className="click-animation"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "12px",
-              padding: "16px",
-              fontSize: "12px",
-              fontWeight: 600,
-              letterSpacing: "0.05em",
-              textTransform: "uppercase",
-              color:
-                pathname === "/dashboard/settings"
-                  ? "#ffffff"
-                  : "#71717a",
-              backgroundColor:
-                pathname === "/dashboard/settings"
-                  ? "#18181b"
-                  : "transparent",
-              textDecoration: "none",
-            }}
-          >
-            <span className="material-symbols-outlined">
-              settings
-            </span>
-            Settings
-          </Link>
+      <div className="md:pl-60">
+        <div className="sticky top-0 z-10 hidden h-12 items-center justify-end gap-2 px-8 md:flex">
+          <Notifications />
         </div>
-      </nav>
-
-      {/* Content */}
-      <div
-        style={{
-          marginLeft: "256px",
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-        }}
-      >
-        {children}
+        <MeetingBanner />
+        <main className="mx-auto max-w-6xl px-4 pb-28 pt-4 md:px-8 md:pb-12 md:pt-0">{children}</main>
       </div>
+
+      {/* Bottom nav (mobile) */}
+      <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-zinc-200 bg-white md:hidden">
+        {nav.slice(0, 5).map((n) => (
+          <Link key={n.href} href={n.href} className={cn("flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium", isActive(n.href) ? "text-zinc-900" : "text-zinc-400")}>
+            <Icon name={n.icon} filled={isActive(n.href)} className="text-[22px]" />
+            {n.label}
+          </Link>
+        ))}
+      </nav>
+      {(!me.isAdmin || me.teams.length > 0) && (
+        <button
+          onClick={() => openNewTask({})}
+          aria-label="New task"
+          className="fixed bottom-20 right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-zinc-900 text-white shadow-lg md:hidden"
+        >
+          <Icon name="add" className="text-[28px]" />
+        </button>
+      )}
+
+      <TaskDrawer />
+      <NewTaskDialog />
+      <Toaster />
+    </div>
+  );
+}
+
+function UserMenu({ me, compact }: { me: Me; compact?: boolean }) {
+  const router = useRouter();
+  return (
+    <Menu
+      align={compact ? "right" : "left"}
+      up={!compact}
+      trigger={(toggle) =>
+        compact ? (
+          <button onClick={toggle} aria-label="Account">
+            <Avatar name={me.name} />
+          </button>
+        ) : (
+          <button onClick={toggle} className="flex w-full items-center gap-2.5 rounded-lg p-2 text-left hover:bg-zinc-50">
+            <Avatar name={me.name} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium">{me.name}</span>
+              <span className="block truncate text-xs text-zinc-500">{roleSummary(me)}</span>
+            </span>
+            <Icon name="unfold_more" className="text-[18px] text-zinc-400" />
+          </button>
+        )
+      }
+    >
+      {(close) => (
+        <div>
+          <div className="border-b border-zinc-100 px-3 py-2">
+            <p className="text-sm font-medium">{me.name}</p>
+            <p className="text-xs text-zinc-500">{me.email}</p>
+          </div>
+          <MenuItem icon="settings" onClick={() => { close(); router.push("/dashboard/settings"); }}>
+            Account settings
+          </MenuItem>
+          <MenuItem icon="logout" onClick={() => signOut({ callbackUrl: "/login" })}>
+            Sign out
+          </MenuItem>
+        </div>
+      )}
+    </Menu>
+  );
+}
+
+function Notifications() {
+  const router = useRouter();
+  const utils = trpc.useUtils();
+  const { data: count } = trpc.notifications.getUnreadCount.useQuery(undefined, { refetchInterval: 30_000 });
+  const { data: items } = trpc.notifications.recent.useQuery(undefined, { refetchInterval: 60_000 });
+  const markRead = trpc.notifications.markRead.useMutation({ onSuccess: () => utils.notifications.invalidate() });
+  const markAll = trpc.notifications.markAllRead.useMutation({ onSuccess: () => utils.notifications.invalidate() });
+
+  return (
+    <Menu
+      trigger={(toggle) => (
+        <button onClick={toggle} aria-label="Notifications" className="relative flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900">
+          <Icon name="notifications" className="text-[22px]" />
+          {count && count.count > 0 ? (
+            <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold text-white">{count.count > 9 ? "9+" : count.count}</span>
+          ) : null}
+        </button>
+      )}
+    >
+      {(close) => (
+        <div className="w-[min(22rem,calc(100vw-2rem))]">
+          <div className="flex items-center justify-between border-b border-zinc-100 px-3 py-2">
+            <span className="text-sm font-semibold">Notifications</span>
+            {count && count.count > 0 && (
+              <button className="text-xs font-medium text-zinc-500 hover:text-zinc-900" onClick={() => markAll.mutate()}>
+                Mark all read
+              </button>
+            )}
+          </div>
+          <div className="max-h-96 overflow-y-auto">
+            {!items?.length && <p className="px-3 py-6 text-center text-[13px] text-zinc-500">You're all caught up.</p>}
+            {items?.map((n) => {
+              const payload = (n.payloadJson ?? {}) as { title?: string; body?: string; link?: string };
+              return (
+                <button
+                  key={n.id}
+                  onClick={() => {
+                    if (!n.readAt) markRead.mutate({ notificationId: n.id });
+                    close();
+                    if (payload.link) router.push(payload.link);
+                  }}
+                  className="flex w-full gap-2.5 border-b border-zinc-50 px-3 py-2.5 text-left hover:bg-zinc-50"
+                >
+                  <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-sky-500")} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13px] text-zinc-900">{payload.title ?? n.type}</span>
+                    {payload.body && <span className="line-clamp-2 block text-xs text-zinc-500">{payload.body}</span>}
+                    <span className="block text-[11px] text-zinc-400">{timeAgo(n.createdAt)}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </Menu>
+  );
+}
+
+/** "Your weekly meeting is on — Join call" from 15 min before to 1 h after. */
+function useNow(intervalMs: number) {
+  const [now, setNow] = useState(() => new Date().getTime());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date().getTime()), intervalMs);
+    return () => clearInterval(id);
+  }, [intervalMs]);
+  return now;
+}
+
+function MeetingBanner() {
+  const { data } = trpc.meetings.banner.useQuery(undefined, { refetchInterval: 60_000 });
+  const now = useNow(30_000);
+  if (!data?.length) return null;
+  return (
+    <div className="mx-auto max-w-6xl space-y-2 px-4 pb-2 pt-3 md:px-8 md:pt-0">
+      {data.map((m) => {
+        const startsIn = Math.round((new Date(m.startsAt).getTime() - now) / 60000);
+        const when = m.live ? "is happening now" : startsIn > 0 ? `starts in ${startsIn} min (${fmtTime(m.startsAt)})` : `started at ${fmtTime(m.startsAt)}`;
+        return (
+          <div key={m.teamId ?? "leadership"} className="flex flex-wrap items-center gap-3 rounded-xl bg-zinc-900 px-4 py-3 text-white">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+            </span>
+            <span className="flex-1 text-sm">
+              <span className="font-semibold">{m.name}</span> {when}. Get on the call with your team.
+            </span>
+            <div className="flex gap-2">
+              <Link href={`/dashboard/meeting${m.teamId ? `?team=${m.teamId}` : "?scope=leadership"}`} className="rounded-lg px-3 py-1.5 text-[13px] font-medium text-zinc-300 hover:text-white">
+                Open meeting
+              </Link>
+              {m.link ? (
+                <a href={m.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-[13px] font-semibold text-zinc-900 hover:bg-zinc-100">
+                  <Icon name="videocam" className="text-[18px]" />
+                  Join call
+                </a>
+              ) : (
+                <span className="text-[13px] text-zinc-400">No call link set</span>
+              )}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

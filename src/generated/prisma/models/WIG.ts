@@ -14,7 +14,8 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model WIG
- * 
+ * An org WIG has teamId = null. A team WIG has teamId set and must support
+ * an org WIG through parentWigId. Max 3 ACTIVE WIGs per level.
  */
 export type WIGModel = runtime.Types.Result.DefaultSelection<Prisma.$WIGPayload>
 
@@ -49,8 +50,11 @@ export type WIGMinAggregateOutputType = {
   deadline: Date | null
   status: $Enums.WIGStatus | null
   createdAt: Date | null
+  valueUpdatedAt: Date | null
   closedAt: Date | null
+  orgId: string | null
   teamId: string | null
+  parentWigId: string | null
   createdByUserId: string | null
 }
 
@@ -65,8 +69,11 @@ export type WIGMaxAggregateOutputType = {
   deadline: Date | null
   status: $Enums.WIGStatus | null
   createdAt: Date | null
+  valueUpdatedAt: Date | null
   closedAt: Date | null
+  orgId: string | null
   teamId: string | null
+  parentWigId: string | null
   createdByUserId: string | null
 }
 
@@ -81,8 +88,11 @@ export type WIGCountAggregateOutputType = {
   deadline: number
   status: number
   createdAt: number
+  valueUpdatedAt: number
   closedAt: number
+  orgId: number
   teamId: number
+  parentWigId: number
   createdByUserId: number
   _all: number
 }
@@ -111,8 +121,11 @@ export type WIGMinAggregateInputType = {
   deadline?: true
   status?: true
   createdAt?: true
+  valueUpdatedAt?: true
   closedAt?: true
+  orgId?: true
   teamId?: true
+  parentWigId?: true
   createdByUserId?: true
 }
 
@@ -127,8 +140,11 @@ export type WIGMaxAggregateInputType = {
   deadline?: true
   status?: true
   createdAt?: true
+  valueUpdatedAt?: true
   closedAt?: true
+  orgId?: true
   teamId?: true
+  parentWigId?: true
   createdByUserId?: true
 }
 
@@ -143,8 +159,11 @@ export type WIGCountAggregateInputType = {
   deadline?: true
   status?: true
   createdAt?: true
+  valueUpdatedAt?: true
   closedAt?: true
+  orgId?: true
   teamId?: true
+  parentWigId?: true
   createdByUserId?: true
   _all?: true
 }
@@ -246,8 +265,11 @@ export type WIGGroupByOutputType = {
   deadline: Date
   status: $Enums.WIGStatus
   createdAt: Date
+  valueUpdatedAt: Date
   closedAt: Date | null
-  teamId: string
+  orgId: string
+  teamId: string | null
+  parentWigId: string | null
   createdByUserId: string
   _count: WIGCountAggregateOutputType | null
   _avg: WIGAvgAggregateOutputType | null
@@ -285,12 +307,18 @@ export type WIGWhereInput = {
   deadline?: Prisma.DateTimeFilter<"WIG"> | Date | string
   status?: Prisma.EnumWIGStatusFilter<"WIG"> | $Enums.WIGStatus
   createdAt?: Prisma.DateTimeFilter<"WIG"> | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFilter<"WIG"> | Date | string
   closedAt?: Prisma.DateTimeNullableFilter<"WIG"> | Date | string | null
-  teamId?: Prisma.StringFilter<"WIG"> | string
+  orgId?: Prisma.StringFilter<"WIG"> | string
+  teamId?: Prisma.StringNullableFilter<"WIG"> | string | null
+  parentWigId?: Prisma.StringNullableFilter<"WIG"> | string | null
   createdByUserId?: Prisma.StringFilter<"WIG"> | string
-  team?: Prisma.XOR<Prisma.TeamScalarRelationFilter, Prisma.TeamWhereInput>
+  org?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  team?: Prisma.XOR<Prisma.TeamNullableScalarRelationFilter, Prisma.TeamWhereInput> | null
+  parentWig?: Prisma.XOR<Prisma.WIGNullableScalarRelationFilter, Prisma.WIGWhereInput> | null
+  childWigs?: Prisma.WIGListRelationFilter
+  createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   leadMeasures?: Prisma.LeadMeasureListRelationFilter
-  weeklySessions?: Prisma.WeeklySessionListRelationFilter
 }
 
 export type WIGOrderByWithRelationInput = {
@@ -304,12 +332,18 @@ export type WIGOrderByWithRelationInput = {
   deadline?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  valueUpdatedAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  teamId?: Prisma.SortOrder
+  orgId?: Prisma.SortOrder
+  teamId?: Prisma.SortOrderInput | Prisma.SortOrder
+  parentWigId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
+  org?: Prisma.OrganizationOrderByWithRelationInput
   team?: Prisma.TeamOrderByWithRelationInput
+  parentWig?: Prisma.WIGOrderByWithRelationInput
+  childWigs?: Prisma.WIGOrderByRelationAggregateInput
+  createdBy?: Prisma.UserOrderByWithRelationInput
   leadMeasures?: Prisma.LeadMeasureOrderByRelationAggregateInput
-  weeklySessions?: Prisma.WeeklySessionOrderByRelationAggregateInput
 }
 
 export type WIGWhereUniqueInput = Prisma.AtLeast<{
@@ -326,12 +360,18 @@ export type WIGWhereUniqueInput = Prisma.AtLeast<{
   deadline?: Prisma.DateTimeFilter<"WIG"> | Date | string
   status?: Prisma.EnumWIGStatusFilter<"WIG"> | $Enums.WIGStatus
   createdAt?: Prisma.DateTimeFilter<"WIG"> | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFilter<"WIG"> | Date | string
   closedAt?: Prisma.DateTimeNullableFilter<"WIG"> | Date | string | null
-  teamId?: Prisma.StringFilter<"WIG"> | string
+  orgId?: Prisma.StringFilter<"WIG"> | string
+  teamId?: Prisma.StringNullableFilter<"WIG"> | string | null
+  parentWigId?: Prisma.StringNullableFilter<"WIG"> | string | null
   createdByUserId?: Prisma.StringFilter<"WIG"> | string
-  team?: Prisma.XOR<Prisma.TeamScalarRelationFilter, Prisma.TeamWhereInput>
+  org?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  team?: Prisma.XOR<Prisma.TeamNullableScalarRelationFilter, Prisma.TeamWhereInput> | null
+  parentWig?: Prisma.XOR<Prisma.WIGNullableScalarRelationFilter, Prisma.WIGWhereInput> | null
+  childWigs?: Prisma.WIGListRelationFilter
+  createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   leadMeasures?: Prisma.LeadMeasureListRelationFilter
-  weeklySessions?: Prisma.WeeklySessionListRelationFilter
 }, "id">
 
 export type WIGOrderByWithAggregationInput = {
@@ -345,8 +385,11 @@ export type WIGOrderByWithAggregationInput = {
   deadline?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  valueUpdatedAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  teamId?: Prisma.SortOrder
+  orgId?: Prisma.SortOrder
+  teamId?: Prisma.SortOrderInput | Prisma.SortOrder
+  parentWigId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   _count?: Prisma.WIGCountOrderByAggregateInput
   _avg?: Prisma.WIGAvgOrderByAggregateInput
@@ -369,8 +412,11 @@ export type WIGScalarWhereWithAggregatesInput = {
   deadline?: Prisma.DateTimeWithAggregatesFilter<"WIG"> | Date | string
   status?: Prisma.EnumWIGStatusWithAggregatesFilter<"WIG"> | $Enums.WIGStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"WIG"> | Date | string
+  valueUpdatedAt?: Prisma.DateTimeWithAggregatesFilter<"WIG"> | Date | string
   closedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"WIG"> | Date | string | null
-  teamId?: Prisma.StringWithAggregatesFilter<"WIG"> | string
+  orgId?: Prisma.StringWithAggregatesFilter<"WIG"> | string
+  teamId?: Prisma.StringNullableWithAggregatesFilter<"WIG"> | string | null
+  parentWigId?: Prisma.StringNullableWithAggregatesFilter<"WIG"> | string | null
   createdByUserId?: Prisma.StringWithAggregatesFilter<"WIG"> | string
 }
 
@@ -380,16 +426,19 @@ export type WIGCreateInput = {
   description?: string | null
   fromValue: number
   toValue: number
-  currentValue?: number
+  currentValue: number
   unit: string
   deadline: Date | string
   status?: $Enums.WIGStatus
   createdAt?: Date | string
+  valueUpdatedAt?: Date | string
   closedAt?: Date | string | null
-  createdByUserId: string
-  team: Prisma.TeamCreateNestedOneWithoutWigsInput
+  org: Prisma.OrganizationCreateNestedOneWithoutWigsInput
+  team?: Prisma.TeamCreateNestedOneWithoutWigsInput
+  parentWig?: Prisma.WIGCreateNestedOneWithoutChildWigsInput
+  childWigs?: Prisma.WIGCreateNestedManyWithoutParentWigInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedWigsInput
   leadMeasures?: Prisma.LeadMeasureCreateNestedManyWithoutWigInput
-  weeklySessions?: Prisma.WeeklySessionCreateNestedManyWithoutWigInput
 }
 
 export type WIGUncheckedCreateInput = {
@@ -398,16 +447,19 @@ export type WIGUncheckedCreateInput = {
   description?: string | null
   fromValue: number
   toValue: number
-  currentValue?: number
+  currentValue: number
   unit: string
   deadline: Date | string
   status?: $Enums.WIGStatus
   createdAt?: Date | string
+  valueUpdatedAt?: Date | string
   closedAt?: Date | string | null
-  teamId: string
+  orgId: string
+  teamId?: string | null
+  parentWigId?: string | null
   createdByUserId: string
+  childWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutParentWigInput
   leadMeasures?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutWigInput
-  weeklySessions?: Prisma.WeeklySessionUncheckedCreateNestedManyWithoutWigInput
 }
 
 export type WIGUpdateInput = {
@@ -421,11 +473,14 @@ export type WIGUpdateInput = {
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  team?: Prisma.TeamUpdateOneRequiredWithoutWigsNestedInput
+  org?: Prisma.OrganizationUpdateOneRequiredWithoutWigsNestedInput
+  team?: Prisma.TeamUpdateOneWithoutWigsNestedInput
+  parentWig?: Prisma.WIGUpdateOneWithoutChildWigsNestedInput
+  childWigs?: Prisma.WIGUpdateManyWithoutParentWigNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedWigsNestedInput
   leadMeasures?: Prisma.LeadMeasureUpdateManyWithoutWigNestedInput
-  weeklySessions?: Prisma.WeeklySessionUpdateManyWithoutWigNestedInput
 }
 
 export type WIGUncheckedUpdateInput = {
@@ -439,11 +494,14 @@ export type WIGUncheckedUpdateInput = {
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  teamId?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  childWigs?: Prisma.WIGUncheckedUpdateManyWithoutParentWigNestedInput
   leadMeasures?: Prisma.LeadMeasureUncheckedUpdateManyWithoutWigNestedInput
-  weeklySessions?: Prisma.WeeklySessionUncheckedUpdateManyWithoutWigNestedInput
 }
 
 export type WIGCreateManyInput = {
@@ -452,13 +510,16 @@ export type WIGCreateManyInput = {
   description?: string | null
   fromValue: number
   toValue: number
-  currentValue?: number
+  currentValue: number
   unit: string
   deadline: Date | string
   status?: $Enums.WIGStatus
   createdAt?: Date | string
+  valueUpdatedAt?: Date | string
   closedAt?: Date | string | null
-  teamId: string
+  orgId: string
+  teamId?: string | null
+  parentWigId?: string | null
   createdByUserId: string
 }
 
@@ -473,8 +534,8 @@ export type WIGUpdateManyMutationInput = {
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type WIGUncheckedUpdateManyInput = {
@@ -488,8 +549,11 @@ export type WIGUncheckedUpdateManyInput = {
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  teamId?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -503,6 +567,11 @@ export type WIGOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type WIGNullableScalarRelationFilter = {
+  is?: Prisma.WIGWhereInput | null
+  isNot?: Prisma.WIGWhereInput | null
+}
+
 export type WIGCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -514,8 +583,11 @@ export type WIGCountOrderByAggregateInput = {
   deadline?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  valueUpdatedAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
+  orgId?: Prisma.SortOrder
   teamId?: Prisma.SortOrder
+  parentWigId?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
 }
 
@@ -536,8 +608,11 @@ export type WIGMaxOrderByAggregateInput = {
   deadline?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  valueUpdatedAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
+  orgId?: Prisma.SortOrder
   teamId?: Prisma.SortOrder
+  parentWigId?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
 }
 
@@ -552,8 +627,11 @@ export type WIGMinOrderByAggregateInput = {
   deadline?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  valueUpdatedAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
+  orgId?: Prisma.SortOrder
   teamId?: Prisma.SortOrder
+  parentWigId?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
 }
 
@@ -566,6 +644,90 @@ export type WIGSumOrderByAggregateInput = {
 export type WIGScalarRelationFilter = {
   is?: Prisma.WIGWhereInput
   isNot?: Prisma.WIGWhereInput
+}
+
+export type WIGCreateNestedManyWithoutOrgInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutOrgInput, Prisma.WIGUncheckedCreateWithoutOrgInput> | Prisma.WIGCreateWithoutOrgInput[] | Prisma.WIGUncheckedCreateWithoutOrgInput[]
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutOrgInput | Prisma.WIGCreateOrConnectWithoutOrgInput[]
+  createMany?: Prisma.WIGCreateManyOrgInputEnvelope
+  connect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+}
+
+export type WIGUncheckedCreateNestedManyWithoutOrgInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutOrgInput, Prisma.WIGUncheckedCreateWithoutOrgInput> | Prisma.WIGCreateWithoutOrgInput[] | Prisma.WIGUncheckedCreateWithoutOrgInput[]
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutOrgInput | Prisma.WIGCreateOrConnectWithoutOrgInput[]
+  createMany?: Prisma.WIGCreateManyOrgInputEnvelope
+  connect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+}
+
+export type WIGUpdateManyWithoutOrgNestedInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutOrgInput, Prisma.WIGUncheckedCreateWithoutOrgInput> | Prisma.WIGCreateWithoutOrgInput[] | Prisma.WIGUncheckedCreateWithoutOrgInput[]
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutOrgInput | Prisma.WIGCreateOrConnectWithoutOrgInput[]
+  upsert?: Prisma.WIGUpsertWithWhereUniqueWithoutOrgInput | Prisma.WIGUpsertWithWhereUniqueWithoutOrgInput[]
+  createMany?: Prisma.WIGCreateManyOrgInputEnvelope
+  set?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  disconnect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  delete?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  connect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  update?: Prisma.WIGUpdateWithWhereUniqueWithoutOrgInput | Prisma.WIGUpdateWithWhereUniqueWithoutOrgInput[]
+  updateMany?: Prisma.WIGUpdateManyWithWhereWithoutOrgInput | Prisma.WIGUpdateManyWithWhereWithoutOrgInput[]
+  deleteMany?: Prisma.WIGScalarWhereInput | Prisma.WIGScalarWhereInput[]
+}
+
+export type WIGUncheckedUpdateManyWithoutOrgNestedInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutOrgInput, Prisma.WIGUncheckedCreateWithoutOrgInput> | Prisma.WIGCreateWithoutOrgInput[] | Prisma.WIGUncheckedCreateWithoutOrgInput[]
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutOrgInput | Prisma.WIGCreateOrConnectWithoutOrgInput[]
+  upsert?: Prisma.WIGUpsertWithWhereUniqueWithoutOrgInput | Prisma.WIGUpsertWithWhereUniqueWithoutOrgInput[]
+  createMany?: Prisma.WIGCreateManyOrgInputEnvelope
+  set?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  disconnect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  delete?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  connect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  update?: Prisma.WIGUpdateWithWhereUniqueWithoutOrgInput | Prisma.WIGUpdateWithWhereUniqueWithoutOrgInput[]
+  updateMany?: Prisma.WIGUpdateManyWithWhereWithoutOrgInput | Prisma.WIGUpdateManyWithWhereWithoutOrgInput[]
+  deleteMany?: Prisma.WIGScalarWhereInput | Prisma.WIGScalarWhereInput[]
+}
+
+export type WIGCreateNestedManyWithoutCreatedByInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutCreatedByInput, Prisma.WIGUncheckedCreateWithoutCreatedByInput> | Prisma.WIGCreateWithoutCreatedByInput[] | Prisma.WIGUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutCreatedByInput | Prisma.WIGCreateOrConnectWithoutCreatedByInput[]
+  createMany?: Prisma.WIGCreateManyCreatedByInputEnvelope
+  connect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+}
+
+export type WIGUncheckedCreateNestedManyWithoutCreatedByInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutCreatedByInput, Prisma.WIGUncheckedCreateWithoutCreatedByInput> | Prisma.WIGCreateWithoutCreatedByInput[] | Prisma.WIGUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutCreatedByInput | Prisma.WIGCreateOrConnectWithoutCreatedByInput[]
+  createMany?: Prisma.WIGCreateManyCreatedByInputEnvelope
+  connect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+}
+
+export type WIGUpdateManyWithoutCreatedByNestedInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutCreatedByInput, Prisma.WIGUncheckedCreateWithoutCreatedByInput> | Prisma.WIGCreateWithoutCreatedByInput[] | Prisma.WIGUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutCreatedByInput | Prisma.WIGCreateOrConnectWithoutCreatedByInput[]
+  upsert?: Prisma.WIGUpsertWithWhereUniqueWithoutCreatedByInput | Prisma.WIGUpsertWithWhereUniqueWithoutCreatedByInput[]
+  createMany?: Prisma.WIGCreateManyCreatedByInputEnvelope
+  set?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  disconnect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  delete?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  connect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  update?: Prisma.WIGUpdateWithWhereUniqueWithoutCreatedByInput | Prisma.WIGUpdateWithWhereUniqueWithoutCreatedByInput[]
+  updateMany?: Prisma.WIGUpdateManyWithWhereWithoutCreatedByInput | Prisma.WIGUpdateManyWithWhereWithoutCreatedByInput[]
+  deleteMany?: Prisma.WIGScalarWhereInput | Prisma.WIGScalarWhereInput[]
+}
+
+export type WIGUncheckedUpdateManyWithoutCreatedByNestedInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutCreatedByInput, Prisma.WIGUncheckedCreateWithoutCreatedByInput> | Prisma.WIGCreateWithoutCreatedByInput[] | Prisma.WIGUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutCreatedByInput | Prisma.WIGCreateOrConnectWithoutCreatedByInput[]
+  upsert?: Prisma.WIGUpsertWithWhereUniqueWithoutCreatedByInput | Prisma.WIGUpsertWithWhereUniqueWithoutCreatedByInput[]
+  createMany?: Prisma.WIGCreateManyCreatedByInputEnvelope
+  set?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  disconnect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  delete?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  connect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  update?: Prisma.WIGUpdateWithWhereUniqueWithoutCreatedByInput | Prisma.WIGUpdateWithWhereUniqueWithoutCreatedByInput[]
+  updateMany?: Prisma.WIGUpdateManyWithWhereWithoutCreatedByInput | Prisma.WIGUpdateManyWithWhereWithoutCreatedByInput[]
+  deleteMany?: Prisma.WIGScalarWhereInput | Prisma.WIGScalarWhereInput[]
 }
 
 export type WIGCreateNestedManyWithoutTeamInput = {
@@ -610,6 +772,26 @@ export type WIGUncheckedUpdateManyWithoutTeamNestedInput = {
   deleteMany?: Prisma.WIGScalarWhereInput | Prisma.WIGScalarWhereInput[]
 }
 
+export type WIGCreateNestedOneWithoutChildWigsInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutChildWigsInput, Prisma.WIGUncheckedCreateWithoutChildWigsInput>
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutChildWigsInput
+  connect?: Prisma.WIGWhereUniqueInput
+}
+
+export type WIGCreateNestedManyWithoutParentWigInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutParentWigInput, Prisma.WIGUncheckedCreateWithoutParentWigInput> | Prisma.WIGCreateWithoutParentWigInput[] | Prisma.WIGUncheckedCreateWithoutParentWigInput[]
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutParentWigInput | Prisma.WIGCreateOrConnectWithoutParentWigInput[]
+  createMany?: Prisma.WIGCreateManyParentWigInputEnvelope
+  connect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+}
+
+export type WIGUncheckedCreateNestedManyWithoutParentWigInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutParentWigInput, Prisma.WIGUncheckedCreateWithoutParentWigInput> | Prisma.WIGCreateWithoutParentWigInput[] | Prisma.WIGUncheckedCreateWithoutParentWigInput[]
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutParentWigInput | Prisma.WIGCreateOrConnectWithoutParentWigInput[]
+  createMany?: Prisma.WIGCreateManyParentWigInputEnvelope
+  connect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+}
+
 export type FloatFieldUpdateOperationsInput = {
   set?: number
   increment?: number
@@ -620,6 +802,44 @@ export type FloatFieldUpdateOperationsInput = {
 
 export type EnumWIGStatusFieldUpdateOperationsInput = {
   set?: $Enums.WIGStatus
+}
+
+export type WIGUpdateOneWithoutChildWigsNestedInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutChildWigsInput, Prisma.WIGUncheckedCreateWithoutChildWigsInput>
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutChildWigsInput
+  upsert?: Prisma.WIGUpsertWithoutChildWigsInput
+  disconnect?: Prisma.WIGWhereInput | boolean
+  delete?: Prisma.WIGWhereInput | boolean
+  connect?: Prisma.WIGWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WIGUpdateToOneWithWhereWithoutChildWigsInput, Prisma.WIGUpdateWithoutChildWigsInput>, Prisma.WIGUncheckedUpdateWithoutChildWigsInput>
+}
+
+export type WIGUpdateManyWithoutParentWigNestedInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutParentWigInput, Prisma.WIGUncheckedCreateWithoutParentWigInput> | Prisma.WIGCreateWithoutParentWigInput[] | Prisma.WIGUncheckedCreateWithoutParentWigInput[]
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutParentWigInput | Prisma.WIGCreateOrConnectWithoutParentWigInput[]
+  upsert?: Prisma.WIGUpsertWithWhereUniqueWithoutParentWigInput | Prisma.WIGUpsertWithWhereUniqueWithoutParentWigInput[]
+  createMany?: Prisma.WIGCreateManyParentWigInputEnvelope
+  set?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  disconnect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  delete?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  connect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  update?: Prisma.WIGUpdateWithWhereUniqueWithoutParentWigInput | Prisma.WIGUpdateWithWhereUniqueWithoutParentWigInput[]
+  updateMany?: Prisma.WIGUpdateManyWithWhereWithoutParentWigInput | Prisma.WIGUpdateManyWithWhereWithoutParentWigInput[]
+  deleteMany?: Prisma.WIGScalarWhereInput | Prisma.WIGScalarWhereInput[]
+}
+
+export type WIGUncheckedUpdateManyWithoutParentWigNestedInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutParentWigInput, Prisma.WIGUncheckedCreateWithoutParentWigInput> | Prisma.WIGCreateWithoutParentWigInput[] | Prisma.WIGUncheckedCreateWithoutParentWigInput[]
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutParentWigInput | Prisma.WIGCreateOrConnectWithoutParentWigInput[]
+  upsert?: Prisma.WIGUpsertWithWhereUniqueWithoutParentWigInput | Prisma.WIGUpsertWithWhereUniqueWithoutParentWigInput[]
+  createMany?: Prisma.WIGCreateManyParentWigInputEnvelope
+  set?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  disconnect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  delete?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  connect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  update?: Prisma.WIGUpdateWithWhereUniqueWithoutParentWigInput | Prisma.WIGUpdateWithWhereUniqueWithoutParentWigInput[]
+  updateMany?: Prisma.WIGUpdateManyWithWhereWithoutParentWigInput | Prisma.WIGUpdateManyWithWhereWithoutParentWigInput[]
+  deleteMany?: Prisma.WIGScalarWhereInput | Prisma.WIGScalarWhereInput[]
 }
 
 export type WIGCreateNestedOneWithoutLeadMeasuresInput = {
@@ -636,18 +856,158 @@ export type WIGUpdateOneRequiredWithoutLeadMeasuresNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.WIGUpdateToOneWithWhereWithoutLeadMeasuresInput, Prisma.WIGUpdateWithoutLeadMeasuresInput>, Prisma.WIGUncheckedUpdateWithoutLeadMeasuresInput>
 }
 
-export type WIGCreateNestedOneWithoutWeeklySessionsInput = {
-  create?: Prisma.XOR<Prisma.WIGCreateWithoutWeeklySessionsInput, Prisma.WIGUncheckedCreateWithoutWeeklySessionsInput>
-  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutWeeklySessionsInput
-  connect?: Prisma.WIGWhereUniqueInput
+export type WIGCreateWithoutOrgInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fromValue: number
+  toValue: number
+  currentValue: number
+  unit: string
+  deadline: Date | string
+  status?: $Enums.WIGStatus
+  createdAt?: Date | string
+  valueUpdatedAt?: Date | string
+  closedAt?: Date | string | null
+  team?: Prisma.TeamCreateNestedOneWithoutWigsInput
+  parentWig?: Prisma.WIGCreateNestedOneWithoutChildWigsInput
+  childWigs?: Prisma.WIGCreateNestedManyWithoutParentWigInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedWigsInput
+  leadMeasures?: Prisma.LeadMeasureCreateNestedManyWithoutWigInput
 }
 
-export type WIGUpdateOneRequiredWithoutWeeklySessionsNestedInput = {
-  create?: Prisma.XOR<Prisma.WIGCreateWithoutWeeklySessionsInput, Prisma.WIGUncheckedCreateWithoutWeeklySessionsInput>
-  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutWeeklySessionsInput
-  upsert?: Prisma.WIGUpsertWithoutWeeklySessionsInput
-  connect?: Prisma.WIGWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.WIGUpdateToOneWithWhereWithoutWeeklySessionsInput, Prisma.WIGUpdateWithoutWeeklySessionsInput>, Prisma.WIGUncheckedUpdateWithoutWeeklySessionsInput>
+export type WIGUncheckedCreateWithoutOrgInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fromValue: number
+  toValue: number
+  currentValue: number
+  unit: string
+  deadline: Date | string
+  status?: $Enums.WIGStatus
+  createdAt?: Date | string
+  valueUpdatedAt?: Date | string
+  closedAt?: Date | string | null
+  teamId?: string | null
+  parentWigId?: string | null
+  createdByUserId: string
+  childWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutParentWigInput
+  leadMeasures?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutWigInput
+}
+
+export type WIGCreateOrConnectWithoutOrgInput = {
+  where: Prisma.WIGWhereUniqueInput
+  create: Prisma.XOR<Prisma.WIGCreateWithoutOrgInput, Prisma.WIGUncheckedCreateWithoutOrgInput>
+}
+
+export type WIGCreateManyOrgInputEnvelope = {
+  data: Prisma.WIGCreateManyOrgInput | Prisma.WIGCreateManyOrgInput[]
+  skipDuplicates?: boolean
+}
+
+export type WIGUpsertWithWhereUniqueWithoutOrgInput = {
+  where: Prisma.WIGWhereUniqueInput
+  update: Prisma.XOR<Prisma.WIGUpdateWithoutOrgInput, Prisma.WIGUncheckedUpdateWithoutOrgInput>
+  create: Prisma.XOR<Prisma.WIGCreateWithoutOrgInput, Prisma.WIGUncheckedCreateWithoutOrgInput>
+}
+
+export type WIGUpdateWithWhereUniqueWithoutOrgInput = {
+  where: Prisma.WIGWhereUniqueInput
+  data: Prisma.XOR<Prisma.WIGUpdateWithoutOrgInput, Prisma.WIGUncheckedUpdateWithoutOrgInput>
+}
+
+export type WIGUpdateManyWithWhereWithoutOrgInput = {
+  where: Prisma.WIGScalarWhereInput
+  data: Prisma.XOR<Prisma.WIGUpdateManyMutationInput, Prisma.WIGUncheckedUpdateManyWithoutOrgInput>
+}
+
+export type WIGScalarWhereInput = {
+  AND?: Prisma.WIGScalarWhereInput | Prisma.WIGScalarWhereInput[]
+  OR?: Prisma.WIGScalarWhereInput[]
+  NOT?: Prisma.WIGScalarWhereInput | Prisma.WIGScalarWhereInput[]
+  id?: Prisma.StringFilter<"WIG"> | string
+  title?: Prisma.StringFilter<"WIG"> | string
+  description?: Prisma.StringNullableFilter<"WIG"> | string | null
+  fromValue?: Prisma.FloatFilter<"WIG"> | number
+  toValue?: Prisma.FloatFilter<"WIG"> | number
+  currentValue?: Prisma.FloatFilter<"WIG"> | number
+  unit?: Prisma.StringFilter<"WIG"> | string
+  deadline?: Prisma.DateTimeFilter<"WIG"> | Date | string
+  status?: Prisma.EnumWIGStatusFilter<"WIG"> | $Enums.WIGStatus
+  createdAt?: Prisma.DateTimeFilter<"WIG"> | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFilter<"WIG"> | Date | string
+  closedAt?: Prisma.DateTimeNullableFilter<"WIG"> | Date | string | null
+  orgId?: Prisma.StringFilter<"WIG"> | string
+  teamId?: Prisma.StringNullableFilter<"WIG"> | string | null
+  parentWigId?: Prisma.StringNullableFilter<"WIG"> | string | null
+  createdByUserId?: Prisma.StringFilter<"WIG"> | string
+}
+
+export type WIGCreateWithoutCreatedByInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fromValue: number
+  toValue: number
+  currentValue: number
+  unit: string
+  deadline: Date | string
+  status?: $Enums.WIGStatus
+  createdAt?: Date | string
+  valueUpdatedAt?: Date | string
+  closedAt?: Date | string | null
+  org: Prisma.OrganizationCreateNestedOneWithoutWigsInput
+  team?: Prisma.TeamCreateNestedOneWithoutWigsInput
+  parentWig?: Prisma.WIGCreateNestedOneWithoutChildWigsInput
+  childWigs?: Prisma.WIGCreateNestedManyWithoutParentWigInput
+  leadMeasures?: Prisma.LeadMeasureCreateNestedManyWithoutWigInput
+}
+
+export type WIGUncheckedCreateWithoutCreatedByInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fromValue: number
+  toValue: number
+  currentValue: number
+  unit: string
+  deadline: Date | string
+  status?: $Enums.WIGStatus
+  createdAt?: Date | string
+  valueUpdatedAt?: Date | string
+  closedAt?: Date | string | null
+  orgId: string
+  teamId?: string | null
+  parentWigId?: string | null
+  childWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutParentWigInput
+  leadMeasures?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutWigInput
+}
+
+export type WIGCreateOrConnectWithoutCreatedByInput = {
+  where: Prisma.WIGWhereUniqueInput
+  create: Prisma.XOR<Prisma.WIGCreateWithoutCreatedByInput, Prisma.WIGUncheckedCreateWithoutCreatedByInput>
+}
+
+export type WIGCreateManyCreatedByInputEnvelope = {
+  data: Prisma.WIGCreateManyCreatedByInput | Prisma.WIGCreateManyCreatedByInput[]
+  skipDuplicates?: boolean
+}
+
+export type WIGUpsertWithWhereUniqueWithoutCreatedByInput = {
+  where: Prisma.WIGWhereUniqueInput
+  update: Prisma.XOR<Prisma.WIGUpdateWithoutCreatedByInput, Prisma.WIGUncheckedUpdateWithoutCreatedByInput>
+  create: Prisma.XOR<Prisma.WIGCreateWithoutCreatedByInput, Prisma.WIGUncheckedCreateWithoutCreatedByInput>
+}
+
+export type WIGUpdateWithWhereUniqueWithoutCreatedByInput = {
+  where: Prisma.WIGWhereUniqueInput
+  data: Prisma.XOR<Prisma.WIGUpdateWithoutCreatedByInput, Prisma.WIGUncheckedUpdateWithoutCreatedByInput>
+}
+
+export type WIGUpdateManyWithWhereWithoutCreatedByInput = {
+  where: Prisma.WIGScalarWhereInput
+  data: Prisma.XOR<Prisma.WIGUpdateManyMutationInput, Prisma.WIGUncheckedUpdateManyWithoutCreatedByInput>
 }
 
 export type WIGCreateWithoutTeamInput = {
@@ -656,15 +1016,18 @@ export type WIGCreateWithoutTeamInput = {
   description?: string | null
   fromValue: number
   toValue: number
-  currentValue?: number
+  currentValue: number
   unit: string
   deadline: Date | string
   status?: $Enums.WIGStatus
   createdAt?: Date | string
+  valueUpdatedAt?: Date | string
   closedAt?: Date | string | null
-  createdByUserId: string
+  org: Prisma.OrganizationCreateNestedOneWithoutWigsInput
+  parentWig?: Prisma.WIGCreateNestedOneWithoutChildWigsInput
+  childWigs?: Prisma.WIGCreateNestedManyWithoutParentWigInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedWigsInput
   leadMeasures?: Prisma.LeadMeasureCreateNestedManyWithoutWigInput
-  weeklySessions?: Prisma.WeeklySessionCreateNestedManyWithoutWigInput
 }
 
 export type WIGUncheckedCreateWithoutTeamInput = {
@@ -673,15 +1036,18 @@ export type WIGUncheckedCreateWithoutTeamInput = {
   description?: string | null
   fromValue: number
   toValue: number
-  currentValue?: number
+  currentValue: number
   unit: string
   deadline: Date | string
   status?: $Enums.WIGStatus
   createdAt?: Date | string
+  valueUpdatedAt?: Date | string
   closedAt?: Date | string | null
+  orgId: string
+  parentWigId?: string | null
   createdByUserId: string
+  childWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutParentWigInput
   leadMeasures?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutWigInput
-  weeklySessions?: Prisma.WeeklySessionUncheckedCreateNestedManyWithoutWigInput
 }
 
 export type WIGCreateOrConnectWithoutTeamInput = {
@@ -710,23 +1076,166 @@ export type WIGUpdateManyWithWhereWithoutTeamInput = {
   data: Prisma.XOR<Prisma.WIGUpdateManyMutationInput, Prisma.WIGUncheckedUpdateManyWithoutTeamInput>
 }
 
-export type WIGScalarWhereInput = {
-  AND?: Prisma.WIGScalarWhereInput | Prisma.WIGScalarWhereInput[]
-  OR?: Prisma.WIGScalarWhereInput[]
-  NOT?: Prisma.WIGScalarWhereInput | Prisma.WIGScalarWhereInput[]
-  id?: Prisma.StringFilter<"WIG"> | string
-  title?: Prisma.StringFilter<"WIG"> | string
-  description?: Prisma.StringNullableFilter<"WIG"> | string | null
-  fromValue?: Prisma.FloatFilter<"WIG"> | number
-  toValue?: Prisma.FloatFilter<"WIG"> | number
-  currentValue?: Prisma.FloatFilter<"WIG"> | number
-  unit?: Prisma.StringFilter<"WIG"> | string
-  deadline?: Prisma.DateTimeFilter<"WIG"> | Date | string
-  status?: Prisma.EnumWIGStatusFilter<"WIG"> | $Enums.WIGStatus
-  createdAt?: Prisma.DateTimeFilter<"WIG"> | Date | string
-  closedAt?: Prisma.DateTimeNullableFilter<"WIG"> | Date | string | null
-  teamId?: Prisma.StringFilter<"WIG"> | string
-  createdByUserId?: Prisma.StringFilter<"WIG"> | string
+export type WIGCreateWithoutChildWigsInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fromValue: number
+  toValue: number
+  currentValue: number
+  unit: string
+  deadline: Date | string
+  status?: $Enums.WIGStatus
+  createdAt?: Date | string
+  valueUpdatedAt?: Date | string
+  closedAt?: Date | string | null
+  org: Prisma.OrganizationCreateNestedOneWithoutWigsInput
+  team?: Prisma.TeamCreateNestedOneWithoutWigsInput
+  parentWig?: Prisma.WIGCreateNestedOneWithoutChildWigsInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedWigsInput
+  leadMeasures?: Prisma.LeadMeasureCreateNestedManyWithoutWigInput
+}
+
+export type WIGUncheckedCreateWithoutChildWigsInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fromValue: number
+  toValue: number
+  currentValue: number
+  unit: string
+  deadline: Date | string
+  status?: $Enums.WIGStatus
+  createdAt?: Date | string
+  valueUpdatedAt?: Date | string
+  closedAt?: Date | string | null
+  orgId: string
+  teamId?: string | null
+  parentWigId?: string | null
+  createdByUserId: string
+  leadMeasures?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutWigInput
+}
+
+export type WIGCreateOrConnectWithoutChildWigsInput = {
+  where: Prisma.WIGWhereUniqueInput
+  create: Prisma.XOR<Prisma.WIGCreateWithoutChildWigsInput, Prisma.WIGUncheckedCreateWithoutChildWigsInput>
+}
+
+export type WIGCreateWithoutParentWigInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fromValue: number
+  toValue: number
+  currentValue: number
+  unit: string
+  deadline: Date | string
+  status?: $Enums.WIGStatus
+  createdAt?: Date | string
+  valueUpdatedAt?: Date | string
+  closedAt?: Date | string | null
+  org: Prisma.OrganizationCreateNestedOneWithoutWigsInput
+  team?: Prisma.TeamCreateNestedOneWithoutWigsInput
+  childWigs?: Prisma.WIGCreateNestedManyWithoutParentWigInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedWigsInput
+  leadMeasures?: Prisma.LeadMeasureCreateNestedManyWithoutWigInput
+}
+
+export type WIGUncheckedCreateWithoutParentWigInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fromValue: number
+  toValue: number
+  currentValue: number
+  unit: string
+  deadline: Date | string
+  status?: $Enums.WIGStatus
+  createdAt?: Date | string
+  valueUpdatedAt?: Date | string
+  closedAt?: Date | string | null
+  orgId: string
+  teamId?: string | null
+  createdByUserId: string
+  childWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutParentWigInput
+  leadMeasures?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutWigInput
+}
+
+export type WIGCreateOrConnectWithoutParentWigInput = {
+  where: Prisma.WIGWhereUniqueInput
+  create: Prisma.XOR<Prisma.WIGCreateWithoutParentWigInput, Prisma.WIGUncheckedCreateWithoutParentWigInput>
+}
+
+export type WIGCreateManyParentWigInputEnvelope = {
+  data: Prisma.WIGCreateManyParentWigInput | Prisma.WIGCreateManyParentWigInput[]
+  skipDuplicates?: boolean
+}
+
+export type WIGUpsertWithoutChildWigsInput = {
+  update: Prisma.XOR<Prisma.WIGUpdateWithoutChildWigsInput, Prisma.WIGUncheckedUpdateWithoutChildWigsInput>
+  create: Prisma.XOR<Prisma.WIGCreateWithoutChildWigsInput, Prisma.WIGUncheckedCreateWithoutChildWigsInput>
+  where?: Prisma.WIGWhereInput
+}
+
+export type WIGUpdateToOneWithWhereWithoutChildWigsInput = {
+  where?: Prisma.WIGWhereInput
+  data: Prisma.XOR<Prisma.WIGUpdateWithoutChildWigsInput, Prisma.WIGUncheckedUpdateWithoutChildWigsInput>
+}
+
+export type WIGUpdateWithoutChildWigsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  toValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  currentValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  org?: Prisma.OrganizationUpdateOneRequiredWithoutWigsNestedInput
+  team?: Prisma.TeamUpdateOneWithoutWigsNestedInput
+  parentWig?: Prisma.WIGUpdateOneWithoutChildWigsNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedWigsNestedInput
+  leadMeasures?: Prisma.LeadMeasureUpdateManyWithoutWigNestedInput
+}
+
+export type WIGUncheckedUpdateWithoutChildWigsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  toValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  currentValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  leadMeasures?: Prisma.LeadMeasureUncheckedUpdateManyWithoutWigNestedInput
+}
+
+export type WIGUpsertWithWhereUniqueWithoutParentWigInput = {
+  where: Prisma.WIGWhereUniqueInput
+  update: Prisma.XOR<Prisma.WIGUpdateWithoutParentWigInput, Prisma.WIGUncheckedUpdateWithoutParentWigInput>
+  create: Prisma.XOR<Prisma.WIGCreateWithoutParentWigInput, Prisma.WIGUncheckedCreateWithoutParentWigInput>
+}
+
+export type WIGUpdateWithWhereUniqueWithoutParentWigInput = {
+  where: Prisma.WIGWhereUniqueInput
+  data: Prisma.XOR<Prisma.WIGUpdateWithoutParentWigInput, Prisma.WIGUncheckedUpdateWithoutParentWigInput>
+}
+
+export type WIGUpdateManyWithWhereWithoutParentWigInput = {
+  where: Prisma.WIGScalarWhereInput
+  data: Prisma.XOR<Prisma.WIGUpdateManyMutationInput, Prisma.WIGUncheckedUpdateManyWithoutParentWigInput>
 }
 
 export type WIGCreateWithoutLeadMeasuresInput = {
@@ -735,15 +1244,18 @@ export type WIGCreateWithoutLeadMeasuresInput = {
   description?: string | null
   fromValue: number
   toValue: number
-  currentValue?: number
+  currentValue: number
   unit: string
   deadline: Date | string
   status?: $Enums.WIGStatus
   createdAt?: Date | string
+  valueUpdatedAt?: Date | string
   closedAt?: Date | string | null
-  createdByUserId: string
-  team: Prisma.TeamCreateNestedOneWithoutWigsInput
-  weeklySessions?: Prisma.WeeklySessionCreateNestedManyWithoutWigInput
+  org: Prisma.OrganizationCreateNestedOneWithoutWigsInput
+  team?: Prisma.TeamCreateNestedOneWithoutWigsInput
+  parentWig?: Prisma.WIGCreateNestedOneWithoutChildWigsInput
+  childWigs?: Prisma.WIGCreateNestedManyWithoutParentWigInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedWigsInput
 }
 
 export type WIGUncheckedCreateWithoutLeadMeasuresInput = {
@@ -752,15 +1264,18 @@ export type WIGUncheckedCreateWithoutLeadMeasuresInput = {
   description?: string | null
   fromValue: number
   toValue: number
-  currentValue?: number
+  currentValue: number
   unit: string
   deadline: Date | string
   status?: $Enums.WIGStatus
   createdAt?: Date | string
+  valueUpdatedAt?: Date | string
   closedAt?: Date | string | null
-  teamId: string
+  orgId: string
+  teamId?: string | null
+  parentWigId?: string | null
   createdByUserId: string
-  weeklySessions?: Prisma.WeeklySessionUncheckedCreateNestedManyWithoutWigInput
+  childWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutParentWigInput
 }
 
 export type WIGCreateOrConnectWithoutLeadMeasuresInput = {
@@ -790,10 +1305,13 @@ export type WIGUpdateWithoutLeadMeasuresInput = {
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  team?: Prisma.TeamUpdateOneRequiredWithoutWigsNestedInput
-  weeklySessions?: Prisma.WeeklySessionUpdateManyWithoutWigNestedInput
+  org?: Prisma.OrganizationUpdateOneRequiredWithoutWigsNestedInput
+  team?: Prisma.TeamUpdateOneWithoutWigsNestedInput
+  parentWig?: Prisma.WIGUpdateOneWithoutChildWigsNestedInput
+  childWigs?: Prisma.WIGUpdateManyWithoutParentWigNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedWigsNestedInput
 }
 
 export type WIGUncheckedUpdateWithoutLeadMeasuresInput = {
@@ -807,63 +1325,34 @@ export type WIGUncheckedUpdateWithoutLeadMeasuresInput = {
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  teamId?: Prisma.StringFieldUpdateOperationsInput | string
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  weeklySessions?: Prisma.WeeklySessionUncheckedUpdateManyWithoutWigNestedInput
+  childWigs?: Prisma.WIGUncheckedUpdateManyWithoutParentWigNestedInput
 }
 
-export type WIGCreateWithoutWeeklySessionsInput = {
+export type WIGCreateManyOrgInput = {
   id?: string
   title: string
   description?: string | null
   fromValue: number
   toValue: number
-  currentValue?: number
+  currentValue: number
   unit: string
   deadline: Date | string
   status?: $Enums.WIGStatus
   createdAt?: Date | string
+  valueUpdatedAt?: Date | string
   closedAt?: Date | string | null
+  teamId?: string | null
+  parentWigId?: string | null
   createdByUserId: string
-  team: Prisma.TeamCreateNestedOneWithoutWigsInput
-  leadMeasures?: Prisma.LeadMeasureCreateNestedManyWithoutWigInput
 }
 
-export type WIGUncheckedCreateWithoutWeeklySessionsInput = {
-  id?: string
-  title: string
-  description?: string | null
-  fromValue: number
-  toValue: number
-  currentValue?: number
-  unit: string
-  deadline: Date | string
-  status?: $Enums.WIGStatus
-  createdAt?: Date | string
-  closedAt?: Date | string | null
-  teamId: string
-  createdByUserId: string
-  leadMeasures?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutWigInput
-}
-
-export type WIGCreateOrConnectWithoutWeeklySessionsInput = {
-  where: Prisma.WIGWhereUniqueInput
-  create: Prisma.XOR<Prisma.WIGCreateWithoutWeeklySessionsInput, Prisma.WIGUncheckedCreateWithoutWeeklySessionsInput>
-}
-
-export type WIGUpsertWithoutWeeklySessionsInput = {
-  update: Prisma.XOR<Prisma.WIGUpdateWithoutWeeklySessionsInput, Prisma.WIGUncheckedUpdateWithoutWeeklySessionsInput>
-  create: Prisma.XOR<Prisma.WIGCreateWithoutWeeklySessionsInput, Prisma.WIGUncheckedCreateWithoutWeeklySessionsInput>
-  where?: Prisma.WIGWhereInput
-}
-
-export type WIGUpdateToOneWithWhereWithoutWeeklySessionsInput = {
-  where?: Prisma.WIGWhereInput
-  data: Prisma.XOR<Prisma.WIGUpdateWithoutWeeklySessionsInput, Prisma.WIGUncheckedUpdateWithoutWeeklySessionsInput>
-}
-
-export type WIGUpdateWithoutWeeklySessionsInput = {
+export type WIGUpdateWithoutOrgInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -874,13 +1363,16 @@ export type WIGUpdateWithoutWeeklySessionsInput = {
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
-  team?: Prisma.TeamUpdateOneRequiredWithoutWigsNestedInput
+  team?: Prisma.TeamUpdateOneWithoutWigsNestedInput
+  parentWig?: Prisma.WIGUpdateOneWithoutChildWigsNestedInput
+  childWigs?: Prisma.WIGUpdateManyWithoutParentWigNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedWigsNestedInput
   leadMeasures?: Prisma.LeadMeasureUpdateManyWithoutWigNestedInput
 }
 
-export type WIGUncheckedUpdateWithoutWeeklySessionsInput = {
+export type WIGUncheckedUpdateWithoutOrgInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -891,10 +1383,107 @@ export type WIGUncheckedUpdateWithoutWeeklySessionsInput = {
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  teamId?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  childWigs?: Prisma.WIGUncheckedUpdateManyWithoutParentWigNestedInput
   leadMeasures?: Prisma.LeadMeasureUncheckedUpdateManyWithoutWigNestedInput
+}
+
+export type WIGUncheckedUpdateManyWithoutOrgInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  toValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  currentValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type WIGCreateManyCreatedByInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fromValue: number
+  toValue: number
+  currentValue: number
+  unit: string
+  deadline: Date | string
+  status?: $Enums.WIGStatus
+  createdAt?: Date | string
+  valueUpdatedAt?: Date | string
+  closedAt?: Date | string | null
+  orgId: string
+  teamId?: string | null
+  parentWigId?: string | null
+}
+
+export type WIGUpdateWithoutCreatedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  toValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  currentValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  org?: Prisma.OrganizationUpdateOneRequiredWithoutWigsNestedInput
+  team?: Prisma.TeamUpdateOneWithoutWigsNestedInput
+  parentWig?: Prisma.WIGUpdateOneWithoutChildWigsNestedInput
+  childWigs?: Prisma.WIGUpdateManyWithoutParentWigNestedInput
+  leadMeasures?: Prisma.LeadMeasureUpdateManyWithoutWigNestedInput
+}
+
+export type WIGUncheckedUpdateWithoutCreatedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  toValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  currentValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  childWigs?: Prisma.WIGUncheckedUpdateManyWithoutParentWigNestedInput
+  leadMeasures?: Prisma.LeadMeasureUncheckedUpdateManyWithoutWigNestedInput
+}
+
+export type WIGUncheckedUpdateManyWithoutCreatedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  toValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  currentValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type WIGCreateManyTeamInput = {
@@ -903,12 +1492,15 @@ export type WIGCreateManyTeamInput = {
   description?: string | null
   fromValue: number
   toValue: number
-  currentValue?: number
+  currentValue: number
   unit: string
   deadline: Date | string
   status?: $Enums.WIGStatus
   createdAt?: Date | string
+  valueUpdatedAt?: Date | string
   closedAt?: Date | string | null
+  orgId: string
+  parentWigId?: string | null
   createdByUserId: string
 }
 
@@ -923,10 +1515,13 @@ export type WIGUpdateWithoutTeamInput = {
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  org?: Prisma.OrganizationUpdateOneRequiredWithoutWigsNestedInput
+  parentWig?: Prisma.WIGUpdateOneWithoutChildWigsNestedInput
+  childWigs?: Prisma.WIGUpdateManyWithoutParentWigNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedWigsNestedInput
   leadMeasures?: Prisma.LeadMeasureUpdateManyWithoutWigNestedInput
-  weeklySessions?: Prisma.WeeklySessionUpdateManyWithoutWigNestedInput
 }
 
 export type WIGUncheckedUpdateWithoutTeamInput = {
@@ -940,10 +1535,13 @@ export type WIGUncheckedUpdateWithoutTeamInput = {
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  childWigs?: Prisma.WIGUncheckedUpdateManyWithoutParentWigNestedInput
   leadMeasures?: Prisma.LeadMeasureUncheckedUpdateManyWithoutWigNestedInput
-  weeklySessions?: Prisma.WeeklySessionUncheckedUpdateManyWithoutWigNestedInput
 }
 
 export type WIGUncheckedUpdateManyWithoutTeamInput = {
@@ -957,7 +1555,86 @@ export type WIGUncheckedUpdateManyWithoutTeamInput = {
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type WIGCreateManyParentWigInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fromValue: number
+  toValue: number
+  currentValue: number
+  unit: string
+  deadline: Date | string
+  status?: $Enums.WIGStatus
+  createdAt?: Date | string
+  valueUpdatedAt?: Date | string
+  closedAt?: Date | string | null
+  orgId: string
+  teamId?: string | null
+  createdByUserId: string
+}
+
+export type WIGUpdateWithoutParentWigInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  toValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  currentValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  org?: Prisma.OrganizationUpdateOneRequiredWithoutWigsNestedInput
+  team?: Prisma.TeamUpdateOneWithoutWigsNestedInput
+  childWigs?: Prisma.WIGUpdateManyWithoutParentWigNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedWigsNestedInput
+  leadMeasures?: Prisma.LeadMeasureUpdateManyWithoutWigNestedInput
+}
+
+export type WIGUncheckedUpdateWithoutParentWigInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  toValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  currentValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  childWigs?: Prisma.WIGUncheckedUpdateManyWithoutParentWigNestedInput
+  leadMeasures?: Prisma.LeadMeasureUncheckedUpdateManyWithoutWigNestedInput
+}
+
+export type WIGUncheckedUpdateManyWithoutParentWigInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  toValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  currentValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -967,13 +1644,13 @@ export type WIGUncheckedUpdateManyWithoutTeamInput = {
  */
 
 export type WIGCountOutputType = {
+  childWigs: number
   leadMeasures: number
-  weeklySessions: number
 }
 
 export type WIGCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  childWigs?: boolean | WIGCountOutputTypeCountChildWigsArgs
   leadMeasures?: boolean | WIGCountOutputTypeCountLeadMeasuresArgs
-  weeklySessions?: boolean | WIGCountOutputTypeCountWeeklySessionsArgs
 }
 
 /**
@@ -989,15 +1666,15 @@ export type WIGCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensio
 /**
  * WIGCountOutputType without action
  */
-export type WIGCountOutputTypeCountLeadMeasuresArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.LeadMeasureWhereInput
+export type WIGCountOutputTypeCountChildWigsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WIGWhereInput
 }
 
 /**
  * WIGCountOutputType without action
  */
-export type WIGCountOutputTypeCountWeeklySessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.WeeklySessionWhereInput
+export type WIGCountOutputTypeCountLeadMeasuresArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LeadMeasureWhereInput
 }
 
 
@@ -1012,12 +1689,18 @@ export type WIGSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   deadline?: boolean
   status?: boolean
   createdAt?: boolean
+  valueUpdatedAt?: boolean
   closedAt?: boolean
+  orgId?: boolean
   teamId?: boolean
+  parentWigId?: boolean
   createdByUserId?: boolean
-  team?: boolean | Prisma.TeamDefaultArgs<ExtArgs>
+  org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  team?: boolean | Prisma.WIG$teamArgs<ExtArgs>
+  parentWig?: boolean | Prisma.WIG$parentWigArgs<ExtArgs>
+  childWigs?: boolean | Prisma.WIG$childWigsArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   leadMeasures?: boolean | Prisma.WIG$leadMeasuresArgs<ExtArgs>
-  weeklySessions?: boolean | Prisma.WIG$weeklySessionsArgs<ExtArgs>
   _count?: boolean | Prisma.WIGCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["wIG"]>
 
@@ -1032,10 +1715,16 @@ export type WIGSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extension
   deadline?: boolean
   status?: boolean
   createdAt?: boolean
+  valueUpdatedAt?: boolean
   closedAt?: boolean
+  orgId?: boolean
   teamId?: boolean
+  parentWigId?: boolean
   createdByUserId?: boolean
-  team?: boolean | Prisma.TeamDefaultArgs<ExtArgs>
+  org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  team?: boolean | Prisma.WIG$teamArgs<ExtArgs>
+  parentWig?: boolean | Prisma.WIG$parentWigArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["wIG"]>
 
 export type WIGSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1049,10 +1738,16 @@ export type WIGSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extension
   deadline?: boolean
   status?: boolean
   createdAt?: boolean
+  valueUpdatedAt?: boolean
   closedAt?: boolean
+  orgId?: boolean
   teamId?: boolean
+  parentWigId?: boolean
   createdByUserId?: boolean
-  team?: boolean | Prisma.TeamDefaultArgs<ExtArgs>
+  org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  team?: boolean | Prisma.WIG$teamArgs<ExtArgs>
+  parentWig?: boolean | Prisma.WIG$parentWigArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["wIG"]>
 
 export type WIGSelectScalar = {
@@ -1066,31 +1761,46 @@ export type WIGSelectScalar = {
   deadline?: boolean
   status?: boolean
   createdAt?: boolean
+  valueUpdatedAt?: boolean
   closedAt?: boolean
+  orgId?: boolean
   teamId?: boolean
+  parentWigId?: boolean
   createdByUserId?: boolean
 }
 
-export type WIGOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "fromValue" | "toValue" | "currentValue" | "unit" | "deadline" | "status" | "createdAt" | "closedAt" | "teamId" | "createdByUserId", ExtArgs["result"]["wIG"]>
+export type WIGOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "fromValue" | "toValue" | "currentValue" | "unit" | "deadline" | "status" | "createdAt" | "valueUpdatedAt" | "closedAt" | "orgId" | "teamId" | "parentWigId" | "createdByUserId", ExtArgs["result"]["wIG"]>
 export type WIGInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  team?: boolean | Prisma.TeamDefaultArgs<ExtArgs>
+  org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  team?: boolean | Prisma.WIG$teamArgs<ExtArgs>
+  parentWig?: boolean | Prisma.WIG$parentWigArgs<ExtArgs>
+  childWigs?: boolean | Prisma.WIG$childWigsArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   leadMeasures?: boolean | Prisma.WIG$leadMeasuresArgs<ExtArgs>
-  weeklySessions?: boolean | Prisma.WIG$weeklySessionsArgs<ExtArgs>
   _count?: boolean | Prisma.WIGCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type WIGIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  team?: boolean | Prisma.TeamDefaultArgs<ExtArgs>
+  org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  team?: boolean | Prisma.WIG$teamArgs<ExtArgs>
+  parentWig?: boolean | Prisma.WIG$parentWigArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type WIGIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  team?: boolean | Prisma.TeamDefaultArgs<ExtArgs>
+  org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  team?: boolean | Prisma.WIG$teamArgs<ExtArgs>
+  parentWig?: boolean | Prisma.WIG$parentWigArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
 export type $WIGPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "WIG"
   objects: {
-    team: Prisma.$TeamPayload<ExtArgs>
+    org: Prisma.$OrganizationPayload<ExtArgs>
+    team: Prisma.$TeamPayload<ExtArgs> | null
+    parentWig: Prisma.$WIGPayload<ExtArgs> | null
+    childWigs: Prisma.$WIGPayload<ExtArgs>[]
+    createdBy: Prisma.$UserPayload<ExtArgs>
     leadMeasures: Prisma.$LeadMeasurePayload<ExtArgs>[]
-    weeklySessions: Prisma.$WeeklySessionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1103,8 +1813,11 @@ export type $WIGPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     deadline: Date
     status: $Enums.WIGStatus
     createdAt: Date
+    valueUpdatedAt: Date
     closedAt: Date | null
-    teamId: string
+    orgId: string
+    teamId: string | null
+    parentWigId: string | null
     createdByUserId: string
   }, ExtArgs["result"]["wIG"]>
   composites: {}
@@ -1500,9 +2213,12 @@ readonly fields: WIGFieldRefs;
  */
 export interface Prisma__WIGClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  team<T extends Prisma.TeamDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TeamDefaultArgs<ExtArgs>>): Prisma.Prisma__TeamClient<runtime.Types.Result.GetResult<Prisma.$TeamPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  org<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  team<T extends Prisma.WIG$teamArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WIG$teamArgs<ExtArgs>>): Prisma.Prisma__TeamClient<runtime.Types.Result.GetResult<Prisma.$TeamPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  parentWig<T extends Prisma.WIG$parentWigArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WIG$parentWigArgs<ExtArgs>>): Prisma.Prisma__WIGClient<runtime.Types.Result.GetResult<Prisma.$WIGPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  childWigs<T extends Prisma.WIG$childWigsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WIG$childWigsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WIGPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   leadMeasures<T extends Prisma.WIG$leadMeasuresArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WIG$leadMeasuresArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeadMeasurePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  weeklySessions<T extends Prisma.WIG$weeklySessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WIG$weeklySessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WeeklySessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1542,8 +2258,11 @@ export interface WIGFieldRefs {
   readonly deadline: Prisma.FieldRef<"WIG", 'DateTime'>
   readonly status: Prisma.FieldRef<"WIG", 'WIGStatus'>
   readonly createdAt: Prisma.FieldRef<"WIG", 'DateTime'>
+  readonly valueUpdatedAt: Prisma.FieldRef<"WIG", 'DateTime'>
   readonly closedAt: Prisma.FieldRef<"WIG", 'DateTime'>
+  readonly orgId: Prisma.FieldRef<"WIG", 'String'>
   readonly teamId: Prisma.FieldRef<"WIG", 'String'>
+  readonly parentWigId: Prisma.FieldRef<"WIG", 'String'>
   readonly createdByUserId: Prisma.FieldRef<"WIG", 'String'>
 }
     
@@ -1946,6 +2665,68 @@ export type WIGDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 }
 
 /**
+ * WIG.team
+ */
+export type WIG$teamArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Team
+   */
+  select?: Prisma.TeamSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Team
+   */
+  omit?: Prisma.TeamOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TeamInclude<ExtArgs> | null
+  where?: Prisma.TeamWhereInput
+}
+
+/**
+ * WIG.parentWig
+ */
+export type WIG$parentWigArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WIG
+   */
+  select?: Prisma.WIGSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WIG
+   */
+  omit?: Prisma.WIGOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WIGInclude<ExtArgs> | null
+  where?: Prisma.WIGWhereInput
+}
+
+/**
+ * WIG.childWigs
+ */
+export type WIG$childWigsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WIG
+   */
+  select?: Prisma.WIGSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WIG
+   */
+  omit?: Prisma.WIGOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WIGInclude<ExtArgs> | null
+  where?: Prisma.WIGWhereInput
+  orderBy?: Prisma.WIGOrderByWithRelationInput | Prisma.WIGOrderByWithRelationInput[]
+  cursor?: Prisma.WIGWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WIGScalarFieldEnum | Prisma.WIGScalarFieldEnum[]
+}
+
+/**
  * WIG.leadMeasures
  */
 export type WIG$leadMeasuresArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1967,30 +2748,6 @@ export type WIG$leadMeasuresArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.LeadMeasureScalarFieldEnum | Prisma.LeadMeasureScalarFieldEnum[]
-}
-
-/**
- * WIG.weeklySessions
- */
-export type WIG$weeklySessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the WeeklySession
-   */
-  select?: Prisma.WeeklySessionSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the WeeklySession
-   */
-  omit?: Prisma.WeeklySessionOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.WeeklySessionInclude<ExtArgs> | null
-  where?: Prisma.WeeklySessionWhereInput
-  orderBy?: Prisma.WeeklySessionOrderByWithRelationInput | Prisma.WeeklySessionOrderByWithRelationInput[]
-  cursor?: Prisma.WeeklySessionWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.WeeklySessionScalarFieldEnum | Prisma.WeeklySessionScalarFieldEnum[]
 }
 
 /**

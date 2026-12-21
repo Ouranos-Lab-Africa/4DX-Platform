@@ -14,7 +14,9 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model LeadMeasure
- * 
+ * Weekly. Progress = sum of countValue of linked DONE tasks completed that
+ * week, plus (for org lead measures) everything counted on team lead
+ * measures that feed it.
  */
 export type LeadMeasureModel = runtime.Types.Result.DefaultSelection<Prisma.$LeadMeasurePayload>
 
@@ -27,93 +29,99 @@ export type AggregateLeadMeasure = {
 }
 
 export type LeadMeasureAvgAggregateOutputType = {
-  targetValue: number | null
+  target: number | null
 }
 
 export type LeadMeasureSumAggregateOutputType = {
-  targetValue: number | null
+  target: number | null
 }
 
 export type LeadMeasureMinAggregateOutputType = {
   id: string | null
   name: string | null
   description: string | null
-  cadence: $Enums.Cadence | null
-  targetValue: number | null
   unit: string | null
+  target: number | null
+  targetType: $Enums.TargetType | null
   createdAt: Date | null
   archivedAt: Date | null
   wigId: string | null
+  parentLeadMeasureId: string | null
 }
 
 export type LeadMeasureMaxAggregateOutputType = {
   id: string | null
   name: string | null
   description: string | null
-  cadence: $Enums.Cadence | null
-  targetValue: number | null
   unit: string | null
+  target: number | null
+  targetType: $Enums.TargetType | null
   createdAt: Date | null
   archivedAt: Date | null
   wigId: string | null
+  parentLeadMeasureId: string | null
 }
 
 export type LeadMeasureCountAggregateOutputType = {
   id: number
   name: number
   description: number
-  cadence: number
-  targetValue: number
   unit: number
+  target: number
+  targetType: number
   createdAt: number
   archivedAt: number
   wigId: number
+  parentLeadMeasureId: number
   _all: number
 }
 
 
 export type LeadMeasureAvgAggregateInputType = {
-  targetValue?: true
+  target?: true
 }
 
 export type LeadMeasureSumAggregateInputType = {
-  targetValue?: true
+  target?: true
 }
 
 export type LeadMeasureMinAggregateInputType = {
   id?: true
   name?: true
   description?: true
-  cadence?: true
-  targetValue?: true
   unit?: true
+  target?: true
+  targetType?: true
   createdAt?: true
   archivedAt?: true
   wigId?: true
+  parentLeadMeasureId?: true
 }
 
 export type LeadMeasureMaxAggregateInputType = {
   id?: true
   name?: true
   description?: true
-  cadence?: true
-  targetValue?: true
   unit?: true
+  target?: true
+  targetType?: true
   createdAt?: true
   archivedAt?: true
   wigId?: true
+  parentLeadMeasureId?: true
 }
 
 export type LeadMeasureCountAggregateInputType = {
   id?: true
   name?: true
   description?: true
-  cadence?: true
-  targetValue?: true
   unit?: true
+  target?: true
+  targetType?: true
   createdAt?: true
   archivedAt?: true
   wigId?: true
+  parentLeadMeasureId?: true
   _all?: true
 }
 
@@ -207,12 +215,13 @@ export type LeadMeasureGroupByOutputType = {
   id: string
   name: string
   description: string | null
-  cadence: $Enums.Cadence
-  targetValue: number
   unit: string
+  target: number
+  targetType: $Enums.TargetType
   createdAt: Date
   archivedAt: Date | null
   wigId: string
+  parentLeadMeasureId: string | null
   _count: LeadMeasureCountAggregateOutputType | null
   _avg: LeadMeasureAvgAggregateOutputType | null
   _sum: LeadMeasureSumAggregateOutputType | null
@@ -242,32 +251,34 @@ export type LeadMeasureWhereInput = {
   id?: Prisma.StringFilter<"LeadMeasure"> | string
   name?: Prisma.StringFilter<"LeadMeasure"> | string
   description?: Prisma.StringNullableFilter<"LeadMeasure"> | string | null
-  cadence?: Prisma.EnumCadenceFilter<"LeadMeasure"> | $Enums.Cadence
-  targetValue?: Prisma.FloatFilter<"LeadMeasure"> | number
   unit?: Prisma.StringFilter<"LeadMeasure"> | string
+  target?: Prisma.FloatFilter<"LeadMeasure"> | number
+  targetType?: Prisma.EnumTargetTypeFilter<"LeadMeasure"> | $Enums.TargetType
   createdAt?: Prisma.DateTimeFilter<"LeadMeasure"> | Date | string
   archivedAt?: Prisma.DateTimeNullableFilter<"LeadMeasure"> | Date | string | null
   wigId?: Prisma.StringFilter<"LeadMeasure"> | string
+  parentLeadMeasureId?: Prisma.StringNullableFilter<"LeadMeasure"> | string | null
   wig?: Prisma.XOR<Prisma.WIGScalarRelationFilter, Prisma.WIGWhereInput>
-  owners?: Prisma.LeadMeasureOwnerListRelationFilter
-  activityLogs?: Prisma.ActivityLogListRelationFilter
-  commitments?: Prisma.CommitmentListRelationFilter
+  parentLeadMeasure?: Prisma.XOR<Prisma.LeadMeasureNullableScalarRelationFilter, Prisma.LeadMeasureWhereInput> | null
+  feeders?: Prisma.LeadMeasureListRelationFilter
+  tasks?: Prisma.TaskListRelationFilter
 }
 
 export type LeadMeasureOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
-  cadence?: Prisma.SortOrder
-  targetValue?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  target?: Prisma.SortOrder
+  targetType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   wigId?: Prisma.SortOrder
+  parentLeadMeasureId?: Prisma.SortOrderInput | Prisma.SortOrder
   wig?: Prisma.WIGOrderByWithRelationInput
-  owners?: Prisma.LeadMeasureOwnerOrderByRelationAggregateInput
-  activityLogs?: Prisma.ActivityLogOrderByRelationAggregateInput
-  commitments?: Prisma.CommitmentOrderByRelationAggregateInput
+  parentLeadMeasure?: Prisma.LeadMeasureOrderByWithRelationInput
+  feeders?: Prisma.LeadMeasureOrderByRelationAggregateInput
+  tasks?: Prisma.TaskOrderByRelationAggregateInput
 }
 
 export type LeadMeasureWhereUniqueInput = Prisma.AtLeast<{
@@ -277,28 +288,30 @@ export type LeadMeasureWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.LeadMeasureWhereInput | Prisma.LeadMeasureWhereInput[]
   name?: Prisma.StringFilter<"LeadMeasure"> | string
   description?: Prisma.StringNullableFilter<"LeadMeasure"> | string | null
-  cadence?: Prisma.EnumCadenceFilter<"LeadMeasure"> | $Enums.Cadence
-  targetValue?: Prisma.FloatFilter<"LeadMeasure"> | number
   unit?: Prisma.StringFilter<"LeadMeasure"> | string
+  target?: Prisma.FloatFilter<"LeadMeasure"> | number
+  targetType?: Prisma.EnumTargetTypeFilter<"LeadMeasure"> | $Enums.TargetType
   createdAt?: Prisma.DateTimeFilter<"LeadMeasure"> | Date | string
   archivedAt?: Prisma.DateTimeNullableFilter<"LeadMeasure"> | Date | string | null
   wigId?: Prisma.StringFilter<"LeadMeasure"> | string
+  parentLeadMeasureId?: Prisma.StringNullableFilter<"LeadMeasure"> | string | null
   wig?: Prisma.XOR<Prisma.WIGScalarRelationFilter, Prisma.WIGWhereInput>
-  owners?: Prisma.LeadMeasureOwnerListRelationFilter
-  activityLogs?: Prisma.ActivityLogListRelationFilter
-  commitments?: Prisma.CommitmentListRelationFilter
+  parentLeadMeasure?: Prisma.XOR<Prisma.LeadMeasureNullableScalarRelationFilter, Prisma.LeadMeasureWhereInput> | null
+  feeders?: Prisma.LeadMeasureListRelationFilter
+  tasks?: Prisma.TaskListRelationFilter
 }, "id">
 
 export type LeadMeasureOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
-  cadence?: Prisma.SortOrder
-  targetValue?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  target?: Prisma.SortOrder
+  targetType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   wigId?: Prisma.SortOrder
+  parentLeadMeasureId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.LeadMeasureCountOrderByAggregateInput
   _avg?: Prisma.LeadMeasureAvgOrderByAggregateInput
   _max?: Prisma.LeadMeasureMaxOrderByAggregateInput
@@ -313,93 +326,95 @@ export type LeadMeasureScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"LeadMeasure"> | string
   name?: Prisma.StringWithAggregatesFilter<"LeadMeasure"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"LeadMeasure"> | string | null
-  cadence?: Prisma.EnumCadenceWithAggregatesFilter<"LeadMeasure"> | $Enums.Cadence
-  targetValue?: Prisma.FloatWithAggregatesFilter<"LeadMeasure"> | number
   unit?: Prisma.StringWithAggregatesFilter<"LeadMeasure"> | string
+  target?: Prisma.FloatWithAggregatesFilter<"LeadMeasure"> | number
+  targetType?: Prisma.EnumTargetTypeWithAggregatesFilter<"LeadMeasure"> | $Enums.TargetType
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"LeadMeasure"> | Date | string
   archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"LeadMeasure"> | Date | string | null
   wigId?: Prisma.StringWithAggregatesFilter<"LeadMeasure"> | string
+  parentLeadMeasureId?: Prisma.StringNullableWithAggregatesFilter<"LeadMeasure"> | string | null
 }
 
 export type LeadMeasureCreateInput = {
   id?: string
   name: string
   description?: string | null
-  cadence: $Enums.Cadence
-  targetValue: number
   unit: string
+  target: number
+  targetType: $Enums.TargetType
   createdAt?: Date | string
   archivedAt?: Date | string | null
   wig: Prisma.WIGCreateNestedOneWithoutLeadMeasuresInput
-  owners?: Prisma.LeadMeasureOwnerCreateNestedManyWithoutLeadMeasureInput
-  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutLeadMeasureInput
-  commitments?: Prisma.CommitmentCreateNestedManyWithoutLinkedLeadMeasureInput
+  parentLeadMeasure?: Prisma.LeadMeasureCreateNestedOneWithoutFeedersInput
+  feeders?: Prisma.LeadMeasureCreateNestedManyWithoutParentLeadMeasureInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutLeadMeasureInput
 }
 
 export type LeadMeasureUncheckedCreateInput = {
   id?: string
   name: string
   description?: string | null
-  cadence: $Enums.Cadence
-  targetValue: number
   unit: string
+  target: number
+  targetType: $Enums.TargetType
   createdAt?: Date | string
   archivedAt?: Date | string | null
   wigId: string
-  owners?: Prisma.LeadMeasureOwnerUncheckedCreateNestedManyWithoutLeadMeasureInput
-  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutLeadMeasureInput
-  commitments?: Prisma.CommitmentUncheckedCreateNestedManyWithoutLinkedLeadMeasureInput
+  parentLeadMeasureId?: string | null
+  feeders?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutParentLeadMeasureInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutLeadMeasureInput
 }
 
 export type LeadMeasureUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cadence?: Prisma.EnumCadenceFieldUpdateOperationsInput | $Enums.Cadence
-  targetValue?: Prisma.FloatFieldUpdateOperationsInput | number
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  target?: Prisma.FloatFieldUpdateOperationsInput | number
+  targetType?: Prisma.EnumTargetTypeFieldUpdateOperationsInput | $Enums.TargetType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wig?: Prisma.WIGUpdateOneRequiredWithoutLeadMeasuresNestedInput
-  owners?: Prisma.LeadMeasureOwnerUpdateManyWithoutLeadMeasureNestedInput
-  activityLogs?: Prisma.ActivityLogUpdateManyWithoutLeadMeasureNestedInput
-  commitments?: Prisma.CommitmentUpdateManyWithoutLinkedLeadMeasureNestedInput
+  parentLeadMeasure?: Prisma.LeadMeasureUpdateOneWithoutFeedersNestedInput
+  feeders?: Prisma.LeadMeasureUpdateManyWithoutParentLeadMeasureNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutLeadMeasureNestedInput
 }
 
 export type LeadMeasureUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cadence?: Prisma.EnumCadenceFieldUpdateOperationsInput | $Enums.Cadence
-  targetValue?: Prisma.FloatFieldUpdateOperationsInput | number
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  target?: Prisma.FloatFieldUpdateOperationsInput | number
+  targetType?: Prisma.EnumTargetTypeFieldUpdateOperationsInput | $Enums.TargetType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wigId?: Prisma.StringFieldUpdateOperationsInput | string
-  owners?: Prisma.LeadMeasureOwnerUncheckedUpdateManyWithoutLeadMeasureNestedInput
-  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutLeadMeasureNestedInput
-  commitments?: Prisma.CommitmentUncheckedUpdateManyWithoutLinkedLeadMeasureNestedInput
+  parentLeadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  feeders?: Prisma.LeadMeasureUncheckedUpdateManyWithoutParentLeadMeasureNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutLeadMeasureNestedInput
 }
 
 export type LeadMeasureCreateManyInput = {
   id?: string
   name: string
   description?: string | null
-  cadence: $Enums.Cadence
-  targetValue: number
   unit: string
+  target: number
+  targetType: $Enums.TargetType
   createdAt?: Date | string
   archivedAt?: Date | string | null
   wigId: string
+  parentLeadMeasureId?: string | null
 }
 
 export type LeadMeasureUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cadence?: Prisma.EnumCadenceFieldUpdateOperationsInput | $Enums.Cadence
-  targetValue?: Prisma.FloatFieldUpdateOperationsInput | number
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  target?: Prisma.FloatFieldUpdateOperationsInput | number
+  targetType?: Prisma.EnumTargetTypeFieldUpdateOperationsInput | $Enums.TargetType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -408,12 +423,13 @@ export type LeadMeasureUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cadence?: Prisma.EnumCadenceFieldUpdateOperationsInput | $Enums.Cadence
-  targetValue?: Prisma.FloatFieldUpdateOperationsInput | number
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  target?: Prisma.FloatFieldUpdateOperationsInput | number
+  targetType?: Prisma.EnumTargetTypeFieldUpdateOperationsInput | $Enums.TargetType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wigId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentLeadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type LeadMeasureListRelationFilter = {
@@ -426,58 +442,56 @@ export type LeadMeasureOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type LeadMeasureNullableScalarRelationFilter = {
+  is?: Prisma.LeadMeasureWhereInput | null
+  isNot?: Prisma.LeadMeasureWhereInput | null
+}
+
 export type LeadMeasureCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
-  cadence?: Prisma.SortOrder
-  targetValue?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  target?: Prisma.SortOrder
+  targetType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
   wigId?: Prisma.SortOrder
+  parentLeadMeasureId?: Prisma.SortOrder
 }
 
 export type LeadMeasureAvgOrderByAggregateInput = {
-  targetValue?: Prisma.SortOrder
+  target?: Prisma.SortOrder
 }
 
 export type LeadMeasureMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
-  cadence?: Prisma.SortOrder
-  targetValue?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  target?: Prisma.SortOrder
+  targetType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
   wigId?: Prisma.SortOrder
+  parentLeadMeasureId?: Prisma.SortOrder
 }
 
 export type LeadMeasureMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
-  cadence?: Prisma.SortOrder
-  targetValue?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  target?: Prisma.SortOrder
+  targetType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
   wigId?: Prisma.SortOrder
+  parentLeadMeasureId?: Prisma.SortOrder
 }
 
 export type LeadMeasureSumOrderByAggregateInput = {
-  targetValue?: Prisma.SortOrder
-}
-
-export type LeadMeasureScalarRelationFilter = {
-  is?: Prisma.LeadMeasureWhereInput
-  isNot?: Prisma.LeadMeasureWhereInput
-}
-
-export type LeadMeasureNullableScalarRelationFilter = {
-  is?: Prisma.LeadMeasureWhereInput | null
-  isNot?: Prisma.LeadMeasureWhereInput | null
+  target?: Prisma.SortOrder
 }
 
 export type LeadMeasureCreateNestedManyWithoutWigInput = {
@@ -522,80 +536,110 @@ export type LeadMeasureUncheckedUpdateManyWithoutWigNestedInput = {
   deleteMany?: Prisma.LeadMeasureScalarWhereInput | Prisma.LeadMeasureScalarWhereInput[]
 }
 
-export type EnumCadenceFieldUpdateOperationsInput = {
-  set?: $Enums.Cadence
-}
-
-export type LeadMeasureCreateNestedOneWithoutOwnersInput = {
-  create?: Prisma.XOR<Prisma.LeadMeasureCreateWithoutOwnersInput, Prisma.LeadMeasureUncheckedCreateWithoutOwnersInput>
-  connectOrCreate?: Prisma.LeadMeasureCreateOrConnectWithoutOwnersInput
+export type LeadMeasureCreateNestedOneWithoutFeedersInput = {
+  create?: Prisma.XOR<Prisma.LeadMeasureCreateWithoutFeedersInput, Prisma.LeadMeasureUncheckedCreateWithoutFeedersInput>
+  connectOrCreate?: Prisma.LeadMeasureCreateOrConnectWithoutFeedersInput
   connect?: Prisma.LeadMeasureWhereUniqueInput
 }
 
-export type LeadMeasureUpdateOneRequiredWithoutOwnersNestedInput = {
-  create?: Prisma.XOR<Prisma.LeadMeasureCreateWithoutOwnersInput, Prisma.LeadMeasureUncheckedCreateWithoutOwnersInput>
-  connectOrCreate?: Prisma.LeadMeasureCreateOrConnectWithoutOwnersInput
-  upsert?: Prisma.LeadMeasureUpsertWithoutOwnersInput
-  connect?: Prisma.LeadMeasureWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.LeadMeasureUpdateToOneWithWhereWithoutOwnersInput, Prisma.LeadMeasureUpdateWithoutOwnersInput>, Prisma.LeadMeasureUncheckedUpdateWithoutOwnersInput>
+export type LeadMeasureCreateNestedManyWithoutParentLeadMeasureInput = {
+  create?: Prisma.XOR<Prisma.LeadMeasureCreateWithoutParentLeadMeasureInput, Prisma.LeadMeasureUncheckedCreateWithoutParentLeadMeasureInput> | Prisma.LeadMeasureCreateWithoutParentLeadMeasureInput[] | Prisma.LeadMeasureUncheckedCreateWithoutParentLeadMeasureInput[]
+  connectOrCreate?: Prisma.LeadMeasureCreateOrConnectWithoutParentLeadMeasureInput | Prisma.LeadMeasureCreateOrConnectWithoutParentLeadMeasureInput[]
+  createMany?: Prisma.LeadMeasureCreateManyParentLeadMeasureInputEnvelope
+  connect?: Prisma.LeadMeasureWhereUniqueInput | Prisma.LeadMeasureWhereUniqueInput[]
 }
 
-export type LeadMeasureCreateNestedOneWithoutActivityLogsInput = {
-  create?: Prisma.XOR<Prisma.LeadMeasureCreateWithoutActivityLogsInput, Prisma.LeadMeasureUncheckedCreateWithoutActivityLogsInput>
-  connectOrCreate?: Prisma.LeadMeasureCreateOrConnectWithoutActivityLogsInput
-  connect?: Prisma.LeadMeasureWhereUniqueInput
+export type LeadMeasureUncheckedCreateNestedManyWithoutParentLeadMeasureInput = {
+  create?: Prisma.XOR<Prisma.LeadMeasureCreateWithoutParentLeadMeasureInput, Prisma.LeadMeasureUncheckedCreateWithoutParentLeadMeasureInput> | Prisma.LeadMeasureCreateWithoutParentLeadMeasureInput[] | Prisma.LeadMeasureUncheckedCreateWithoutParentLeadMeasureInput[]
+  connectOrCreate?: Prisma.LeadMeasureCreateOrConnectWithoutParentLeadMeasureInput | Prisma.LeadMeasureCreateOrConnectWithoutParentLeadMeasureInput[]
+  createMany?: Prisma.LeadMeasureCreateManyParentLeadMeasureInputEnvelope
+  connect?: Prisma.LeadMeasureWhereUniqueInput | Prisma.LeadMeasureWhereUniqueInput[]
 }
 
-export type LeadMeasureUpdateOneRequiredWithoutActivityLogsNestedInput = {
-  create?: Prisma.XOR<Prisma.LeadMeasureCreateWithoutActivityLogsInput, Prisma.LeadMeasureUncheckedCreateWithoutActivityLogsInput>
-  connectOrCreate?: Prisma.LeadMeasureCreateOrConnectWithoutActivityLogsInput
-  upsert?: Prisma.LeadMeasureUpsertWithoutActivityLogsInput
-  connect?: Prisma.LeadMeasureWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.LeadMeasureUpdateToOneWithWhereWithoutActivityLogsInput, Prisma.LeadMeasureUpdateWithoutActivityLogsInput>, Prisma.LeadMeasureUncheckedUpdateWithoutActivityLogsInput>
+export type EnumTargetTypeFieldUpdateOperationsInput = {
+  set?: $Enums.TargetType
 }
 
-export type LeadMeasureCreateNestedOneWithoutCommitmentsInput = {
-  create?: Prisma.XOR<Prisma.LeadMeasureCreateWithoutCommitmentsInput, Prisma.LeadMeasureUncheckedCreateWithoutCommitmentsInput>
-  connectOrCreate?: Prisma.LeadMeasureCreateOrConnectWithoutCommitmentsInput
-  connect?: Prisma.LeadMeasureWhereUniqueInput
-}
-
-export type LeadMeasureUpdateOneWithoutCommitmentsNestedInput = {
-  create?: Prisma.XOR<Prisma.LeadMeasureCreateWithoutCommitmentsInput, Prisma.LeadMeasureUncheckedCreateWithoutCommitmentsInput>
-  connectOrCreate?: Prisma.LeadMeasureCreateOrConnectWithoutCommitmentsInput
-  upsert?: Prisma.LeadMeasureUpsertWithoutCommitmentsInput
+export type LeadMeasureUpdateOneWithoutFeedersNestedInput = {
+  create?: Prisma.XOR<Prisma.LeadMeasureCreateWithoutFeedersInput, Prisma.LeadMeasureUncheckedCreateWithoutFeedersInput>
+  connectOrCreate?: Prisma.LeadMeasureCreateOrConnectWithoutFeedersInput
+  upsert?: Prisma.LeadMeasureUpsertWithoutFeedersInput
   disconnect?: Prisma.LeadMeasureWhereInput | boolean
   delete?: Prisma.LeadMeasureWhereInput | boolean
   connect?: Prisma.LeadMeasureWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.LeadMeasureUpdateToOneWithWhereWithoutCommitmentsInput, Prisma.LeadMeasureUpdateWithoutCommitmentsInput>, Prisma.LeadMeasureUncheckedUpdateWithoutCommitmentsInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LeadMeasureUpdateToOneWithWhereWithoutFeedersInput, Prisma.LeadMeasureUpdateWithoutFeedersInput>, Prisma.LeadMeasureUncheckedUpdateWithoutFeedersInput>
+}
+
+export type LeadMeasureUpdateManyWithoutParentLeadMeasureNestedInput = {
+  create?: Prisma.XOR<Prisma.LeadMeasureCreateWithoutParentLeadMeasureInput, Prisma.LeadMeasureUncheckedCreateWithoutParentLeadMeasureInput> | Prisma.LeadMeasureCreateWithoutParentLeadMeasureInput[] | Prisma.LeadMeasureUncheckedCreateWithoutParentLeadMeasureInput[]
+  connectOrCreate?: Prisma.LeadMeasureCreateOrConnectWithoutParentLeadMeasureInput | Prisma.LeadMeasureCreateOrConnectWithoutParentLeadMeasureInput[]
+  upsert?: Prisma.LeadMeasureUpsertWithWhereUniqueWithoutParentLeadMeasureInput | Prisma.LeadMeasureUpsertWithWhereUniqueWithoutParentLeadMeasureInput[]
+  createMany?: Prisma.LeadMeasureCreateManyParentLeadMeasureInputEnvelope
+  set?: Prisma.LeadMeasureWhereUniqueInput | Prisma.LeadMeasureWhereUniqueInput[]
+  disconnect?: Prisma.LeadMeasureWhereUniqueInput | Prisma.LeadMeasureWhereUniqueInput[]
+  delete?: Prisma.LeadMeasureWhereUniqueInput | Prisma.LeadMeasureWhereUniqueInput[]
+  connect?: Prisma.LeadMeasureWhereUniqueInput | Prisma.LeadMeasureWhereUniqueInput[]
+  update?: Prisma.LeadMeasureUpdateWithWhereUniqueWithoutParentLeadMeasureInput | Prisma.LeadMeasureUpdateWithWhereUniqueWithoutParentLeadMeasureInput[]
+  updateMany?: Prisma.LeadMeasureUpdateManyWithWhereWithoutParentLeadMeasureInput | Prisma.LeadMeasureUpdateManyWithWhereWithoutParentLeadMeasureInput[]
+  deleteMany?: Prisma.LeadMeasureScalarWhereInput | Prisma.LeadMeasureScalarWhereInput[]
+}
+
+export type LeadMeasureUncheckedUpdateManyWithoutParentLeadMeasureNestedInput = {
+  create?: Prisma.XOR<Prisma.LeadMeasureCreateWithoutParentLeadMeasureInput, Prisma.LeadMeasureUncheckedCreateWithoutParentLeadMeasureInput> | Prisma.LeadMeasureCreateWithoutParentLeadMeasureInput[] | Prisma.LeadMeasureUncheckedCreateWithoutParentLeadMeasureInput[]
+  connectOrCreate?: Prisma.LeadMeasureCreateOrConnectWithoutParentLeadMeasureInput | Prisma.LeadMeasureCreateOrConnectWithoutParentLeadMeasureInput[]
+  upsert?: Prisma.LeadMeasureUpsertWithWhereUniqueWithoutParentLeadMeasureInput | Prisma.LeadMeasureUpsertWithWhereUniqueWithoutParentLeadMeasureInput[]
+  createMany?: Prisma.LeadMeasureCreateManyParentLeadMeasureInputEnvelope
+  set?: Prisma.LeadMeasureWhereUniqueInput | Prisma.LeadMeasureWhereUniqueInput[]
+  disconnect?: Prisma.LeadMeasureWhereUniqueInput | Prisma.LeadMeasureWhereUniqueInput[]
+  delete?: Prisma.LeadMeasureWhereUniqueInput | Prisma.LeadMeasureWhereUniqueInput[]
+  connect?: Prisma.LeadMeasureWhereUniqueInput | Prisma.LeadMeasureWhereUniqueInput[]
+  update?: Prisma.LeadMeasureUpdateWithWhereUniqueWithoutParentLeadMeasureInput | Prisma.LeadMeasureUpdateWithWhereUniqueWithoutParentLeadMeasureInput[]
+  updateMany?: Prisma.LeadMeasureUpdateManyWithWhereWithoutParentLeadMeasureInput | Prisma.LeadMeasureUpdateManyWithWhereWithoutParentLeadMeasureInput[]
+  deleteMany?: Prisma.LeadMeasureScalarWhereInput | Prisma.LeadMeasureScalarWhereInput[]
+}
+
+export type LeadMeasureCreateNestedOneWithoutTasksInput = {
+  create?: Prisma.XOR<Prisma.LeadMeasureCreateWithoutTasksInput, Prisma.LeadMeasureUncheckedCreateWithoutTasksInput>
+  connectOrCreate?: Prisma.LeadMeasureCreateOrConnectWithoutTasksInput
+  connect?: Prisma.LeadMeasureWhereUniqueInput
+}
+
+export type LeadMeasureUpdateOneWithoutTasksNestedInput = {
+  create?: Prisma.XOR<Prisma.LeadMeasureCreateWithoutTasksInput, Prisma.LeadMeasureUncheckedCreateWithoutTasksInput>
+  connectOrCreate?: Prisma.LeadMeasureCreateOrConnectWithoutTasksInput
+  upsert?: Prisma.LeadMeasureUpsertWithoutTasksInput
+  disconnect?: Prisma.LeadMeasureWhereInput | boolean
+  delete?: Prisma.LeadMeasureWhereInput | boolean
+  connect?: Prisma.LeadMeasureWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LeadMeasureUpdateToOneWithWhereWithoutTasksInput, Prisma.LeadMeasureUpdateWithoutTasksInput>, Prisma.LeadMeasureUncheckedUpdateWithoutTasksInput>
 }
 
 export type LeadMeasureCreateWithoutWigInput = {
   id?: string
   name: string
   description?: string | null
-  cadence: $Enums.Cadence
-  targetValue: number
   unit: string
+  target: number
+  targetType: $Enums.TargetType
   createdAt?: Date | string
   archivedAt?: Date | string | null
-  owners?: Prisma.LeadMeasureOwnerCreateNestedManyWithoutLeadMeasureInput
-  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutLeadMeasureInput
-  commitments?: Prisma.CommitmentCreateNestedManyWithoutLinkedLeadMeasureInput
+  parentLeadMeasure?: Prisma.LeadMeasureCreateNestedOneWithoutFeedersInput
+  feeders?: Prisma.LeadMeasureCreateNestedManyWithoutParentLeadMeasureInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutLeadMeasureInput
 }
 
 export type LeadMeasureUncheckedCreateWithoutWigInput = {
   id?: string
   name: string
   description?: string | null
-  cadence: $Enums.Cadence
-  targetValue: number
   unit: string
+  target: number
+  targetType: $Enums.TargetType
   createdAt?: Date | string
   archivedAt?: Date | string | null
-  owners?: Prisma.LeadMeasureOwnerUncheckedCreateNestedManyWithoutLeadMeasureInput
-  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutLeadMeasureInput
-  commitments?: Prisma.CommitmentUncheckedCreateNestedManyWithoutLinkedLeadMeasureInput
+  parentLeadMeasureId?: string | null
+  feeders?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutParentLeadMeasureInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutLeadMeasureInput
 }
 
 export type LeadMeasureCreateOrConnectWithoutWigInput = {
@@ -631,278 +675,315 @@ export type LeadMeasureScalarWhereInput = {
   id?: Prisma.StringFilter<"LeadMeasure"> | string
   name?: Prisma.StringFilter<"LeadMeasure"> | string
   description?: Prisma.StringNullableFilter<"LeadMeasure"> | string | null
-  cadence?: Prisma.EnumCadenceFilter<"LeadMeasure"> | $Enums.Cadence
-  targetValue?: Prisma.FloatFilter<"LeadMeasure"> | number
   unit?: Prisma.StringFilter<"LeadMeasure"> | string
+  target?: Prisma.FloatFilter<"LeadMeasure"> | number
+  targetType?: Prisma.EnumTargetTypeFilter<"LeadMeasure"> | $Enums.TargetType
   createdAt?: Prisma.DateTimeFilter<"LeadMeasure"> | Date | string
   archivedAt?: Prisma.DateTimeNullableFilter<"LeadMeasure"> | Date | string | null
   wigId?: Prisma.StringFilter<"LeadMeasure"> | string
+  parentLeadMeasureId?: Prisma.StringNullableFilter<"LeadMeasure"> | string | null
 }
 
-export type LeadMeasureCreateWithoutOwnersInput = {
+export type LeadMeasureCreateWithoutFeedersInput = {
   id?: string
   name: string
   description?: string | null
-  cadence: $Enums.Cadence
-  targetValue: number
   unit: string
+  target: number
+  targetType: $Enums.TargetType
   createdAt?: Date | string
   archivedAt?: Date | string | null
   wig: Prisma.WIGCreateNestedOneWithoutLeadMeasuresInput
-  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutLeadMeasureInput
-  commitments?: Prisma.CommitmentCreateNestedManyWithoutLinkedLeadMeasureInput
+  parentLeadMeasure?: Prisma.LeadMeasureCreateNestedOneWithoutFeedersInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutLeadMeasureInput
 }
 
-export type LeadMeasureUncheckedCreateWithoutOwnersInput = {
+export type LeadMeasureUncheckedCreateWithoutFeedersInput = {
   id?: string
   name: string
   description?: string | null
-  cadence: $Enums.Cadence
-  targetValue: number
   unit: string
+  target: number
+  targetType: $Enums.TargetType
   createdAt?: Date | string
   archivedAt?: Date | string | null
   wigId: string
-  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutLeadMeasureInput
-  commitments?: Prisma.CommitmentUncheckedCreateNestedManyWithoutLinkedLeadMeasureInput
+  parentLeadMeasureId?: string | null
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutLeadMeasureInput
 }
 
-export type LeadMeasureCreateOrConnectWithoutOwnersInput = {
+export type LeadMeasureCreateOrConnectWithoutFeedersInput = {
   where: Prisma.LeadMeasureWhereUniqueInput
-  create: Prisma.XOR<Prisma.LeadMeasureCreateWithoutOwnersInput, Prisma.LeadMeasureUncheckedCreateWithoutOwnersInput>
+  create: Prisma.XOR<Prisma.LeadMeasureCreateWithoutFeedersInput, Prisma.LeadMeasureUncheckedCreateWithoutFeedersInput>
 }
 
-export type LeadMeasureUpsertWithoutOwnersInput = {
-  update: Prisma.XOR<Prisma.LeadMeasureUpdateWithoutOwnersInput, Prisma.LeadMeasureUncheckedUpdateWithoutOwnersInput>
-  create: Prisma.XOR<Prisma.LeadMeasureCreateWithoutOwnersInput, Prisma.LeadMeasureUncheckedCreateWithoutOwnersInput>
-  where?: Prisma.LeadMeasureWhereInput
-}
-
-export type LeadMeasureUpdateToOneWithWhereWithoutOwnersInput = {
-  where?: Prisma.LeadMeasureWhereInput
-  data: Prisma.XOR<Prisma.LeadMeasureUpdateWithoutOwnersInput, Prisma.LeadMeasureUncheckedUpdateWithoutOwnersInput>
-}
-
-export type LeadMeasureUpdateWithoutOwnersInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cadence?: Prisma.EnumCadenceFieldUpdateOperationsInput | $Enums.Cadence
-  targetValue?: Prisma.FloatFieldUpdateOperationsInput | number
-  unit?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  wig?: Prisma.WIGUpdateOneRequiredWithoutLeadMeasuresNestedInput
-  activityLogs?: Prisma.ActivityLogUpdateManyWithoutLeadMeasureNestedInput
-  commitments?: Prisma.CommitmentUpdateManyWithoutLinkedLeadMeasureNestedInput
-}
-
-export type LeadMeasureUncheckedUpdateWithoutOwnersInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cadence?: Prisma.EnumCadenceFieldUpdateOperationsInput | $Enums.Cadence
-  targetValue?: Prisma.FloatFieldUpdateOperationsInput | number
-  unit?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  wigId?: Prisma.StringFieldUpdateOperationsInput | string
-  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutLeadMeasureNestedInput
-  commitments?: Prisma.CommitmentUncheckedUpdateManyWithoutLinkedLeadMeasureNestedInput
-}
-
-export type LeadMeasureCreateWithoutActivityLogsInput = {
+export type LeadMeasureCreateWithoutParentLeadMeasureInput = {
   id?: string
   name: string
   description?: string | null
-  cadence: $Enums.Cadence
-  targetValue: number
   unit: string
+  target: number
+  targetType: $Enums.TargetType
   createdAt?: Date | string
   archivedAt?: Date | string | null
   wig: Prisma.WIGCreateNestedOneWithoutLeadMeasuresInput
-  owners?: Prisma.LeadMeasureOwnerCreateNestedManyWithoutLeadMeasureInput
-  commitments?: Prisma.CommitmentCreateNestedManyWithoutLinkedLeadMeasureInput
+  feeders?: Prisma.LeadMeasureCreateNestedManyWithoutParentLeadMeasureInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutLeadMeasureInput
 }
 
-export type LeadMeasureUncheckedCreateWithoutActivityLogsInput = {
+export type LeadMeasureUncheckedCreateWithoutParentLeadMeasureInput = {
   id?: string
   name: string
   description?: string | null
-  cadence: $Enums.Cadence
-  targetValue: number
   unit: string
+  target: number
+  targetType: $Enums.TargetType
   createdAt?: Date | string
   archivedAt?: Date | string | null
   wigId: string
-  owners?: Prisma.LeadMeasureOwnerUncheckedCreateNestedManyWithoutLeadMeasureInput
-  commitments?: Prisma.CommitmentUncheckedCreateNestedManyWithoutLinkedLeadMeasureInput
+  feeders?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutParentLeadMeasureInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutLeadMeasureInput
 }
 
-export type LeadMeasureCreateOrConnectWithoutActivityLogsInput = {
+export type LeadMeasureCreateOrConnectWithoutParentLeadMeasureInput = {
   where: Prisma.LeadMeasureWhereUniqueInput
-  create: Prisma.XOR<Prisma.LeadMeasureCreateWithoutActivityLogsInput, Prisma.LeadMeasureUncheckedCreateWithoutActivityLogsInput>
+  create: Prisma.XOR<Prisma.LeadMeasureCreateWithoutParentLeadMeasureInput, Prisma.LeadMeasureUncheckedCreateWithoutParentLeadMeasureInput>
 }
 
-export type LeadMeasureUpsertWithoutActivityLogsInput = {
-  update: Prisma.XOR<Prisma.LeadMeasureUpdateWithoutActivityLogsInput, Prisma.LeadMeasureUncheckedUpdateWithoutActivityLogsInput>
-  create: Prisma.XOR<Prisma.LeadMeasureCreateWithoutActivityLogsInput, Prisma.LeadMeasureUncheckedCreateWithoutActivityLogsInput>
+export type LeadMeasureCreateManyParentLeadMeasureInputEnvelope = {
+  data: Prisma.LeadMeasureCreateManyParentLeadMeasureInput | Prisma.LeadMeasureCreateManyParentLeadMeasureInput[]
+  skipDuplicates?: boolean
+}
+
+export type LeadMeasureUpsertWithoutFeedersInput = {
+  update: Prisma.XOR<Prisma.LeadMeasureUpdateWithoutFeedersInput, Prisma.LeadMeasureUncheckedUpdateWithoutFeedersInput>
+  create: Prisma.XOR<Prisma.LeadMeasureCreateWithoutFeedersInput, Prisma.LeadMeasureUncheckedCreateWithoutFeedersInput>
   where?: Prisma.LeadMeasureWhereInput
 }
 
-export type LeadMeasureUpdateToOneWithWhereWithoutActivityLogsInput = {
+export type LeadMeasureUpdateToOneWithWhereWithoutFeedersInput = {
   where?: Prisma.LeadMeasureWhereInput
-  data: Prisma.XOR<Prisma.LeadMeasureUpdateWithoutActivityLogsInput, Prisma.LeadMeasureUncheckedUpdateWithoutActivityLogsInput>
+  data: Prisma.XOR<Prisma.LeadMeasureUpdateWithoutFeedersInput, Prisma.LeadMeasureUncheckedUpdateWithoutFeedersInput>
 }
 
-export type LeadMeasureUpdateWithoutActivityLogsInput = {
+export type LeadMeasureUpdateWithoutFeedersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cadence?: Prisma.EnumCadenceFieldUpdateOperationsInput | $Enums.Cadence
-  targetValue?: Prisma.FloatFieldUpdateOperationsInput | number
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  target?: Prisma.FloatFieldUpdateOperationsInput | number
+  targetType?: Prisma.EnumTargetTypeFieldUpdateOperationsInput | $Enums.TargetType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wig?: Prisma.WIGUpdateOneRequiredWithoutLeadMeasuresNestedInput
-  owners?: Prisma.LeadMeasureOwnerUpdateManyWithoutLeadMeasureNestedInput
-  commitments?: Prisma.CommitmentUpdateManyWithoutLinkedLeadMeasureNestedInput
+  parentLeadMeasure?: Prisma.LeadMeasureUpdateOneWithoutFeedersNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutLeadMeasureNestedInput
 }
 
-export type LeadMeasureUncheckedUpdateWithoutActivityLogsInput = {
+export type LeadMeasureUncheckedUpdateWithoutFeedersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cadence?: Prisma.EnumCadenceFieldUpdateOperationsInput | $Enums.Cadence
-  targetValue?: Prisma.FloatFieldUpdateOperationsInput | number
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  target?: Prisma.FloatFieldUpdateOperationsInput | number
+  targetType?: Prisma.EnumTargetTypeFieldUpdateOperationsInput | $Enums.TargetType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wigId?: Prisma.StringFieldUpdateOperationsInput | string
-  owners?: Prisma.LeadMeasureOwnerUncheckedUpdateManyWithoutLeadMeasureNestedInput
-  commitments?: Prisma.CommitmentUncheckedUpdateManyWithoutLinkedLeadMeasureNestedInput
+  parentLeadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutLeadMeasureNestedInput
 }
 
-export type LeadMeasureCreateWithoutCommitmentsInput = {
+export type LeadMeasureUpsertWithWhereUniqueWithoutParentLeadMeasureInput = {
+  where: Prisma.LeadMeasureWhereUniqueInput
+  update: Prisma.XOR<Prisma.LeadMeasureUpdateWithoutParentLeadMeasureInput, Prisma.LeadMeasureUncheckedUpdateWithoutParentLeadMeasureInput>
+  create: Prisma.XOR<Prisma.LeadMeasureCreateWithoutParentLeadMeasureInput, Prisma.LeadMeasureUncheckedCreateWithoutParentLeadMeasureInput>
+}
+
+export type LeadMeasureUpdateWithWhereUniqueWithoutParentLeadMeasureInput = {
+  where: Prisma.LeadMeasureWhereUniqueInput
+  data: Prisma.XOR<Prisma.LeadMeasureUpdateWithoutParentLeadMeasureInput, Prisma.LeadMeasureUncheckedUpdateWithoutParentLeadMeasureInput>
+}
+
+export type LeadMeasureUpdateManyWithWhereWithoutParentLeadMeasureInput = {
+  where: Prisma.LeadMeasureScalarWhereInput
+  data: Prisma.XOR<Prisma.LeadMeasureUpdateManyMutationInput, Prisma.LeadMeasureUncheckedUpdateManyWithoutParentLeadMeasureInput>
+}
+
+export type LeadMeasureCreateWithoutTasksInput = {
   id?: string
   name: string
   description?: string | null
-  cadence: $Enums.Cadence
-  targetValue: number
   unit: string
+  target: number
+  targetType: $Enums.TargetType
   createdAt?: Date | string
   archivedAt?: Date | string | null
   wig: Prisma.WIGCreateNestedOneWithoutLeadMeasuresInput
-  owners?: Prisma.LeadMeasureOwnerCreateNestedManyWithoutLeadMeasureInput
-  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutLeadMeasureInput
+  parentLeadMeasure?: Prisma.LeadMeasureCreateNestedOneWithoutFeedersInput
+  feeders?: Prisma.LeadMeasureCreateNestedManyWithoutParentLeadMeasureInput
 }
 
-export type LeadMeasureUncheckedCreateWithoutCommitmentsInput = {
+export type LeadMeasureUncheckedCreateWithoutTasksInput = {
   id?: string
   name: string
   description?: string | null
-  cadence: $Enums.Cadence
-  targetValue: number
   unit: string
+  target: number
+  targetType: $Enums.TargetType
   createdAt?: Date | string
   archivedAt?: Date | string | null
   wigId: string
-  owners?: Prisma.LeadMeasureOwnerUncheckedCreateNestedManyWithoutLeadMeasureInput
-  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutLeadMeasureInput
+  parentLeadMeasureId?: string | null
+  feeders?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutParentLeadMeasureInput
 }
 
-export type LeadMeasureCreateOrConnectWithoutCommitmentsInput = {
+export type LeadMeasureCreateOrConnectWithoutTasksInput = {
   where: Prisma.LeadMeasureWhereUniqueInput
-  create: Prisma.XOR<Prisma.LeadMeasureCreateWithoutCommitmentsInput, Prisma.LeadMeasureUncheckedCreateWithoutCommitmentsInput>
+  create: Prisma.XOR<Prisma.LeadMeasureCreateWithoutTasksInput, Prisma.LeadMeasureUncheckedCreateWithoutTasksInput>
 }
 
-export type LeadMeasureUpsertWithoutCommitmentsInput = {
-  update: Prisma.XOR<Prisma.LeadMeasureUpdateWithoutCommitmentsInput, Prisma.LeadMeasureUncheckedUpdateWithoutCommitmentsInput>
-  create: Prisma.XOR<Prisma.LeadMeasureCreateWithoutCommitmentsInput, Prisma.LeadMeasureUncheckedCreateWithoutCommitmentsInput>
+export type LeadMeasureUpsertWithoutTasksInput = {
+  update: Prisma.XOR<Prisma.LeadMeasureUpdateWithoutTasksInput, Prisma.LeadMeasureUncheckedUpdateWithoutTasksInput>
+  create: Prisma.XOR<Prisma.LeadMeasureCreateWithoutTasksInput, Prisma.LeadMeasureUncheckedCreateWithoutTasksInput>
   where?: Prisma.LeadMeasureWhereInput
 }
 
-export type LeadMeasureUpdateToOneWithWhereWithoutCommitmentsInput = {
+export type LeadMeasureUpdateToOneWithWhereWithoutTasksInput = {
   where?: Prisma.LeadMeasureWhereInput
-  data: Prisma.XOR<Prisma.LeadMeasureUpdateWithoutCommitmentsInput, Prisma.LeadMeasureUncheckedUpdateWithoutCommitmentsInput>
+  data: Prisma.XOR<Prisma.LeadMeasureUpdateWithoutTasksInput, Prisma.LeadMeasureUncheckedUpdateWithoutTasksInput>
 }
 
-export type LeadMeasureUpdateWithoutCommitmentsInput = {
+export type LeadMeasureUpdateWithoutTasksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cadence?: Prisma.EnumCadenceFieldUpdateOperationsInput | $Enums.Cadence
-  targetValue?: Prisma.FloatFieldUpdateOperationsInput | number
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  target?: Prisma.FloatFieldUpdateOperationsInput | number
+  targetType?: Prisma.EnumTargetTypeFieldUpdateOperationsInput | $Enums.TargetType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wig?: Prisma.WIGUpdateOneRequiredWithoutLeadMeasuresNestedInput
-  owners?: Prisma.LeadMeasureOwnerUpdateManyWithoutLeadMeasureNestedInput
-  activityLogs?: Prisma.ActivityLogUpdateManyWithoutLeadMeasureNestedInput
+  parentLeadMeasure?: Prisma.LeadMeasureUpdateOneWithoutFeedersNestedInput
+  feeders?: Prisma.LeadMeasureUpdateManyWithoutParentLeadMeasureNestedInput
 }
 
-export type LeadMeasureUncheckedUpdateWithoutCommitmentsInput = {
+export type LeadMeasureUncheckedUpdateWithoutTasksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cadence?: Prisma.EnumCadenceFieldUpdateOperationsInput | $Enums.Cadence
-  targetValue?: Prisma.FloatFieldUpdateOperationsInput | number
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  target?: Prisma.FloatFieldUpdateOperationsInput | number
+  targetType?: Prisma.EnumTargetTypeFieldUpdateOperationsInput | $Enums.TargetType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   wigId?: Prisma.StringFieldUpdateOperationsInput | string
-  owners?: Prisma.LeadMeasureOwnerUncheckedUpdateManyWithoutLeadMeasureNestedInput
-  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutLeadMeasureNestedInput
+  parentLeadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  feeders?: Prisma.LeadMeasureUncheckedUpdateManyWithoutParentLeadMeasureNestedInput
 }
 
 export type LeadMeasureCreateManyWigInput = {
   id?: string
   name: string
   description?: string | null
-  cadence: $Enums.Cadence
-  targetValue: number
   unit: string
+  target: number
+  targetType: $Enums.TargetType
   createdAt?: Date | string
   archivedAt?: Date | string | null
+  parentLeadMeasureId?: string | null
 }
 
 export type LeadMeasureUpdateWithoutWigInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cadence?: Prisma.EnumCadenceFieldUpdateOperationsInput | $Enums.Cadence
-  targetValue?: Prisma.FloatFieldUpdateOperationsInput | number
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  target?: Prisma.FloatFieldUpdateOperationsInput | number
+  targetType?: Prisma.EnumTargetTypeFieldUpdateOperationsInput | $Enums.TargetType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  owners?: Prisma.LeadMeasureOwnerUpdateManyWithoutLeadMeasureNestedInput
-  activityLogs?: Prisma.ActivityLogUpdateManyWithoutLeadMeasureNestedInput
-  commitments?: Prisma.CommitmentUpdateManyWithoutLinkedLeadMeasureNestedInput
+  parentLeadMeasure?: Prisma.LeadMeasureUpdateOneWithoutFeedersNestedInput
+  feeders?: Prisma.LeadMeasureUpdateManyWithoutParentLeadMeasureNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutLeadMeasureNestedInput
 }
 
 export type LeadMeasureUncheckedUpdateWithoutWigInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cadence?: Prisma.EnumCadenceFieldUpdateOperationsInput | $Enums.Cadence
-  targetValue?: Prisma.FloatFieldUpdateOperationsInput | number
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  target?: Prisma.FloatFieldUpdateOperationsInput | number
+  targetType?: Prisma.EnumTargetTypeFieldUpdateOperationsInput | $Enums.TargetType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  owners?: Prisma.LeadMeasureOwnerUncheckedUpdateManyWithoutLeadMeasureNestedInput
-  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutLeadMeasureNestedInput
-  commitments?: Prisma.CommitmentUncheckedUpdateManyWithoutLinkedLeadMeasureNestedInput
+  parentLeadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  feeders?: Prisma.LeadMeasureUncheckedUpdateManyWithoutParentLeadMeasureNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutLeadMeasureNestedInput
 }
 
 export type LeadMeasureUncheckedUpdateManyWithoutWigInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cadence?: Prisma.EnumCadenceFieldUpdateOperationsInput | $Enums.Cadence
-  targetValue?: Prisma.FloatFieldUpdateOperationsInput | number
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  target?: Prisma.FloatFieldUpdateOperationsInput | number
+  targetType?: Prisma.EnumTargetTypeFieldUpdateOperationsInput | $Enums.TargetType
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  parentLeadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type LeadMeasureCreateManyParentLeadMeasureInput = {
+  id?: string
+  name: string
+  description?: string | null
+  unit: string
+  target: number
+  targetType: $Enums.TargetType
+  createdAt?: Date | string
+  archivedAt?: Date | string | null
+  wigId: string
+}
+
+export type LeadMeasureUpdateWithoutParentLeadMeasureInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  target?: Prisma.FloatFieldUpdateOperationsInput | number
+  targetType?: Prisma.EnumTargetTypeFieldUpdateOperationsInput | $Enums.TargetType
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  wig?: Prisma.WIGUpdateOneRequiredWithoutLeadMeasuresNestedInput
+  feeders?: Prisma.LeadMeasureUpdateManyWithoutParentLeadMeasureNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutLeadMeasureNestedInput
+}
+
+export type LeadMeasureUncheckedUpdateWithoutParentLeadMeasureInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  target?: Prisma.FloatFieldUpdateOperationsInput | number
+  targetType?: Prisma.EnumTargetTypeFieldUpdateOperationsInput | $Enums.TargetType
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  wigId?: Prisma.StringFieldUpdateOperationsInput | string
+  feeders?: Prisma.LeadMeasureUncheckedUpdateManyWithoutParentLeadMeasureNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutLeadMeasureNestedInput
+}
+
+export type LeadMeasureUncheckedUpdateManyWithoutParentLeadMeasureInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  target?: Prisma.FloatFieldUpdateOperationsInput | number
+  targetType?: Prisma.EnumTargetTypeFieldUpdateOperationsInput | $Enums.TargetType
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  wigId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -911,15 +992,13 @@ export type LeadMeasureUncheckedUpdateManyWithoutWigInput = {
  */
 
 export type LeadMeasureCountOutputType = {
-  owners: number
-  activityLogs: number
-  commitments: number
+  feeders: number
+  tasks: number
 }
 
 export type LeadMeasureCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  owners?: boolean | LeadMeasureCountOutputTypeCountOwnersArgs
-  activityLogs?: boolean | LeadMeasureCountOutputTypeCountActivityLogsArgs
-  commitments?: boolean | LeadMeasureCountOutputTypeCountCommitmentsArgs
+  feeders?: boolean | LeadMeasureCountOutputTypeCountFeedersArgs
+  tasks?: boolean | LeadMeasureCountOutputTypeCountTasksArgs
 }
 
 /**
@@ -935,22 +1014,15 @@ export type LeadMeasureCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.
 /**
  * LeadMeasureCountOutputType without action
  */
-export type LeadMeasureCountOutputTypeCountOwnersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.LeadMeasureOwnerWhereInput
+export type LeadMeasureCountOutputTypeCountFeedersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LeadMeasureWhereInput
 }
 
 /**
  * LeadMeasureCountOutputType without action
  */
-export type LeadMeasureCountOutputTypeCountActivityLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ActivityLogWhereInput
-}
-
-/**
- * LeadMeasureCountOutputType without action
- */
-export type LeadMeasureCountOutputTypeCountCommitmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.CommitmentWhereInput
+export type LeadMeasureCountOutputTypeCountTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TaskWhereInput
 }
 
 
@@ -958,16 +1030,17 @@ export type LeadMeasureSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   id?: boolean
   name?: boolean
   description?: boolean
-  cadence?: boolean
-  targetValue?: boolean
   unit?: boolean
+  target?: boolean
+  targetType?: boolean
   createdAt?: boolean
   archivedAt?: boolean
   wigId?: boolean
+  parentLeadMeasureId?: boolean
   wig?: boolean | Prisma.WIGDefaultArgs<ExtArgs>
-  owners?: boolean | Prisma.LeadMeasure$ownersArgs<ExtArgs>
-  activityLogs?: boolean | Prisma.LeadMeasure$activityLogsArgs<ExtArgs>
-  commitments?: boolean | Prisma.LeadMeasure$commitmentsArgs<ExtArgs>
+  parentLeadMeasure?: boolean | Prisma.LeadMeasure$parentLeadMeasureArgs<ExtArgs>
+  feeders?: boolean | Prisma.LeadMeasure$feedersArgs<ExtArgs>
+  tasks?: boolean | Prisma.LeadMeasure$tasksArgs<ExtArgs>
   _count?: boolean | Prisma.LeadMeasureCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["leadMeasure"]>
 
@@ -975,73 +1048,81 @@ export type LeadMeasureSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   id?: boolean
   name?: boolean
   description?: boolean
-  cadence?: boolean
-  targetValue?: boolean
   unit?: boolean
+  target?: boolean
+  targetType?: boolean
   createdAt?: boolean
   archivedAt?: boolean
   wigId?: boolean
+  parentLeadMeasureId?: boolean
   wig?: boolean | Prisma.WIGDefaultArgs<ExtArgs>
+  parentLeadMeasure?: boolean | Prisma.LeadMeasure$parentLeadMeasureArgs<ExtArgs>
 }, ExtArgs["result"]["leadMeasure"]>
 
 export type LeadMeasureSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   description?: boolean
-  cadence?: boolean
-  targetValue?: boolean
   unit?: boolean
+  target?: boolean
+  targetType?: boolean
   createdAt?: boolean
   archivedAt?: boolean
   wigId?: boolean
+  parentLeadMeasureId?: boolean
   wig?: boolean | Prisma.WIGDefaultArgs<ExtArgs>
+  parentLeadMeasure?: boolean | Prisma.LeadMeasure$parentLeadMeasureArgs<ExtArgs>
 }, ExtArgs["result"]["leadMeasure"]>
 
 export type LeadMeasureSelectScalar = {
   id?: boolean
   name?: boolean
   description?: boolean
-  cadence?: boolean
-  targetValue?: boolean
   unit?: boolean
+  target?: boolean
+  targetType?: boolean
   createdAt?: boolean
   archivedAt?: boolean
   wigId?: boolean
+  parentLeadMeasureId?: boolean
 }
 
-export type LeadMeasureOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "cadence" | "targetValue" | "unit" | "createdAt" | "archivedAt" | "wigId", ExtArgs["result"]["leadMeasure"]>
+export type LeadMeasureOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "unit" | "target" | "targetType" | "createdAt" | "archivedAt" | "wigId" | "parentLeadMeasureId", ExtArgs["result"]["leadMeasure"]>
 export type LeadMeasureInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   wig?: boolean | Prisma.WIGDefaultArgs<ExtArgs>
-  owners?: boolean | Prisma.LeadMeasure$ownersArgs<ExtArgs>
-  activityLogs?: boolean | Prisma.LeadMeasure$activityLogsArgs<ExtArgs>
-  commitments?: boolean | Prisma.LeadMeasure$commitmentsArgs<ExtArgs>
+  parentLeadMeasure?: boolean | Prisma.LeadMeasure$parentLeadMeasureArgs<ExtArgs>
+  feeders?: boolean | Prisma.LeadMeasure$feedersArgs<ExtArgs>
+  tasks?: boolean | Prisma.LeadMeasure$tasksArgs<ExtArgs>
   _count?: boolean | Prisma.LeadMeasureCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LeadMeasureIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   wig?: boolean | Prisma.WIGDefaultArgs<ExtArgs>
+  parentLeadMeasure?: boolean | Prisma.LeadMeasure$parentLeadMeasureArgs<ExtArgs>
 }
 export type LeadMeasureIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   wig?: boolean | Prisma.WIGDefaultArgs<ExtArgs>
+  parentLeadMeasure?: boolean | Prisma.LeadMeasure$parentLeadMeasureArgs<ExtArgs>
 }
 
 export type $LeadMeasurePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "LeadMeasure"
   objects: {
     wig: Prisma.$WIGPayload<ExtArgs>
-    owners: Prisma.$LeadMeasureOwnerPayload<ExtArgs>[]
-    activityLogs: Prisma.$ActivityLogPayload<ExtArgs>[]
-    commitments: Prisma.$CommitmentPayload<ExtArgs>[]
+    parentLeadMeasure: Prisma.$LeadMeasurePayload<ExtArgs> | null
+    feeders: Prisma.$LeadMeasurePayload<ExtArgs>[]
+    tasks: Prisma.$TaskPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     name: string
     description: string | null
-    cadence: $Enums.Cadence
-    targetValue: number
     unit: string
+    target: number
+    targetType: $Enums.TargetType
     createdAt: Date
     archivedAt: Date | null
     wigId: string
+    parentLeadMeasureId: string | null
   }, ExtArgs["result"]["leadMeasure"]>
   composites: {}
 }
@@ -1437,9 +1518,9 @@ readonly fields: LeadMeasureFieldRefs;
 export interface Prisma__LeadMeasureClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   wig<T extends Prisma.WIGDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WIGDefaultArgs<ExtArgs>>): Prisma.Prisma__WIGClient<runtime.Types.Result.GetResult<Prisma.$WIGPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  owners<T extends Prisma.LeadMeasure$ownersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeadMeasure$ownersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeadMeasureOwnerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  activityLogs<T extends Prisma.LeadMeasure$activityLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeadMeasure$activityLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  commitments<T extends Prisma.LeadMeasure$commitmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeadMeasure$commitmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommitmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  parentLeadMeasure<T extends Prisma.LeadMeasure$parentLeadMeasureArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeadMeasure$parentLeadMeasureArgs<ExtArgs>>): Prisma.Prisma__LeadMeasureClient<runtime.Types.Result.GetResult<Prisma.$LeadMeasurePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  feeders<T extends Prisma.LeadMeasure$feedersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeadMeasure$feedersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeadMeasurePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tasks<T extends Prisma.LeadMeasure$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeadMeasure$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1472,12 +1553,13 @@ export interface LeadMeasureFieldRefs {
   readonly id: Prisma.FieldRef<"LeadMeasure", 'String'>
   readonly name: Prisma.FieldRef<"LeadMeasure", 'String'>
   readonly description: Prisma.FieldRef<"LeadMeasure", 'String'>
-  readonly cadence: Prisma.FieldRef<"LeadMeasure", 'Cadence'>
-  readonly targetValue: Prisma.FieldRef<"LeadMeasure", 'Float'>
   readonly unit: Prisma.FieldRef<"LeadMeasure", 'String'>
+  readonly target: Prisma.FieldRef<"LeadMeasure", 'Float'>
+  readonly targetType: Prisma.FieldRef<"LeadMeasure", 'TargetType'>
   readonly createdAt: Prisma.FieldRef<"LeadMeasure", 'DateTime'>
   readonly archivedAt: Prisma.FieldRef<"LeadMeasure", 'DateTime'>
   readonly wigId: Prisma.FieldRef<"LeadMeasure", 'String'>
+  readonly parentLeadMeasureId: Prisma.FieldRef<"LeadMeasure", 'String'>
 }
     
 
@@ -1879,75 +1961,70 @@ export type LeadMeasureDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
- * LeadMeasure.owners
+ * LeadMeasure.parentLeadMeasure
  */
-export type LeadMeasure$ownersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type LeadMeasure$parentLeadMeasureArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the LeadMeasureOwner
+   * Select specific fields to fetch from the LeadMeasure
    */
-  select?: Prisma.LeadMeasureOwnerSelect<ExtArgs> | null
+  select?: Prisma.LeadMeasureSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the LeadMeasureOwner
+   * Omit specific fields from the LeadMeasure
    */
-  omit?: Prisma.LeadMeasureOwnerOmit<ExtArgs> | null
+  omit?: Prisma.LeadMeasureOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.LeadMeasureOwnerInclude<ExtArgs> | null
-  where?: Prisma.LeadMeasureOwnerWhereInput
-  orderBy?: Prisma.LeadMeasureOwnerOrderByWithRelationInput | Prisma.LeadMeasureOwnerOrderByWithRelationInput[]
-  cursor?: Prisma.LeadMeasureOwnerWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.LeadMeasureOwnerScalarFieldEnum | Prisma.LeadMeasureOwnerScalarFieldEnum[]
+  include?: Prisma.LeadMeasureInclude<ExtArgs> | null
+  where?: Prisma.LeadMeasureWhereInput
 }
 
 /**
- * LeadMeasure.activityLogs
+ * LeadMeasure.feeders
  */
-export type LeadMeasure$activityLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type LeadMeasure$feedersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the ActivityLog
+   * Select specific fields to fetch from the LeadMeasure
    */
-  select?: Prisma.ActivityLogSelect<ExtArgs> | null
+  select?: Prisma.LeadMeasureSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the ActivityLog
+   * Omit specific fields from the LeadMeasure
    */
-  omit?: Prisma.ActivityLogOmit<ExtArgs> | null
+  omit?: Prisma.LeadMeasureOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.ActivityLogInclude<ExtArgs> | null
-  where?: Prisma.ActivityLogWhereInput
-  orderBy?: Prisma.ActivityLogOrderByWithRelationInput | Prisma.ActivityLogOrderByWithRelationInput[]
-  cursor?: Prisma.ActivityLogWhereUniqueInput
+  include?: Prisma.LeadMeasureInclude<ExtArgs> | null
+  where?: Prisma.LeadMeasureWhereInput
+  orderBy?: Prisma.LeadMeasureOrderByWithRelationInput | Prisma.LeadMeasureOrderByWithRelationInput[]
+  cursor?: Prisma.LeadMeasureWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.ActivityLogScalarFieldEnum | Prisma.ActivityLogScalarFieldEnum[]
+  distinct?: Prisma.LeadMeasureScalarFieldEnum | Prisma.LeadMeasureScalarFieldEnum[]
 }
 
 /**
- * LeadMeasure.commitments
+ * LeadMeasure.tasks
  */
-export type LeadMeasure$commitmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type LeadMeasure$tasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the Commitment
+   * Select specific fields to fetch from the Task
    */
-  select?: Prisma.CommitmentSelect<ExtArgs> | null
+  select?: Prisma.TaskSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the Commitment
+   * Omit specific fields from the Task
    */
-  omit?: Prisma.CommitmentOmit<ExtArgs> | null
+  omit?: Prisma.TaskOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.CommitmentInclude<ExtArgs> | null
-  where?: Prisma.CommitmentWhereInput
-  orderBy?: Prisma.CommitmentOrderByWithRelationInput | Prisma.CommitmentOrderByWithRelationInput[]
-  cursor?: Prisma.CommitmentWhereUniqueInput
+  include?: Prisma.TaskInclude<ExtArgs> | null
+  where?: Prisma.TaskWhereInput
+  orderBy?: Prisma.TaskOrderByWithRelationInput | Prisma.TaskOrderByWithRelationInput[]
+  cursor?: Prisma.TaskWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.CommitmentScalarFieldEnum | Prisma.CommitmentScalarFieldEnum[]
+  distinct?: Prisma.TaskScalarFieldEnum | Prisma.TaskScalarFieldEnum[]
 }
 
 /**

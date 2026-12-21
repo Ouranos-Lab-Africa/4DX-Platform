@@ -49,34 +49,42 @@ export type Team = Prisma.TeamModel
 export type TeamMembership = Prisma.TeamMembershipModel
 /**
  * Model WIG
- * 
+ * An org WIG has teamId = null. A team WIG has teamId set and must support
+ * an org WIG through parentWigId. Max 3 ACTIVE WIGs per level.
  */
 export type WIG = Prisma.WIGModel
 /**
  * Model LeadMeasure
- * 
+ * Weekly. Progress = sum of countValue of linked DONE tasks completed that
+ * week, plus (for org lead measures) everything counted on team lead
+ * measures that feed it.
  */
 export type LeadMeasure = Prisma.LeadMeasureModel
 /**
- * Model LeadMeasureOwner
+ * Model Task
  * 
  */
-export type LeadMeasureOwner = Prisma.LeadMeasureOwnerModel
+export type Task = Prisma.TaskModel
 /**
- * Model ActivityLog
+ * Model TaskComment
  * 
  */
-export type ActivityLog = Prisma.ActivityLogModel
+export type TaskComment = Prisma.TaskCommentModel
 /**
- * Model WeeklySession
+ * Model HelpRequest
  * 
  */
-export type WeeklySession = Prisma.WeeklySessionModel
+export type HelpRequest = Prisma.HelpRequestModel
 /**
- * Model Commitment
+ * Model Meeting
+ * teamId = null means the leadership meeting of the organization.
+ */
+export type Meeting = Prisma.MeetingModel
+/**
+ * Model MeetingAttendee
  * 
  */
-export type Commitment = Prisma.CommitmentModel
+export type MeetingAttendee = Prisma.MeetingAttendeeModel
 /**
  * Model Notification
  * 

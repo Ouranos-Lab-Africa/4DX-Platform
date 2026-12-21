@@ -158,7 +158,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="container">
+    <div className="auth-container">
       <div className="left-panel">
         <div className="brand">4DX</div>
         <p className="tagline">Execution made simple.<br />Results that matter.</p>
@@ -228,6 +228,9 @@ export default function LoginPage() {
                 placeholder="Enter your password"
                 autoComplete="current-password"
                 value={password}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !loading) handleSignIn();
+                }}
                 onChange={(e) => {
                   setPassword(e.target.value);
                   if (error) setError("");

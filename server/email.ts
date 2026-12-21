@@ -12,7 +12,7 @@ function getEmailClient() {
   return resend;
 }
 
-function escapeHtml(value: string) {
+export function escapeHtml(value: string) {
   return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -21,7 +21,7 @@ function escapeHtml(value: string) {
     .replace(/'/g, "&#039;");
 }
 
-async function sendEmail({
+export async function sendEmail({
   to,
   subject,
   html,

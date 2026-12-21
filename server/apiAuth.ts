@@ -44,3 +44,16 @@ export async function requireAuth(req: NextRequest) {
 
   return { authorized: false as const };
 }
+
+/** The organization a REST caller may read: the user's own, or the API key's. */
+export async function requireOrg(req: NextRequest): Promise<string | null> {
+  const auth = await requireAuth(req);
+  if (!auth.authorized) return null;
+  if (auth.type === "apiKey") return auth.orgId;
+  const membership = await db.orgMembership.findFirst({
+    where: { userId: auth.userId },
+    orderBy: { id: "asc" },
+    select: { orgId: true },
+  });
+  return membership?.orgId ?? null;
+}

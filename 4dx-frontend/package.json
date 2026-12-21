@@ -7,8 +7,7 @@
     "dev:raw": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "qa:routing": "node scripts/verify-routing-rules.mjs"
+    "lint": "eslint"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.100.9",

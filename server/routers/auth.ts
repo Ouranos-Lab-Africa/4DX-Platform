@@ -25,81 +25,40 @@ function getFrontendUrl() {
 
 export const authRouter = router({
   me: protectedProcedure.query(async ({ ctx }) => {
-    const lookup = (ctx.session.user as any).id
-      ? { id: (ctx.session.user as any).id }
-      : (ctx.session.user as any).email
-      ? { email: (ctx.session.user as any).email }
-      : null;
-
-    if (!lookup) {
-      throw new TRPCError({
-        code: "UNAUTHORIZED",
-        message: "Unable to identify current user.",
-      });
-    }
-
     const user = await ctx.db.user.findUnique({
-      where: lookup,
-      include: {
+      where: { id: ctx.userId },
+      select: {
+        id: true,
+        name: true,
+        email: true,
         orgMemberships: {
-          select: {
-            role: true,
-            org: {
-              select: {
-                slug: true,
-              },
-            },
-          },
           orderBy: { id: "asc" },
+          take: 1,
+          select: { role: true, org: { select: { id: true, slug: true, name: true, timezone: true } } },
         },
         teamMemberships: {
-          select: {
-            role: true,
-            team: {
-              select: {
-                id: true,
-                name: true,
-                slug: true,
-              },
-            },
-          },
+          where: { team: { archivedAt: null } },
+          select: { role: true, team: { select: { id: true, name: true, slug: true } } },
+          orderBy: { joinedAt: "asc" },
         },
       },
     });
+    if (!user) throw new TRPCError({ code: "NOT_FOUND", message: "User not found" });
 
-    if (!user) {
-      throw new TRPCError({
-        code: "NOT_FOUND",
-        message: "User not found",
-      });
-    }
-
-    // Get the first org role (users should only have one org for now)
-    const hasAdminRole = user.orgMemberships.some((membership) => membership.role === "ADMIN");
-    const hasTeamLeadRoleFromMembership = user.teamMemberships.some((membership) => membership.role === "LEAD");
-
-    const isTeamLeadViaLeadUserId = await ctx.db.team.findFirst({
-      where: { leadUserId: user.id },
-      select: { id: true },
-    });
-
-    const hasTeamLeadRole = hasTeamLeadRoleFromMembership || Boolean(isTeamLeadViaLeadUserId);
-
-    const orgRole = hasAdminRole
-      ? "ADMIN"
-      : hasTeamLeadRole
-      ? "TEAM_LEAD"
-      : "MEMBER";
-
-    const orgSlug = user.orgMemberships[0]?.org?.slug || null;
-
+    const membership = user.orgMemberships[0] ?? null;
+    const teams = user.teamMemberships.map((m) => ({ ...m.team, role: m.role }));
+    const orgRole = membership?.role ?? null;
     return {
       id: user.id,
-      email: user.email,
       name: user.name,
-      role: orgRole,
-      orgSlug,
-      teamMemberships: user.teamMemberships,
+      email: user.email,
+      orgRole,
+      org: membership?.org ?? null,
+      teams,
+      isOrgLeader: orgRole === "MD" || orgRole === "MD_ASSISTANT",
+      isAdmin: orgRole === "ADMIN",
+      leadsATeam: teams.some((t) => t.role === "LEAD"),
+      managesATeam: teams.some((t) => t.role === "LEAD" || t.role === "DEPUTY"),
     };
   }),
 
@@ -331,243 +290,5 @@ export const authRouter = router({
       });
 
       return { id: user.id, email: user.email };
-    }),
-  adminCreateUser: protectedProcedure
-    .input(
-      z.object({
-        name: z.string().min(1),
-        email: emailSchema,
-        password: passwordSchema,
-        orgSlug: z.string().min(1),
-        teamSlug: z.string().optional(),
-      }),
-    )
-    .mutation(async ({ ctx, input }) => {
-      const actorUserId = (ctx.session.user as any).id;
-
-      const org = await ctx.db.organization.findUnique({
-        where: { slug: input.orgSlug },
-      });
-
-      if (!org) {
-        throw new TRPCError({
-          code: "NOT_FOUND",
-          message: "Organization not found.",
-        });
-      }
-
-      const membership = await ctx.db.orgMembership.findUnique({
-        where: {
-          userId_orgId: {
-            userId: actorUserId,
-            orgId: org.id,
-          },
-        },
-      });
-
-      if (!membership || membership.role !== "ADMIN") {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Only organization admins can create users.",
-        });
-      }
-
-      const normalizedEmail = input.email;
-
-      const existing = await ctx.db.user.findUnique({
-        where: { email: normalizedEmail },
-      });
-
-      if (existing) {
-        throw new TRPCError({
-          code: "CONFLICT",
-          message: "An account with this email already exists.",
-        });
-      }
-
-      const passwordHash = await bcrypt.hash(input.password, 12);
-
-      const user = await ctx.db.user.create({
-        data: {
-          name: input.name,
-          email: normalizedEmail,
-          passwordHash,
-        },
-      });
-
-      await ctx.db.orgMembership.create({
-        data: {
-          userId: user.id,
-          orgId: org.id,
-          role: "MEMBER",
-        },
-      });
-
-      if (input.teamSlug) {
-        const team = await ctx.db.team.findFirst({
-          where: {
-            slug: input.teamSlug,
-            orgId: org.id,
-          },
-        });
-
-        if (!team) {
-          throw new TRPCError({
-            code: "NOT_FOUND",
-            message: "Team not found for this organization.",
-          });
-        }
-
-        await ctx.db.teamMembership.create({
-          data: {
-            userId: user.id,
-            teamId: team.id,
-            role: "MEMBER",
-          },
-        });
-      }
-
-      return { id: user.id, email: user.email };
-    }),
-
-  getAllUsers: protectedProcedure
-    .input(z.object({ orgSlug: z.string() }))
-    .query(async ({ ctx, input }) => {
-      const org = await ctx.db.organization.findUnique({
-        where: { slug: input.orgSlug },
-      });
-
-      if (!org) throw new TRPCError({ code: "NOT_FOUND" });
-
-      const membership = await ctx.db.orgMembership.findUnique({
-        where: {
-          userId_orgId: {
-            userId: (ctx.session.user as any).id,
-            orgId: org.id,
-          },
-        },
-      });
-
-      if (!membership || membership.role !== "ADMIN") {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Only organization admins can view users.",
-        });
-      }
-
-      return ctx.db.user.findMany({
-        where: {
-          orgMemberships: {
-            some: {
-              orgId: org.id,
-            },
-          },
-        },
-        select: {
-          id: true,
-          email: true,
-          name: true,
-          createdAt: true,
-          defaultTeamId: true,
-          orgMemberships: {
-            select: {
-              role: true,
-              org: {
-                select: {
-                  id: true,
-                  name: true,
-                  slug: true,
-                },
-              },
-            },
-          },
-          teamMemberships: {
-            select: {
-              id: true,
-              role: true,
-              joinedAt: true,
-              userId: true,
-              teamId: true,
-              team: {
-                select: { id: true, name: true, slug: true },
-              },
-            },
-          },
-        },
-      });
-    }),
-
-  deleteUser: protectedProcedure
-    .input(z.object({ userId: z.string() }))
-    .mutation(async ({ ctx, input }) => {
-      const userToDelete = await ctx.db.user.findUnique({
-        where: { id: input.userId },
-        include: {
-          orgMemberships: true,
-        },
-      });
-
-      if (!userToDelete) {
-        throw new TRPCError({ code: "NOT_FOUND", message: "User not found." });
-      }
-
-      const orgId = userToDelete.orgMemberships[0]?.orgId;
-      if (!orgId) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "User does not belong to an organization." });
-      }
-
-      const org = await ctx.db.organization.findUnique({
-        where: { id: orgId },
-      });
-
-      if (!org) {
-        throw new TRPCError({ code: "NOT_FOUND", message: "Organization not found." });
-      }
-
-      const requesterMembership = await ctx.db.orgMembership.findUnique({
-        where: {
-          userId_orgId: {
-            userId: (ctx.session.user as any).id,
-            orgId: org.id,
-          },
-        },
-      });
-
-      if (!requesterMembership || requesterMembership.role !== "ADMIN") {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Only organization admins can delete users.",
-        });
-      }
-
-      if (input.userId === (ctx.session.user as any).id) {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: "Admins cannot delete their own account from this panel.",
-        });
-      }
-
-      await ctx.db.$transaction([
-        ctx.db.activityLog.deleteMany({
-          where: { userId: input.userId },
-        }),
-        ctx.db.weeklySession.deleteMany({
-          where: { userId: input.userId },
-        }),
-        ctx.db.leadMeasureOwner.deleteMany({
-          where: { userId: input.userId },
-        }),
-        ctx.db.teamMembership.deleteMany({
-          where: { userId: input.userId },
-        }),
-        ctx.db.orgMembership.deleteMany({
-          where: { userId: input.userId },
-        }),
-        ctx.db.user.delete({
-          where: { id: input.userId },
-        }),
-      ]);
-
-      return { success: true };
     }),
 });
