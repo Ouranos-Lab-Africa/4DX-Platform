@@ -33,6 +33,7 @@ export function useAction() {
 export type NewTaskDefaults = {
   assigneeId?: string;
   leadMeasureId?: string;
+  wigId?: string;
   parentTaskId?: string;
   parentTitle?: string;
 };
@@ -61,6 +62,13 @@ export const useMeasureUi = create<{ detail: MeasureDetail | null; openMeasure: 
   detail: null,
   openMeasure: (detail) => set({ detail }),
   closeMeasure: () => set({ detail: null }),
+}));
+
+/** "What moved this goal's number?" (global) */
+export const useGoalUi = create<{ goalId: string | null; openGoal: (id: string) => void; closeGoal: () => void }>((set) => ({
+  goalId: null,
+  openGoal: (goalId) => set({ goalId }),
+  closeGoal: () => set({ goalId: null }),
 }));
 
 // ─── Active team ────────────────────────────────────────────────────────────

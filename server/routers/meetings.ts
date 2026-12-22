@@ -5,6 +5,7 @@ import { router, actorProcedure } from "../trpc";
 import { type Actor, canViewTeam, isOrgLeader, managesTeam } from "../access";
 import { isInMeetingWindow, parseMeetingTime, upcomingMeeting } from "../time";
 import { notify } from "../notify";
+import { setGoalValue } from "../goalNumbers";
 import { taskListInclude } from "./tasks";
 
 /** teamId = null → the leadership meeting (MD, Assistant, all Team Leads). */
@@ -97,7 +98,7 @@ export const meetingsRouter = router({
     const participants = await meetingParticipants(db, actor.orgId, input.teamId);
     const ids = participants.filter((p) => !p.guest).map((p) => p.id);
 
-    const [active, history, blockedTasks, helpRequests] = await Promise.all([
+    const [active, history, blockedTasks, helpRequests, goalsToConfirm] = await Promise.all([
       db.meeting.findFirst({
         where: { orgId: actor.orgId, teamId: input.teamId, endedAt: null },
         orderBy: { startedAt: "desc" },
@@ -123,6 +124,11 @@ export const meetingsRouter = router({
         },
         orderBy: { createdAt: "desc" },
       }),
+      db.wIG.findMany({
+        where: { orgId: actor.orgId, teamId: input.teamId, status: "ACTIVE", source: "CONFIRM" },
+        orderBy: { createdAt: "asc" },
+        select: { id: true, title: true, unit: true, currentValue: true },
+      }),
     ]);
 
     const nextAt = upcomingMeeting(schedule.day, schedule.time, actor.timeZone);
@@ -134,6 +140,7 @@ export const meetingsRouter = router({
       history,
       blockedTasks,
       helpRequests,
+      goalsToConfirm,
       canRun: canRun(actor, input.teamId),
     };
   }),
@@ -303,12 +310,15 @@ export const meetingsRouter = router({
   }),
 
   end: actorProcedure
-    .input(z.object({ meetingId: z.string(), attendeeIds: z.array(z.string()), notes: z.string().trim().max(10000).optional() }))
+    .input(z.object({ meetingId: z.string(), attendeeIds: z.array(z.string()), notes: z.string().trim().max(10000).optional(), goalValues: z.array(z.object({ id: z.string(), value: z.number() })).max(10).optional() }))
     .mutation(async ({ ctx, input }) => {
       const { actor, db } = ctx;
       const meeting = await db.meeting.findFirst({ where: { id: input.meetingId, orgId: actor.orgId } });
       if (!meeting) throw new TRPCError({ code: "NOT_FOUND" });
       if (!canRun(actor, meeting.teamId)) throw new TRPCError({ code: "FORBIDDEN" });
+      // Whoever runs a meeting manages its goals, so ending it settles the numbers too.
+      const goals = await db.wIG.findMany({ where: { orgId: actor.orgId, teamId: meeting.teamId, status: "ACTIVE", source: "CONFIRM" }, select: { id: true } });
+      for (const g of input.goalValues ?? []) if (goals.some((x) => x.id === g.id)) await setGoalValue(db, g.id, g.value, actor.userId);
       const participants = await meetingParticipants(db, actor.orgId, meeting.teamId);
       const valid = new Set(participants.map((p) => p.id));
       await db.$transaction([

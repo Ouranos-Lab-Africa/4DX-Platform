@@ -54,6 +54,11 @@ export type TeamMembership = Prisma.TeamMembershipModel
  */
 export type WIG = Prisma.WIGModel
 /**
+ * Model GoalEntry
+ * Every change to a goal's number, so it can be explained and undone.
+ */
+export type GoalEntry = Prisma.GoalEntryModel
+/**
  * Model LeadMeasure
  * Weekly. Progress = sum of countValue of linked DONE tasks completed that
  * week, plus (for org lead measures) everything counted on team lead

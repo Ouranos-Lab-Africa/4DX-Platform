@@ -5,6 +5,7 @@
  */
 import type { PrismaClient, TargetType, WIGStatus } from "@/generated/prisma/client";
 import { TARGET_ROLES } from "./access";
+import { companyConfirmers, passesUp, teamConfirmer } from "./goalNumbers";
 import { weekPace, weekRange } from "./time";
 
 export type Health = "green" | "amber" | "red" | "neutral";
@@ -126,7 +127,7 @@ export async function teamScoreboard(db: PrismaClient, teamId: string, timeZone:
         where: { status: "ACTIVE" },
         orderBy: { createdAt: "asc" },
         include: {
-          parentWig: { select: { id: true, title: true } },
+          parentWig: { select: { id: true, title: true, source: true, status: true, unit: true } },
           leadMeasures: {
             where: { archivedAt: null },
             orderBy: { createdAt: "asc" },
@@ -154,7 +155,12 @@ export async function teamScoreboard(db: PrismaClient, teamId: string, timeZone:
     unit: wig.unit,
     deadline: wig.deadline,
     valueUpdatedAt: wig.valueUpdatedAt,
-    parentWig: wig.parentWig,
+    parentWig: wig.parentWig && { id: wig.parentWig.id, title: wig.parentWig.title },
+    source: wig.source,
+    confirmerId: wig.confirmerId,
+    confirmer: teamConfirmer(wig.confirmerId, members),
+    addsToParent: wig.addsToParent,
+    movesCompany: passesUp(wig, wig.parentWig),
     health: wigHealth(wig, now),
     leadMeasures: wig.leadMeasures.map((lm) => {
       const actual = totals.get(lm.id) ?? 0;
@@ -258,6 +264,8 @@ export async function orgScoreboard(db: PrismaClient, orgId: string, timeZone: s
   const teamLmIds = teams.flatMap((t) => t.wigs.flatMap((w) => w.leadMeasures.map((lm) => lm.id)));
   const { totals } = await measureActuals(db, [...new Set([...orgLmIds, ...feederIds, ...teamLmIds])], range);
 
+  const company = await companyConfirmers(db, orgId);
+
   const wigs = orgWigs.map((wig) => ({
     id: wig.id,
     title: wig.title,
@@ -268,6 +276,9 @@ export async function orgScoreboard(db: PrismaClient, orgId: string, timeZone: s
     unit: wig.unit,
     deadline: wig.deadline,
     valueUpdatedAt: wig.valueUpdatedAt,
+    source: wig.source,
+    confirmerId: wig.confirmerId,
+    confirmer: company.resolve(wig.confirmerId),
     health: wigHealth(wig, now),
     teamWigs: wig.childWigs.map((child) => ({
       id: child.id,
@@ -277,6 +288,7 @@ export async function orgScoreboard(db: PrismaClient, orgId: string, timeZone: s
       toValue: child.toValue,
       currentValue: child.currentValue,
       unit: child.unit,
+      movesCompany: passesUp(child, wig),
       health: wigHealth(child, now),
     })),
     leadMeasures: wig.leadMeasures.map((lm) => {

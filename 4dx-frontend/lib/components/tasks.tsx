@@ -118,6 +118,11 @@ export function TaskRow({
               +{fmtNumber(task.countValue)} {fmtUnit(task.countValue, task.leadMeasure.unit)}
             </span>
           )}
+          {task.wig && (
+            <span title={`Finishing this moves the goal “${task.wig.title}”`} className="font-medium text-zinc-700">
+              +{fmtNumber(task.countValue)} {fmtUnit(task.countValue, task.wig.unit)}
+            </span>
+          )}
           {subTotal > 0 && (
             <span>
               {subDone} of {subTotal} parts done
@@ -315,6 +320,72 @@ function DeadlinePicker({ value, onChange }: { value: string; onChange: (v: stri
   );
 }
 
+// ─── "What does it count toward?" ───────────────────────────────────────────
+
+/** A task counts toward one weekly target ("lm:<id>") or one goal ("goal:<id>"), or nothing. */
+function useCountsFor(assigneeId: string | null, value: string, enabled: boolean) {
+  const input = { assigneeId: assigneeId ?? undefined };
+  const targets = trpc.tasks.linkableLeadMeasures.useQuery(input, { enabled });
+  const goals = trpc.tasks.linkableGoals.useQuery(input, { enabled });
+  const [kind, id] = value ? [value.slice(0, value.indexOf(":")), value.slice(value.indexOf(":") + 1)] : ["", ""];
+  const chosen = kind === "goal" ? goals.data?.find((g) => g.id === id) : targets.data?.find((l) => l.id === id);
+  return {
+    ready: Boolean(targets.data && goals.data),
+    targets: targets.data ?? [],
+    goals: goals.data ?? [],
+    chosen: chosen ? { unit: chosen.unit, isGoal: kind === "goal" } : null,
+    ids: { leadMeasureId: kind === "lm" ? id : null, wigId: kind === "goal" ? id : null },
+  };
+}
+
+function CountsForFields({ link, value, onChange, amount, onAmount }: { link: ReturnType<typeof useCountsFor>; value: string; onChange: (v: string) => void; amount: string; onAmount: (v: string) => void }) {
+  const groups = useMemo(() => {
+    const map = new Map<string, { label: string; items: typeof link.targets }>();
+    for (const l of link.targets) {
+      if (!map.has(l.wig.id)) map.set(l.wig.id, { label: `Weekly targets: ${l.wig.team?.name ?? "Company"}, ${l.wig.title}`, items: [] });
+      map.get(l.wig.id)!.items.push(l);
+    }
+    return [...map.values()];
+  }, [link]);
+  const nothing = link.ready && link.targets.length + link.goals.length === 0;
+  return (
+    <div className="flex flex-wrap items-start gap-3">
+      <Field
+        label="What does it count toward?"
+        className="min-w-56 flex-1"
+        hint={nothing ? "There are no targets or goals for this person yet." : link.chosen?.isGoal ? "Finishing this task moves the goal by itself." : undefined}
+      >
+        <Select value={value} onChange={(e) => onChange(e.target.value)} disabled={nothing}>
+          <option value="">Nothing, just a task</option>
+          {link.goals.length > 0 && (
+            <optgroup label="A result: moves the goal">
+              {link.goals.map((g) => (
+                <option key={g.id} value={`goal:${g.id}`}>
+                  {g.title} ({g.unit})
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {groups.map((g) => (
+            <optgroup key={g.label} label={g.label}>
+              {g.items.map((l) => (
+                <option key={l.id} value={`lm:${l.id}`}>
+                  {l.name}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </Select>
+      </Field>
+      {link.chosen && (
+        <Field label={`How many ${link.chosen.unit}?`}>
+          <Input type="number" min="0.1" step="any" value={amount} onChange={(e) => onAmount(e.target.value)} className="w-28" />
+        </Field>
+      )}
+    </div>
+  );
+}
+
 // ─── New task dialog ────────────────────────────────────────────────────────
 
 export function NewTaskDialog() {
@@ -327,7 +398,7 @@ export function NewTaskDialog() {
   const [description, setDescription] = useState("");
   const [assigneeId, setAssigneeId] = useState<string | null>(null);
   const [deadline, setDeadline] = useState("");
-  const [leadMeasureId, setLeadMeasureId] = useState("");
+  const [countsFor, setCountsFor] = useState("");
   const [countValue, setCountValue] = useState("1");
   const [picking, setPicking] = useState(false);
   const [showDescription, setShowDescription] = useState(false);
@@ -339,21 +410,21 @@ export function NewTaskDialog() {
     setDescription("");
     setDeadline("");
     setAssigneeId(newTask.assigneeId ?? me?.id ?? null);
-    setLeadMeasureId(newTask.leadMeasureId ?? "");
+    setCountsFor(newTask.wigId ? `goal:${newTask.wigId}` : newTask.leadMeasureId ? `lm:${newTask.leadMeasureId}` : "");
     setCountValue("1");
     setPicking(false);
     setShowDescription(false);
-    setShowTarget(Boolean(newTask.leadMeasureId));
+    setShowTarget(Boolean(newTask.leadMeasureId || newTask.wigId));
   }, [newTask, me?.id]);
 
   const canAssignOthers = (peopleData?.people ?? []).some((p) => p.assign === "DIRECT" || p.assign === "APPROVAL");
   const assignee = peopleData?.people.find((p) => p.id === assigneeId);
-  const linkable = trpc.tasks.linkableLeadMeasures.useQuery({ assigneeId: assigneeId ?? undefined }, { enabled: Boolean(newTask && assigneeId) });
-  const lm = linkable.data?.find((l) => l.id === leadMeasureId);
+  const link = useCountsFor(assigneeId, countsFor, Boolean(newTask && assigneeId));
 
+  // Someone else may not have the target that was picked.
   useEffect(() => {
-    if (leadMeasureId && linkable.data && !linkable.data.some((l) => l.id === leadMeasureId)) setLeadMeasureId("");
-  }, [linkable.data, leadMeasureId]);
+    if (countsFor && link.ready && !link.chosen) setCountsFor("");
+  }, [countsFor, link.ready, link.chosen]);
 
   const create = trpc.tasks.create.useMutation({
     onSuccess: (task) => {
@@ -376,21 +447,10 @@ export function NewTaskDialog() {
       description: description.trim() || null,
       assigneeId: assigneeId ?? undefined,
       deadline: dateInputToDeadline(deadline),
-      leadMeasureId: leadMeasureId || null,
-      countValue: leadMeasureId ? Number(countValue) || 1 : undefined,
+      ...link.ids,
+      countValue: countsFor ? Number(countValue) || 1 : undefined,
       parentTaskId: newTask?.parentTaskId,
     });
-
-  const grouped = useMemo(() => {
-    const groups = new Map<string, { label: string; items: NonNullable<typeof linkable.data> }>();
-    for (const l of linkable.data ?? []) {
-      const key = l.wig.id;
-      const label = `${l.wig.team ? l.wig.team.name : "Company"} — ${l.wig.title}`;
-      if (!groups.has(key)) groups.set(key, { label, items: [] });
-      groups.get(key)!.items.push(l);
-    }
-    return [...groups.values()];
-  }, [linkable.data]);
 
   return (
     <Modal
@@ -463,27 +523,7 @@ export function NewTaskDialog() {
           </Field>
         )}
         {showTarget && (
-          <div className="flex flex-wrap items-start gap-3">
-            <Field label="Which weekly target does it count toward?" className="min-w-56 flex-1" hint={linkable.data?.length === 0 ? "There are no weekly targets for this person yet." : undefined}>
-              <Select value={leadMeasureId} onChange={(e) => setLeadMeasureId(e.target.value)} disabled={!linkable.data?.length}>
-                <option value="">None</option>
-                {grouped.map((g) => (
-                  <optgroup key={g.label} label={g.label}>
-                    {g.items.map((l) => (
-                      <option key={l.id} value={l.id}>
-                        {l.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </Select>
-            </Field>
-            {lm && (
-              <Field label={`How many ${lm.unit}?`}>
-                <Input type="number" min="0.1" step="any" value={countValue} onChange={(e) => setCountValue(e.target.value)} className="w-28" />
-              </Field>
-            )}
-          </div>
+          <CountsForFields link={link} value={countsFor} onChange={setCountsFor} amount={countValue} onAmount={setCountValue} />
         )}
         {(!showDescription || !showTarget) && (
           <div data-tour="nt-more" className="flex flex-wrap gap-2">
@@ -494,7 +534,7 @@ export function NewTaskDialog() {
             )}
             {!showTarget && (
               <Button size="sm" variant="ghost" icon="add" onClick={() => setShowTarget(true)}>
-                Count toward a weekly target
+                Count toward a target or goal
               </Button>
             )}
           </div>
@@ -707,6 +747,17 @@ export function TaskDrawer() {
                   </dd>
                 </>
               )}
+              {task.wig && (
+                <>
+                  <dt className="text-zinc-500">Moves the goal</dt>
+                  <dd className="text-zinc-900">
+                    {task.wig.title}{" "}
+                    <span className="text-zinc-500">
+                      (+{fmtNumber(task.countValue)} {fmtUnit(task.countValue, task.wig.unit)} when done)
+                    </span>
+                  </dd>
+                </>
+              )}
               {task.leadMeasure && (
                 <>
                   <dt className="text-zinc-500">Counts toward</dt>
@@ -875,9 +926,10 @@ function EditTask({ task, onDone }: { task: TaskDetail; onDone: () => void }) {
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(task.description ?? "");
   const [deadline, setDeadline] = useState(deadlineToDateInput(task.deadline));
-  const [leadMeasureId, setLeadMeasureId] = useState(task.leadMeasure?.id ?? "");
+  const was = task.wig ? `goal:${task.wig.id}` : task.leadMeasure ? `lm:${task.leadMeasure.id}` : "";
+  const [countsFor, setCountsFor] = useState(was);
   const [countValue, setCountValue] = useState(String(task.countValue));
-  const linkable = trpc.tasks.linkableLeadMeasures.useQuery({ assigneeId: task.assigneeId });
+  const link = useCountsFor(task.assigneeId, countsFor, true);
   const action = useAction();
   const update = trpc.tasks.update.useMutation({
     onSuccess: () => {
@@ -886,31 +938,14 @@ function EditTask({ task, onDone }: { task: TaskDetail; onDone: () => void }) {
     },
     onError: action.onError,
   });
-  const lm = linkable.data?.find((l) => l.id === leadMeasureId);
   return (
     <div className="space-y-3">
       <Input value={title} onChange={(e) => setTitle(e.target.value)} className="text-base font-medium" />
       <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={5} placeholder="Instructions" />
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Due">
-          <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
-        </Field>
-        <Field label="Counts toward a weekly target">
-          <Select value={leadMeasureId} onChange={(e) => setLeadMeasureId(e.target.value)}>
-            <option value="">None</option>
-            {linkable.data?.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name} ({l.wig.team?.name ?? "Company"})
-              </option>
-            ))}
-          </Select>
-        </Field>
-      </div>
-      {lm && (
-        <Field label={`Counts as how many ${lm.unit}?`}>
-          <Input type="number" min="0.1" step="any" value={countValue} onChange={(e) => setCountValue(e.target.value)} className="max-w-32" />
-        </Field>
-      )}
+      <Field label="Due">
+        <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="w-auto" />
+      </Field>
+      <CountsForFields link={link} value={countsFor} onChange={setCountsFor} amount={countValue} onAmount={setCountValue} />
       <div className="flex justify-end gap-2">
         <Button size="sm" variant="ghost" onClick={onDone}>
           Cancel
@@ -926,8 +961,9 @@ function EditTask({ task, onDone }: { task: TaskDetail; onDone: () => void }) {
               title: title.trim(),
               description: description.trim() || null,
               deadline: dateInputToDeadline(deadline),
-              leadMeasureId: leadMeasureId || null,
-              countValue: leadMeasureId ? Number(countValue) || 1 : undefined,
+              // Only send the link when it changed, so a target that has since closed isn't lost.
+              ...(countsFor === was ? {} : link.ids),
+              countValue: countsFor ? Number(countValue) || 1 : undefined,
             })
           }
         >

@@ -58,6 +58,7 @@ export const ModelName = {
   Team: 'Team',
   TeamMembership: 'TeamMembership',
   WIG: 'WIG',
+  GoalEntry: 'GoalEntry',
   LeadMeasure: 'LeadMeasure',
   Task: 'Task',
   TaskComment: 'TaskComment',
@@ -184,10 +185,26 @@ export const WIGScalarFieldEnum = {
   orgId: 'orgId',
   teamId: 'teamId',
   parentWigId: 'parentWigId',
-  createdByUserId: 'createdByUserId'
+  createdByUserId: 'createdByUserId',
+  source: 'source',
+  confirmerId: 'confirmerId',
+  addsToParent: 'addsToParent'
 } as const
 
 export type WIGScalarFieldEnum = (typeof WIGScalarFieldEnum)[keyof typeof WIGScalarFieldEnum]
+
+
+export const GoalEntryScalarFieldEnum = {
+  id: 'id',
+  delta: 'delta',
+  createdAt: 'createdAt',
+  wigId: 'wigId',
+  viaWigId: 'viaWigId',
+  taskId: 'taskId',
+  userId: 'userId'
+} as const
+
+export type GoalEntryScalarFieldEnum = (typeof GoalEntryScalarFieldEnum)[keyof typeof GoalEntryScalarFieldEnum]
 
 
 export const LeadMeasureScalarFieldEnum = {
@@ -223,6 +240,7 @@ export const TaskScalarFieldEnum = {
   createdById: 'createdById',
   approvedById: 'approvedById',
   leadMeasureId: 'leadMeasureId',
+  wigId: 'wigId',
   parentTaskId: 'parentTaskId'
 } as const
 

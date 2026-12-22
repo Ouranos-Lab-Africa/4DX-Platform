@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { trpc } from "../trpc";
-import { managesTeam, useMe, useMeasureUi } from "../app-state";
+import { managesTeam, useGoalUi, useMe, useMeasureUi } from "../app-state";
 import { fmtDate, fmtNumber, fmtOf, fmtUnit, fmtValue, HEALTH_META, isTightUnit, TEAM_ROLE_LABEL, timeAgo, TREND_META, type Tone } from "../format";
 import type { Health, OrgBoard, TeamBoard } from "../types";
 import { Avatar, Badge, Button, Card, cn, EmptyState, Icon, PageLoading, Progress, SectionTitle } from "../ui";
@@ -40,7 +40,11 @@ function Row({ summary, children, tour }: { summary: React.ReactNode; children: 
 
 // ─── Goal ───────────────────────────────────────────────────────────────────
 
-function GoalHeader({ wig, canManage, teamId, onAddTarget }: { wig: TeamWig | OrgWig; canManage: boolean; teamId: string | null; onAddTarget: () => void }) {
+function GoalHeader({ wig, canManage, canLog, compact, teamId, onAddTarget }: { wig: TeamWig | OrgWig; canManage: boolean; canLog: boolean; compact: boolean; teamId: string | null; onAddTarget: () => void }) {
+  const { data: me } = useMe();
+  const openGoal = useGoalUi((s) => s.openGoal);
+  const byItself = wig.source !== "CONFIRM";
+  const canUpdate = !compact && !byItself && (canManage || wig.confirmer?.id === me?.id);
   const [updating, setUpdating] = useState(false);
   const [editing, setEditing] = useState(false);
   const [details, setDetails] = useState(false);
@@ -56,17 +60,22 @@ function GoalHeader({ wig, canManage, teamId, onAddTarget }: { wig: TeamWig | Or
           <Badge tone={trend.tone} className="px-2 py-1">
             {trend.label}
           </Badge>
-          {canManage && <GoalMenu wigId={wig.id} onEdit={() => setEditing(true)} onAddTarget={onAddTarget} />}
+          {canManage && <GoalMenu wigId={wig.id} onEdit={() => setEditing(true)} onAddTarget={onAddTarget} onCorrect={byItself ? () => setUpdating(true) : undefined} />}
         </div>
       </div>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-        <p className="text-zinc-600">
+        <button className="-mx-2 rounded-lg px-2 text-left text-zinc-600 hover:bg-zinc-50" title="See what moved this number" onClick={() => openGoal(wig.id)}>
           <span className="text-3xl font-semibold tabular-nums tracking-tight text-zinc-900">{isTightUnit(wig.unit) ? fmtValue(wig.currentValue, wig.unit) : fmtNumber(wig.currentValue)}</span>{" "}
           <span className="text-sm">
             of {isTightUnit(wig.unit) ? fmtValue(wig.toValue, wig.unit) : `${fmtNumber(wig.toValue)} ${fmtUnit(wig.toValue, wig.unit)}`} by {fmtDate(wig.deadline, { day: "numeric", month: "long", year: "numeric" })}
           </span>
-        </p>
-        {canManage && (
+        </button>
+        {wig.source === "TASKS" && canLog && (
+          <span data-tour="goal-actions">
+            <LogButton wigId={wig.id} name={wig.title} unit={wig.unit} />
+          </span>
+        )}
+        {canUpdate && (
           <Button size="sm" data-tour="goal-actions" onClick={() => setUpdating(true)}>
             Update number
           </Button>
@@ -86,7 +95,18 @@ function GoalHeader({ wig, canManage, teamId, onAddTarget }: { wig: TeamWig | Or
           <p>
             Started at {fmtValue(wig.fromValue, wig.unit)}. Number last updated {timeAgo(wig.valueUpdatedAt)}.
           </p>
-          {"parentWig" in wig && wig.parentWig && <p>Helps the company goal “{wig.parentWig.title}”.</p>}
+          <p>
+            {wig.source === "TASKS"
+              ? "Moves by itself when tasks that count toward it are finished."
+              : wig.source === "TEAM_GOALS"
+                ? `Moves by itself with the team goals that count ${wig.unit}.`
+                : `${wig.confirmer?.name ?? "The Team Lead"} confirms it every week.`}
+          </p>
+          {"parentWig" in wig && wig.parentWig && (
+            <p>
+              Helps the company goal “{wig.parentWig.title}”{wig.movesCompany && ", and moves its number too"}.
+            </p>
+          )}
           {wig.description && <p className="whitespace-pre-wrap">{wig.description}</p>}
         </div>
       )}
@@ -243,7 +263,7 @@ export function TeamBoardView({ teamId, weeksAgo = 0, compact = false }: { teamI
         <div className="space-y-4">
           {board.wigs.map((wig) => (
             <Card key={wig.id}>
-              <GoalHeader wig={wig} canManage={canManage} teamId={teamId} onAddTarget={() => setAddingLmFor(wig)} />
+              <GoalHeader wig={wig} canManage={canManage} canLog={canLog} compact={compact} teamId={teamId} onAddTarget={() => setAddingLmFor(wig)} />
               <div className="border-t border-zinc-100" data-tour="lead-measures">
                 {wig.leadMeasures.length === 0 ? (
                   <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-[13px] text-zinc-600">
@@ -356,7 +376,7 @@ export function OrgBoardView({ weeksAgo = 0, compact = false, onOpenTeam }: { we
         <div className="space-y-4">
           {board.wigs.map((wig) => (
             <Card key={wig.id}>
-              <GoalHeader wig={wig} canManage={canManage} teamId={null} onAddTarget={() => setAddingLmFor(wig.id)} />
+              <GoalHeader wig={wig} canManage={canManage} canLog={canManage && weeksAgo === 0} compact={compact} teamId={null} onAddTarget={() => setAddingLmFor(wig.id)} />
               <div className="border-t border-zinc-100" data-tour="lead-measures">
                 {wig.leadMeasures.length === 0 ? (
                   <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-[13px] text-zinc-600">
@@ -414,7 +434,9 @@ export function OrgBoardView({ weeksAgo = 0, compact = false, onOpenTeam }: { we
                       <span>{TREND_META[g.health.trend].label}</span>
                     </div>
                     <Progress value={g.health.progress} health={toneHealth(TREND_META[g.health.trend].tone)} thin className="my-1.5" />
-                    <span>Helps “{g.helps}”</span>
+                    <span>
+                      Helps “{g.helps}”{g.movesCompany && ", and moves its number"}
+                    </span>
                   </div>
                 ))}
                 <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">

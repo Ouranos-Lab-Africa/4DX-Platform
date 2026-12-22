@@ -9,8 +9,9 @@ import { useAction, useMe, useMeasureUi, useTaskUi } from "@/lib/app-state";
 import { useHelpPage } from "@/lib/help/tour";
 import { WelcomeCard } from "@/lib/help/welcome";
 import { QuickAdd, TaskList, TasksEmpty } from "@/lib/components/tasks";
+import { UpdateValueForm } from "@/lib/components/goal-forms";
 import { LogButton, TargetLine } from "@/lib/components/measures";
-import { daysFromToday, plural, timeAgo } from "@/lib/format";
+import { daysFromToday, fmtValue, plural, timeAgo } from "@/lib/format";
 import type { Me, RouterOutputs, TaskItem } from "@/lib/types";
 import { Avatar, Button, Card, cn, Icon, IconButton, PageHeader, PageLoading, SectionTitle, Segmented, Select } from "@/lib/ui";
 
@@ -227,10 +228,11 @@ function NeedsYou({ data }: { data: RouterOutputs["home"]["get"] }) {
   const openTask = useTaskUi((s) => s.openTask);
   const action = useAction();
   const resolveHelp = trpc.tasks.resolveHelp.useMutation({ onSuccess: () => action.onSuccess("Marked as sorted"), onError: action.onError });
-  if (data.approvals.length + data.helpRequests.length === 0) return null;
+  const count = data.approvals.length + data.helpRequests.length + data.goalsToConfirm.length;
+  if (count === 0) return null;
   return (
     <section data-tour="needs-you">
-      <SectionTitle count={data.approvals.length + data.helpRequests.length}>Waiting for you</SectionTitle>
+      <SectionTitle count={count}>Waiting for you</SectionTitle>
       <Card className="divide-y divide-zinc-100 border-amber-300">
         {data.helpRequests.map((h) => (
           <div key={h.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
@@ -253,6 +255,9 @@ function NeedsYou({ data }: { data: RouterOutputs["home"]["get"] }) {
             </div>
           </div>
         ))}
+        {data.goalsToConfirm.map((g) => (
+          <ConfirmGoal key={g.id} goal={g} />
+        ))}
         {data.approvals.length > 0 && (
           <div>
             <p className="px-4 pt-3 text-[13px] text-zinc-600">Another team wants to give your people {data.approvals.length === 1 ? "this task" : "these tasks"}:</p>
@@ -261,6 +266,38 @@ function NeedsYou({ data }: { data: RouterOutputs["home"]["get"] }) {
         )}
       </Card>
     </section>
+  );
+}
+
+/** "Is it still 88%?" once a week, for goals that can't count themselves. */
+function ConfirmGoal({ goal }: { goal: RouterOutputs["home"]["get"]["goalsToConfirm"][number] }) {
+  const [changing, setChanging] = useState(false);
+  const action = useAction();
+  const confirmIt = trpc.goals.updateWigValue.useMutation({ onSuccess: () => action.onSuccess("Thanks. That's confirmed for this week"), onError: action.onError });
+  const value = fmtValue(goal.currentValue, goal.unit);
+  return (
+    <div className="flex flex-wrap items-center gap-3 px-4 py-3">
+      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 text-zinc-600">
+        <Icon name="flag" className="text-[18px]" />
+      </span>
+      <div className="min-w-52 flex-1">
+        <p className="text-sm text-zinc-900">
+          Is “{goal.title}” still at <span className="font-medium">{value}</span>?
+        </p>
+        <p className="text-[13px] text-zinc-500">
+          {goal.teamName ?? "Company"} goal, last checked {timeAgo(goal.valueUpdatedAt)}
+        </p>
+      </div>
+      <div className="flex gap-1.5">
+        <Button size="sm" onClick={() => setChanging(true)}>
+          No, change it
+        </Button>
+        <Button size="sm" variant="primary" loading={confirmIt.isPending} onClick={() => confirmIt.mutate({ id: goal.id, currentValue: goal.currentValue })}>
+          Yes
+        </Button>
+      </div>
+      <UpdateValueForm open={changing} onClose={() => setChanging(false)} wig={goal} />
+    </div>
   );
 }
 

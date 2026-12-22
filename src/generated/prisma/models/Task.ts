@@ -51,6 +51,7 @@ export type TaskMinAggregateOutputType = {
   createdById: string | null
   approvedById: string | null
   leadMeasureId: string | null
+  wigId: string | null
   parentTaskId: string | null
 }
 
@@ -71,6 +72,7 @@ export type TaskMaxAggregateOutputType = {
   createdById: string | null
   approvedById: string | null
   leadMeasureId: string | null
+  wigId: string | null
   parentTaskId: string | null
 }
 
@@ -91,6 +93,7 @@ export type TaskCountAggregateOutputType = {
   createdById: number
   approvedById: number
   leadMeasureId: number
+  wigId: number
   parentTaskId: number
   _all: number
 }
@@ -121,6 +124,7 @@ export type TaskMinAggregateInputType = {
   createdById?: true
   approvedById?: true
   leadMeasureId?: true
+  wigId?: true
   parentTaskId?: true
 }
 
@@ -141,6 +145,7 @@ export type TaskMaxAggregateInputType = {
   createdById?: true
   approvedById?: true
   leadMeasureId?: true
+  wigId?: true
   parentTaskId?: true
 }
 
@@ -161,6 +166,7 @@ export type TaskCountAggregateInputType = {
   createdById?: true
   approvedById?: true
   leadMeasureId?: true
+  wigId?: true
   parentTaskId?: true
   _all?: true
 }
@@ -268,6 +274,7 @@ export type TaskGroupByOutputType = {
   createdById: string
   approvedById: string | null
   leadMeasureId: string | null
+  wigId: string | null
   parentTaskId: string | null
   _count: TaskCountAggregateOutputType | null
   _avg: TaskAvgAggregateOutputType | null
@@ -311,12 +318,15 @@ export type TaskWhereInput = {
   createdById?: Prisma.StringFilter<"Task"> | string
   approvedById?: Prisma.StringNullableFilter<"Task"> | string | null
   leadMeasureId?: Prisma.StringNullableFilter<"Task"> | string | null
+  wigId?: Prisma.StringNullableFilter<"Task"> | string | null
   parentTaskId?: Prisma.StringNullableFilter<"Task"> | string | null
   org?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   assignee?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   approvedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   leadMeasure?: Prisma.XOR<Prisma.LeadMeasureNullableScalarRelationFilter, Prisma.LeadMeasureWhereInput> | null
+  wig?: Prisma.XOR<Prisma.WIGNullableScalarRelationFilter, Prisma.WIGWhereInput> | null
+  goalEntries?: Prisma.GoalEntryListRelationFilter
   parentTask?: Prisma.XOR<Prisma.TaskNullableScalarRelationFilter, Prisma.TaskWhereInput> | null
   subTasks?: Prisma.TaskListRelationFilter
   comments?: Prisma.TaskCommentListRelationFilter
@@ -340,12 +350,15 @@ export type TaskOrderByWithRelationInput = {
   createdById?: Prisma.SortOrder
   approvedById?: Prisma.SortOrderInput | Prisma.SortOrder
   leadMeasureId?: Prisma.SortOrderInput | Prisma.SortOrder
+  wigId?: Prisma.SortOrderInput | Prisma.SortOrder
   parentTaskId?: Prisma.SortOrderInput | Prisma.SortOrder
   org?: Prisma.OrganizationOrderByWithRelationInput
   assignee?: Prisma.UserOrderByWithRelationInput
   createdBy?: Prisma.UserOrderByWithRelationInput
   approvedBy?: Prisma.UserOrderByWithRelationInput
   leadMeasure?: Prisma.LeadMeasureOrderByWithRelationInput
+  wig?: Prisma.WIGOrderByWithRelationInput
+  goalEntries?: Prisma.GoalEntryOrderByRelationAggregateInput
   parentTask?: Prisma.TaskOrderByWithRelationInput
   subTasks?: Prisma.TaskOrderByRelationAggregateInput
   comments?: Prisma.TaskCommentOrderByRelationAggregateInput
@@ -372,12 +385,15 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   createdById?: Prisma.StringFilter<"Task"> | string
   approvedById?: Prisma.StringNullableFilter<"Task"> | string | null
   leadMeasureId?: Prisma.StringNullableFilter<"Task"> | string | null
+  wigId?: Prisma.StringNullableFilter<"Task"> | string | null
   parentTaskId?: Prisma.StringNullableFilter<"Task"> | string | null
   org?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   assignee?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   approvedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   leadMeasure?: Prisma.XOR<Prisma.LeadMeasureNullableScalarRelationFilter, Prisma.LeadMeasureWhereInput> | null
+  wig?: Prisma.XOR<Prisma.WIGNullableScalarRelationFilter, Prisma.WIGWhereInput> | null
+  goalEntries?: Prisma.GoalEntryListRelationFilter
   parentTask?: Prisma.XOR<Prisma.TaskNullableScalarRelationFilter, Prisma.TaskWhereInput> | null
   subTasks?: Prisma.TaskListRelationFilter
   comments?: Prisma.TaskCommentListRelationFilter
@@ -401,6 +417,7 @@ export type TaskOrderByWithAggregationInput = {
   createdById?: Prisma.SortOrder
   approvedById?: Prisma.SortOrderInput | Prisma.SortOrder
   leadMeasureId?: Prisma.SortOrderInput | Prisma.SortOrder
+  wigId?: Prisma.SortOrderInput | Prisma.SortOrder
   parentTaskId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.TaskCountOrderByAggregateInput
   _avg?: Prisma.TaskAvgOrderByAggregateInput
@@ -429,6 +446,7 @@ export type TaskScalarWhereWithAggregatesInput = {
   createdById?: Prisma.StringWithAggregatesFilter<"Task"> | string
   approvedById?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
   leadMeasureId?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
+  wigId?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
   parentTaskId?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
 }
 
@@ -449,6 +467,8 @@ export type TaskCreateInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedTasksInput
   leadMeasure?: Prisma.LeadMeasureCreateNestedOneWithoutTasksInput
+  wig?: Prisma.WIGCreateNestedOneWithoutResultTasksInput
+  goalEntries?: Prisma.GoalEntryCreateNestedManyWithoutTaskInput
   parentTask?: Prisma.TaskCreateNestedOneWithoutSubTasksInput
   subTasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   comments?: Prisma.TaskCommentCreateNestedManyWithoutTaskInput
@@ -472,7 +492,9 @@ export type TaskUncheckedCreateInput = {
   createdById: string
   approvedById?: string | null
   leadMeasureId?: string | null
+  wigId?: string | null
   parentTaskId?: string | null
+  goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   comments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutTaskInput
   helpRequests?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutTaskInput
@@ -495,6 +517,8 @@ export type TaskUpdateInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedTasksNestedInput
   leadMeasure?: Prisma.LeadMeasureUpdateOneWithoutTasksNestedInput
+  wig?: Prisma.WIGUpdateOneWithoutResultTasksNestedInput
+  goalEntries?: Prisma.GoalEntryUpdateManyWithoutTaskNestedInput
   parentTask?: Prisma.TaskUpdateOneWithoutSubTasksNestedInput
   subTasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   comments?: Prisma.TaskCommentUpdateManyWithoutTaskNestedInput
@@ -518,7 +542,9 @@ export type TaskUncheckedUpdateInput = {
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   comments?: Prisma.TaskCommentUncheckedUpdateManyWithoutTaskNestedInput
   helpRequests?: Prisma.HelpRequestUncheckedUpdateManyWithoutTaskNestedInput
@@ -541,6 +567,7 @@ export type TaskCreateManyInput = {
   createdById: string
   approvedById?: string | null
   leadMeasureId?: string | null
+  wigId?: string | null
   parentTaskId?: string | null
 }
 
@@ -575,6 +602,7 @@ export type TaskUncheckedUpdateManyInput = {
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -610,6 +638,7 @@ export type TaskCountOrderByAggregateInput = {
   createdById?: Prisma.SortOrder
   approvedById?: Prisma.SortOrder
   leadMeasureId?: Prisma.SortOrder
+  wigId?: Prisma.SortOrder
   parentTaskId?: Prisma.SortOrder
 }
 
@@ -634,6 +663,7 @@ export type TaskMaxOrderByAggregateInput = {
   createdById?: Prisma.SortOrder
   approvedById?: Prisma.SortOrder
   leadMeasureId?: Prisma.SortOrder
+  wigId?: Prisma.SortOrder
   parentTaskId?: Prisma.SortOrder
 }
 
@@ -654,6 +684,7 @@ export type TaskMinOrderByAggregateInput = {
   createdById?: Prisma.SortOrder
   approvedById?: Prisma.SortOrder
   leadMeasureId?: Prisma.SortOrder
+  wigId?: Prisma.SortOrder
   parentTaskId?: Prisma.SortOrder
 }
 
@@ -834,6 +865,64 @@ export type TaskUncheckedUpdateManyWithoutApprovedByNestedInput = {
   deleteMany?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[]
 }
 
+export type TaskCreateNestedManyWithoutWigInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutWigInput, Prisma.TaskUncheckedCreateWithoutWigInput> | Prisma.TaskCreateWithoutWigInput[] | Prisma.TaskUncheckedCreateWithoutWigInput[]
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutWigInput | Prisma.TaskCreateOrConnectWithoutWigInput[]
+  createMany?: Prisma.TaskCreateManyWigInputEnvelope
+  connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+}
+
+export type TaskUncheckedCreateNestedManyWithoutWigInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutWigInput, Prisma.TaskUncheckedCreateWithoutWigInput> | Prisma.TaskCreateWithoutWigInput[] | Prisma.TaskUncheckedCreateWithoutWigInput[]
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutWigInput | Prisma.TaskCreateOrConnectWithoutWigInput[]
+  createMany?: Prisma.TaskCreateManyWigInputEnvelope
+  connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+}
+
+export type TaskUpdateManyWithoutWigNestedInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutWigInput, Prisma.TaskUncheckedCreateWithoutWigInput> | Prisma.TaskCreateWithoutWigInput[] | Prisma.TaskUncheckedCreateWithoutWigInput[]
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutWigInput | Prisma.TaskCreateOrConnectWithoutWigInput[]
+  upsert?: Prisma.TaskUpsertWithWhereUniqueWithoutWigInput | Prisma.TaskUpsertWithWhereUniqueWithoutWigInput[]
+  createMany?: Prisma.TaskCreateManyWigInputEnvelope
+  set?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  disconnect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  delete?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  update?: Prisma.TaskUpdateWithWhereUniqueWithoutWigInput | Prisma.TaskUpdateWithWhereUniqueWithoutWigInput[]
+  updateMany?: Prisma.TaskUpdateManyWithWhereWithoutWigInput | Prisma.TaskUpdateManyWithWhereWithoutWigInput[]
+  deleteMany?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[]
+}
+
+export type TaskUncheckedUpdateManyWithoutWigNestedInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutWigInput, Prisma.TaskUncheckedCreateWithoutWigInput> | Prisma.TaskCreateWithoutWigInput[] | Prisma.TaskUncheckedCreateWithoutWigInput[]
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutWigInput | Prisma.TaskCreateOrConnectWithoutWigInput[]
+  upsert?: Prisma.TaskUpsertWithWhereUniqueWithoutWigInput | Prisma.TaskUpsertWithWhereUniqueWithoutWigInput[]
+  createMany?: Prisma.TaskCreateManyWigInputEnvelope
+  set?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  disconnect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  delete?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  update?: Prisma.TaskUpdateWithWhereUniqueWithoutWigInput | Prisma.TaskUpdateWithWhereUniqueWithoutWigInput[]
+  updateMany?: Prisma.TaskUpdateManyWithWhereWithoutWigInput | Prisma.TaskUpdateManyWithWhereWithoutWigInput[]
+  deleteMany?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[]
+}
+
+export type TaskCreateNestedOneWithoutGoalEntriesInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutGoalEntriesInput, Prisma.TaskUncheckedCreateWithoutGoalEntriesInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutGoalEntriesInput
+  connect?: Prisma.TaskWhereUniqueInput
+}
+
+export type TaskUpdateOneWithoutGoalEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutGoalEntriesInput, Prisma.TaskUncheckedCreateWithoutGoalEntriesInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutGoalEntriesInput
+  upsert?: Prisma.TaskUpsertWithoutGoalEntriesInput
+  disconnect?: Prisma.TaskWhereInput | boolean
+  delete?: Prisma.TaskWhereInput | boolean
+  connect?: Prisma.TaskWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutGoalEntriesInput, Prisma.TaskUpdateWithoutGoalEntriesInput>, Prisma.TaskUncheckedUpdateWithoutGoalEntriesInput>
+}
+
 export type TaskCreateNestedManyWithoutLeadMeasureInput = {
   create?: Prisma.XOR<Prisma.TaskCreateWithoutLeadMeasureInput, Prisma.TaskUncheckedCreateWithoutLeadMeasureInput> | Prisma.TaskCreateWithoutLeadMeasureInput[] | Prisma.TaskUncheckedCreateWithoutLeadMeasureInput[]
   connectOrCreate?: Prisma.TaskCreateOrConnectWithoutLeadMeasureInput | Prisma.TaskCreateOrConnectWithoutLeadMeasureInput[]
@@ -982,6 +1071,8 @@ export type TaskCreateWithoutOrgInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedTasksInput
   leadMeasure?: Prisma.LeadMeasureCreateNestedOneWithoutTasksInput
+  wig?: Prisma.WIGCreateNestedOneWithoutResultTasksInput
+  goalEntries?: Prisma.GoalEntryCreateNestedManyWithoutTaskInput
   parentTask?: Prisma.TaskCreateNestedOneWithoutSubTasksInput
   subTasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   comments?: Prisma.TaskCommentCreateNestedManyWithoutTaskInput
@@ -1004,7 +1095,9 @@ export type TaskUncheckedCreateWithoutOrgInput = {
   createdById: string
   approvedById?: string | null
   leadMeasureId?: string | null
+  wigId?: string | null
   parentTaskId?: string | null
+  goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   comments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutTaskInput
   helpRequests?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutTaskInput
@@ -1056,6 +1149,7 @@ export type TaskScalarWhereInput = {
   createdById?: Prisma.StringFilter<"Task"> | string
   approvedById?: Prisma.StringNullableFilter<"Task"> | string | null
   leadMeasureId?: Prisma.StringNullableFilter<"Task"> | string | null
+  wigId?: Prisma.StringNullableFilter<"Task"> | string | null
   parentTaskId?: Prisma.StringNullableFilter<"Task"> | string | null
 }
 
@@ -1075,6 +1169,8 @@ export type TaskCreateWithoutAssigneeInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedTasksInput
   leadMeasure?: Prisma.LeadMeasureCreateNestedOneWithoutTasksInput
+  wig?: Prisma.WIGCreateNestedOneWithoutResultTasksInput
+  goalEntries?: Prisma.GoalEntryCreateNestedManyWithoutTaskInput
   parentTask?: Prisma.TaskCreateNestedOneWithoutSubTasksInput
   subTasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   comments?: Prisma.TaskCommentCreateNestedManyWithoutTaskInput
@@ -1097,7 +1193,9 @@ export type TaskUncheckedCreateWithoutAssigneeInput = {
   createdById: string
   approvedById?: string | null
   leadMeasureId?: string | null
+  wigId?: string | null
   parentTaskId?: string | null
+  goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   comments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutTaskInput
   helpRequests?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutTaskInput
@@ -1129,6 +1227,8 @@ export type TaskCreateWithoutCreatedByInput = {
   assignee: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedTasksInput
   leadMeasure?: Prisma.LeadMeasureCreateNestedOneWithoutTasksInput
+  wig?: Prisma.WIGCreateNestedOneWithoutResultTasksInput
+  goalEntries?: Prisma.GoalEntryCreateNestedManyWithoutTaskInput
   parentTask?: Prisma.TaskCreateNestedOneWithoutSubTasksInput
   subTasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   comments?: Prisma.TaskCommentCreateNestedManyWithoutTaskInput
@@ -1151,7 +1251,9 @@ export type TaskUncheckedCreateWithoutCreatedByInput = {
   assigneeId: string
   approvedById?: string | null
   leadMeasureId?: string | null
+  wigId?: string | null
   parentTaskId?: string | null
+  goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   comments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutTaskInput
   helpRequests?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutTaskInput
@@ -1183,6 +1285,8 @@ export type TaskCreateWithoutApprovedByInput = {
   assignee: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   leadMeasure?: Prisma.LeadMeasureCreateNestedOneWithoutTasksInput
+  wig?: Prisma.WIGCreateNestedOneWithoutResultTasksInput
+  goalEntries?: Prisma.GoalEntryCreateNestedManyWithoutTaskInput
   parentTask?: Prisma.TaskCreateNestedOneWithoutSubTasksInput
   subTasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   comments?: Prisma.TaskCommentCreateNestedManyWithoutTaskInput
@@ -1205,7 +1309,9 @@ export type TaskUncheckedCreateWithoutApprovedByInput = {
   assigneeId: string
   createdById: string
   leadMeasureId?: string | null
+  wigId?: string | null
   parentTaskId?: string | null
+  goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   comments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutTaskInput
   helpRequests?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutTaskInput
@@ -1269,6 +1375,192 @@ export type TaskUpdateManyWithWhereWithoutApprovedByInput = {
   data: Prisma.XOR<Prisma.TaskUpdateManyMutationInput, Prisma.TaskUncheckedUpdateManyWithoutApprovedByInput>
 }
 
+export type TaskCreateWithoutWigInput = {
+  id?: string
+  title: string
+  description?: string | null
+  deadline?: Date | string | null
+  status?: $Enums.TaskStatus
+  countValue?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  completedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  declineReason?: string | null
+  org: Prisma.OrganizationCreateNestedOneWithoutTasksInput
+  assignee: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
+  approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedTasksInput
+  leadMeasure?: Prisma.LeadMeasureCreateNestedOneWithoutTasksInput
+  goalEntries?: Prisma.GoalEntryCreateNestedManyWithoutTaskInput
+  parentTask?: Prisma.TaskCreateNestedOneWithoutSubTasksInput
+  subTasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
+  comments?: Prisma.TaskCommentCreateNestedManyWithoutTaskInput
+  helpRequests?: Prisma.HelpRequestCreateNestedManyWithoutTaskInput
+}
+
+export type TaskUncheckedCreateWithoutWigInput = {
+  id?: string
+  title: string
+  description?: string | null
+  deadline?: Date | string | null
+  status?: $Enums.TaskStatus
+  countValue?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  completedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  declineReason?: string | null
+  orgId: string
+  assigneeId: string
+  createdById: string
+  approvedById?: string | null
+  leadMeasureId?: string | null
+  parentTaskId?: string | null
+  goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
+  subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
+  comments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutTaskInput
+  helpRequests?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutTaskInput
+}
+
+export type TaskCreateOrConnectWithoutWigInput = {
+  where: Prisma.TaskWhereUniqueInput
+  create: Prisma.XOR<Prisma.TaskCreateWithoutWigInput, Prisma.TaskUncheckedCreateWithoutWigInput>
+}
+
+export type TaskCreateManyWigInputEnvelope = {
+  data: Prisma.TaskCreateManyWigInput | Prisma.TaskCreateManyWigInput[]
+  skipDuplicates?: boolean
+}
+
+export type TaskUpsertWithWhereUniqueWithoutWigInput = {
+  where: Prisma.TaskWhereUniqueInput
+  update: Prisma.XOR<Prisma.TaskUpdateWithoutWigInput, Prisma.TaskUncheckedUpdateWithoutWigInput>
+  create: Prisma.XOR<Prisma.TaskCreateWithoutWigInput, Prisma.TaskUncheckedCreateWithoutWigInput>
+}
+
+export type TaskUpdateWithWhereUniqueWithoutWigInput = {
+  where: Prisma.TaskWhereUniqueInput
+  data: Prisma.XOR<Prisma.TaskUpdateWithoutWigInput, Prisma.TaskUncheckedUpdateWithoutWigInput>
+}
+
+export type TaskUpdateManyWithWhereWithoutWigInput = {
+  where: Prisma.TaskScalarWhereInput
+  data: Prisma.XOR<Prisma.TaskUpdateManyMutationInput, Prisma.TaskUncheckedUpdateManyWithoutWigInput>
+}
+
+export type TaskCreateWithoutGoalEntriesInput = {
+  id?: string
+  title: string
+  description?: string | null
+  deadline?: Date | string | null
+  status?: $Enums.TaskStatus
+  countValue?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  completedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  declineReason?: string | null
+  org: Prisma.OrganizationCreateNestedOneWithoutTasksInput
+  assignee: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
+  approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedTasksInput
+  leadMeasure?: Prisma.LeadMeasureCreateNestedOneWithoutTasksInput
+  wig?: Prisma.WIGCreateNestedOneWithoutResultTasksInput
+  parentTask?: Prisma.TaskCreateNestedOneWithoutSubTasksInput
+  subTasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
+  comments?: Prisma.TaskCommentCreateNestedManyWithoutTaskInput
+  helpRequests?: Prisma.HelpRequestCreateNestedManyWithoutTaskInput
+}
+
+export type TaskUncheckedCreateWithoutGoalEntriesInput = {
+  id?: string
+  title: string
+  description?: string | null
+  deadline?: Date | string | null
+  status?: $Enums.TaskStatus
+  countValue?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  completedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  declineReason?: string | null
+  orgId: string
+  assigneeId: string
+  createdById: string
+  approvedById?: string | null
+  leadMeasureId?: string | null
+  wigId?: string | null
+  parentTaskId?: string | null
+  subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
+  comments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutTaskInput
+  helpRequests?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutTaskInput
+}
+
+export type TaskCreateOrConnectWithoutGoalEntriesInput = {
+  where: Prisma.TaskWhereUniqueInput
+  create: Prisma.XOR<Prisma.TaskCreateWithoutGoalEntriesInput, Prisma.TaskUncheckedCreateWithoutGoalEntriesInput>
+}
+
+export type TaskUpsertWithoutGoalEntriesInput = {
+  update: Prisma.XOR<Prisma.TaskUpdateWithoutGoalEntriesInput, Prisma.TaskUncheckedUpdateWithoutGoalEntriesInput>
+  create: Prisma.XOR<Prisma.TaskCreateWithoutGoalEntriesInput, Prisma.TaskUncheckedCreateWithoutGoalEntriesInput>
+  where?: Prisma.TaskWhereInput
+}
+
+export type TaskUpdateToOneWithWhereWithoutGoalEntriesInput = {
+  where?: Prisma.TaskWhereInput
+  data: Prisma.XOR<Prisma.TaskUpdateWithoutGoalEntriesInput, Prisma.TaskUncheckedUpdateWithoutGoalEntriesInput>
+}
+
+export type TaskUpdateWithoutGoalEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  countValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  declineReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  org?: Prisma.OrganizationUpdateOneRequiredWithoutTasksNestedInput
+  assignee?: Prisma.UserUpdateOneRequiredWithoutAssignedTasksNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
+  approvedBy?: Prisma.UserUpdateOneWithoutApprovedTasksNestedInput
+  leadMeasure?: Prisma.LeadMeasureUpdateOneWithoutTasksNestedInput
+  wig?: Prisma.WIGUpdateOneWithoutResultTasksNestedInput
+  parentTask?: Prisma.TaskUpdateOneWithoutSubTasksNestedInput
+  subTasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
+  comments?: Prisma.TaskCommentUpdateManyWithoutTaskNestedInput
+  helpRequests?: Prisma.HelpRequestUpdateManyWithoutTaskNestedInput
+}
+
+export type TaskUncheckedUpdateWithoutGoalEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  countValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  declineReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  assigneeId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
+  comments?: Prisma.TaskCommentUncheckedUpdateManyWithoutTaskNestedInput
+  helpRequests?: Prisma.HelpRequestUncheckedUpdateManyWithoutTaskNestedInput
+}
+
 export type TaskCreateWithoutLeadMeasureInput = {
   id?: string
   title: string
@@ -1285,6 +1577,8 @@ export type TaskCreateWithoutLeadMeasureInput = {
   assignee: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedTasksInput
+  wig?: Prisma.WIGCreateNestedOneWithoutResultTasksInput
+  goalEntries?: Prisma.GoalEntryCreateNestedManyWithoutTaskInput
   parentTask?: Prisma.TaskCreateNestedOneWithoutSubTasksInput
   subTasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   comments?: Prisma.TaskCommentCreateNestedManyWithoutTaskInput
@@ -1307,7 +1601,9 @@ export type TaskUncheckedCreateWithoutLeadMeasureInput = {
   assigneeId: string
   createdById: string
   approvedById?: string | null
+  wigId?: string | null
   parentTaskId?: string | null
+  goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   comments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutTaskInput
   helpRequests?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutTaskInput
@@ -1356,6 +1652,8 @@ export type TaskCreateWithoutSubTasksInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedTasksInput
   leadMeasure?: Prisma.LeadMeasureCreateNestedOneWithoutTasksInput
+  wig?: Prisma.WIGCreateNestedOneWithoutResultTasksInput
+  goalEntries?: Prisma.GoalEntryCreateNestedManyWithoutTaskInput
   parentTask?: Prisma.TaskCreateNestedOneWithoutSubTasksInput
   comments?: Prisma.TaskCommentCreateNestedManyWithoutTaskInput
   helpRequests?: Prisma.HelpRequestCreateNestedManyWithoutTaskInput
@@ -1378,7 +1676,9 @@ export type TaskUncheckedCreateWithoutSubTasksInput = {
   createdById: string
   approvedById?: string | null
   leadMeasureId?: string | null
+  wigId?: string | null
   parentTaskId?: string | null
+  goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutTaskInput
   helpRequests?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutTaskInput
 }
@@ -1405,6 +1705,8 @@ export type TaskCreateWithoutParentTaskInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedTasksInput
   leadMeasure?: Prisma.LeadMeasureCreateNestedOneWithoutTasksInput
+  wig?: Prisma.WIGCreateNestedOneWithoutResultTasksInput
+  goalEntries?: Prisma.GoalEntryCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   comments?: Prisma.TaskCommentCreateNestedManyWithoutTaskInput
   helpRequests?: Prisma.HelpRequestCreateNestedManyWithoutTaskInput
@@ -1427,6 +1729,8 @@ export type TaskUncheckedCreateWithoutParentTaskInput = {
   createdById: string
   approvedById?: string | null
   leadMeasureId?: string | null
+  wigId?: string | null
+  goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   comments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutTaskInput
   helpRequests?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutTaskInput
@@ -1470,6 +1774,8 @@ export type TaskUpdateWithoutSubTasksInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedTasksNestedInput
   leadMeasure?: Prisma.LeadMeasureUpdateOneWithoutTasksNestedInput
+  wig?: Prisma.WIGUpdateOneWithoutResultTasksNestedInput
+  goalEntries?: Prisma.GoalEntryUpdateManyWithoutTaskNestedInput
   parentTask?: Prisma.TaskUpdateOneWithoutSubTasksNestedInput
   comments?: Prisma.TaskCommentUpdateManyWithoutTaskNestedInput
   helpRequests?: Prisma.HelpRequestUpdateManyWithoutTaskNestedInput
@@ -1492,7 +1798,9 @@ export type TaskUncheckedUpdateWithoutSubTasksInput = {
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.TaskCommentUncheckedUpdateManyWithoutTaskNestedInput
   helpRequests?: Prisma.HelpRequestUncheckedUpdateManyWithoutTaskNestedInput
 }
@@ -1530,6 +1838,8 @@ export type TaskCreateWithoutCommentsInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedTasksInput
   leadMeasure?: Prisma.LeadMeasureCreateNestedOneWithoutTasksInput
+  wig?: Prisma.WIGCreateNestedOneWithoutResultTasksInput
+  goalEntries?: Prisma.GoalEntryCreateNestedManyWithoutTaskInput
   parentTask?: Prisma.TaskCreateNestedOneWithoutSubTasksInput
   subTasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   helpRequests?: Prisma.HelpRequestCreateNestedManyWithoutTaskInput
@@ -1552,7 +1862,9 @@ export type TaskUncheckedCreateWithoutCommentsInput = {
   createdById: string
   approvedById?: string | null
   leadMeasureId?: string | null
+  wigId?: string | null
   parentTaskId?: string | null
+  goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   helpRequests?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutTaskInput
 }
@@ -1590,6 +1902,8 @@ export type TaskUpdateWithoutCommentsInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedTasksNestedInput
   leadMeasure?: Prisma.LeadMeasureUpdateOneWithoutTasksNestedInput
+  wig?: Prisma.WIGUpdateOneWithoutResultTasksNestedInput
+  goalEntries?: Prisma.GoalEntryUpdateManyWithoutTaskNestedInput
   parentTask?: Prisma.TaskUpdateOneWithoutSubTasksNestedInput
   subTasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   helpRequests?: Prisma.HelpRequestUpdateManyWithoutTaskNestedInput
@@ -1612,7 +1926,9 @@ export type TaskUncheckedUpdateWithoutCommentsInput = {
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   helpRequests?: Prisma.HelpRequestUncheckedUpdateManyWithoutTaskNestedInput
 }
@@ -1634,6 +1950,8 @@ export type TaskCreateWithoutHelpRequestsInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedTasksInput
   leadMeasure?: Prisma.LeadMeasureCreateNestedOneWithoutTasksInput
+  wig?: Prisma.WIGCreateNestedOneWithoutResultTasksInput
+  goalEntries?: Prisma.GoalEntryCreateNestedManyWithoutTaskInput
   parentTask?: Prisma.TaskCreateNestedOneWithoutSubTasksInput
   subTasks?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   comments?: Prisma.TaskCommentCreateNestedManyWithoutTaskInput
@@ -1656,7 +1974,9 @@ export type TaskUncheckedCreateWithoutHelpRequestsInput = {
   createdById: string
   approvedById?: string | null
   leadMeasureId?: string | null
+  wigId?: string | null
   parentTaskId?: string | null
+  goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   comments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutTaskInput
 }
@@ -1694,6 +2014,8 @@ export type TaskUpdateWithoutHelpRequestsInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedTasksNestedInput
   leadMeasure?: Prisma.LeadMeasureUpdateOneWithoutTasksNestedInput
+  wig?: Prisma.WIGUpdateOneWithoutResultTasksNestedInput
+  goalEntries?: Prisma.GoalEntryUpdateManyWithoutTaskNestedInput
   parentTask?: Prisma.TaskUpdateOneWithoutSubTasksNestedInput
   subTasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   comments?: Prisma.TaskCommentUpdateManyWithoutTaskNestedInput
@@ -1716,7 +2038,9 @@ export type TaskUncheckedUpdateWithoutHelpRequestsInput = {
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   comments?: Prisma.TaskCommentUncheckedUpdateManyWithoutTaskNestedInput
 }
@@ -1737,6 +2061,7 @@ export type TaskCreateManyOrgInput = {
   createdById: string
   approvedById?: string | null
   leadMeasureId?: string | null
+  wigId?: string | null
   parentTaskId?: string | null
 }
 
@@ -1756,6 +2081,8 @@ export type TaskUpdateWithoutOrgInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedTasksNestedInput
   leadMeasure?: Prisma.LeadMeasureUpdateOneWithoutTasksNestedInput
+  wig?: Prisma.WIGUpdateOneWithoutResultTasksNestedInput
+  goalEntries?: Prisma.GoalEntryUpdateManyWithoutTaskNestedInput
   parentTask?: Prisma.TaskUpdateOneWithoutSubTasksNestedInput
   subTasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   comments?: Prisma.TaskCommentUpdateManyWithoutTaskNestedInput
@@ -1778,7 +2105,9 @@ export type TaskUncheckedUpdateWithoutOrgInput = {
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   comments?: Prisma.TaskCommentUncheckedUpdateManyWithoutTaskNestedInput
   helpRequests?: Prisma.HelpRequestUncheckedUpdateManyWithoutTaskNestedInput
@@ -1800,6 +2129,7 @@ export type TaskUncheckedUpdateManyWithoutOrgInput = {
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -1819,6 +2149,7 @@ export type TaskCreateManyAssigneeInput = {
   createdById: string
   approvedById?: string | null
   leadMeasureId?: string | null
+  wigId?: string | null
   parentTaskId?: string | null
 }
 
@@ -1838,6 +2169,7 @@ export type TaskCreateManyCreatedByInput = {
   assigneeId: string
   approvedById?: string | null
   leadMeasureId?: string | null
+  wigId?: string | null
   parentTaskId?: string | null
 }
 
@@ -1857,6 +2189,7 @@ export type TaskCreateManyApprovedByInput = {
   assigneeId: string
   createdById: string
   leadMeasureId?: string | null
+  wigId?: string | null
   parentTaskId?: string | null
 }
 
@@ -1876,6 +2209,8 @@ export type TaskUpdateWithoutAssigneeInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedTasksNestedInput
   leadMeasure?: Prisma.LeadMeasureUpdateOneWithoutTasksNestedInput
+  wig?: Prisma.WIGUpdateOneWithoutResultTasksNestedInput
+  goalEntries?: Prisma.GoalEntryUpdateManyWithoutTaskNestedInput
   parentTask?: Prisma.TaskUpdateOneWithoutSubTasksNestedInput
   subTasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   comments?: Prisma.TaskCommentUpdateManyWithoutTaskNestedInput
@@ -1898,7 +2233,9 @@ export type TaskUncheckedUpdateWithoutAssigneeInput = {
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   comments?: Prisma.TaskCommentUncheckedUpdateManyWithoutTaskNestedInput
   helpRequests?: Prisma.HelpRequestUncheckedUpdateManyWithoutTaskNestedInput
@@ -1920,6 +2257,7 @@ export type TaskUncheckedUpdateManyWithoutAssigneeInput = {
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -1939,6 +2277,8 @@ export type TaskUpdateWithoutCreatedByInput = {
   assignee?: Prisma.UserUpdateOneRequiredWithoutAssignedTasksNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedTasksNestedInput
   leadMeasure?: Prisma.LeadMeasureUpdateOneWithoutTasksNestedInput
+  wig?: Prisma.WIGUpdateOneWithoutResultTasksNestedInput
+  goalEntries?: Prisma.GoalEntryUpdateManyWithoutTaskNestedInput
   parentTask?: Prisma.TaskUpdateOneWithoutSubTasksNestedInput
   subTasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   comments?: Prisma.TaskCommentUpdateManyWithoutTaskNestedInput
@@ -1961,7 +2301,9 @@ export type TaskUncheckedUpdateWithoutCreatedByInput = {
   assigneeId?: Prisma.StringFieldUpdateOperationsInput | string
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   comments?: Prisma.TaskCommentUncheckedUpdateManyWithoutTaskNestedInput
   helpRequests?: Prisma.HelpRequestUncheckedUpdateManyWithoutTaskNestedInput
@@ -1983,6 +2325,7 @@ export type TaskUncheckedUpdateManyWithoutCreatedByInput = {
   assigneeId?: Prisma.StringFieldUpdateOperationsInput | string
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -2002,6 +2345,8 @@ export type TaskUpdateWithoutApprovedByInput = {
   assignee?: Prisma.UserUpdateOneRequiredWithoutAssignedTasksNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   leadMeasure?: Prisma.LeadMeasureUpdateOneWithoutTasksNestedInput
+  wig?: Prisma.WIGUpdateOneWithoutResultTasksNestedInput
+  goalEntries?: Prisma.GoalEntryUpdateManyWithoutTaskNestedInput
   parentTask?: Prisma.TaskUpdateOneWithoutSubTasksNestedInput
   subTasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   comments?: Prisma.TaskCommentUpdateManyWithoutTaskNestedInput
@@ -2024,7 +2369,9 @@ export type TaskUncheckedUpdateWithoutApprovedByInput = {
   assigneeId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   leadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   comments?: Prisma.TaskCommentUncheckedUpdateManyWithoutTaskNestedInput
   helpRequests?: Prisma.HelpRequestUncheckedUpdateManyWithoutTaskNestedInput
@@ -2046,6 +2393,95 @@ export type TaskUncheckedUpdateManyWithoutApprovedByInput = {
   assigneeId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   leadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type TaskCreateManyWigInput = {
+  id?: string
+  title: string
+  description?: string | null
+  deadline?: Date | string | null
+  status?: $Enums.TaskStatus
+  countValue?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  completedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  declineReason?: string | null
+  orgId: string
+  assigneeId: string
+  createdById: string
+  approvedById?: string | null
+  leadMeasureId?: string | null
+  parentTaskId?: string | null
+}
+
+export type TaskUpdateWithoutWigInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  countValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  declineReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  org?: Prisma.OrganizationUpdateOneRequiredWithoutTasksNestedInput
+  assignee?: Prisma.UserUpdateOneRequiredWithoutAssignedTasksNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
+  approvedBy?: Prisma.UserUpdateOneWithoutApprovedTasksNestedInput
+  leadMeasure?: Prisma.LeadMeasureUpdateOneWithoutTasksNestedInput
+  goalEntries?: Prisma.GoalEntryUpdateManyWithoutTaskNestedInput
+  parentTask?: Prisma.TaskUpdateOneWithoutSubTasksNestedInput
+  subTasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
+  comments?: Prisma.TaskCommentUpdateManyWithoutTaskNestedInput
+  helpRequests?: Prisma.HelpRequestUpdateManyWithoutTaskNestedInput
+}
+
+export type TaskUncheckedUpdateWithoutWigInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  countValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  declineReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  assigneeId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
+  subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
+  comments?: Prisma.TaskCommentUncheckedUpdateManyWithoutTaskNestedInput
+  helpRequests?: Prisma.HelpRequestUncheckedUpdateManyWithoutTaskNestedInput
+}
+
+export type TaskUncheckedUpdateManyWithoutWigInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  countValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  declineReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  assigneeId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -2065,6 +2501,7 @@ export type TaskCreateManyLeadMeasureInput = {
   assigneeId: string
   createdById: string
   approvedById?: string | null
+  wigId?: string | null
   parentTaskId?: string | null
 }
 
@@ -2084,6 +2521,8 @@ export type TaskUpdateWithoutLeadMeasureInput = {
   assignee?: Prisma.UserUpdateOneRequiredWithoutAssignedTasksNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedTasksNestedInput
+  wig?: Prisma.WIGUpdateOneWithoutResultTasksNestedInput
+  goalEntries?: Prisma.GoalEntryUpdateManyWithoutTaskNestedInput
   parentTask?: Prisma.TaskUpdateOneWithoutSubTasksNestedInput
   subTasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   comments?: Prisma.TaskCommentUpdateManyWithoutTaskNestedInput
@@ -2106,7 +2545,9 @@ export type TaskUncheckedUpdateWithoutLeadMeasureInput = {
   assigneeId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   comments?: Prisma.TaskCommentUncheckedUpdateManyWithoutTaskNestedInput
   helpRequests?: Prisma.HelpRequestUncheckedUpdateManyWithoutTaskNestedInput
@@ -2128,6 +2569,7 @@ export type TaskUncheckedUpdateManyWithoutLeadMeasureInput = {
   assigneeId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -2148,6 +2590,7 @@ export type TaskCreateManyParentTaskInput = {
   createdById: string
   approvedById?: string | null
   leadMeasureId?: string | null
+  wigId?: string | null
 }
 
 export type TaskUpdateWithoutParentTaskInput = {
@@ -2167,6 +2610,8 @@ export type TaskUpdateWithoutParentTaskInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedTasksNestedInput
   leadMeasure?: Prisma.LeadMeasureUpdateOneWithoutTasksNestedInput
+  wig?: Prisma.WIGUpdateOneWithoutResultTasksNestedInput
+  goalEntries?: Prisma.GoalEntryUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   comments?: Prisma.TaskCommentUpdateManyWithoutTaskNestedInput
   helpRequests?: Prisma.HelpRequestUpdateManyWithoutTaskNestedInput
@@ -2189,6 +2634,8 @@ export type TaskUncheckedUpdateWithoutParentTaskInput = {
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   comments?: Prisma.TaskCommentUncheckedUpdateManyWithoutTaskNestedInput
   helpRequests?: Prisma.HelpRequestUncheckedUpdateManyWithoutTaskNestedInput
@@ -2211,6 +2658,7 @@ export type TaskUncheckedUpdateManyWithoutParentTaskInput = {
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leadMeasureId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -2219,12 +2667,14 @@ export type TaskUncheckedUpdateManyWithoutParentTaskInput = {
  */
 
 export type TaskCountOutputType = {
+  goalEntries: number
   subTasks: number
   comments: number
   helpRequests: number
 }
 
 export type TaskCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  goalEntries?: boolean | TaskCountOutputTypeCountGoalEntriesArgs
   subTasks?: boolean | TaskCountOutputTypeCountSubTasksArgs
   comments?: boolean | TaskCountOutputTypeCountCommentsArgs
   helpRequests?: boolean | TaskCountOutputTypeCountHelpRequestsArgs
@@ -2238,6 +2688,13 @@ export type TaskCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
    * Select specific fields to fetch from the TaskCountOutputType
    */
   select?: Prisma.TaskCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * TaskCountOutputType without action
+ */
+export type TaskCountOutputTypeCountGoalEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GoalEntryWhereInput
 }
 
 /**
@@ -2279,12 +2736,15 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   createdById?: boolean
   approvedById?: boolean
   leadMeasureId?: boolean
+  wigId?: boolean
   parentTaskId?: boolean
   org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   assignee?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   approvedBy?: boolean | Prisma.Task$approvedByArgs<ExtArgs>
   leadMeasure?: boolean | Prisma.Task$leadMeasureArgs<ExtArgs>
+  wig?: boolean | Prisma.Task$wigArgs<ExtArgs>
+  goalEntries?: boolean | Prisma.Task$goalEntriesArgs<ExtArgs>
   parentTask?: boolean | Prisma.Task$parentTaskArgs<ExtArgs>
   subTasks?: boolean | Prisma.Task$subTasksArgs<ExtArgs>
   comments?: boolean | Prisma.Task$commentsArgs<ExtArgs>
@@ -2309,12 +2769,14 @@ export type TaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   createdById?: boolean
   approvedById?: boolean
   leadMeasureId?: boolean
+  wigId?: boolean
   parentTaskId?: boolean
   org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   assignee?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   approvedBy?: boolean | Prisma.Task$approvedByArgs<ExtArgs>
   leadMeasure?: boolean | Prisma.Task$leadMeasureArgs<ExtArgs>
+  wig?: boolean | Prisma.Task$wigArgs<ExtArgs>
   parentTask?: boolean | Prisma.Task$parentTaskArgs<ExtArgs>
 }, ExtArgs["result"]["task"]>
 
@@ -2335,12 +2797,14 @@ export type TaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   createdById?: boolean
   approvedById?: boolean
   leadMeasureId?: boolean
+  wigId?: boolean
   parentTaskId?: boolean
   org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   assignee?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   approvedBy?: boolean | Prisma.Task$approvedByArgs<ExtArgs>
   leadMeasure?: boolean | Prisma.Task$leadMeasureArgs<ExtArgs>
+  wig?: boolean | Prisma.Task$wigArgs<ExtArgs>
   parentTask?: boolean | Prisma.Task$parentTaskArgs<ExtArgs>
 }, ExtArgs["result"]["task"]>
 
@@ -2361,16 +2825,19 @@ export type TaskSelectScalar = {
   createdById?: boolean
   approvedById?: boolean
   leadMeasureId?: boolean
+  wigId?: boolean
   parentTaskId?: boolean
 }
 
-export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "deadline" | "status" | "countValue" | "createdAt" | "updatedAt" | "completedAt" | "approvedAt" | "declineReason" | "orgId" | "assigneeId" | "createdById" | "approvedById" | "leadMeasureId" | "parentTaskId", ExtArgs["result"]["task"]>
+export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "deadline" | "status" | "countValue" | "createdAt" | "updatedAt" | "completedAt" | "approvedAt" | "declineReason" | "orgId" | "assigneeId" | "createdById" | "approvedById" | "leadMeasureId" | "wigId" | "parentTaskId", ExtArgs["result"]["task"]>
 export type TaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   assignee?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   approvedBy?: boolean | Prisma.Task$approvedByArgs<ExtArgs>
   leadMeasure?: boolean | Prisma.Task$leadMeasureArgs<ExtArgs>
+  wig?: boolean | Prisma.Task$wigArgs<ExtArgs>
+  goalEntries?: boolean | Prisma.Task$goalEntriesArgs<ExtArgs>
   parentTask?: boolean | Prisma.Task$parentTaskArgs<ExtArgs>
   subTasks?: boolean | Prisma.Task$subTasksArgs<ExtArgs>
   comments?: boolean | Prisma.Task$commentsArgs<ExtArgs>
@@ -2383,6 +2850,7 @@ export type TaskIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   approvedBy?: boolean | Prisma.Task$approvedByArgs<ExtArgs>
   leadMeasure?: boolean | Prisma.Task$leadMeasureArgs<ExtArgs>
+  wig?: boolean | Prisma.Task$wigArgs<ExtArgs>
   parentTask?: boolean | Prisma.Task$parentTaskArgs<ExtArgs>
 }
 export type TaskIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2391,6 +2859,7 @@ export type TaskIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   approvedBy?: boolean | Prisma.Task$approvedByArgs<ExtArgs>
   leadMeasure?: boolean | Prisma.Task$leadMeasureArgs<ExtArgs>
+  wig?: boolean | Prisma.Task$wigArgs<ExtArgs>
   parentTask?: boolean | Prisma.Task$parentTaskArgs<ExtArgs>
 }
 
@@ -2402,6 +2871,8 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     createdBy: Prisma.$UserPayload<ExtArgs>
     approvedBy: Prisma.$UserPayload<ExtArgs> | null
     leadMeasure: Prisma.$LeadMeasurePayload<ExtArgs> | null
+    wig: Prisma.$WIGPayload<ExtArgs> | null
+    goalEntries: Prisma.$GoalEntryPayload<ExtArgs>[]
     parentTask: Prisma.$TaskPayload<ExtArgs> | null
     subTasks: Prisma.$TaskPayload<ExtArgs>[]
     comments: Prisma.$TaskCommentPayload<ExtArgs>[]
@@ -2424,6 +2895,10 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     createdById: string
     approvedById: string | null
     leadMeasureId: string | null
+    /**
+     * The goal this task's result moves, by countValue. Instead of a lead measure, never both.
+     */
+    wigId: string | null
     parentTaskId: string | null
   }, ExtArgs["result"]["task"]>
   composites: {}
@@ -2824,6 +3299,8 @@ export interface Prisma__TaskClient<T, Null = never, ExtArgs extends runtime.Typ
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   approvedBy<T extends Prisma.Task$approvedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$approvedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   leadMeasure<T extends Prisma.Task$leadMeasureArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$leadMeasureArgs<ExtArgs>>): Prisma.Prisma__LeadMeasureClient<runtime.Types.Result.GetResult<Prisma.$LeadMeasurePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  wig<T extends Prisma.Task$wigArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$wigArgs<ExtArgs>>): Prisma.Prisma__WIGClient<runtime.Types.Result.GetResult<Prisma.$WIGPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  goalEntries<T extends Prisma.Task$goalEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$goalEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoalEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   parentTask<T extends Prisma.Task$parentTaskArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$parentTaskArgs<ExtArgs>>): Prisma.Prisma__TaskClient<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   subTasks<T extends Prisma.Task$subTasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$subTasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   comments<T extends Prisma.Task$commentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2873,6 +3350,7 @@ export interface TaskFieldRefs {
   readonly createdById: Prisma.FieldRef<"Task", 'String'>
   readonly approvedById: Prisma.FieldRef<"Task", 'String'>
   readonly leadMeasureId: Prisma.FieldRef<"Task", 'String'>
+  readonly wigId: Prisma.FieldRef<"Task", 'String'>
   readonly parentTaskId: Prisma.FieldRef<"Task", 'String'>
 }
     
@@ -3310,6 +3788,49 @@ export type Task$leadMeasureArgs<ExtArgs extends runtime.Types.Extensions.Intern
    */
   include?: Prisma.LeadMeasureInclude<ExtArgs> | null
   where?: Prisma.LeadMeasureWhereInput
+}
+
+/**
+ * Task.wig
+ */
+export type Task$wigArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WIG
+   */
+  select?: Prisma.WIGSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WIG
+   */
+  omit?: Prisma.WIGOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WIGInclude<ExtArgs> | null
+  where?: Prisma.WIGWhereInput
+}
+
+/**
+ * Task.goalEntries
+ */
+export type Task$goalEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GoalEntry
+   */
+  select?: Prisma.GoalEntrySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GoalEntry
+   */
+  omit?: Prisma.GoalEntryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoalEntryInclude<ExtArgs> | null
+  where?: Prisma.GoalEntryWhereInput
+  orderBy?: Prisma.GoalEntryOrderByWithRelationInput | Prisma.GoalEntryOrderByWithRelationInput[]
+  cursor?: Prisma.GoalEntryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GoalEntryScalarFieldEnum | Prisma.GoalEntryScalarFieldEnum[]
 }
 
 /**

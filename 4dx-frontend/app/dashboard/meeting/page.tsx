@@ -10,9 +10,9 @@ import { useHelpPage } from "@/lib/help/tour";
 import { OrgBoardView, TeamBoardView } from "@/lib/components/boards";
 import { MeetingGuests } from "@/lib/components/meeting-guests";
 import { TaskList } from "@/lib/components/tasks";
-import { fmtTime, timeAgo } from "@/lib/format";
+import { fmtTime, isTightUnit, timeAgo } from "@/lib/format";
 import type { RouterOutputs, TaskItem } from "@/lib/types";
-import { Avatar, Button, Card, cn, EmptyState, Icon, Modal, PageHeader, PageLoading, Select, Textarea } from "@/lib/ui";
+import { Avatar, Button, Card, cn, EmptyState, Icon, Input, Modal, PageHeader, PageLoading, Select, Textarea } from "@/lib/ui";
 
 type MeetingData = RouterOutputs["meetings"]["get"];
 
@@ -266,6 +266,7 @@ function Commitments({ data }: { data: MeetingData }) {
 function EndMeeting({ open, onClose, data }: { open: boolean; onClose: () => void; data: MeetingData }) {
   const [present, setPresent] = useState<Set<string>>(() => new Set(data.participants.map((p) => p.id)));
   const [notes, setNotes] = useState("");
+  const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(data.goalsToConfirm.map((g) => [g.id, String(g.currentValue)])));
   const action = useAction();
   const end = trpc.meetings.end.useMutation({
     onSuccess: () => {
@@ -289,7 +290,7 @@ function EndMeeting({ open, onClose, data }: { open: boolean; onClose: () => voi
       footer={
         <>
           <Button onClick={onClose}>Back</Button>
-          <Button variant="primary" loading={end.isPending} onClick={() => end.mutate({ meetingId: data.active!.id, attendeeIds: [...present], notes: notes.trim() || undefined })}>
+          <Button variant="primary" loading={end.isPending} onClick={() => end.mutate({ meetingId: data.active!.id, attendeeIds: [...present], notes: notes.trim() || undefined, goalValues: Object.entries(values).filter(([, v]) => v !== "" && Number.isFinite(Number(v))).map(([id, v]) => ({ id, value: Number(v) })) })}>
             Save & end
           </Button>
         </>
@@ -308,6 +309,20 @@ function EndMeeting({ open, onClose, data }: { open: boolean; onClose: () => voi
             ))}
           </div>
         </div>
+        {data.goalsToConfirm.length > 0 && (
+          <div>
+            <p className="mb-2 text-[13px] font-medium text-zinc-800">{data.goalsToConfirm.length === 1 ? "Is this number still right?" : "Are these numbers still right?"}</p>
+            <div className="space-y-2">
+              {data.goalsToConfirm.map((g) => (
+                <label key={g.id} className="flex items-center gap-3 text-sm text-zinc-800">
+                  <span className="min-w-0 flex-1">{g.title}</span>
+                  <Input type="number" step="any" value={values[g.id] ?? ""} onChange={(e) => setValues((v) => ({ ...v, [g.id]: e.target.value }))} className="w-28" />
+                  <span className={isTightUnit(g.unit) ? "text-zinc-600" : "w-16 truncate text-zinc-600"}>{g.unit}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
         <div>
           <p className="mb-1.5 text-[13px] font-medium text-zinc-800">Notes (optional)</p>
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder="Decisions, follow-ups" />

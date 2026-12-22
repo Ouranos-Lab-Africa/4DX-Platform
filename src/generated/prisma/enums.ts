@@ -28,6 +28,15 @@ export const TeamRole = {
 export type TeamRole = (typeof TeamRole)[keyof typeof TeamRole]
 
 
+export const GoalSource = {
+  CONFIRM: 'CONFIRM',
+  TASKS: 'TASKS',
+  TEAM_GOALS: 'TEAM_GOALS'
+} as const
+
+export type GoalSource = (typeof GoalSource)[keyof typeof GoalSource]
+
+
 export const WIGStatus = {
   ACTIVE: 'ACTIVE',
   ACHIEVED: 'ACHIEVED',

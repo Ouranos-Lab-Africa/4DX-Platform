@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { trpc } from "../trpc";
-import { useAction, useMeasureUi, useTaskUi } from "../app-state";
-import { fmtDateTime, fmtNumber, fmtUnit, HEALTH_META } from "../format";
+import { useAction, useGoalUi, useMeasureUi, useTaskUi } from "../app-state";
+import { fmtDateTime, fmtNumber, fmtUnit, fmtValue, HEALTH_META } from "../format";
 import type { Health } from "../types";
 import { Avatar, Button, EmptyState, ErrorNote, Field, Icon, IconButton, Input, Modal, PageLoading, Progress } from "../ui";
 
 /** Record work done without a task. Creates a completed, linked task. */
-export function LogButton({ leadMeasureId, name, unit, iconOnly }: { leadMeasureId: string; name: string; unit: string; iconOnly?: boolean }) {
+export function LogButton({ leadMeasureId, wigId, name, unit, iconOnly }: { leadMeasureId?: string; wigId?: string; name: string; unit: string; iconOnly?: boolean }) {
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState("1");
   const [note, setNote] = useState("");
@@ -28,7 +28,7 @@ export function LogButton({ leadMeasureId, name, unit, iconOnly }: { leadMeasure
         <IconButton icon="add" label={`Add ${unit} you've already done`} className="border border-zinc-200" onClick={() => setOpen(true)} />
       ) : (
         <Button size="sm" variant="secondary" icon="add" onClick={() => setOpen(true)}>
-          {`Add ${unit} I've done`}
+          {wigId ? `Add ${unit}` : `Add ${unit} I've done`}
         </Button>
       )}
       <Modal
@@ -38,19 +38,19 @@ export function LogButton({ leadMeasureId, name, unit, iconOnly }: { leadMeasure
         footer={
           <>
             <Button onClick={() => setOpen(false)}>Cancel</Button>
-            <Button variant="primary" loading={log.isPending} disabled={!(Number(amount) > 0)} onClick={() => log.mutate({ leadMeasureId, amount: Number(amount), note: note.trim() || undefined })}>
+            <Button variant="primary" loading={log.isPending} disabled={!(Number(amount) > 0)} onClick={() => log.mutate({ leadMeasureId, wigId, amount: Number(amount), note: note.trim() || undefined })}>
               Add {amount} {fmtUnit(Number(amount), unit)}
             </Button>
           </>
         }
       >
         <div className="space-y-4">
-          <p className="text-[13px] text-zinc-600">For work you've already done that wasn't on your task list.</p>
+          <p className="text-[13px] text-zinc-600">{wigId ? "For a result that wasn't on your task list. It moves the goal straight away." : "For work you've already done that wasn't on your task list."}</p>
           <Field label={`How many ${unit}?`}>
             <Input autoFocus type="number" min="0.1" step="any" value={amount} onChange={(e) => setAmount(e.target.value)} className="max-w-32" />
           </Field>
           <Field label="What was it? (optional)">
-            <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Calls to the Ikeja leads" />
+            <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={wigId ? "e.g. Zenith Bank signed" : "e.g. Calls to the Ikeja leads"} />
           </Field>
         </div>
       </Modal>
@@ -102,6 +102,57 @@ export function MeasureDetailDialog() {
                 <div key={i} className="flex items-center gap-3 px-5 py-2.5">{row}</div>
               );
             })}
+          </div>
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+/** Opens from any goal's number: everything that moved it. */
+export function GoalHistoryDialog() {
+  const { goalId, closeGoal } = useGoalUi();
+  const openTask = useTaskUi((s) => s.openTask);
+  const { data, isLoading, error } = trpc.goals.history.useQuery({ wigId: goalId ?? "" }, { enabled: Boolean(goalId) });
+  const recorded = data?.entries.reduce((sum, e) => sum + e.delta, 0) ?? 0;
+  const before = data ? Math.round((data.currentValue - recorded) * 1e6) / 1e6 : 0;
+  return (
+    <Modal open={Boolean(goalId)} onClose={closeGoal} title={data?.title ?? "Goal"}>
+      {isLoading && <PageLoading />}
+      <ErrorNote error={error} />
+      {data && (
+        <div>
+          <p className="text-[13px] text-zinc-600">
+            Now <span className="text-2xl font-semibold tabular-nums text-zinc-900">{fmtValue(data.currentValue, data.unit)}</span>. Here&apos;s what moved it.
+          </p>
+          <div className="-mx-5 mt-4 divide-y divide-zinc-100 border-t border-zinc-100">
+            {data.entries.map((e) => {
+              const row = (
+                <>
+                  {e.user ? <Avatar name={e.user.name} size="sm" /> : <Icon name="edit" className="text-[20px] text-zinc-400" />}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm text-zinc-900">{e.byHand ? "Number updated by hand" : (e.title ?? "A teammate's task")}</span>
+                    <span className="block text-xs text-zinc-500">{[e.user?.name, e.team, fmtDateTime(e.createdAt)].filter(Boolean).join(" · ")}</span>
+                  </span>
+                  <span className="text-sm font-medium tabular-nums text-zinc-900">
+                    {e.delta > 0 ? "+" : "−"}
+                    {fmtNumber(Math.abs(e.delta))}
+                  </span>
+                  {e.taskId && <Icon name="chevron_right" className="text-[18px] text-zinc-400" />}
+                </>
+              );
+              return e.taskId ? (
+                <button key={e.id} onClick={() => { closeGoal(); openTask(e.taskId!); }} className="flex w-full items-center gap-3 px-5 py-2.5 text-left hover:bg-zinc-50">
+                  {row}
+                </button>
+              ) : (
+                <div key={e.id} className="flex items-center gap-3 px-5 py-2.5">{row}</div>
+              );
+            })}
+            <p className="flex justify-between px-5 py-2.5 text-[13px] text-zinc-600">
+              <span>{data.entries.length ? "Before that" : "Nothing has moved it yet"}</span>
+              <span className="tabular-nums">{fmtValue(before, data.unit)}</span>
+            </p>
           </div>
         </div>
       )}

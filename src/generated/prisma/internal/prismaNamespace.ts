@@ -391,6 +391,7 @@ export const ModelName = {
   Team: 'Team',
   TeamMembership: 'TeamMembership',
   WIG: 'WIG',
+  GoalEntry: 'GoalEntry',
   LeadMeasure: 'LeadMeasure',
   Task: 'Task',
   TaskComment: 'TaskComment',
@@ -418,7 +419,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "orgMembership" | "invite" | "team" | "teamMembership" | "wIG" | "leadMeasure" | "task" | "taskComment" | "helpRequest" | "meeting" | "meetingAttendee" | "meetingGuest" | "notification" | "auditLog" | "apiKey" | "inviteToken" | "passwordResetToken"
+    modelProps: "organization" | "user" | "orgMembership" | "invite" | "team" | "teamMembership" | "wIG" | "goalEntry" | "leadMeasure" | "task" | "taskComment" | "helpRequest" | "meeting" | "meetingAttendee" | "meetingGuest" | "notification" | "auditLog" | "apiKey" | "inviteToken" | "passwordResetToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -937,6 +938,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.WIGCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.WIGCountAggregateOutputType> | number
+        }
+      }
+    }
+    GoalEntry: {
+      payload: Prisma.$GoalEntryPayload<ExtArgs>
+      fields: Prisma.GoalEntryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GoalEntryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalEntryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GoalEntryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalEntryPayload>
+        }
+        findFirst: {
+          args: Prisma.GoalEntryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalEntryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GoalEntryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalEntryPayload>
+        }
+        findMany: {
+          args: Prisma.GoalEntryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalEntryPayload>[]
+        }
+        create: {
+          args: Prisma.GoalEntryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalEntryPayload>
+        }
+        createMany: {
+          args: Prisma.GoalEntryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GoalEntryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalEntryPayload>[]
+        }
+        delete: {
+          args: Prisma.GoalEntryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalEntryPayload>
+        }
+        update: {
+          args: Prisma.GoalEntryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalEntryPayload>
+        }
+        deleteMany: {
+          args: Prisma.GoalEntryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GoalEntryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GoalEntryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalEntryPayload>[]
+        }
+        upsert: {
+          args: Prisma.GoalEntryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalEntryPayload>
+        }
+        aggregate: {
+          args: Prisma.GoalEntryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGoalEntry>
+        }
+        groupBy: {
+          args: Prisma.GoalEntryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoalEntryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GoalEntryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoalEntryCountAggregateOutputType> | number
         }
       }
     }
@@ -1963,10 +2038,26 @@ export const WIGScalarFieldEnum = {
   orgId: 'orgId',
   teamId: 'teamId',
   parentWigId: 'parentWigId',
-  createdByUserId: 'createdByUserId'
+  createdByUserId: 'createdByUserId',
+  source: 'source',
+  confirmerId: 'confirmerId',
+  addsToParent: 'addsToParent'
 } as const
 
 export type WIGScalarFieldEnum = (typeof WIGScalarFieldEnum)[keyof typeof WIGScalarFieldEnum]
+
+
+export const GoalEntryScalarFieldEnum = {
+  id: 'id',
+  delta: 'delta',
+  createdAt: 'createdAt',
+  wigId: 'wigId',
+  viaWigId: 'viaWigId',
+  taskId: 'taskId',
+  userId: 'userId'
+} as const
+
+export type GoalEntryScalarFieldEnum = (typeof GoalEntryScalarFieldEnum)[keyof typeof GoalEntryScalarFieldEnum]
 
 
 export const LeadMeasureScalarFieldEnum = {
@@ -2002,6 +2093,7 @@ export const TaskScalarFieldEnum = {
   createdById: 'createdById',
   approvedById: 'approvedById',
   leadMeasureId: 'leadMeasureId',
+  wigId: 'wigId',
   parentTaskId: 'parentTaskId'
 } as const
 
@@ -2288,6 +2380,27 @@ export type ListEnumWIGStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 
 
 /**
+ * Reference to a field of type 'GoalSource'
+ */
+export type EnumGoalSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GoalSource'>
+    
+
+
+/**
+ * Reference to a field of type 'GoalSource[]'
+ */
+export type ListEnumGoalSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GoalSource[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
  * Reference to a field of type 'TargetType'
  */
 export type EnumTargetTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TargetType'>
@@ -2459,6 +2572,7 @@ export type GlobalOmitConfig = {
   team?: Prisma.TeamOmit
   teamMembership?: Prisma.TeamMembershipOmit
   wIG?: Prisma.WIGOmit
+  goalEntry?: Prisma.GoalEntryOmit
   leadMeasure?: Prisma.LeadMeasureOmit
   task?: Prisma.TaskOmit
   taskComment?: Prisma.TaskCommentOmit

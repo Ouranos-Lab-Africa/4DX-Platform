@@ -60,6 +60,8 @@ model User {
   helpRequestsToMe HelpRequest[]     @relation("HelpHelper")
   meetingsStarted  Meeting[]
   meetingsAttended MeetingAttendee[]
+  goalsToConfirm   WIG[]       @relation("WigConfirmer")
+  goalEntries      GoalEntry[] @relation("GoalEntryUser")
   meetingGuestAt   MeetingGuest[]    @relation("MeetingGuestUser")
   meetingGuestsAdded MeetingGuest[]  @relation("MeetingGuestAddedBy")
 }
@@ -195,9 +197,54 @@ model WIG {
 
   leadMeasures LeadMeasure[]
 
+  /// How currentValue moves. See server/goalNumbers.ts.
+  source       GoalSource @default(CONFIRM)
+  /// CONFIRM only: who is asked each week. null = the Team Lead, or the MD Assistant for company goals.
+  confirmerId  String?
+  confirmer    User?      @relation("WigConfirmer", fields: [confirmerId], references: [id], onDelete: SetNull)
+  /// Team goals: also move the company goal when it adds up team goals in the same unit.
+  addsToParent Boolean    @default(true)
+
+  resultTasks Task[]
+  entries     GoalEntry[] @relation("GoalEntryGoal")
+  passedOn    GoalEntry[] @relation("GoalEntryVia")
+
   @@index([orgId])
   @@index([teamId])
   @@index([parentWigId])
+}
+
+enum GoalSource {
+  /// Someone confirms or changes the number every week.
+  CONFIRM
+  /// Finished tasks that count toward the goal move it.
+  TASKS
+  /// Company goals: team goals counting the same unit move it.
+  TEAM_GOALS
+}
+
+/// Every change to a goal's number, so it can be explained and undone.
+model GoalEntry {
+  id        String   @id @default(cuid())
+  delta     Float
+  createdAt DateTime @default(now())
+
+  wigId String
+  wig   WIG    @relation("GoalEntryGoal", fields: [wigId], references: [id], onDelete: Cascade)
+
+  /// Set when it came up from a team goal.
+  viaWigId String?
+  viaWig   WIG?    @relation("GoalEntryVia", fields: [viaWigId], references: [id], onDelete: SetNull)
+
+  /// Set when a finished task caused it. null = changed by hand.
+  taskId String?
+  task   Task?   @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  userId String?
+  user   User?   @relation("GoalEntryUser", fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([taskId, wigId])
+  @@index([wigId, createdAt])
 }
 
 enum WIGStatus {
@@ -269,6 +316,12 @@ model Task {
 
   leadMeasureId String?
   leadMeasure   LeadMeasure? @relation(fields: [leadMeasureId], references: [id])
+
+  /// The goal this task's result moves, by countValue. Instead of a lead measure, never both.
+  wigId String?
+  wig   WIG?    @relation(fields: [wigId], references: [id], onDelete: SetNull)
+
+  goalEntries GoalEntry[]
 
   parentTaskId String?
   parentTask   Task?   @relation("SubTasks", fields: [parentTaskId], references: [id], onDelete: Cascade)

@@ -89,6 +89,7 @@ async function main() {
       deadline: new Date(now + 200 * DAY),
       createdAt: new Date(now - 60 * DAY),
       createdByUserId: people.md,
+      source: "TEAM_GOALS",
       leadMeasures: {
         create: [
           { name: "Product demos delivered", unit: "demos", target: 12, targetType: "TOTAL" },
@@ -113,6 +114,7 @@ async function main() {
       deadline: new Date(now + 200 * DAY),
       createdAt: new Date(now - 60 * DAY),
       createdByUserId: people.salesLead,
+      source: "TASKS",
       leadMeasures: {
         create: [
           { name: "Product demos", unit: "demos", target: 3, targetType: "PER_PERSON", parentLeadMeasureId: orgDemos.id },

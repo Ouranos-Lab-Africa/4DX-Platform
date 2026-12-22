@@ -56,6 +56,9 @@ export type WIGMinAggregateOutputType = {
   teamId: string | null
   parentWigId: string | null
   createdByUserId: string | null
+  source: $Enums.GoalSource | null
+  confirmerId: string | null
+  addsToParent: boolean | null
 }
 
 export type WIGMaxAggregateOutputType = {
@@ -75,6 +78,9 @@ export type WIGMaxAggregateOutputType = {
   teamId: string | null
   parentWigId: string | null
   createdByUserId: string | null
+  source: $Enums.GoalSource | null
+  confirmerId: string | null
+  addsToParent: boolean | null
 }
 
 export type WIGCountAggregateOutputType = {
@@ -94,6 +100,9 @@ export type WIGCountAggregateOutputType = {
   teamId: number
   parentWigId: number
   createdByUserId: number
+  source: number
+  confirmerId: number
+  addsToParent: number
   _all: number
 }
 
@@ -127,6 +136,9 @@ export type WIGMinAggregateInputType = {
   teamId?: true
   parentWigId?: true
   createdByUserId?: true
+  source?: true
+  confirmerId?: true
+  addsToParent?: true
 }
 
 export type WIGMaxAggregateInputType = {
@@ -146,6 +158,9 @@ export type WIGMaxAggregateInputType = {
   teamId?: true
   parentWigId?: true
   createdByUserId?: true
+  source?: true
+  confirmerId?: true
+  addsToParent?: true
 }
 
 export type WIGCountAggregateInputType = {
@@ -165,6 +180,9 @@ export type WIGCountAggregateInputType = {
   teamId?: true
   parentWigId?: true
   createdByUserId?: true
+  source?: true
+  confirmerId?: true
+  addsToParent?: true
   _all?: true
 }
 
@@ -271,6 +289,9 @@ export type WIGGroupByOutputType = {
   teamId: string | null
   parentWigId: string | null
   createdByUserId: string
+  source: $Enums.GoalSource
+  confirmerId: string | null
+  addsToParent: boolean
   _count: WIGCountAggregateOutputType | null
   _avg: WIGAvgAggregateOutputType | null
   _sum: WIGSumAggregateOutputType | null
@@ -313,12 +334,19 @@ export type WIGWhereInput = {
   teamId?: Prisma.StringNullableFilter<"WIG"> | string | null
   parentWigId?: Prisma.StringNullableFilter<"WIG"> | string | null
   createdByUserId?: Prisma.StringFilter<"WIG"> | string
+  source?: Prisma.EnumGoalSourceFilter<"WIG"> | $Enums.GoalSource
+  confirmerId?: Prisma.StringNullableFilter<"WIG"> | string | null
+  addsToParent?: Prisma.BoolFilter<"WIG"> | boolean
   org?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   team?: Prisma.XOR<Prisma.TeamNullableScalarRelationFilter, Prisma.TeamWhereInput> | null
   parentWig?: Prisma.XOR<Prisma.WIGNullableScalarRelationFilter, Prisma.WIGWhereInput> | null
   childWigs?: Prisma.WIGListRelationFilter
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   leadMeasures?: Prisma.LeadMeasureListRelationFilter
+  confirmer?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  resultTasks?: Prisma.TaskListRelationFilter
+  entries?: Prisma.GoalEntryListRelationFilter
+  passedOn?: Prisma.GoalEntryListRelationFilter
 }
 
 export type WIGOrderByWithRelationInput = {
@@ -338,12 +366,19 @@ export type WIGOrderByWithRelationInput = {
   teamId?: Prisma.SortOrderInput | Prisma.SortOrder
   parentWigId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  confirmerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  addsToParent?: Prisma.SortOrder
   org?: Prisma.OrganizationOrderByWithRelationInput
   team?: Prisma.TeamOrderByWithRelationInput
   parentWig?: Prisma.WIGOrderByWithRelationInput
   childWigs?: Prisma.WIGOrderByRelationAggregateInput
   createdBy?: Prisma.UserOrderByWithRelationInput
   leadMeasures?: Prisma.LeadMeasureOrderByRelationAggregateInput
+  confirmer?: Prisma.UserOrderByWithRelationInput
+  resultTasks?: Prisma.TaskOrderByRelationAggregateInput
+  entries?: Prisma.GoalEntryOrderByRelationAggregateInput
+  passedOn?: Prisma.GoalEntryOrderByRelationAggregateInput
 }
 
 export type WIGWhereUniqueInput = Prisma.AtLeast<{
@@ -366,12 +401,19 @@ export type WIGWhereUniqueInput = Prisma.AtLeast<{
   teamId?: Prisma.StringNullableFilter<"WIG"> | string | null
   parentWigId?: Prisma.StringNullableFilter<"WIG"> | string | null
   createdByUserId?: Prisma.StringFilter<"WIG"> | string
+  source?: Prisma.EnumGoalSourceFilter<"WIG"> | $Enums.GoalSource
+  confirmerId?: Prisma.StringNullableFilter<"WIG"> | string | null
+  addsToParent?: Prisma.BoolFilter<"WIG"> | boolean
   org?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   team?: Prisma.XOR<Prisma.TeamNullableScalarRelationFilter, Prisma.TeamWhereInput> | null
   parentWig?: Prisma.XOR<Prisma.WIGNullableScalarRelationFilter, Prisma.WIGWhereInput> | null
   childWigs?: Prisma.WIGListRelationFilter
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   leadMeasures?: Prisma.LeadMeasureListRelationFilter
+  confirmer?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  resultTasks?: Prisma.TaskListRelationFilter
+  entries?: Prisma.GoalEntryListRelationFilter
+  passedOn?: Prisma.GoalEntryListRelationFilter
 }, "id">
 
 export type WIGOrderByWithAggregationInput = {
@@ -391,6 +433,9 @@ export type WIGOrderByWithAggregationInput = {
   teamId?: Prisma.SortOrderInput | Prisma.SortOrder
   parentWigId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  confirmerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  addsToParent?: Prisma.SortOrder
   _count?: Prisma.WIGCountOrderByAggregateInput
   _avg?: Prisma.WIGAvgOrderByAggregateInput
   _max?: Prisma.WIGMaxOrderByAggregateInput
@@ -418,6 +463,9 @@ export type WIGScalarWhereWithAggregatesInput = {
   teamId?: Prisma.StringNullableWithAggregatesFilter<"WIG"> | string | null
   parentWigId?: Prisma.StringNullableWithAggregatesFilter<"WIG"> | string | null
   createdByUserId?: Prisma.StringWithAggregatesFilter<"WIG"> | string
+  source?: Prisma.EnumGoalSourceWithAggregatesFilter<"WIG"> | $Enums.GoalSource
+  confirmerId?: Prisma.StringNullableWithAggregatesFilter<"WIG"> | string | null
+  addsToParent?: Prisma.BoolWithAggregatesFilter<"WIG"> | boolean
 }
 
 export type WIGCreateInput = {
@@ -433,12 +481,18 @@ export type WIGCreateInput = {
   createdAt?: Date | string
   valueUpdatedAt?: Date | string
   closedAt?: Date | string | null
+  source?: $Enums.GoalSource
+  addsToParent?: boolean
   org: Prisma.OrganizationCreateNestedOneWithoutWigsInput
   team?: Prisma.TeamCreateNestedOneWithoutWigsInput
   parentWig?: Prisma.WIGCreateNestedOneWithoutChildWigsInput
   childWigs?: Prisma.WIGCreateNestedManyWithoutParentWigInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedWigsInput
   leadMeasures?: Prisma.LeadMeasureCreateNestedManyWithoutWigInput
+  confirmer?: Prisma.UserCreateNestedOneWithoutGoalsToConfirmInput
+  resultTasks?: Prisma.TaskCreateNestedManyWithoutWigInput
+  entries?: Prisma.GoalEntryCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryCreateNestedManyWithoutViaWigInput
 }
 
 export type WIGUncheckedCreateInput = {
@@ -458,8 +512,14 @@ export type WIGUncheckedCreateInput = {
   teamId?: string | null
   parentWigId?: string | null
   createdByUserId: string
+  source?: $Enums.GoalSource
+  confirmerId?: string | null
+  addsToParent?: boolean
   childWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutParentWigInput
   leadMeasures?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutWigInput
+  resultTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutWigInput
+  entries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutViaWigInput
 }
 
 export type WIGUpdateInput = {
@@ -475,12 +535,18 @@ export type WIGUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   org?: Prisma.OrganizationUpdateOneRequiredWithoutWigsNestedInput
   team?: Prisma.TeamUpdateOneWithoutWigsNestedInput
   parentWig?: Prisma.WIGUpdateOneWithoutChildWigsNestedInput
   childWigs?: Prisma.WIGUpdateManyWithoutParentWigNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedWigsNestedInput
   leadMeasures?: Prisma.LeadMeasureUpdateManyWithoutWigNestedInput
+  confirmer?: Prisma.UserUpdateOneWithoutGoalsToConfirmNestedInput
+  resultTasks?: Prisma.TaskUpdateManyWithoutWigNestedInput
+  entries?: Prisma.GoalEntryUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUpdateManyWithoutViaWigNestedInput
 }
 
 export type WIGUncheckedUpdateInput = {
@@ -500,8 +566,14 @@ export type WIGUncheckedUpdateInput = {
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  confirmerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   childWigs?: Prisma.WIGUncheckedUpdateManyWithoutParentWigNestedInput
   leadMeasures?: Prisma.LeadMeasureUncheckedUpdateManyWithoutWigNestedInput
+  resultTasks?: Prisma.TaskUncheckedUpdateManyWithoutWigNestedInput
+  entries?: Prisma.GoalEntryUncheckedUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUncheckedUpdateManyWithoutViaWigNestedInput
 }
 
 export type WIGCreateManyInput = {
@@ -521,6 +593,9 @@ export type WIGCreateManyInput = {
   teamId?: string | null
   parentWigId?: string | null
   createdByUserId: string
+  source?: $Enums.GoalSource
+  confirmerId?: string | null
+  addsToParent?: boolean
 }
 
 export type WIGUpdateManyMutationInput = {
@@ -536,6 +611,8 @@ export type WIGUpdateManyMutationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type WIGUncheckedUpdateManyInput = {
@@ -555,6 +632,9 @@ export type WIGUncheckedUpdateManyInput = {
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  confirmerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type WIGListRelationFilter = {
@@ -589,6 +669,9 @@ export type WIGCountOrderByAggregateInput = {
   teamId?: Prisma.SortOrder
   parentWigId?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  confirmerId?: Prisma.SortOrder
+  addsToParent?: Prisma.SortOrder
 }
 
 export type WIGAvgOrderByAggregateInput = {
@@ -614,6 +697,9 @@ export type WIGMaxOrderByAggregateInput = {
   teamId?: Prisma.SortOrder
   parentWigId?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  confirmerId?: Prisma.SortOrder
+  addsToParent?: Prisma.SortOrder
 }
 
 export type WIGMinOrderByAggregateInput = {
@@ -633,6 +719,9 @@ export type WIGMinOrderByAggregateInput = {
   teamId?: Prisma.SortOrder
   parentWigId?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  confirmerId?: Prisma.SortOrder
+  addsToParent?: Prisma.SortOrder
 }
 
 export type WIGSumOrderByAggregateInput = {
@@ -695,10 +784,24 @@ export type WIGCreateNestedManyWithoutCreatedByInput = {
   connect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
 }
 
+export type WIGCreateNestedManyWithoutConfirmerInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutConfirmerInput, Prisma.WIGUncheckedCreateWithoutConfirmerInput> | Prisma.WIGCreateWithoutConfirmerInput[] | Prisma.WIGUncheckedCreateWithoutConfirmerInput[]
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutConfirmerInput | Prisma.WIGCreateOrConnectWithoutConfirmerInput[]
+  createMany?: Prisma.WIGCreateManyConfirmerInputEnvelope
+  connect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+}
+
 export type WIGUncheckedCreateNestedManyWithoutCreatedByInput = {
   create?: Prisma.XOR<Prisma.WIGCreateWithoutCreatedByInput, Prisma.WIGUncheckedCreateWithoutCreatedByInput> | Prisma.WIGCreateWithoutCreatedByInput[] | Prisma.WIGUncheckedCreateWithoutCreatedByInput[]
   connectOrCreate?: Prisma.WIGCreateOrConnectWithoutCreatedByInput | Prisma.WIGCreateOrConnectWithoutCreatedByInput[]
   createMany?: Prisma.WIGCreateManyCreatedByInputEnvelope
+  connect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+}
+
+export type WIGUncheckedCreateNestedManyWithoutConfirmerInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutConfirmerInput, Prisma.WIGUncheckedCreateWithoutConfirmerInput> | Prisma.WIGCreateWithoutConfirmerInput[] | Prisma.WIGUncheckedCreateWithoutConfirmerInput[]
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutConfirmerInput | Prisma.WIGCreateOrConnectWithoutConfirmerInput[]
+  createMany?: Prisma.WIGCreateManyConfirmerInputEnvelope
   connect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
 }
 
@@ -716,6 +819,20 @@ export type WIGUpdateManyWithoutCreatedByNestedInput = {
   deleteMany?: Prisma.WIGScalarWhereInput | Prisma.WIGScalarWhereInput[]
 }
 
+export type WIGUpdateManyWithoutConfirmerNestedInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutConfirmerInput, Prisma.WIGUncheckedCreateWithoutConfirmerInput> | Prisma.WIGCreateWithoutConfirmerInput[] | Prisma.WIGUncheckedCreateWithoutConfirmerInput[]
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutConfirmerInput | Prisma.WIGCreateOrConnectWithoutConfirmerInput[]
+  upsert?: Prisma.WIGUpsertWithWhereUniqueWithoutConfirmerInput | Prisma.WIGUpsertWithWhereUniqueWithoutConfirmerInput[]
+  createMany?: Prisma.WIGCreateManyConfirmerInputEnvelope
+  set?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  disconnect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  delete?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  connect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  update?: Prisma.WIGUpdateWithWhereUniqueWithoutConfirmerInput | Prisma.WIGUpdateWithWhereUniqueWithoutConfirmerInput[]
+  updateMany?: Prisma.WIGUpdateManyWithWhereWithoutConfirmerInput | Prisma.WIGUpdateManyWithWhereWithoutConfirmerInput[]
+  deleteMany?: Prisma.WIGScalarWhereInput | Prisma.WIGScalarWhereInput[]
+}
+
 export type WIGUncheckedUpdateManyWithoutCreatedByNestedInput = {
   create?: Prisma.XOR<Prisma.WIGCreateWithoutCreatedByInput, Prisma.WIGUncheckedCreateWithoutCreatedByInput> | Prisma.WIGCreateWithoutCreatedByInput[] | Prisma.WIGUncheckedCreateWithoutCreatedByInput[]
   connectOrCreate?: Prisma.WIGCreateOrConnectWithoutCreatedByInput | Prisma.WIGCreateOrConnectWithoutCreatedByInput[]
@@ -727,6 +844,20 @@ export type WIGUncheckedUpdateManyWithoutCreatedByNestedInput = {
   connect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
   update?: Prisma.WIGUpdateWithWhereUniqueWithoutCreatedByInput | Prisma.WIGUpdateWithWhereUniqueWithoutCreatedByInput[]
   updateMany?: Prisma.WIGUpdateManyWithWhereWithoutCreatedByInput | Prisma.WIGUpdateManyWithWhereWithoutCreatedByInput[]
+  deleteMany?: Prisma.WIGScalarWhereInput | Prisma.WIGScalarWhereInput[]
+}
+
+export type WIGUncheckedUpdateManyWithoutConfirmerNestedInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutConfirmerInput, Prisma.WIGUncheckedCreateWithoutConfirmerInput> | Prisma.WIGCreateWithoutConfirmerInput[] | Prisma.WIGUncheckedCreateWithoutConfirmerInput[]
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutConfirmerInput | Prisma.WIGCreateOrConnectWithoutConfirmerInput[]
+  upsert?: Prisma.WIGUpsertWithWhereUniqueWithoutConfirmerInput | Prisma.WIGUpsertWithWhereUniqueWithoutConfirmerInput[]
+  createMany?: Prisma.WIGCreateManyConfirmerInputEnvelope
+  set?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  disconnect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  delete?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  connect?: Prisma.WIGWhereUniqueInput | Prisma.WIGWhereUniqueInput[]
+  update?: Prisma.WIGUpdateWithWhereUniqueWithoutConfirmerInput | Prisma.WIGUpdateWithWhereUniqueWithoutConfirmerInput[]
+  updateMany?: Prisma.WIGUpdateManyWithWhereWithoutConfirmerInput | Prisma.WIGUpdateManyWithWhereWithoutConfirmerInput[]
   deleteMany?: Prisma.WIGScalarWhereInput | Prisma.WIGScalarWhereInput[]
 }
 
@@ -804,6 +935,14 @@ export type EnumWIGStatusFieldUpdateOperationsInput = {
   set?: $Enums.WIGStatus
 }
 
+export type EnumGoalSourceFieldUpdateOperationsInput = {
+  set?: $Enums.GoalSource
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
 export type WIGUpdateOneWithoutChildWigsNestedInput = {
   create?: Prisma.XOR<Prisma.WIGCreateWithoutChildWigsInput, Prisma.WIGUncheckedCreateWithoutChildWigsInput>
   connectOrCreate?: Prisma.WIGCreateOrConnectWithoutChildWigsInput
@@ -842,6 +981,36 @@ export type WIGUncheckedUpdateManyWithoutParentWigNestedInput = {
   deleteMany?: Prisma.WIGScalarWhereInput | Prisma.WIGScalarWhereInput[]
 }
 
+export type WIGCreateNestedOneWithoutEntriesInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutEntriesInput, Prisma.WIGUncheckedCreateWithoutEntriesInput>
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutEntriesInput
+  connect?: Prisma.WIGWhereUniqueInput
+}
+
+export type WIGCreateNestedOneWithoutPassedOnInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutPassedOnInput, Prisma.WIGUncheckedCreateWithoutPassedOnInput>
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutPassedOnInput
+  connect?: Prisma.WIGWhereUniqueInput
+}
+
+export type WIGUpdateOneRequiredWithoutEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutEntriesInput, Prisma.WIGUncheckedCreateWithoutEntriesInput>
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutEntriesInput
+  upsert?: Prisma.WIGUpsertWithoutEntriesInput
+  connect?: Prisma.WIGWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WIGUpdateToOneWithWhereWithoutEntriesInput, Prisma.WIGUpdateWithoutEntriesInput>, Prisma.WIGUncheckedUpdateWithoutEntriesInput>
+}
+
+export type WIGUpdateOneWithoutPassedOnNestedInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutPassedOnInput, Prisma.WIGUncheckedCreateWithoutPassedOnInput>
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutPassedOnInput
+  upsert?: Prisma.WIGUpsertWithoutPassedOnInput
+  disconnect?: Prisma.WIGWhereInput | boolean
+  delete?: Prisma.WIGWhereInput | boolean
+  connect?: Prisma.WIGWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WIGUpdateToOneWithWhereWithoutPassedOnInput, Prisma.WIGUpdateWithoutPassedOnInput>, Prisma.WIGUncheckedUpdateWithoutPassedOnInput>
+}
+
 export type WIGCreateNestedOneWithoutLeadMeasuresInput = {
   create?: Prisma.XOR<Prisma.WIGCreateWithoutLeadMeasuresInput, Prisma.WIGUncheckedCreateWithoutLeadMeasuresInput>
   connectOrCreate?: Prisma.WIGCreateOrConnectWithoutLeadMeasuresInput
@@ -854,6 +1023,22 @@ export type WIGUpdateOneRequiredWithoutLeadMeasuresNestedInput = {
   upsert?: Prisma.WIGUpsertWithoutLeadMeasuresInput
   connect?: Prisma.WIGWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.WIGUpdateToOneWithWhereWithoutLeadMeasuresInput, Prisma.WIGUpdateWithoutLeadMeasuresInput>, Prisma.WIGUncheckedUpdateWithoutLeadMeasuresInput>
+}
+
+export type WIGCreateNestedOneWithoutResultTasksInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutResultTasksInput, Prisma.WIGUncheckedCreateWithoutResultTasksInput>
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutResultTasksInput
+  connect?: Prisma.WIGWhereUniqueInput
+}
+
+export type WIGUpdateOneWithoutResultTasksNestedInput = {
+  create?: Prisma.XOR<Prisma.WIGCreateWithoutResultTasksInput, Prisma.WIGUncheckedCreateWithoutResultTasksInput>
+  connectOrCreate?: Prisma.WIGCreateOrConnectWithoutResultTasksInput
+  upsert?: Prisma.WIGUpsertWithoutResultTasksInput
+  disconnect?: Prisma.WIGWhereInput | boolean
+  delete?: Prisma.WIGWhereInput | boolean
+  connect?: Prisma.WIGWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WIGUpdateToOneWithWhereWithoutResultTasksInput, Prisma.WIGUpdateWithoutResultTasksInput>, Prisma.WIGUncheckedUpdateWithoutResultTasksInput>
 }
 
 export type WIGCreateWithoutOrgInput = {
@@ -869,11 +1054,17 @@ export type WIGCreateWithoutOrgInput = {
   createdAt?: Date | string
   valueUpdatedAt?: Date | string
   closedAt?: Date | string | null
+  source?: $Enums.GoalSource
+  addsToParent?: boolean
   team?: Prisma.TeamCreateNestedOneWithoutWigsInput
   parentWig?: Prisma.WIGCreateNestedOneWithoutChildWigsInput
   childWigs?: Prisma.WIGCreateNestedManyWithoutParentWigInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedWigsInput
   leadMeasures?: Prisma.LeadMeasureCreateNestedManyWithoutWigInput
+  confirmer?: Prisma.UserCreateNestedOneWithoutGoalsToConfirmInput
+  resultTasks?: Prisma.TaskCreateNestedManyWithoutWigInput
+  entries?: Prisma.GoalEntryCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryCreateNestedManyWithoutViaWigInput
 }
 
 export type WIGUncheckedCreateWithoutOrgInput = {
@@ -892,8 +1083,14 @@ export type WIGUncheckedCreateWithoutOrgInput = {
   teamId?: string | null
   parentWigId?: string | null
   createdByUserId: string
+  source?: $Enums.GoalSource
+  confirmerId?: string | null
+  addsToParent?: boolean
   childWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutParentWigInput
   leadMeasures?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutWigInput
+  resultTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutWigInput
+  entries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutViaWigInput
 }
 
 export type WIGCreateOrConnectWithoutOrgInput = {
@@ -942,6 +1139,9 @@ export type WIGScalarWhereInput = {
   teamId?: Prisma.StringNullableFilter<"WIG"> | string | null
   parentWigId?: Prisma.StringNullableFilter<"WIG"> | string | null
   createdByUserId?: Prisma.StringFilter<"WIG"> | string
+  source?: Prisma.EnumGoalSourceFilter<"WIG"> | $Enums.GoalSource
+  confirmerId?: Prisma.StringNullableFilter<"WIG"> | string | null
+  addsToParent?: Prisma.BoolFilter<"WIG"> | boolean
 }
 
 export type WIGCreateWithoutCreatedByInput = {
@@ -957,11 +1157,17 @@ export type WIGCreateWithoutCreatedByInput = {
   createdAt?: Date | string
   valueUpdatedAt?: Date | string
   closedAt?: Date | string | null
+  source?: $Enums.GoalSource
+  addsToParent?: boolean
   org: Prisma.OrganizationCreateNestedOneWithoutWigsInput
   team?: Prisma.TeamCreateNestedOneWithoutWigsInput
   parentWig?: Prisma.WIGCreateNestedOneWithoutChildWigsInput
   childWigs?: Prisma.WIGCreateNestedManyWithoutParentWigInput
   leadMeasures?: Prisma.LeadMeasureCreateNestedManyWithoutWigInput
+  confirmer?: Prisma.UserCreateNestedOneWithoutGoalsToConfirmInput
+  resultTasks?: Prisma.TaskCreateNestedManyWithoutWigInput
+  entries?: Prisma.GoalEntryCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryCreateNestedManyWithoutViaWigInput
 }
 
 export type WIGUncheckedCreateWithoutCreatedByInput = {
@@ -980,8 +1186,14 @@ export type WIGUncheckedCreateWithoutCreatedByInput = {
   orgId: string
   teamId?: string | null
   parentWigId?: string | null
+  source?: $Enums.GoalSource
+  confirmerId?: string | null
+  addsToParent?: boolean
   childWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutParentWigInput
   leadMeasures?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutWigInput
+  resultTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutWigInput
+  entries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutViaWigInput
 }
 
 export type WIGCreateOrConnectWithoutCreatedByInput = {
@@ -991,6 +1203,68 @@ export type WIGCreateOrConnectWithoutCreatedByInput = {
 
 export type WIGCreateManyCreatedByInputEnvelope = {
   data: Prisma.WIGCreateManyCreatedByInput | Prisma.WIGCreateManyCreatedByInput[]
+  skipDuplicates?: boolean
+}
+
+export type WIGCreateWithoutConfirmerInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fromValue: number
+  toValue: number
+  currentValue: number
+  unit: string
+  deadline: Date | string
+  status?: $Enums.WIGStatus
+  createdAt?: Date | string
+  valueUpdatedAt?: Date | string
+  closedAt?: Date | string | null
+  source?: $Enums.GoalSource
+  addsToParent?: boolean
+  org: Prisma.OrganizationCreateNestedOneWithoutWigsInput
+  team?: Prisma.TeamCreateNestedOneWithoutWigsInput
+  parentWig?: Prisma.WIGCreateNestedOneWithoutChildWigsInput
+  childWigs?: Prisma.WIGCreateNestedManyWithoutParentWigInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedWigsInput
+  leadMeasures?: Prisma.LeadMeasureCreateNestedManyWithoutWigInput
+  resultTasks?: Prisma.TaskCreateNestedManyWithoutWigInput
+  entries?: Prisma.GoalEntryCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryCreateNestedManyWithoutViaWigInput
+}
+
+export type WIGUncheckedCreateWithoutConfirmerInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fromValue: number
+  toValue: number
+  currentValue: number
+  unit: string
+  deadline: Date | string
+  status?: $Enums.WIGStatus
+  createdAt?: Date | string
+  valueUpdatedAt?: Date | string
+  closedAt?: Date | string | null
+  orgId: string
+  teamId?: string | null
+  parentWigId?: string | null
+  createdByUserId: string
+  source?: $Enums.GoalSource
+  addsToParent?: boolean
+  childWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutParentWigInput
+  leadMeasures?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutWigInput
+  resultTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutWigInput
+  entries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutViaWigInput
+}
+
+export type WIGCreateOrConnectWithoutConfirmerInput = {
+  where: Prisma.WIGWhereUniqueInput
+  create: Prisma.XOR<Prisma.WIGCreateWithoutConfirmerInput, Prisma.WIGUncheckedCreateWithoutConfirmerInput>
+}
+
+export type WIGCreateManyConfirmerInputEnvelope = {
+  data: Prisma.WIGCreateManyConfirmerInput | Prisma.WIGCreateManyConfirmerInput[]
   skipDuplicates?: boolean
 }
 
@@ -1010,6 +1284,22 @@ export type WIGUpdateManyWithWhereWithoutCreatedByInput = {
   data: Prisma.XOR<Prisma.WIGUpdateManyMutationInput, Prisma.WIGUncheckedUpdateManyWithoutCreatedByInput>
 }
 
+export type WIGUpsertWithWhereUniqueWithoutConfirmerInput = {
+  where: Prisma.WIGWhereUniqueInput
+  update: Prisma.XOR<Prisma.WIGUpdateWithoutConfirmerInput, Prisma.WIGUncheckedUpdateWithoutConfirmerInput>
+  create: Prisma.XOR<Prisma.WIGCreateWithoutConfirmerInput, Prisma.WIGUncheckedCreateWithoutConfirmerInput>
+}
+
+export type WIGUpdateWithWhereUniqueWithoutConfirmerInput = {
+  where: Prisma.WIGWhereUniqueInput
+  data: Prisma.XOR<Prisma.WIGUpdateWithoutConfirmerInput, Prisma.WIGUncheckedUpdateWithoutConfirmerInput>
+}
+
+export type WIGUpdateManyWithWhereWithoutConfirmerInput = {
+  where: Prisma.WIGScalarWhereInput
+  data: Prisma.XOR<Prisma.WIGUpdateManyMutationInput, Prisma.WIGUncheckedUpdateManyWithoutConfirmerInput>
+}
+
 export type WIGCreateWithoutTeamInput = {
   id?: string
   title: string
@@ -1023,11 +1313,17 @@ export type WIGCreateWithoutTeamInput = {
   createdAt?: Date | string
   valueUpdatedAt?: Date | string
   closedAt?: Date | string | null
+  source?: $Enums.GoalSource
+  addsToParent?: boolean
   org: Prisma.OrganizationCreateNestedOneWithoutWigsInput
   parentWig?: Prisma.WIGCreateNestedOneWithoutChildWigsInput
   childWigs?: Prisma.WIGCreateNestedManyWithoutParentWigInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedWigsInput
   leadMeasures?: Prisma.LeadMeasureCreateNestedManyWithoutWigInput
+  confirmer?: Prisma.UserCreateNestedOneWithoutGoalsToConfirmInput
+  resultTasks?: Prisma.TaskCreateNestedManyWithoutWigInput
+  entries?: Prisma.GoalEntryCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryCreateNestedManyWithoutViaWigInput
 }
 
 export type WIGUncheckedCreateWithoutTeamInput = {
@@ -1046,8 +1342,14 @@ export type WIGUncheckedCreateWithoutTeamInput = {
   orgId: string
   parentWigId?: string | null
   createdByUserId: string
+  source?: $Enums.GoalSource
+  confirmerId?: string | null
+  addsToParent?: boolean
   childWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutParentWigInput
   leadMeasures?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutWigInput
+  resultTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutWigInput
+  entries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutViaWigInput
 }
 
 export type WIGCreateOrConnectWithoutTeamInput = {
@@ -1089,11 +1391,17 @@ export type WIGCreateWithoutChildWigsInput = {
   createdAt?: Date | string
   valueUpdatedAt?: Date | string
   closedAt?: Date | string | null
+  source?: $Enums.GoalSource
+  addsToParent?: boolean
   org: Prisma.OrganizationCreateNestedOneWithoutWigsInput
   team?: Prisma.TeamCreateNestedOneWithoutWigsInput
   parentWig?: Prisma.WIGCreateNestedOneWithoutChildWigsInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedWigsInput
   leadMeasures?: Prisma.LeadMeasureCreateNestedManyWithoutWigInput
+  confirmer?: Prisma.UserCreateNestedOneWithoutGoalsToConfirmInput
+  resultTasks?: Prisma.TaskCreateNestedManyWithoutWigInput
+  entries?: Prisma.GoalEntryCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryCreateNestedManyWithoutViaWigInput
 }
 
 export type WIGUncheckedCreateWithoutChildWigsInput = {
@@ -1113,7 +1421,13 @@ export type WIGUncheckedCreateWithoutChildWigsInput = {
   teamId?: string | null
   parentWigId?: string | null
   createdByUserId: string
+  source?: $Enums.GoalSource
+  confirmerId?: string | null
+  addsToParent?: boolean
   leadMeasures?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutWigInput
+  resultTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutWigInput
+  entries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutViaWigInput
 }
 
 export type WIGCreateOrConnectWithoutChildWigsInput = {
@@ -1134,11 +1448,17 @@ export type WIGCreateWithoutParentWigInput = {
   createdAt?: Date | string
   valueUpdatedAt?: Date | string
   closedAt?: Date | string | null
+  source?: $Enums.GoalSource
+  addsToParent?: boolean
   org: Prisma.OrganizationCreateNestedOneWithoutWigsInput
   team?: Prisma.TeamCreateNestedOneWithoutWigsInput
   childWigs?: Prisma.WIGCreateNestedManyWithoutParentWigInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedWigsInput
   leadMeasures?: Prisma.LeadMeasureCreateNestedManyWithoutWigInput
+  confirmer?: Prisma.UserCreateNestedOneWithoutGoalsToConfirmInput
+  resultTasks?: Prisma.TaskCreateNestedManyWithoutWigInput
+  entries?: Prisma.GoalEntryCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryCreateNestedManyWithoutViaWigInput
 }
 
 export type WIGUncheckedCreateWithoutParentWigInput = {
@@ -1157,8 +1477,14 @@ export type WIGUncheckedCreateWithoutParentWigInput = {
   orgId: string
   teamId?: string | null
   createdByUserId: string
+  source?: $Enums.GoalSource
+  confirmerId?: string | null
+  addsToParent?: boolean
   childWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutParentWigInput
   leadMeasures?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutWigInput
+  resultTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutWigInput
+  entries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutViaWigInput
 }
 
 export type WIGCreateOrConnectWithoutParentWigInput = {
@@ -1195,11 +1521,17 @@ export type WIGUpdateWithoutChildWigsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   org?: Prisma.OrganizationUpdateOneRequiredWithoutWigsNestedInput
   team?: Prisma.TeamUpdateOneWithoutWigsNestedInput
   parentWig?: Prisma.WIGUpdateOneWithoutChildWigsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedWigsNestedInput
   leadMeasures?: Prisma.LeadMeasureUpdateManyWithoutWigNestedInput
+  confirmer?: Prisma.UserUpdateOneWithoutGoalsToConfirmNestedInput
+  resultTasks?: Prisma.TaskUpdateManyWithoutWigNestedInput
+  entries?: Prisma.GoalEntryUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUpdateManyWithoutViaWigNestedInput
 }
 
 export type WIGUncheckedUpdateWithoutChildWigsInput = {
@@ -1219,7 +1551,13 @@ export type WIGUncheckedUpdateWithoutChildWigsInput = {
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  confirmerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   leadMeasures?: Prisma.LeadMeasureUncheckedUpdateManyWithoutWigNestedInput
+  resultTasks?: Prisma.TaskUncheckedUpdateManyWithoutWigNestedInput
+  entries?: Prisma.GoalEntryUncheckedUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUncheckedUpdateManyWithoutViaWigNestedInput
 }
 
 export type WIGUpsertWithWhereUniqueWithoutParentWigInput = {
@@ -1238,6 +1576,246 @@ export type WIGUpdateManyWithWhereWithoutParentWigInput = {
   data: Prisma.XOR<Prisma.WIGUpdateManyMutationInput, Prisma.WIGUncheckedUpdateManyWithoutParentWigInput>
 }
 
+export type WIGCreateWithoutEntriesInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fromValue: number
+  toValue: number
+  currentValue: number
+  unit: string
+  deadline: Date | string
+  status?: $Enums.WIGStatus
+  createdAt?: Date | string
+  valueUpdatedAt?: Date | string
+  closedAt?: Date | string | null
+  source?: $Enums.GoalSource
+  addsToParent?: boolean
+  org: Prisma.OrganizationCreateNestedOneWithoutWigsInput
+  team?: Prisma.TeamCreateNestedOneWithoutWigsInput
+  parentWig?: Prisma.WIGCreateNestedOneWithoutChildWigsInput
+  childWigs?: Prisma.WIGCreateNestedManyWithoutParentWigInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedWigsInput
+  leadMeasures?: Prisma.LeadMeasureCreateNestedManyWithoutWigInput
+  confirmer?: Prisma.UserCreateNestedOneWithoutGoalsToConfirmInput
+  resultTasks?: Prisma.TaskCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryCreateNestedManyWithoutViaWigInput
+}
+
+export type WIGUncheckedCreateWithoutEntriesInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fromValue: number
+  toValue: number
+  currentValue: number
+  unit: string
+  deadline: Date | string
+  status?: $Enums.WIGStatus
+  createdAt?: Date | string
+  valueUpdatedAt?: Date | string
+  closedAt?: Date | string | null
+  orgId: string
+  teamId?: string | null
+  parentWigId?: string | null
+  createdByUserId: string
+  source?: $Enums.GoalSource
+  confirmerId?: string | null
+  addsToParent?: boolean
+  childWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutParentWigInput
+  leadMeasures?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutWigInput
+  resultTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutViaWigInput
+}
+
+export type WIGCreateOrConnectWithoutEntriesInput = {
+  where: Prisma.WIGWhereUniqueInput
+  create: Prisma.XOR<Prisma.WIGCreateWithoutEntriesInput, Prisma.WIGUncheckedCreateWithoutEntriesInput>
+}
+
+export type WIGCreateWithoutPassedOnInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fromValue: number
+  toValue: number
+  currentValue: number
+  unit: string
+  deadline: Date | string
+  status?: $Enums.WIGStatus
+  createdAt?: Date | string
+  valueUpdatedAt?: Date | string
+  closedAt?: Date | string | null
+  source?: $Enums.GoalSource
+  addsToParent?: boolean
+  org: Prisma.OrganizationCreateNestedOneWithoutWigsInput
+  team?: Prisma.TeamCreateNestedOneWithoutWigsInput
+  parentWig?: Prisma.WIGCreateNestedOneWithoutChildWigsInput
+  childWigs?: Prisma.WIGCreateNestedManyWithoutParentWigInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedWigsInput
+  leadMeasures?: Prisma.LeadMeasureCreateNestedManyWithoutWigInput
+  confirmer?: Prisma.UserCreateNestedOneWithoutGoalsToConfirmInput
+  resultTasks?: Prisma.TaskCreateNestedManyWithoutWigInput
+  entries?: Prisma.GoalEntryCreateNestedManyWithoutWigInput
+}
+
+export type WIGUncheckedCreateWithoutPassedOnInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fromValue: number
+  toValue: number
+  currentValue: number
+  unit: string
+  deadline: Date | string
+  status?: $Enums.WIGStatus
+  createdAt?: Date | string
+  valueUpdatedAt?: Date | string
+  closedAt?: Date | string | null
+  orgId: string
+  teamId?: string | null
+  parentWigId?: string | null
+  createdByUserId: string
+  source?: $Enums.GoalSource
+  confirmerId?: string | null
+  addsToParent?: boolean
+  childWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutParentWigInput
+  leadMeasures?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutWigInput
+  resultTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutWigInput
+  entries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutWigInput
+}
+
+export type WIGCreateOrConnectWithoutPassedOnInput = {
+  where: Prisma.WIGWhereUniqueInput
+  create: Prisma.XOR<Prisma.WIGCreateWithoutPassedOnInput, Prisma.WIGUncheckedCreateWithoutPassedOnInput>
+}
+
+export type WIGUpsertWithoutEntriesInput = {
+  update: Prisma.XOR<Prisma.WIGUpdateWithoutEntriesInput, Prisma.WIGUncheckedUpdateWithoutEntriesInput>
+  create: Prisma.XOR<Prisma.WIGCreateWithoutEntriesInput, Prisma.WIGUncheckedCreateWithoutEntriesInput>
+  where?: Prisma.WIGWhereInput
+}
+
+export type WIGUpdateToOneWithWhereWithoutEntriesInput = {
+  where?: Prisma.WIGWhereInput
+  data: Prisma.XOR<Prisma.WIGUpdateWithoutEntriesInput, Prisma.WIGUncheckedUpdateWithoutEntriesInput>
+}
+
+export type WIGUpdateWithoutEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  toValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  currentValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  org?: Prisma.OrganizationUpdateOneRequiredWithoutWigsNestedInput
+  team?: Prisma.TeamUpdateOneWithoutWigsNestedInput
+  parentWig?: Prisma.WIGUpdateOneWithoutChildWigsNestedInput
+  childWigs?: Prisma.WIGUpdateManyWithoutParentWigNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedWigsNestedInput
+  leadMeasures?: Prisma.LeadMeasureUpdateManyWithoutWigNestedInput
+  confirmer?: Prisma.UserUpdateOneWithoutGoalsToConfirmNestedInput
+  resultTasks?: Prisma.TaskUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUpdateManyWithoutViaWigNestedInput
+}
+
+export type WIGUncheckedUpdateWithoutEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  toValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  currentValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  confirmerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  childWigs?: Prisma.WIGUncheckedUpdateManyWithoutParentWigNestedInput
+  leadMeasures?: Prisma.LeadMeasureUncheckedUpdateManyWithoutWigNestedInput
+  resultTasks?: Prisma.TaskUncheckedUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUncheckedUpdateManyWithoutViaWigNestedInput
+}
+
+export type WIGUpsertWithoutPassedOnInput = {
+  update: Prisma.XOR<Prisma.WIGUpdateWithoutPassedOnInput, Prisma.WIGUncheckedUpdateWithoutPassedOnInput>
+  create: Prisma.XOR<Prisma.WIGCreateWithoutPassedOnInput, Prisma.WIGUncheckedCreateWithoutPassedOnInput>
+  where?: Prisma.WIGWhereInput
+}
+
+export type WIGUpdateToOneWithWhereWithoutPassedOnInput = {
+  where?: Prisma.WIGWhereInput
+  data: Prisma.XOR<Prisma.WIGUpdateWithoutPassedOnInput, Prisma.WIGUncheckedUpdateWithoutPassedOnInput>
+}
+
+export type WIGUpdateWithoutPassedOnInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  toValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  currentValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  org?: Prisma.OrganizationUpdateOneRequiredWithoutWigsNestedInput
+  team?: Prisma.TeamUpdateOneWithoutWigsNestedInput
+  parentWig?: Prisma.WIGUpdateOneWithoutChildWigsNestedInput
+  childWigs?: Prisma.WIGUpdateManyWithoutParentWigNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedWigsNestedInput
+  leadMeasures?: Prisma.LeadMeasureUpdateManyWithoutWigNestedInput
+  confirmer?: Prisma.UserUpdateOneWithoutGoalsToConfirmNestedInput
+  resultTasks?: Prisma.TaskUpdateManyWithoutWigNestedInput
+  entries?: Prisma.GoalEntryUpdateManyWithoutWigNestedInput
+}
+
+export type WIGUncheckedUpdateWithoutPassedOnInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  toValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  currentValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  confirmerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  childWigs?: Prisma.WIGUncheckedUpdateManyWithoutParentWigNestedInput
+  leadMeasures?: Prisma.LeadMeasureUncheckedUpdateManyWithoutWigNestedInput
+  resultTasks?: Prisma.TaskUncheckedUpdateManyWithoutWigNestedInput
+  entries?: Prisma.GoalEntryUncheckedUpdateManyWithoutWigNestedInput
+}
+
 export type WIGCreateWithoutLeadMeasuresInput = {
   id?: string
   title: string
@@ -1251,11 +1829,17 @@ export type WIGCreateWithoutLeadMeasuresInput = {
   createdAt?: Date | string
   valueUpdatedAt?: Date | string
   closedAt?: Date | string | null
+  source?: $Enums.GoalSource
+  addsToParent?: boolean
   org: Prisma.OrganizationCreateNestedOneWithoutWigsInput
   team?: Prisma.TeamCreateNestedOneWithoutWigsInput
   parentWig?: Prisma.WIGCreateNestedOneWithoutChildWigsInput
   childWigs?: Prisma.WIGCreateNestedManyWithoutParentWigInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedWigsInput
+  confirmer?: Prisma.UserCreateNestedOneWithoutGoalsToConfirmInput
+  resultTasks?: Prisma.TaskCreateNestedManyWithoutWigInput
+  entries?: Prisma.GoalEntryCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryCreateNestedManyWithoutViaWigInput
 }
 
 export type WIGUncheckedCreateWithoutLeadMeasuresInput = {
@@ -1275,7 +1859,13 @@ export type WIGUncheckedCreateWithoutLeadMeasuresInput = {
   teamId?: string | null
   parentWigId?: string | null
   createdByUserId: string
+  source?: $Enums.GoalSource
+  confirmerId?: string | null
+  addsToParent?: boolean
   childWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutParentWigInput
+  resultTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutWigInput
+  entries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutViaWigInput
 }
 
 export type WIGCreateOrConnectWithoutLeadMeasuresInput = {
@@ -1307,11 +1897,17 @@ export type WIGUpdateWithoutLeadMeasuresInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   org?: Prisma.OrganizationUpdateOneRequiredWithoutWigsNestedInput
   team?: Prisma.TeamUpdateOneWithoutWigsNestedInput
   parentWig?: Prisma.WIGUpdateOneWithoutChildWigsNestedInput
   childWigs?: Prisma.WIGUpdateManyWithoutParentWigNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedWigsNestedInput
+  confirmer?: Prisma.UserUpdateOneWithoutGoalsToConfirmNestedInput
+  resultTasks?: Prisma.TaskUpdateManyWithoutWigNestedInput
+  entries?: Prisma.GoalEntryUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUpdateManyWithoutViaWigNestedInput
 }
 
 export type WIGUncheckedUpdateWithoutLeadMeasuresInput = {
@@ -1331,7 +1927,133 @@ export type WIGUncheckedUpdateWithoutLeadMeasuresInput = {
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  confirmerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   childWigs?: Prisma.WIGUncheckedUpdateManyWithoutParentWigNestedInput
+  resultTasks?: Prisma.TaskUncheckedUpdateManyWithoutWigNestedInput
+  entries?: Prisma.GoalEntryUncheckedUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUncheckedUpdateManyWithoutViaWigNestedInput
+}
+
+export type WIGCreateWithoutResultTasksInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fromValue: number
+  toValue: number
+  currentValue: number
+  unit: string
+  deadline: Date | string
+  status?: $Enums.WIGStatus
+  createdAt?: Date | string
+  valueUpdatedAt?: Date | string
+  closedAt?: Date | string | null
+  source?: $Enums.GoalSource
+  addsToParent?: boolean
+  org: Prisma.OrganizationCreateNestedOneWithoutWigsInput
+  team?: Prisma.TeamCreateNestedOneWithoutWigsInput
+  parentWig?: Prisma.WIGCreateNestedOneWithoutChildWigsInput
+  childWigs?: Prisma.WIGCreateNestedManyWithoutParentWigInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedWigsInput
+  leadMeasures?: Prisma.LeadMeasureCreateNestedManyWithoutWigInput
+  confirmer?: Prisma.UserCreateNestedOneWithoutGoalsToConfirmInput
+  entries?: Prisma.GoalEntryCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryCreateNestedManyWithoutViaWigInput
+}
+
+export type WIGUncheckedCreateWithoutResultTasksInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fromValue: number
+  toValue: number
+  currentValue: number
+  unit: string
+  deadline: Date | string
+  status?: $Enums.WIGStatus
+  createdAt?: Date | string
+  valueUpdatedAt?: Date | string
+  closedAt?: Date | string | null
+  orgId: string
+  teamId?: string | null
+  parentWigId?: string | null
+  createdByUserId: string
+  source?: $Enums.GoalSource
+  confirmerId?: string | null
+  addsToParent?: boolean
+  childWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutParentWigInput
+  leadMeasures?: Prisma.LeadMeasureUncheckedCreateNestedManyWithoutWigInput
+  entries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutWigInput
+  passedOn?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutViaWigInput
+}
+
+export type WIGCreateOrConnectWithoutResultTasksInput = {
+  where: Prisma.WIGWhereUniqueInput
+  create: Prisma.XOR<Prisma.WIGCreateWithoutResultTasksInput, Prisma.WIGUncheckedCreateWithoutResultTasksInput>
+}
+
+export type WIGUpsertWithoutResultTasksInput = {
+  update: Prisma.XOR<Prisma.WIGUpdateWithoutResultTasksInput, Prisma.WIGUncheckedUpdateWithoutResultTasksInput>
+  create: Prisma.XOR<Prisma.WIGCreateWithoutResultTasksInput, Prisma.WIGUncheckedCreateWithoutResultTasksInput>
+  where?: Prisma.WIGWhereInput
+}
+
+export type WIGUpdateToOneWithWhereWithoutResultTasksInput = {
+  where?: Prisma.WIGWhereInput
+  data: Prisma.XOR<Prisma.WIGUpdateWithoutResultTasksInput, Prisma.WIGUncheckedUpdateWithoutResultTasksInput>
+}
+
+export type WIGUpdateWithoutResultTasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  toValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  currentValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  org?: Prisma.OrganizationUpdateOneRequiredWithoutWigsNestedInput
+  team?: Prisma.TeamUpdateOneWithoutWigsNestedInput
+  parentWig?: Prisma.WIGUpdateOneWithoutChildWigsNestedInput
+  childWigs?: Prisma.WIGUpdateManyWithoutParentWigNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedWigsNestedInput
+  leadMeasures?: Prisma.LeadMeasureUpdateManyWithoutWigNestedInput
+  confirmer?: Prisma.UserUpdateOneWithoutGoalsToConfirmNestedInput
+  entries?: Prisma.GoalEntryUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUpdateManyWithoutViaWigNestedInput
+}
+
+export type WIGUncheckedUpdateWithoutResultTasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  toValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  currentValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  confirmerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  childWigs?: Prisma.WIGUncheckedUpdateManyWithoutParentWigNestedInput
+  leadMeasures?: Prisma.LeadMeasureUncheckedUpdateManyWithoutWigNestedInput
+  entries?: Prisma.GoalEntryUncheckedUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUncheckedUpdateManyWithoutViaWigNestedInput
 }
 
 export type WIGCreateManyOrgInput = {
@@ -1350,6 +2072,9 @@ export type WIGCreateManyOrgInput = {
   teamId?: string | null
   parentWigId?: string | null
   createdByUserId: string
+  source?: $Enums.GoalSource
+  confirmerId?: string | null
+  addsToParent?: boolean
 }
 
 export type WIGUpdateWithoutOrgInput = {
@@ -1365,11 +2090,17 @@ export type WIGUpdateWithoutOrgInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   team?: Prisma.TeamUpdateOneWithoutWigsNestedInput
   parentWig?: Prisma.WIGUpdateOneWithoutChildWigsNestedInput
   childWigs?: Prisma.WIGUpdateManyWithoutParentWigNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedWigsNestedInput
   leadMeasures?: Prisma.LeadMeasureUpdateManyWithoutWigNestedInput
+  confirmer?: Prisma.UserUpdateOneWithoutGoalsToConfirmNestedInput
+  resultTasks?: Prisma.TaskUpdateManyWithoutWigNestedInput
+  entries?: Prisma.GoalEntryUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUpdateManyWithoutViaWigNestedInput
 }
 
 export type WIGUncheckedUpdateWithoutOrgInput = {
@@ -1388,8 +2119,14 @@ export type WIGUncheckedUpdateWithoutOrgInput = {
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  confirmerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   childWigs?: Prisma.WIGUncheckedUpdateManyWithoutParentWigNestedInput
   leadMeasures?: Prisma.LeadMeasureUncheckedUpdateManyWithoutWigNestedInput
+  resultTasks?: Prisma.TaskUncheckedUpdateManyWithoutWigNestedInput
+  entries?: Prisma.GoalEntryUncheckedUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUncheckedUpdateManyWithoutViaWigNestedInput
 }
 
 export type WIGUncheckedUpdateManyWithoutOrgInput = {
@@ -1408,6 +2145,9 @@ export type WIGUncheckedUpdateManyWithoutOrgInput = {
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  confirmerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type WIGCreateManyCreatedByInput = {
@@ -1426,6 +2166,30 @@ export type WIGCreateManyCreatedByInput = {
   orgId: string
   teamId?: string | null
   parentWigId?: string | null
+  source?: $Enums.GoalSource
+  confirmerId?: string | null
+  addsToParent?: boolean
+}
+
+export type WIGCreateManyConfirmerInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fromValue: number
+  toValue: number
+  currentValue: number
+  unit: string
+  deadline: Date | string
+  status?: $Enums.WIGStatus
+  createdAt?: Date | string
+  valueUpdatedAt?: Date | string
+  closedAt?: Date | string | null
+  orgId: string
+  teamId?: string | null
+  parentWigId?: string | null
+  createdByUserId: string
+  source?: $Enums.GoalSource
+  addsToParent?: boolean
 }
 
 export type WIGUpdateWithoutCreatedByInput = {
@@ -1441,11 +2205,17 @@ export type WIGUpdateWithoutCreatedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   org?: Prisma.OrganizationUpdateOneRequiredWithoutWigsNestedInput
   team?: Prisma.TeamUpdateOneWithoutWigsNestedInput
   parentWig?: Prisma.WIGUpdateOneWithoutChildWigsNestedInput
   childWigs?: Prisma.WIGUpdateManyWithoutParentWigNestedInput
   leadMeasures?: Prisma.LeadMeasureUpdateManyWithoutWigNestedInput
+  confirmer?: Prisma.UserUpdateOneWithoutGoalsToConfirmNestedInput
+  resultTasks?: Prisma.TaskUpdateManyWithoutWigNestedInput
+  entries?: Prisma.GoalEntryUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUpdateManyWithoutViaWigNestedInput
 }
 
 export type WIGUncheckedUpdateWithoutCreatedByInput = {
@@ -1464,8 +2234,14 @@ export type WIGUncheckedUpdateWithoutCreatedByInput = {
   orgId?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  confirmerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   childWigs?: Prisma.WIGUncheckedUpdateManyWithoutParentWigNestedInput
   leadMeasures?: Prisma.LeadMeasureUncheckedUpdateManyWithoutWigNestedInput
+  resultTasks?: Prisma.TaskUncheckedUpdateManyWithoutWigNestedInput
+  entries?: Prisma.GoalEntryUncheckedUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUncheckedUpdateManyWithoutViaWigNestedInput
 }
 
 export type WIGUncheckedUpdateManyWithoutCreatedByInput = {
@@ -1484,6 +2260,82 @@ export type WIGUncheckedUpdateManyWithoutCreatedByInput = {
   orgId?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  confirmerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+}
+
+export type WIGUpdateWithoutConfirmerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  toValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  currentValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  org?: Prisma.OrganizationUpdateOneRequiredWithoutWigsNestedInput
+  team?: Prisma.TeamUpdateOneWithoutWigsNestedInput
+  parentWig?: Prisma.WIGUpdateOneWithoutChildWigsNestedInput
+  childWigs?: Prisma.WIGUpdateManyWithoutParentWigNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedWigsNestedInput
+  leadMeasures?: Prisma.LeadMeasureUpdateManyWithoutWigNestedInput
+  resultTasks?: Prisma.TaskUpdateManyWithoutWigNestedInput
+  entries?: Prisma.GoalEntryUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUpdateManyWithoutViaWigNestedInput
+}
+
+export type WIGUncheckedUpdateWithoutConfirmerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  toValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  currentValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  childWigs?: Prisma.WIGUncheckedUpdateManyWithoutParentWigNestedInput
+  leadMeasures?: Prisma.LeadMeasureUncheckedUpdateManyWithoutWigNestedInput
+  resultTasks?: Prisma.TaskUncheckedUpdateManyWithoutWigNestedInput
+  entries?: Prisma.GoalEntryUncheckedUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUncheckedUpdateManyWithoutViaWigNestedInput
+}
+
+export type WIGUncheckedUpdateManyWithoutConfirmerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  toValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  currentValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumWIGStatusFieldUpdateOperationsInput | $Enums.WIGStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type WIGCreateManyTeamInput = {
@@ -1502,6 +2354,9 @@ export type WIGCreateManyTeamInput = {
   orgId: string
   parentWigId?: string | null
   createdByUserId: string
+  source?: $Enums.GoalSource
+  confirmerId?: string | null
+  addsToParent?: boolean
 }
 
 export type WIGUpdateWithoutTeamInput = {
@@ -1517,11 +2372,17 @@ export type WIGUpdateWithoutTeamInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   org?: Prisma.OrganizationUpdateOneRequiredWithoutWigsNestedInput
   parentWig?: Prisma.WIGUpdateOneWithoutChildWigsNestedInput
   childWigs?: Prisma.WIGUpdateManyWithoutParentWigNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedWigsNestedInput
   leadMeasures?: Prisma.LeadMeasureUpdateManyWithoutWigNestedInput
+  confirmer?: Prisma.UserUpdateOneWithoutGoalsToConfirmNestedInput
+  resultTasks?: Prisma.TaskUpdateManyWithoutWigNestedInput
+  entries?: Prisma.GoalEntryUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUpdateManyWithoutViaWigNestedInput
 }
 
 export type WIGUncheckedUpdateWithoutTeamInput = {
@@ -1540,8 +2401,14 @@ export type WIGUncheckedUpdateWithoutTeamInput = {
   orgId?: Prisma.StringFieldUpdateOperationsInput | string
   parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  confirmerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   childWigs?: Prisma.WIGUncheckedUpdateManyWithoutParentWigNestedInput
   leadMeasures?: Prisma.LeadMeasureUncheckedUpdateManyWithoutWigNestedInput
+  resultTasks?: Prisma.TaskUncheckedUpdateManyWithoutWigNestedInput
+  entries?: Prisma.GoalEntryUncheckedUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUncheckedUpdateManyWithoutViaWigNestedInput
 }
 
 export type WIGUncheckedUpdateManyWithoutTeamInput = {
@@ -1560,6 +2427,9 @@ export type WIGUncheckedUpdateManyWithoutTeamInput = {
   orgId?: Prisma.StringFieldUpdateOperationsInput | string
   parentWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  confirmerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type WIGCreateManyParentWigInput = {
@@ -1578,6 +2448,9 @@ export type WIGCreateManyParentWigInput = {
   orgId: string
   teamId?: string | null
   createdByUserId: string
+  source?: $Enums.GoalSource
+  confirmerId?: string | null
+  addsToParent?: boolean
 }
 
 export type WIGUpdateWithoutParentWigInput = {
@@ -1593,11 +2466,17 @@ export type WIGUpdateWithoutParentWigInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valueUpdatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   org?: Prisma.OrganizationUpdateOneRequiredWithoutWigsNestedInput
   team?: Prisma.TeamUpdateOneWithoutWigsNestedInput
   childWigs?: Prisma.WIGUpdateManyWithoutParentWigNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedWigsNestedInput
   leadMeasures?: Prisma.LeadMeasureUpdateManyWithoutWigNestedInput
+  confirmer?: Prisma.UserUpdateOneWithoutGoalsToConfirmNestedInput
+  resultTasks?: Prisma.TaskUpdateManyWithoutWigNestedInput
+  entries?: Prisma.GoalEntryUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUpdateManyWithoutViaWigNestedInput
 }
 
 export type WIGUncheckedUpdateWithoutParentWigInput = {
@@ -1616,8 +2495,14 @@ export type WIGUncheckedUpdateWithoutParentWigInput = {
   orgId?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  confirmerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   childWigs?: Prisma.WIGUncheckedUpdateManyWithoutParentWigNestedInput
   leadMeasures?: Prisma.LeadMeasureUncheckedUpdateManyWithoutWigNestedInput
+  resultTasks?: Prisma.TaskUncheckedUpdateManyWithoutWigNestedInput
+  entries?: Prisma.GoalEntryUncheckedUpdateManyWithoutWigNestedInput
+  passedOn?: Prisma.GoalEntryUncheckedUpdateManyWithoutViaWigNestedInput
 }
 
 export type WIGUncheckedUpdateManyWithoutParentWigInput = {
@@ -1636,6 +2521,9 @@ export type WIGUncheckedUpdateManyWithoutParentWigInput = {
   orgId?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumGoalSourceFieldUpdateOperationsInput | $Enums.GoalSource
+  confirmerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addsToParent?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -1646,11 +2534,17 @@ export type WIGUncheckedUpdateManyWithoutParentWigInput = {
 export type WIGCountOutputType = {
   childWigs: number
   leadMeasures: number
+  resultTasks: number
+  entries: number
+  passedOn: number
 }
 
 export type WIGCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   childWigs?: boolean | WIGCountOutputTypeCountChildWigsArgs
   leadMeasures?: boolean | WIGCountOutputTypeCountLeadMeasuresArgs
+  resultTasks?: boolean | WIGCountOutputTypeCountResultTasksArgs
+  entries?: boolean | WIGCountOutputTypeCountEntriesArgs
+  passedOn?: boolean | WIGCountOutputTypeCountPassedOnArgs
 }
 
 /**
@@ -1677,6 +2571,27 @@ export type WIGCountOutputTypeCountLeadMeasuresArgs<ExtArgs extends runtime.Type
   where?: Prisma.LeadMeasureWhereInput
 }
 
+/**
+ * WIGCountOutputType without action
+ */
+export type WIGCountOutputTypeCountResultTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TaskWhereInput
+}
+
+/**
+ * WIGCountOutputType without action
+ */
+export type WIGCountOutputTypeCountEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GoalEntryWhereInput
+}
+
+/**
+ * WIGCountOutputType without action
+ */
+export type WIGCountOutputTypeCountPassedOnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GoalEntryWhereInput
+}
+
 
 export type WIGSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1695,12 +2610,19 @@ export type WIGSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   teamId?: boolean
   parentWigId?: boolean
   createdByUserId?: boolean
+  source?: boolean
+  confirmerId?: boolean
+  addsToParent?: boolean
   org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   team?: boolean | Prisma.WIG$teamArgs<ExtArgs>
   parentWig?: boolean | Prisma.WIG$parentWigArgs<ExtArgs>
   childWigs?: boolean | Prisma.WIG$childWigsArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   leadMeasures?: boolean | Prisma.WIG$leadMeasuresArgs<ExtArgs>
+  confirmer?: boolean | Prisma.WIG$confirmerArgs<ExtArgs>
+  resultTasks?: boolean | Prisma.WIG$resultTasksArgs<ExtArgs>
+  entries?: boolean | Prisma.WIG$entriesArgs<ExtArgs>
+  passedOn?: boolean | Prisma.WIG$passedOnArgs<ExtArgs>
   _count?: boolean | Prisma.WIGCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["wIG"]>
 
@@ -1721,10 +2643,14 @@ export type WIGSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extension
   teamId?: boolean
   parentWigId?: boolean
   createdByUserId?: boolean
+  source?: boolean
+  confirmerId?: boolean
+  addsToParent?: boolean
   org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   team?: boolean | Prisma.WIG$teamArgs<ExtArgs>
   parentWig?: boolean | Prisma.WIG$parentWigArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  confirmer?: boolean | Prisma.WIG$confirmerArgs<ExtArgs>
 }, ExtArgs["result"]["wIG"]>
 
 export type WIGSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1744,10 +2670,14 @@ export type WIGSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extension
   teamId?: boolean
   parentWigId?: boolean
   createdByUserId?: boolean
+  source?: boolean
+  confirmerId?: boolean
+  addsToParent?: boolean
   org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   team?: boolean | Prisma.WIG$teamArgs<ExtArgs>
   parentWig?: boolean | Prisma.WIG$parentWigArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  confirmer?: boolean | Prisma.WIG$confirmerArgs<ExtArgs>
 }, ExtArgs["result"]["wIG"]>
 
 export type WIGSelectScalar = {
@@ -1767,9 +2697,12 @@ export type WIGSelectScalar = {
   teamId?: boolean
   parentWigId?: boolean
   createdByUserId?: boolean
+  source?: boolean
+  confirmerId?: boolean
+  addsToParent?: boolean
 }
 
-export type WIGOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "fromValue" | "toValue" | "currentValue" | "unit" | "deadline" | "status" | "createdAt" | "valueUpdatedAt" | "closedAt" | "orgId" | "teamId" | "parentWigId" | "createdByUserId", ExtArgs["result"]["wIG"]>
+export type WIGOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "fromValue" | "toValue" | "currentValue" | "unit" | "deadline" | "status" | "createdAt" | "valueUpdatedAt" | "closedAt" | "orgId" | "teamId" | "parentWigId" | "createdByUserId" | "source" | "confirmerId" | "addsToParent", ExtArgs["result"]["wIG"]>
 export type WIGInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   team?: boolean | Prisma.WIG$teamArgs<ExtArgs>
@@ -1777,6 +2710,10 @@ export type WIGInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   childWigs?: boolean | Prisma.WIG$childWigsArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   leadMeasures?: boolean | Prisma.WIG$leadMeasuresArgs<ExtArgs>
+  confirmer?: boolean | Prisma.WIG$confirmerArgs<ExtArgs>
+  resultTasks?: boolean | Prisma.WIG$resultTasksArgs<ExtArgs>
+  entries?: boolean | Prisma.WIG$entriesArgs<ExtArgs>
+  passedOn?: boolean | Prisma.WIG$passedOnArgs<ExtArgs>
   _count?: boolean | Prisma.WIGCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type WIGIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1784,12 +2721,14 @@ export type WIGIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   team?: boolean | Prisma.WIG$teamArgs<ExtArgs>
   parentWig?: boolean | Prisma.WIG$parentWigArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  confirmer?: boolean | Prisma.WIG$confirmerArgs<ExtArgs>
 }
 export type WIGIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   team?: boolean | Prisma.WIG$teamArgs<ExtArgs>
   parentWig?: boolean | Prisma.WIG$parentWigArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  confirmer?: boolean | Prisma.WIG$confirmerArgs<ExtArgs>
 }
 
 export type $WIGPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1801,6 +2740,10 @@ export type $WIGPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     childWigs: Prisma.$WIGPayload<ExtArgs>[]
     createdBy: Prisma.$UserPayload<ExtArgs>
     leadMeasures: Prisma.$LeadMeasurePayload<ExtArgs>[]
+    confirmer: Prisma.$UserPayload<ExtArgs> | null
+    resultTasks: Prisma.$TaskPayload<ExtArgs>[]
+    entries: Prisma.$GoalEntryPayload<ExtArgs>[]
+    passedOn: Prisma.$GoalEntryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1819,6 +2762,18 @@ export type $WIGPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     teamId: string | null
     parentWigId: string | null
     createdByUserId: string
+    /**
+     * How currentValue moves. See server/goalNumbers.ts.
+     */
+    source: $Enums.GoalSource
+    /**
+     * CONFIRM only: who is asked each week. null = the Team Lead, or the MD Assistant for company goals.
+     */
+    confirmerId: string | null
+    /**
+     * Team goals: also move the company goal when it adds up team goals in the same unit.
+     */
+    addsToParent: boolean
   }, ExtArgs["result"]["wIG"]>
   composites: {}
 }
@@ -2219,6 +3174,10 @@ export interface Prisma__WIGClient<T, Null = never, ExtArgs extends runtime.Type
   childWigs<T extends Prisma.WIG$childWigsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WIG$childWigsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WIGPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   leadMeasures<T extends Prisma.WIG$leadMeasuresArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WIG$leadMeasuresArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeadMeasurePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  confirmer<T extends Prisma.WIG$confirmerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WIG$confirmerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  resultTasks<T extends Prisma.WIG$resultTasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WIG$resultTasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  entries<T extends Prisma.WIG$entriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WIG$entriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoalEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  passedOn<T extends Prisma.WIG$passedOnArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WIG$passedOnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoalEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2264,6 +3223,9 @@ export interface WIGFieldRefs {
   readonly teamId: Prisma.FieldRef<"WIG", 'String'>
   readonly parentWigId: Prisma.FieldRef<"WIG", 'String'>
   readonly createdByUserId: Prisma.FieldRef<"WIG", 'String'>
+  readonly source: Prisma.FieldRef<"WIG", 'GoalSource'>
+  readonly confirmerId: Prisma.FieldRef<"WIG", 'String'>
+  readonly addsToParent: Prisma.FieldRef<"WIG", 'Boolean'>
 }
     
 
@@ -2748,6 +3710,97 @@ export type WIG$leadMeasuresArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.LeadMeasureScalarFieldEnum | Prisma.LeadMeasureScalarFieldEnum[]
+}
+
+/**
+ * WIG.confirmer
+ */
+export type WIG$confirmerArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * WIG.resultTasks
+ */
+export type WIG$resultTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Task
+   */
+  select?: Prisma.TaskSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Task
+   */
+  omit?: Prisma.TaskOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaskInclude<ExtArgs> | null
+  where?: Prisma.TaskWhereInput
+  orderBy?: Prisma.TaskOrderByWithRelationInput | Prisma.TaskOrderByWithRelationInput[]
+  cursor?: Prisma.TaskWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TaskScalarFieldEnum | Prisma.TaskScalarFieldEnum[]
+}
+
+/**
+ * WIG.entries
+ */
+export type WIG$entriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GoalEntry
+   */
+  select?: Prisma.GoalEntrySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GoalEntry
+   */
+  omit?: Prisma.GoalEntryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoalEntryInclude<ExtArgs> | null
+  where?: Prisma.GoalEntryWhereInput
+  orderBy?: Prisma.GoalEntryOrderByWithRelationInput | Prisma.GoalEntryOrderByWithRelationInput[]
+  cursor?: Prisma.GoalEntryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GoalEntryScalarFieldEnum | Prisma.GoalEntryScalarFieldEnum[]
+}
+
+/**
+ * WIG.passedOn
+ */
+export type WIG$passedOnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GoalEntry
+   */
+  select?: Prisma.GoalEntrySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GoalEntry
+   */
+  omit?: Prisma.GoalEntryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoalEntryInclude<ExtArgs> | null
+  where?: Prisma.GoalEntryWhereInput
+  orderBy?: Prisma.GoalEntryOrderByWithRelationInput | Prisma.GoalEntryOrderByWithRelationInput[]
+  cursor?: Prisma.GoalEntryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GoalEntryScalarFieldEnum | Prisma.GoalEntryScalarFieldEnum[]
 }
 
 /**

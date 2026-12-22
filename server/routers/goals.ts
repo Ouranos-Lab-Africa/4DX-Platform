@@ -2,7 +2,8 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { router, actorProcedure } from "../trpc";
-import { type Actor, canViewTeam, isOrgLeader, managesTeam } from "../access";
+import { type Actor, canViewTeam, isOrgLeader, managesTeam, visibleTaskWhere } from "../access";
+import { companyConfirmers, setGoalValue, teamConfirmer } from "../goalNumbers";
 import { auditLog } from "../audit";
 
 export const MAX_ACTIVE_WIGS = 3;
@@ -27,6 +28,16 @@ function assertCanManageWig(actor: Actor, wig: { teamId: string | null }) {
   }
 }
 
+/** A team goal can't add up team goals, and whoever confirms a goal has to be able to see it. */
+async function assertSource(db: PrismaClient, actor: Actor, teamId: string | null, source: string | undefined, confirmerId: string | null | undefined) {
+  if (teamId && source === "TEAM_GOALS") throw new TRPCError({ code: "BAD_REQUEST", message: "Only company goals can add up team goals." });
+  if (!confirmerId) return;
+  const ok = teamId
+    ? await db.teamMembership.findUnique({ where: { userId_teamId: { userId: confirmerId, teamId } } })
+    : (await companyConfirmers(db, actor.orgId)).people.some((p) => p.id === confirmerId);
+  if (!ok) throw new TRPCError({ code: "BAD_REQUEST", message: teamId ? "Choose someone on the team to confirm it." : "Choose the MD, the MD Assistant or a Team Lead to confirm it." });
+}
+
 async function assertParentLeadMeasure(db: PrismaClient, wig: { parentWigId: string | null }, parentLeadMeasureId?: string | null) {
   if (!parentLeadMeasureId) return;
   const parent = await db.leadMeasure.findFirst({
@@ -40,6 +51,12 @@ async function assertParentLeadMeasure(db: PrismaClient, wig: { parentWigId: str
   }
 }
 
+async function isConfirmer(db: PrismaClient, actor: Actor, wig: { teamId: string | null; confirmerId: string | null }) {
+  if (wig.teamId === null) return (await companyConfirmers(db, actor.orgId)).resolve(wig.confirmerId)?.id === actor.userId;
+  const members = await db.teamMembership.findMany({ where: { teamId: wig.teamId }, select: { role: true, user: { select: { id: true, name: true } } } });
+  return teamConfirmer(wig.confirmerId, members)?.id === actor.userId;
+}
+
 const wigFields = {
   title: z.string().trim().min(3, "Describe the goal.").max(200),
   description: z.string().trim().max(2000).optional().nullable(),
@@ -47,6 +64,12 @@ const wigFields = {
   toValue: z.number(),
   unit: z.string().trim().min(1, "What is being measured? e.g. clients, ₦M, %").max(40),
   deadline: z.coerce.date(),
+};
+
+const sourceFields = {
+  source: z.enum(["CONFIRM", "TASKS", "TEAM_GOALS"]).optional(),
+  confirmerId: z.string().nullable().optional(),
+  addsToParent: z.boolean().optional(),
 };
 
 const lmFields = {
@@ -84,6 +107,7 @@ export const goalsRouter = router({
     .input(
       z.object({
         ...wigFields,
+        ...sourceFields,
         teamId: z.string().nullable(),
         parentWigId: z.string().optional().nullable(),
         currentValue: z.number().optional(),
@@ -92,6 +116,7 @@ export const goalsRouter = router({
     .mutation(async ({ ctx, input }) => {
       const { actor, db } = ctx;
       assertCanManageWig(actor, { teamId: input.teamId });
+      await assertSource(db, actor, input.teamId, input.source, input.confirmerId);
 
       if (input.toValue === input.fromValue) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "The target must be different from the starting value." });
@@ -135,6 +160,9 @@ export const goalsRouter = router({
           unit: input.unit,
           deadline: input.deadline,
           createdByUserId: actor.userId,
+          source: input.source,
+          confirmerId: input.confirmerId || null,
+          addsToParent: input.addsToParent,
         },
       });
       await auditLog({ db, actorUserId: actor.userId, entityType: "WIG", entityId: wig.id, action: "WIG_CREATED", after: { title: wig.title } });
@@ -152,12 +180,14 @@ export const goalsRouter = router({
         unit: wigFields.unit.optional(),
         deadline: z.coerce.date().optional(),
         parentWigId: z.string().optional(),
+        ...sourceFields,
       }),
     )
     .mutation(async ({ ctx, input }) => {
       const { actor, db } = ctx;
       const wig = await loadWig(db, actor, input.id);
       assertCanManageWig(actor, wig);
+      await assertSource(db, actor, wig.teamId, input.source, input.confirmerId);
       if (input.parentWigId && wig.teamId) {
         const parent = await db.wIG.findFirst({
           where: { id: input.parentWigId, orgId: actor.orgId, teamId: null, status: "ACTIVE" },
@@ -178,21 +208,72 @@ export const goalsRouter = router({
           unit: input.unit,
           deadline: input.deadline,
           parentWigId: wig.teamId ? input.parentWigId : undefined,
+          source: input.source,
+          confirmerId: input.confirmerId,
+          addsToParent: input.addsToParent,
         },
       });
     }),
 
-  /** The lag number is updated by hand. */
+  /** Type the number: a weekly confirmation, or a correction to one that moves by itself. */
   updateWigValue: actorProcedure
     .input(z.object({ id: z.string(), currentValue: z.number() }))
     .mutation(async ({ ctx, input }) => {
       const wig = await loadWig(ctx.db, ctx.actor, input.id);
-      assertCanManageWig(ctx.actor, wig);
-      return ctx.db.wIG.update({
-        where: { id: wig.id },
-        data: { currentValue: input.currentValue, valueUpdatedAt: new Date() },
-      });
+      if (wig.status !== "ACTIVE") throw new TRPCError({ code: "BAD_REQUEST", message: "This goal is closed." });
+      if (wig.source !== "CONFIRM" || !(await isConfirmer(ctx.db, ctx.actor, wig))) assertCanManageWig(ctx.actor, wig);
+      await setGoalValue(ctx.db, wig.id, input.currentValue, ctx.actor.userId);
+      return { ok: true };
     }),
+
+  /** Who can be asked to confirm a goal's number, and who is by default. */
+  confirmers: actorProcedure.input(z.object({ teamId: z.string().nullable() })).query(async ({ ctx, input }) => {
+    const { actor, db } = ctx;
+    assertCanManageWig(actor, input);
+    if (input.teamId === null) {
+      const c = await companyConfirmers(db, actor.orgId);
+      return { people: c.people, usual: c.resolve(null) };
+    }
+    const members = await db.teamMembership.findMany({ where: { teamId: input.teamId }, select: { role: true, user: { select: { id: true, name: true } } }, orderBy: { user: { name: "asc" } } });
+    return { people: members.map((m) => m.user), usual: teamConfirmer(null, members) };
+  }),
+
+  /** What moved this goal's number, newest first. Titles of tasks the viewer can't open are left out. */
+  history: actorProcedure.input(z.object({ wigId: z.string() })).query(async ({ ctx, input }) => {
+    const { actor, db } = ctx;
+    const wig = await loadWig(db, actor, input.wigId);
+    const allowed = wig.teamId ? canViewTeam(actor, wig.teamId) : isOrgLeader(actor) || actor.leadTeamIds.length > 0 || actor.orgRole === "ADMIN";
+    if (!allowed) throw new TRPCError({ code: "FORBIDDEN" });
+    const entries = await db.goalEntry.findMany({
+      where: { wigId: wig.id },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+      include: { user: { select: { id: true, name: true } }, task: { select: { id: true, title: true } }, viaWig: { select: { title: true, team: { select: { name: true } } } } },
+    });
+    const visible = await db.task.findMany({
+      where: { AND: [{ id: { in: entries.flatMap((e) => (e.taskId ? [e.taskId] : [])) } }, visibleTaskWhere(actor)] },
+      select: { id: true },
+    });
+    const canOpen = new Set(visible.map((t) => t.id));
+    return {
+      title: wig.title,
+      unit: wig.unit,
+      fromValue: wig.fromValue,
+      toValue: wig.toValue,
+      currentValue: wig.currentValue,
+      source: wig.source,
+      entries: entries.map((e) => ({
+        id: e.id,
+        delta: e.delta,
+        createdAt: e.createdAt,
+        user: e.user,
+        team: e.viaWig?.team?.name ?? null,
+        byHand: !e.task,
+        taskId: e.task && canOpen.has(e.task.id) ? e.task.id : null,
+        title: e.task && canOpen.has(e.task.id) ? e.task.title : null,
+      })),
+    };
+  }),
 
   closeWig: actorProcedure
     .input(z.object({ id: z.string(), status: z.enum(["ACHIEVED", "MISSED", "ABANDONED"]) }))

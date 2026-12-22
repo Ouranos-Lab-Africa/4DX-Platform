@@ -214,6 +214,18 @@ export type EnumWIGStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumWIGStatusFilter<$PrismaModel> | $Enums.WIGStatus
 }
 
+export type EnumGoalSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalSource | Prisma.EnumGoalSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalSource[] | Prisma.ListEnumGoalSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalSource[] | Prisma.ListEnumGoalSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalSourceFilter<$PrismaModel> | $Enums.GoalSource
+}
+
+export type BoolFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
+}
+
 export type FloatWithAggregatesFilter<$PrismaModel = never> = {
   equals?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
@@ -238,6 +250,24 @@ export type EnumWIGStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumWIGStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumWIGStatusFilter<$PrismaModel>
+}
+
+export type EnumGoalSourceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalSource | Prisma.EnumGoalSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalSource[] | Prisma.ListEnumGoalSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalSource[] | Prisma.ListEnumGoalSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalSourceWithAggregatesFilter<$PrismaModel> | $Enums.GoalSource
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGoalSourceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGoalSourceFilter<$PrismaModel>
+}
+
+export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
 export type EnumTargetTypeFilter<$PrismaModel = never> = {
@@ -606,6 +636,18 @@ export type NestedEnumWIGStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumWIGStatusFilter<$PrismaModel> | $Enums.WIGStatus
 }
 
+export type NestedEnumGoalSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalSource | Prisma.EnumGoalSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalSource[] | Prisma.ListEnumGoalSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalSource[] | Prisma.ListEnumGoalSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalSourceFilter<$PrismaModel> | $Enums.GoalSource
+}
+
+export type NestedBoolFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
+}
+
 export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
   equals?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
@@ -630,6 +672,24 @@ export type NestedEnumWIGStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumWIGStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumWIGStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumGoalSourceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.GoalSource | Prisma.EnumGoalSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.GoalSource[] | Prisma.ListEnumGoalSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GoalSource[] | Prisma.ListEnumGoalSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGoalSourceWithAggregatesFilter<$PrismaModel> | $Enums.GoalSource
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGoalSourceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGoalSourceFilter<$PrismaModel>
+}
+
+export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
 export type NestedEnumTargetTypeFilter<$PrismaModel = never> = {

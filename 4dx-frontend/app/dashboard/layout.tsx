@@ -9,7 +9,7 @@ import { trpc } from "@/lib/trpc";
 import { useMe, useTaskUi } from "@/lib/app-state";
 import { NewTaskDialog, TaskDrawer } from "@/lib/components/tasks";
 import { HelpButton, TourOverlay, useTour } from "@/lib/help/tour";
-import { MeasureDetailDialog } from "@/lib/components/measures";
+import { GoalHistoryDialog, MeasureDetailDialog } from "@/lib/components/measures";
 import { ORG_ROLE_LABEL, TEAM_ROLE_LABEL, fmtTime, timeAgo } from "@/lib/format";
 import type { Me } from "@/lib/types";
 import { Avatar, Button, cn, Icon, Menu, MenuItem, PageLoading, Toaster } from "@/lib/ui";
@@ -193,6 +193,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <TaskDrawer />
       <NewTaskDialog />
       <MeasureDetailDialog />
+      <GoalHistoryDialog />
       <TourOverlay />
       <Toaster />
     </div>

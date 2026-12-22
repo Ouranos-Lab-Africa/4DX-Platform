@@ -13,6 +13,7 @@ import {
   visibleTaskWhere,
 } from "../access";
 import { notify } from "../notify";
+import { syncTaskResult, takeBackBeforeDelete } from "../goalNumbers";
 
 const OPEN: TaskStatus[] = ["TODO", "IN_PROGRESS", "BLOCKED"];
 
@@ -20,6 +21,7 @@ export const taskListInclude = {
   assignee: { select: { id: true, name: true } },
   createdBy: { select: { id: true, name: true } },
   leadMeasure: { select: { id: true, name: true, unit: true } },
+  wig: { select: { id: true, title: true, unit: true } },
   parentTask: { select: { id: true, title: true } },
   subTasks: { select: { status: true } },
   helpRequests: { where: { status: "OPEN" }, select: { id: true, helper: { select: { id: true, name: true } } } },
@@ -60,6 +62,23 @@ async function linkableLeadMeasures(db: PrismaClient, actor: Actor, assigneeId: 
   });
 }
 
+/** Goals that move by themselves, which a task for `assigneeId` may count toward. */
+async function linkableGoals(db: PrismaClient, actor: Actor, assigneeId: string) {
+  const assigneeTeams = await db.teamMembership.findMany({ where: { userId: assigneeId, team: { archivedAt: null } }, select: { teamId: true } });
+  const teamIds = [...new Set([...assigneeTeams.map((t) => t.teamId), ...actor.managedTeamIds])];
+  return db.wIG.findMany({
+    where: { orgId: actor.orgId, status: "ACTIVE", source: "TASKS", OR: [{ teamId: { in: teamIds } }, ...(isOrgLeader(actor) ? [{ teamId: null }] : [])] },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, title: true, unit: true, team: { select: { id: true, name: true } } },
+  });
+}
+
+async function assertGoalLinkable(db: PrismaClient, actor: Actor, assigneeId: string, wigId: string | null | undefined) {
+  if (!wigId) return;
+  const allowed = await linkableGoals(db, actor, assigneeId);
+  if (!allowed.some((g) => g.id === wigId)) throw new TRPCError({ code: "BAD_REQUEST", message: "This person's task can't count toward that goal." });
+}
+
 async function assertLinkable(db: PrismaClient, actor: Actor, assigneeId: string, leadMeasureId: string | null | undefined) {
   if (!leadMeasureId) return;
   const allowed = await linkableLeadMeasures(db, actor, assigneeId);
@@ -85,6 +104,7 @@ async function syncParent(db: PrismaClient, parentTaskId: string | null) {
 
   if (allDone && parent.status !== "DONE") {
     await db.task.update({ where: { id: parent.id }, data: { status: "DONE", completedAt: new Date() } });
+    await syncTaskResult(db, parent.id);
     await notify(db, {
       userIds: [parent.createdById, parent.assigneeId],
       type: "TASK_DONE",
@@ -92,6 +112,7 @@ async function syncParent(db: PrismaClient, parentTaskId: string | null) {
     });
   } else if (!allDone && parent.status === "DONE") {
     await db.task.update({ where: { id: parent.id }, data: { status: "IN_PROGRESS", completedAt: null } });
+    await syncTaskResult(db, parent.id);
   }
 }
 
@@ -120,6 +141,7 @@ const taskInput = {
   description: z.string().trim().max(5000).optional().nullable(),
   deadline: z.coerce.date().optional().nullable(),
   leadMeasureId: z.string().optional().nullable(),
+  wigId: z.string().optional().nullable(),
   countValue: z.number().positive().max(100000).optional(),
 };
 
@@ -222,6 +244,11 @@ export const tasksRouter = router({
     .input(z.object({ assigneeId: z.string().optional() }))
     .query(({ ctx, input }) => linkableLeadMeasures(ctx.db, ctx.actor, input.assigneeId ?? ctx.actor.userId)),
 
+  /** Goals for the same picker. */
+  linkableGoals: actorProcedure
+    .input(z.object({ assigneeId: z.string().optional() }))
+    .query(({ ctx, input }) => linkableGoals(ctx.db, ctx.actor, input.assigneeId ?? ctx.actor.userId)),
+
   create: actorProcedure
     .input(
       z.object({
@@ -259,6 +286,7 @@ export const tasksRouter = router({
       }
 
       await assertLinkable(db, actor, assigneeId, input.leadMeasureId);
+      await assertGoalLinkable(db, actor, assigneeId, input.wigId);
 
       const status: TaskStatus = mode === "APPROVAL" ? "AWAITING_APPROVAL" : "TODO";
       const task = await db.task.create({
@@ -267,7 +295,8 @@ export const tasksRouter = router({
           title: input.title,
           description: input.description || null,
           deadline: input.deadline ?? null,
-          leadMeasureId: input.leadMeasureId || null,
+          leadMeasureId: input.wigId ? null : input.leadMeasureId || null,
+          wigId: input.wigId || null,
           countValue: input.countValue ?? 1,
           assigneeId,
           createdById: actor.userId,
@@ -322,6 +351,7 @@ export const tasksRouter = router({
         description: taskInput.description,
         deadline: taskInput.deadline,
         leadMeasureId: taskInput.leadMeasureId,
+        wigId: taskInput.wigId,
         countValue: taskInput.countValue,
       }),
     )
@@ -333,16 +363,21 @@ export const tasksRouter = router({
       if (input.leadMeasureId !== undefined) {
         await assertLinkable(ctx.db, ctx.actor, task.assigneeId, input.leadMeasureId);
       }
-      return ctx.db.task.update({
+      // Keeping the goal it already has is always fine, even if that goal has closed since.
+      if (input.wigId !== undefined && input.wigId !== task.wigId) await assertGoalLinkable(ctx.db, ctx.actor, task.assigneeId, input.wigId);
+      const updated = await ctx.db.task.update({
         where: { id: task.id },
         data: {
           title: input.title,
           description: input.description === undefined ? undefined : input.description || null,
           deadline: input.deadline,
-          leadMeasureId: input.leadMeasureId === undefined ? undefined : input.leadMeasureId || null,
+          leadMeasureId: input.wigId ? null : input.leadMeasureId === undefined ? undefined : input.leadMeasureId || null,
+          wigId: input.leadMeasureId ? null : input.wigId === undefined ? undefined : input.wigId || null,
           countValue: input.countValue,
         },
       });
+      await syncTaskResult(ctx.db, task.id);
+      return updated;
     }),
 
   setStatus: actorProcedure
@@ -399,7 +434,10 @@ export const tasksRouter = router({
           payload: { title: `${actor.name} finished: ${task.title}`, link: taskLink(task.id) },
         });
       }
-      if (input.status === "DONE" || task.status === "DONE") await syncParent(db, task.parentTaskId);
+      if (input.status === "DONE" || task.status === "DONE") {
+        await syncTaskResult(db, task.id);
+        await syncParent(db, task.parentTaskId);
+      }
 
       return updated;
     }),
@@ -409,6 +447,7 @@ export const tasksRouter = router({
     if (task.createdById !== ctx.actor.userId) {
       throw new TRPCError({ code: "FORBIDDEN", message: "Only the person who created this task can delete it." });
     }
+    await takeBackBeforeDelete(ctx.db, task.id);
     await ctx.db.task.delete({ where: { id: task.id } });
     await syncParent(ctx.db, task.parentTaskId);
     return { ok: true };
@@ -492,6 +531,7 @@ export const tasksRouter = router({
       }
       if (task.status !== "BLOCKED") {
         await db.task.update({ where: { id: task.id }, data: { status: "BLOCKED", completedAt: null } });
+        await syncTaskResult(db, task.id);
       }
       return createHelpRequest(db, actor, task, input.helperId, input.message);
     }),
@@ -527,24 +567,27 @@ export const tasksRouter = router({
   quickLog: actorProcedure
     .input(
       z.object({
-        leadMeasureId: z.string(),
+        leadMeasureId: z.string().optional(),
+        wigId: z.string().optional(),
         amount: z.number().positive().max(100000),
         note: z.string().trim().max(500).optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
       const { actor, db } = ctx;
+      if (Boolean(input.leadMeasureId) === Boolean(input.wigId)) throw new TRPCError({ code: "BAD_REQUEST", message: "Pick one thing for it to count toward." });
       await assertLinkable(db, actor, actor.userId, input.leadMeasureId);
-      const lm = await db.leadMeasure.findUniqueOrThrow({
-        where: { id: input.leadMeasureId },
-        select: { name: true, unit: true },
-      });
+      await assertGoalLinkable(db, actor, actor.userId, input.wigId);
+      const lm = input.leadMeasureId
+        ? await db.leadMeasure.findUniqueOrThrow({ where: { id: input.leadMeasureId }, select: { name: true, unit: true } })
+        : await db.wIG.findUniqueOrThrow({ where: { id: input.wigId! }, select: { title: true, unit: true } }).then((w) => ({ name: w.title, unit: w.unit }));
       const now = new Date();
-      return db.task.create({
+      const task = await db.task.create({
         data: {
           orgId: actor.orgId,
           title: input.note || `Logged ${input.amount} ${lm.unit} — ${lm.name}`,
-          leadMeasureId: input.leadMeasureId,
+          leadMeasureId: input.leadMeasureId ?? null,
+          wigId: input.wigId ?? null,
           countValue: input.amount,
           assigneeId: actor.userId,
           createdById: actor.userId,
@@ -552,6 +595,8 @@ export const tasksRouter = router({
           completedAt: now,
         },
       });
+      await syncTaskResult(db, task.id);
+      return task;
     }),
 });
 
