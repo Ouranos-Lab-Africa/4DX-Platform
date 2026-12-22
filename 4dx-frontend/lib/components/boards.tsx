@@ -90,6 +90,16 @@ function GoalHeader({ wig, canManage, canLog, compact, teamId, onAddTarget }: { 
           {details ? "Less" : "Details"}
         </button>
       </p>
+      {wig.unconfirmed && (
+        <button className="mt-3 block w-full rounded-lg bg-amber-50 px-3 py-2.5 text-left text-[13px] text-amber-900 hover:bg-amber-100" onClick={() => openGoal(wig.id)}>
+          <span className="font-semibold">Not confirmed yet.</span> It was {fmtValue(wig.unconfirmed.from, wig.unit)} when someone last said it was right. {teamId || wig.unconfirmed.askingLead ? "The Team Lead" : "The MD"} has been asked.
+        </button>
+      )}
+      {wig.working > 0 && (
+        <button className="mt-2 block text-[13px] font-medium text-zinc-900 underline underline-offset-2" onClick={() => openGoal(wig.id)}>
+          {wig.working} in the works
+        </button>
+      )}
       {details && (
         <div className="mt-2 space-y-1 text-[13px] text-zinc-600">
           <p>
@@ -97,9 +107,9 @@ function GoalHeader({ wig, canManage, canLog, compact, teamId, onAddTarget }: { 
           </p>
           <p>
             {wig.source === "TASKS"
-              ? "Moves by itself when tasks that count toward it are finished."
+              ? "Moves by itself when someone gets a result. Whoever runs this goal is then asked if it's right."
               : wig.source === "TEAM_GOALS"
-                ? `Moves by itself with the team goals that count ${wig.unit}.`
+                ? `Moves by itself with the team goals that count ${wig.unit}. The MD is asked if it's right.`
                 : `${wig.confirmer?.name ?? "The Team Lead"} confirms it every week.`}
           </p>
           {"parentWig" in wig && wig.parentWig && (

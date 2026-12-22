@@ -26,9 +26,9 @@ function roleOf(me: Me): Role {
 }
 
 const IDEA = [
-  { icon: "flag", title: "Goal", body: "The one result you're working toward. It moves when you get results.", example: "Sign 20 new clients by July" },
+  { icon: "flag", title: "Goal", body: "The one result you're working toward. It moves only when you get a real result.", example: "Sign 20 new clients by July" },
   { icon: "speed", title: "Weekly targets", body: "What you do every week to get there.", example: "3 demos and 15 calls each" },
-  { icon: "check_circle", title: "Tasks", body: "The work itself. Finishing one moves the numbers.", example: "Demo for MTN: done, +1 demo" },
+  { icon: "check_circle", title: "Tasks", body: "The work itself. Finishing one moves the weekly targets.", example: "Demo for MTN: done, +1 demo" },
   { icon: "groups", title: "Weekly meeting", body: "A short call: how are we doing, who's stuck, what's next.", example: "Mondays at 10:00" },
 ];
 
@@ -48,7 +48,9 @@ const HOWTO: { q: string; for: Role[]; steps: string[]; href: string }[] = [
   { q: "Follow up on tasks I gave out", for: ["deputy", "lead", "md"], steps: ["Open Tasks and choose “I gave out”."], href: "/dashboard?who=given" },
   { q: "Break up a big task", for: ["member", "deputy", "lead", "md"], steps: ["Click a task that's yours.", "Press “Break into smaller tasks”. The big one finishes by itself when they're all done."], href: "/dashboard?help=1" },
   { q: "Count work that wasn't a task", for: ["member", "deputy", "lead"], steps: ["Open Tasks.", "Press + beside the weekly target and enter how many."], href: "/dashboard?help=1" },
-  { q: "Record a result, like a new client", for: ["member", "deputy", "lead", "md"], steps: ["If it was a task that counts toward the goal, just finish the task.", "If it wasn't, open Progress and press Add on the goal."], href: "/dashboard/scoreboard" },
+  { q: "Record a result, like a new client", for: ["member", "deputy", "lead", "md"], steps: ["If there's a task for it, open it and press “We got it”.", "If there isn't, open Progress and press Add on the goal.", "The goal moves right away. Your Team Lead is asked if that's right, then the MD is asked about the company goal."], href: "/dashboard/scoreboard" },
+  { q: "Confirm a number", for: ["deputy", "lead", "md"], steps: ["When a goal moves, it shows under “Waiting for you” with what moved it.", "Press Yes if it's right.", "If it isn't, press No. Send back the result that isn't true, or type the right number."], href: "/dashboard" },
+  { q: "Track something that takes months", for: ["member", "deputy", "lead", "md"], steps: ["Make one task for the result, such as “Sign Zenith Bank”, and count it toward the goal. Leave it open.", "Press “Break into smaller tasks” for each step, like a demo or a proposal. Those can count toward weekly targets.", "When the client decides, press “We got it” or “It didn't happen”."], href: "/dashboard" },
   { q: "Set a goal and weekly targets", for: ["deputy", "lead", "md"], steps: ["Open Progress and set a goal. You can have up to three.", "Press “Add weekly target” under it."], href: "/dashboard/scoreboard?help=1" },
   { q: "Edit, correct or close a goal", for: ["deputy", "lead", "md"], steps: ["Open Progress.", "Press the three dots on the goal. “Edit goal” is also where you choose how its number moves."], href: "/dashboard/scoreboard?help=1" },
   { q: "Run the weekly meeting", for: ["deputy", "lead", "md"], steps: ["Open Team and choose a time and call link. You only do this once.", "On the day, press Open meeting, then Start meeting, and share your screen.", "Go through the three questions, then press End meeting."], href: "/dashboard/team?help=1" },
@@ -94,7 +96,7 @@ export default function GuidePage() {
             </div>
           ))}
         </Card>
-        <p className="mt-3 text-sm text-zinc-600">You mostly just do your tasks. The numbers fill themselves in.</p>
+        <p className="mt-3 text-sm text-zinc-600">You mostly just do your tasks. Finished tasks fill the weekly targets. A result, like a signed client, moves the goal, and then someone is asked to confirm the number.</p>
       </section>
 
       <section data-tour="guide-week">

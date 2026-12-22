@@ -229,6 +229,10 @@ model GoalEntry {
   delta     Float
   createdAt DateTime @default(now())
 
+  /// The number has moved, but nobody has said yet that it's right.
+  needsCheck Boolean @default(false)
+  checkedBy  String?
+
   wigId String
   wig   WIG    @relation("GoalEntryGoal", fields: [wigId], references: [id], onDelete: Cascade)
 
@@ -317,6 +321,12 @@ model Task {
   leadMeasureId String?
   leadMeasure   LeadMeasure? @relation(fields: [leadMeasureId], references: [id])
 
+  /// Only for tasks that count toward a goal (wigId): how it turned out. The goal
+  /// moves on CONFIRMED and nothing else. null while it's still being worked on.
+  outcome          ResultOutcome?
+  resultNote       String?
+  outcomeCheckedBy String?
+
   /// The goal this task's result moves, by countValue. Instead of a lead measure, never both.
   wigId String?
   wig   WIG?    @relation(fields: [wigId], references: [id], onDelete: SetNull)
@@ -335,6 +345,14 @@ model Task {
   @@index([createdById])
   @@index([leadMeasureId, status, completedAt])
   @@index([parentTaskId])
+}
+
+enum ResultOutcome {
+  /// The person says they got it; whoever runs the goal hasn't agreed yet.
+  CLAIMED
+  CONFIRMED
+  /// It didn't happen. The task is closed and the goal doesn't move.
+  LOST
 }
 
 enum TaskStatus {

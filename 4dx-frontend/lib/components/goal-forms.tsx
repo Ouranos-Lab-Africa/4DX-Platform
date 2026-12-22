@@ -158,7 +158,7 @@ export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose
               {teamId === null && (
                 <SourceOption value="TEAM_GOALS" picked={source} onPick={setSource} title="By itself, from team goals" body={`When a team's own goal counts ${unit.trim() || "the same thing"} and goes up, this goes up too.`} />
               )}
-              <SourceOption value="TASKS" picked={source} onPick={setSource} title="By itself, from tasks" body={`Mark a task as a result, such as “Close the Zenith deal” for +1. Finishing it moves the goal.`} />
+              <SourceOption value="TASKS" picked={source} onPick={setSource} title="When someone gets a result" body="Give someone “Sign Zenith Bank” for +1. It can stay open for months. The goal moves when they say it happened, then the Team Lead is asked if that's right." />
               <SourceOption value="CONFIRM" picked={source} onPick={setSource} title="Someone confirms it" body="For numbers tasks can't tell you, like retention. They're asked once a week if it's still right." />
             </div>
             {source === "CONFIRM" && (

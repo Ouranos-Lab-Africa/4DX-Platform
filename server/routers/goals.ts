@@ -3,8 +3,9 @@ import { TRPCError } from "@trpc/server";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { router, actorProcedure } from "../trpc";
 import { type Actor, canViewTeam, isOrgLeader, managesTeam, visibleTaskWhere } from "../access";
-import { companyConfirmers, setGoalValue, teamConfirmer } from "../goalNumbers";
+import { askAboutNumber, companyConfirmers, confirmChanges, fromAndTo, mayCheckResult, passesUp, readyToCheck, setGoalValue, teamConfirmer } from "../goalNumbers";
 import { auditLog } from "../audit";
+import { notify } from "../notify";
 
 export const MAX_ACTIVE_WIGS = 3;
 
@@ -222,7 +223,26 @@ export const goalsRouter = router({
       const wig = await loadWig(ctx.db, ctx.actor, input.id);
       if (wig.status !== "ACTIVE") throw new TRPCError({ code: "BAD_REQUEST", message: "This goal is closed." });
       if (wig.source !== "CONFIRM" || !(await isConfirmer(ctx.db, ctx.actor, wig))) assertCanManageWig(ctx.actor, wig);
-      await setGoalValue(ctx.db, wig.id, input.currentValue, ctx.actor.userId);
+      await setGoalValue(ctx.db, wig.id, input.currentValue, ctx.actor);
+      if (wig.parentWigId && !isOrgLeader(ctx.actor)) await askAboutNumber(ctx.db, ctx.actor, wig.parentWigId);
+      return { ok: true };
+    }),
+
+  /** "Yes, that's right": this person vouches for the changes they were shown. */
+  confirmNumber: actorProcedure
+    .input(z.object({ id: z.string(), changes: z.array(z.string()).min(1).max(500) }))
+    .mutation(async ({ ctx, input }) => {
+      const { actor, db } = ctx;
+      const wig = await loadWig(db, actor, input.id);
+      if (!mayCheckResult(actor, wig)) throw new TRPCError({ code: "FORBIDDEN", message: "Only whoever runs this goal can confirm its number." });
+      const shown = await db.goalEntry.findMany({ where: { id: { in: input.changes }, wigId: wig.id, needsCheck: true }, select: { id: true, delta: true, viaWigId: true, task: { select: { outcome: true } } } });
+      const ready = shown.filter(readyToCheck);
+      if (ready.length === 0) throw new TRPCError({ code: "BAD_REQUEST", message: "Someone has already dealt with this." });
+      const settled = await confirmChanges(db, wig.id, ready.map((e) => e.id), actor);
+      for (const task of settled) {
+        await notify(db, { userIds: [task.assigneeId], type: "TASK_APPROVED", excludeUserId: actor.userId, payload: { title: `Confirmed: ${task.title}`, body: `It counts toward “${wig.title}”.`, link: `/dashboard?task=${task.id}` } });
+      }
+      if (wig.parentWigId && !isOrgLeader(actor)) await askAboutNumber(db, actor, wig.parentWigId);
       return { ok: true };
     }),
 
@@ -246,15 +266,25 @@ export const goalsRouter = router({
     if (!allowed) throw new TRPCError({ code: "FORBIDDEN" });
     const entries = await db.goalEntry.findMany({
       where: { wigId: wig.id },
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ needsCheck: "desc" }, { createdAt: "desc" }],
+      take: 100,
+      include: { user: { select: { id: true, name: true } }, task: { select: { id: true, title: true, outcome: true, resultNote: true } }, viaWig: { select: { title: true, team: { select: { name: true } } } } },
+    });
+    const feeding = await db.wIG.findMany({ where: { parentWigId: wig.id, status: "ACTIVE" }, select: { id: true, unit: true, addsToParent: true, team: { select: { name: true } } } });
+    const from = [wig.id, ...feeding.filter((c) => passesUp(c, wig)).map((c) => c.id)];
+    const coming = await db.task.findMany({
+      where: { wigId: { in: from }, status: { in: ["TODO", "IN_PROGRESS", "BLOCKED"] } },
+      orderBy: { createdAt: "asc" },
       take: 50,
-      include: { user: { select: { id: true, name: true } }, task: { select: { id: true, title: true } }, viaWig: { select: { title: true, team: { select: { name: true } } } } },
+      select: { id: true, title: true, status: true, countValue: true, createdAt: true, assignee: { select: { id: true, name: true } }, wig: { select: { team: { select: { name: true } } } } },
     });
     const visible = await db.task.findMany({
-      where: { AND: [{ id: { in: entries.flatMap((e) => (e.taskId ? [e.taskId] : [])) } }, visibleTaskWhere(actor)] },
+      where: { AND: [{ id: { in: [...coming.map((t) => t.id), ...entries.flatMap((e) => (e.taskId ? [e.taskId] : []))] } }, visibleTaskWhere(actor)] },
       select: { id: true },
     });
     const canOpen = new Set(visible.map((t) => t.id));
+    const unchecked = entries.filter((e) => e.needsCheck);
+    const mayConfirm = wig.status === "ACTIVE" && mayCheckResult(actor, wig);
     return {
       title: wig.title,
       unit: wig.unit,
@@ -262,6 +292,18 @@ export const goalsRouter = router({
       toValue: wig.toValue,
       currentValue: wig.currentValue,
       source: wig.source,
+      ...fromAndTo(wig.currentValue, unchecked),
+      canConfirm: mayConfirm && unchecked.some(readyToCheck),
+      coming: coming.map((t) => ({
+        id: t.id,
+        canOpen: canOpen.has(t.id),
+        title: canOpen.has(t.id) ? t.title : null,
+        stuck: t.status === "BLOCKED",
+        countValue: t.countValue,
+        createdAt: t.createdAt,
+        assignee: t.assignee,
+        team: t.wig?.team?.name ?? null,
+      })),
       entries: entries.map((e) => ({
         id: e.id,
         delta: e.delta,
@@ -269,6 +311,11 @@ export const goalsRouter = router({
         user: e.user,
         team: e.viaWig?.team?.name ?? null,
         byHand: !e.task,
+        needsCheck: e.needsCheck,
+        ready: readyToCheck(e),
+        checkedBy: e.checkedBy,
+        note: e.task && canOpen.has(e.task.id) ? e.task.resultNote : null,
+        canSendBack: mayConfirm && e.needsCheck && readyToCheck(e) && Boolean(e.task),
         taskId: e.task && canOpen.has(e.task.id) ? e.task.id : null,
         title: e.task && canOpen.has(e.task.id) ? e.task.title : null,
       })),

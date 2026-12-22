@@ -5,7 +5,7 @@
  */
 import type { PrismaClient, TargetType, WIGStatus } from "@/generated/prisma/client";
 import { TARGET_ROLES } from "./access";
-import { companyConfirmers, passesUp, teamConfirmer } from "./goalNumbers";
+import { companyConfirmers, fromAndTo, passesUp, readyToCheck, teamConfirmer } from "./goalNumbers";
 import { weekPace, weekRange } from "./time";
 
 export type Health = "green" | "amber" | "red" | "neutral";
@@ -107,6 +107,22 @@ async function personTaskStats(db: PrismaClient, userIds: string[], range: { sta
   return stats;
 }
 
+/** Results people are still working on, and changes to the number nobody has confirmed yet. */
+async function goalMovement(db: PrismaClient, wigIds: string[]) {
+  const [open, unchecked] = await Promise.all([
+    db.task.groupBy({ by: ["wigId"], where: { wigId: { in: wigIds }, status: { in: [...OPEN_STATUSES] } }, _count: true }),
+    db.goalEntry.findMany({ where: { wigId: { in: wigIds }, needsCheck: true }, select: { wigId: true, delta: true, viaWigId: true, task: { select: { outcome: true } } } }),
+  ]);
+  return (wig: { id: string; currentValue: number }, from = [wig.id]) => {
+    const waiting = unchecked.filter((e) => e.wigId === wig.id);
+    return {
+      working: open.filter((r) => r.wigId && from.includes(r.wigId)).reduce((n, r) => n + r._count, 0),
+      /** The number has moved since someone last vouched for it. */
+      unconfirmed: waiting.length ? { from: fromAndTo(wig.currentValue, waiting).from, askingLead: !waiting.some(readyToCheck) } : null,
+    };
+  };
+}
+
 // ─── Team scoreboard ────────────────────────────────────────────────────────
 
 export async function teamScoreboard(db: PrismaClient, teamId: string, timeZone: string, weeksAgo = 0, now = new Date()) {
@@ -145,7 +161,10 @@ export async function teamScoreboard(db: PrismaClient, teamId: string, timeZone:
   const { totals, byPerson } = await measureActuals(db, lmIds, range);
   const stats = await personTaskStats(db, members.map((m) => m.user.id), range, now);
 
+  const movement = await goalMovement(db, team.wigs.map((w) => w.id));
+
   const wigs = team.wigs.map((wig) => ({
+    ...movement(wig),
     id: wig.id,
     title: wig.title,
     description: wig.description,
@@ -266,7 +285,10 @@ export async function orgScoreboard(db: PrismaClient, orgId: string, timeZone: s
 
   const company = await companyConfirmers(db, orgId);
 
+  const movement = await goalMovement(db, orgWigs.flatMap((w) => [w.id, ...w.childWigs.map((c) => c.id)]));
+
   const wigs = orgWigs.map((wig) => ({
+    ...movement(wig, [wig.id, ...wig.childWigs.filter((c) => passesUp(c, wig)).map((c) => c.id)]),
     id: wig.id,
     title: wig.title,
     description: wig.description,

@@ -318,7 +318,7 @@ export const meetingsRouter = router({
       if (!canRun(actor, meeting.teamId)) throw new TRPCError({ code: "FORBIDDEN" });
       // Whoever runs a meeting manages its goals, so ending it settles the numbers too.
       const goals = await db.wIG.findMany({ where: { orgId: actor.orgId, teamId: meeting.teamId, status: "ACTIVE", source: "CONFIRM" }, select: { id: true } });
-      for (const g of input.goalValues ?? []) if (goals.some((x) => x.id === g.id)) await setGoalValue(db, g.id, g.value, actor.userId);
+      for (const g of input.goalValues ?? []) if (goals.some((x) => x.id === g.id)) await setGoalValue(db, g.id, g.value, actor);
       const participants = await meetingParticipants(db, actor.orgId, meeting.teamId);
       const valid = new Set(participants.map((p) => p.id));
       await db.$transaction([

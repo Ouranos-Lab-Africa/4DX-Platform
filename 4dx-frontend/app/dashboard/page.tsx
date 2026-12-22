@@ -5,13 +5,13 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { trpc } from "@/lib/trpc";
 import { replaceQuery } from "@/lib/url";
-import { useAction, useMe, useMeasureUi, useTaskUi } from "@/lib/app-state";
+import { useAction, useGoalUi, useMe, useMeasureUi, useTaskUi } from "@/lib/app-state";
 import { useHelpPage } from "@/lib/help/tour";
 import { WelcomeCard } from "@/lib/help/welcome";
 import { QuickAdd, TaskList, TasksEmpty } from "@/lib/components/tasks";
 import { UpdateValueForm } from "@/lib/components/goal-forms";
 import { LogButton, TargetLine } from "@/lib/components/measures";
-import { daysFromToday, fmtValue, plural, timeAgo } from "@/lib/format";
+import { daysFromToday, fmtNumber, fmtValue, plural, timeAgo } from "@/lib/format";
 import type { Me, RouterOutputs, TaskItem } from "@/lib/types";
 import { Avatar, Button, Card, cn, Icon, IconButton, PageHeader, PageLoading, SectionTitle, Segmented, Select } from "@/lib/ui";
 
@@ -228,7 +228,7 @@ function NeedsYou({ data }: { data: RouterOutputs["home"]["get"] }) {
   const openTask = useTaskUi((s) => s.openTask);
   const action = useAction();
   const resolveHelp = trpc.tasks.resolveHelp.useMutation({ onSuccess: () => action.onSuccess("Marked as sorted"), onError: action.onError });
-  const count = data.approvals.length + data.helpRequests.length + data.goalsToConfirm.length;
+  const count = data.approvals.length + data.helpRequests.length + data.goalsToConfirm.length + data.numbers.length;
   if (count === 0) return null;
   return (
     <section data-tour="needs-you">
@@ -255,6 +255,9 @@ function NeedsYou({ data }: { data: RouterOutputs["home"]["get"] }) {
             </div>
           </div>
         ))}
+        {data.numbers.map((n) => (
+          <CheckNumber key={n.id} goal={n} />
+        ))}
         {data.goalsToConfirm.map((g) => (
           <ConfirmGoal key={g.id} goal={g} />
         ))}
@@ -270,6 +273,41 @@ function NeedsYou({ data }: { data: RouterOutputs["home"]["get"] }) {
 }
 
 /** "Is it still 88%?" once a week, for goals that can't count themselves. */
+/** A goal's number moved by itself. Someone has to say it's right. */
+function CheckNumber({ goal }: { goal: RouterOutputs["home"]["get"]["numbers"][number] }) {
+  const openGoal = useGoalUi((s) => s.openGoal);
+  const action = useAction();
+  const yes = trpc.goals.confirmNumber.useMutation({ onSuccess: () => action.onSuccess("Thanks. That's confirmed"), onError: action.onError });
+  const some = goal.changes.slice(0, 3);
+  return (
+    <div className="flex flex-wrap items-center gap-3 px-4 py-3">
+      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 text-zinc-600">
+        <Icon name="flag" className="text-[18px]" />
+      </span>
+      <button className="min-w-52 flex-1 text-left" onClick={() => openGoal(goal.id)}>
+        <p className="text-sm text-zinc-900">
+          “{goal.title}” {goal.from === goal.to ? "changed and is still at" : `went from ${fmtValue(goal.from, goal.unit)} to`} <span className="font-medium">{fmtValue(goal.to, goal.unit)}</span>. Is that right?
+        </p>
+        {some.map((c) => (
+          <p key={c.id} className="text-[13px] text-zinc-600">
+            {c.delta > 0 ? "+" : "−"}
+            {fmtNumber(Math.abs(c.delta))} {[c.who, c.title ?? "updated by hand", c.team, c.note].filter(Boolean).join(" · ")}
+          </p>
+        ))}
+        {goal.changes.length > some.length && <p className="text-[13px] text-zinc-600">and {goal.changes.length - some.length} more</p>}
+      </button>
+      <div className="flex gap-1.5">
+        <Button size="sm" onClick={() => openGoal(goal.id)}>
+          No
+        </Button>
+        <Button size="sm" variant="primary" loading={yes.isPending} onClick={() => yes.mutate({ id: goal.id, changes: goal.changes.map((c) => c.id) })}>
+          Yes
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function ConfirmGoal({ goal }: { goal: RouterOutputs["home"]["get"]["goalsToConfirm"][number] }) {
   const [changing, setChanging] = useState(false);
   const action = useAction();

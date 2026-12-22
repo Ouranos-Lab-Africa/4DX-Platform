@@ -13,7 +13,7 @@ import {
   visibleTaskWhere,
 } from "../access";
 import { notify } from "../notify";
-import { syncTaskResult, takeBackBeforeDelete } from "../goalNumbers";
+import { askAboutNumber, confirmTask, mayCheckResult, resultCheckers, syncTaskResult, takeBackBeforeDelete, tellTakenBack } from "../goalNumbers";
 
 const OPEN: TaskStatus[] = ["TODO", "IN_PROGRESS", "BLOCKED"];
 
@@ -90,7 +90,11 @@ async function assertLinkable(db: PrismaClient, actor: Actor, assigneeId: string
   }
 }
 
-/** A parent task follows its sub-tasks: done when all are done, reopened otherwise. */
+/**
+ * A parent task follows its sub-tasks: done when all are done, reopened otherwise.
+ * Not when it stands for a result: every step can be done without the client
+ * signing, so the person is asked how it went instead.
+ */
 async function syncParent(db: PrismaClient, parentTaskId: string | null) {
   if (!parentTaskId) return;
   const parent = await db.task.findUnique({
@@ -101,6 +105,16 @@ async function syncParent(db: PrismaClient, parentTaskId: string | null) {
   const live = parent.subTasks.filter((s) => s.status !== "DECLINED");
   if (live.length === 0) return;
   const allDone = live.every((s) => s.status === "DONE");
+  if (parent.wigId) {
+    if (allDone && parent.status !== "DONE") {
+      await notify(db, {
+        userIds: [parent.assigneeId],
+        type: "TASK_DONE",
+        payload: { title: `Every part of “${parent.title}” is done. Did you get it?`, body: "Open it and say how it went, or add the next part.", link: taskLink(parent.id) },
+      });
+    }
+    return;
+  }
 
   if (allDone && parent.status !== "DONE") {
     await db.task.update({ where: { id: parent.id }, data: { status: "DONE", completedAt: new Date() } });
@@ -233,9 +247,12 @@ export const tasksRouter = router({
     if (!task) throw new TRPCError({ code: "NOT_FOUND", message: "Task not found." });
 
     const canApprove = await canApproveTask(ctx.db, actor, task);
+    const wig = task.wigId ? await ctx.db.wIG.findUnique({ where: { id: task.wigId }, select: { teamId: true } }) : null;
+    // A result can be declared once its parts are done; other parents finish by themselves.
+    const holdsItOpen = wig ? task.subTasks.some((s) => !["DONE", "DECLINED"].includes(s.status)) : task.subTasks.length > 0;
     return {
       ...task,
-      permissions: permissionsFor(actor, task, canApprove, task.subTasks.length > 0),
+      permissions: { ...permissionsFor(actor, task, canApprove, holdsItOpen), canCheckResult: Boolean(wig && task.outcome === "CLAIMED" && mayCheckResult(actor, wig)) },
     };
   }),
 
@@ -365,9 +382,17 @@ export const tasksRouter = router({
       }
       // Keeping the goal it already has is always fine, even if that goal has closed since.
       if (input.wigId !== undefined && input.wigId !== task.wigId) await assertGoalLinkable(ctx.db, ctx.actor, task.assigneeId, input.wigId);
+      // Changing what a counted result is worth means it has to be looked at again.
+      const goalId = input.leadMeasureId ? null : input.wigId === undefined ? task.wigId : input.wigId || null;
+      const goal = goalId ? await ctx.db.wIG.findUnique({ where: { id: goalId } }) : null;
+      const changed = goalId !== task.wigId || (input.countValue !== undefined && input.countValue !== task.countValue);
+      const recheck = Boolean(goal) && task.status === "DONE" && task.outcome !== "LOST" && changed;
+      const trusted = Boolean(goal && mayCheckResult(ctx.actor, goal));
       const updated = await ctx.db.task.update({
         where: { id: task.id },
         data: {
+          outcome: !goal ? null : recheck ? (trusted ? "CONFIRMED" : "CLAIMED") : undefined,
+          outcomeCheckedBy: !goal ? null : recheck ? (trusted ? ctx.actor.name : null) : undefined,
           title: input.title,
           description: input.description === undefined ? undefined : input.description || null,
           deadline: input.deadline,
@@ -376,7 +401,8 @@ export const tasksRouter = router({
           countValue: input.countValue,
         },
       });
-      await syncTaskResult(ctx.db, task.id);
+      await syncTaskResult(ctx.db, task.id, ctx.actor);
+      if (recheck) await askAfter(ctx.db, ctx.actor, updated.outcome, goal!);
       return updated;
     }),
 
@@ -386,6 +412,8 @@ export const tasksRouter = router({
         id: z.string(),
         status: z.enum(["TODO", "IN_PROGRESS", "BLOCKED", "DONE"]),
         help: z.object({ helperId: z.string(), message: z.string().trim().min(1).max(2000) }).optional(),
+        /** For a task that stands for a result: did it happen, how much, and what shows it. */
+        result: z.object({ won: z.boolean(), amount: z.number().positive().max(100000).optional(), note: z.string().trim().max(1000).optional() }).optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -397,14 +425,16 @@ export const tasksRouter = router({
       if (task.status === "AWAITING_APPROVAL" || task.status === "DECLINED") {
         throw new TRPCError({ code: "BAD_REQUEST", message: "This task hasn't been approved." });
       }
-      if (input.status === "DONE") {
+      const wig = task.wigId ? await db.wIG.findUnique({ where: { id: task.wigId } }) : null;
+      const lost = Boolean(wig && input.result && !input.result.won);
+      if (input.status === "DONE" && !lost) {
         const pending = await db.task.count({
           where: { parentTaskId: task.id, status: { notIn: ["DONE", "DECLINED"] } },
         });
         if (pending > 0) {
           throw new TRPCError({
             code: "BAD_REQUEST",
-            message: "This task finishes automatically when all its sub-tasks are done.",
+            message: wig ? "Finish its parts first, or say it didn't happen." : "This task finishes automatically when all its sub-tasks are done.",
           });
         }
       }
@@ -414,6 +444,16 @@ export const tasksRouter = router({
         data: {
           status: input.status,
           completedAt: input.status === "DONE" ? (task.completedAt ?? new Date()) : null,
+          ...(input.status !== "DONE"
+            ? { outcome: null, resultNote: null, outcomeCheckedBy: null }
+            : wig && task.status !== "DONE"
+              ? {
+                  outcome: lost ? "LOST" : mayCheckResult(actor, wig) ? "CONFIRMED" : "CLAIMED",
+                  outcomeCheckedBy: !lost && mayCheckResult(actor, wig) ? actor.name : null,
+                  resultNote: input.result?.note || null,
+                  countValue: input.result?.won ? input.result.amount : undefined,
+                }
+              : {}),
         },
         include: taskListInclude,
       });
@@ -427,19 +467,60 @@ export const tasksRouter = router({
       if (input.status === "BLOCKED" && input.help) {
         await createHelpRequest(db, actor, task, input.help.helperId, input.help.message);
       }
-      if (input.status === "DONE" && task.createdById !== actor.userId) {
+      if (input.status === "DONE" && task.createdById !== actor.userId && updated.outcome !== "CLAIMED") {
         await notify(db, {
           userIds: [task.createdById],
           type: "TASK_DONE",
-          payload: { title: `${actor.name} finished: ${task.title}`, link: taskLink(task.id) },
+          payload: { title: lost ? `Didn't happen: ${task.title}` : `${actor.name} finished: ${task.title}`, body: lost ? (input.result?.note ?? undefined) : undefined, link: taskLink(task.id) },
         });
       }
       if (input.status === "DONE" || task.status === "DONE") {
-        await syncTaskResult(db, task.id);
+        await syncTaskResult(db, task.id, actor);
         await syncParent(db, task.parentTaskId);
       }
+      if (wig && task.status !== "DONE") await askAfter(db, actor, updated.outcome, wig);
+      if (input.status !== "DONE") await tellTakenBack(db, actor, task);
 
       return updated;
+    }),
+
+  /** "Yes, it happened", said on the task itself instead of on the goal. */
+  confirmResult: actorProcedure.input(z.object({ id: z.string() })).mutation(async ({ ctx, input }) => {
+    const { actor, db } = ctx;
+    const task = await db.task.findFirst({ where: { id: input.id, orgId: actor.orgId }, include: { wig: true } });
+    if (!task?.wig) throw new TRPCError({ code: "NOT_FOUND", message: "Task not found." });
+    if (!mayCheckResult(actor, task.wig)) throw new TRPCError({ code: "FORBIDDEN", message: "Only whoever runs this goal can check its results." });
+    if (!(await confirmTask(db, task.id, actor))) throw new TRPCError({ code: "BAD_REQUEST", message: "Someone has already dealt with this." });
+    await notify(db, { userIds: [task.assigneeId], type: "TASK_APPROVED", excludeUserId: actor.userId, payload: { title: `Confirmed: ${task.title}`, body: `It counts toward “${task.wig.title}”.`, link: taskLink(task.id) } });
+    await askAfter(db, actor, "CONFIRMED", task.wig);
+    return { ok: true };
+  }),
+
+  /** "That didn't happen": whoever is asked about the number takes one result off it and sends the task back. */
+  sendBack: actorProcedure
+    .input(z.object({ id: z.string(), note: z.string().trim().max(1000).optional() }))
+    .mutation(async ({ ctx, input }) => {
+      const { actor, db } = ctx;
+      const task = await db.task.findFirst({ where: { id: input.id, orgId: actor.orgId }, include: { wig: true, goalEntries: { where: { needsCheck: true } } } });
+      if (!task?.wig) throw new TRPCError({ code: "NOT_FOUND", message: "Task not found." });
+      if (!mayCheckResult(actor, task.wig)) throw new TRPCError({ code: "FORBIDDEN", message: "Only whoever runs this goal can check its results." });
+      // Once the lead has confirmed it, only the MD or Assistant can still send it back, while their own yes is pending.
+      const open = task.outcome === "CLAIMED" || (task.outcome === "CONFIRMED" && isOrgLeader(actor) && task.goalEntries.length > 0);
+      const { count } = open
+        ? await db.task.updateMany({ where: { id: task.id, status: "DONE", outcome: task.outcome }, data: { outcome: null, outcomeCheckedBy: null, resultNote: null, status: "IN_PROGRESS", completedAt: null } })
+        : { count: 0 };
+      if (count === 0) throw new TRPCError({ code: "BAD_REQUEST", message: "Someone has already dealt with this." });
+      await syncTaskResult(db, task.id, actor);
+      await syncParent(db, task.parentTaskId);
+      if (input.note) await db.taskComment.create({ data: { taskId: task.id, authorId: actor.userId, body: input.note } });
+      const lead = task.outcome === "CONFIRMED" ? await resultCheckers(db, task.wig) : [];
+      await notify(db, {
+        userIds: [...new Set([task.assigneeId, ...lead])],
+        type: "TASK_COMMENT",
+        excludeUserId: actor.userId,
+        payload: { title: `${actor.name} says it's not there yet: ${task.title}`, body: input.note ?? `It no longer counts toward “${task.wig.title}”.`, link: taskLink(task.id) },
+      });
+      return { ok: true };
     }),
 
   delete: actorProcedure.input(z.object({ id: z.string() })).mutation(async ({ ctx, input }) => {
@@ -449,6 +530,7 @@ export const tasksRouter = router({
     }
     await takeBackBeforeDelete(ctx.db, task.id);
     await ctx.db.task.delete({ where: { id: task.id } });
+    await tellTakenBack(ctx.db, ctx.actor, task);
     await syncParent(ctx.db, task.parentTaskId);
     return { ok: true };
   }),
@@ -530,8 +612,9 @@ export const tasksRouter = router({
         throw new TRPCError({ code: "FORBIDDEN", message: "Only the person doing the task can ask for help." });
       }
       if (task.status !== "BLOCKED") {
-        await db.task.update({ where: { id: task.id }, data: { status: "BLOCKED", completedAt: null } });
-        await syncTaskResult(db, task.id);
+        await db.task.update({ where: { id: task.id }, data: { status: "BLOCKED", completedAt: null, outcome: null, resultNote: null, outcomeCheckedBy: null } });
+        await syncTaskResult(db, task.id, actor);
+        await tellTakenBack(db, actor, task);
       }
       return createHelpRequest(db, actor, task, input.helperId, input.message);
     }),
@@ -582,6 +665,8 @@ export const tasksRouter = router({
         ? await db.leadMeasure.findUniqueOrThrow({ where: { id: input.leadMeasureId }, select: { name: true, unit: true } })
         : await db.wIG.findUniqueOrThrow({ where: { id: input.wigId! }, select: { title: true, unit: true } }).then((w) => ({ name: w.title, unit: w.unit }));
       const now = new Date();
+      const wig = input.wigId ? await db.wIG.findUniqueOrThrow({ where: { id: input.wigId } }) : null;
+      const trusted = Boolean(wig && mayCheckResult(actor, wig));
       const task = await db.task.create({
         data: {
           orgId: actor.orgId,
@@ -593,12 +678,21 @@ export const tasksRouter = router({
           createdById: actor.userId,
           status: "DONE",
           completedAt: now,
+          outcome: wig ? (trusted ? "CONFIRMED" : "CLAIMED") : null,
+          outcomeCheckedBy: trusted ? actor.name : null,
         },
       });
-      await syncTaskResult(db, task.id);
+      await syncTaskResult(db, task.id, actor);
+      if (wig) await askAfter(db, actor, task.outcome, wig);
       return task;
     }),
 });
+
+/** Somebody still has to confirm it here, or it's confirmed here and the company goal above is next. */
+async function askAfter(db: PrismaClient, actor: Actor, outcome: string | null, wig: { id: string; parentWigId: string | null }) {
+  if (outcome === "CLAIMED") await askAboutNumber(db, actor, wig.id);
+  else if (outcome === "CONFIRMED" && wig.parentWigId && !isOrgLeader(actor)) await askAboutNumber(db, actor, wig.parentWigId);
+}
 
 async function createHelpRequest(
   db: PrismaClient,

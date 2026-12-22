@@ -58,7 +58,7 @@ export const TOURS = {
     title: "Team progress",
     steps: [
       { target: "goal", title: "The goal", body: "The one result the team is working toward. The bar shows how far you've got.\nOn track: where you should be by today.\nBehind: not quite. Amber is a little behind, red is a lot.", absent: "The team has no goal yet. Your Team Lead or Deputy sets one, once the MD has set a company goal." },
-      { target: "goal", title: "How the number moves", body: "Most goals move by themselves when tasks are finished. Some, like retention, are confirmed by one person each week.\\nClick the number to see what moved it. The three dots let you change how it moves, correct it, add a weekly target or close the goal.", show: manager },
+      { target: "goal", title: "How the number moves", body: "When someone gets a real result it moves by itself, then you're asked if that's right. Some numbers, like retention, are confirmed by one person each week.\nClick the number to see what moved it and what's in the works. The three dots let you change how it moves, correct it, add a weekly target or close the goal.", show: manager },
       { target: "lead-measures", title: "This week's targets", body: "What the team does every week to reach the goal. Finished tasks fill these up.\nClick one to see who did what.", example: "You can't make a client sign, but you can do nine demos a week." },
       { target: "people-table", title: "People", body: (me) => `Whoever is furthest behind is at the top. Click a name to see their week${givesTasks(me) ? " and open their tasks" : ""}.` },
       { target: "board-scope", title: "Look back, or elsewhere", body: (me) => (me.leadsATeam || me.isOrgLeader || me.isAdmin || me.teams.length > 1 ? "See last week, another team or the whole company." : "See how last week finished.") },
@@ -69,7 +69,7 @@ export const TOURS = {
     title: "Company progress",
     steps: [
       { target: "goal", title: "The company goal", body: "The bar shows how far the company has got.\nOn track: where you should be by today.\nBehind: not quite. Amber is a little behind, red is a lot.", absent: "There's no company goal yet. The MD or MD Assistant sets one to three, and each team's goal then helps one of them." },
-      { target: "goal", title: "How the number moves", body: "Most goals move by themselves when tasks or team goals are finished. Some, like retention, are confirmed by one person each week.\\nClick the number to see what moved it. The three dots let you change how it moves, correct it, add a weekly target or close the goal.", show: leader },
+      { target: "goal", title: "How the number moves", body: "When a team gets a real result it moves by itself. The Team Lead is asked if that's right, then the MD. Some numbers, like retention, are confirmed by one person each week.\nClick the number to see what moved it and what's in the works. The three dots let you change how it moves, correct it, add a weekly target or close the goal.", show: leader },
       { target: "lead-measures", title: "This week's targets", body: "What the whole company does every week to reach the goal. Teams' finished tasks fill these up. Click one to see how much each team did." },
       { target: "teams-table", title: "Teams", body: (me) => `Whichever team is furthest behind is at the top. Click one to see why${me.isOrgLeader || me.isAdmin ? ", and to open it" : ""}.` },
       { target: "board-scope", title: "One team, or last week", body: "Pick a team here, or see how last week finished." },
@@ -146,14 +146,14 @@ export const TOURS = {
         show: givesTasks,
       },
       { target: "nt-deadline", title: "When", body: "Optional. It shows as late from the day after." },
-      { target: "nt-more", title: "Extras", body: "Instructions: details and links.\nCount toward a target or goal: finishing the task then moves that number by itself." },
+      { target: "nt-more", title: "Extras", body: "Instructions: details and links.\nCount toward a weekly target: finishing the task moves it.\nA result for a goal: for wins like a signed client. It can stay open for months, and someone is asked to confirm it." },
     ],
   },
 
   taskDrawer: {
     title: "Inside a task",
     steps: [
-      { target: "td-status", title: "Done, or stuck", body: "Press Done when it's finished.\nPress “I'm stuck” to ask anyone in the company for help. They're told straight away and can reply here." },
+      { target: "td-status", title: "Done, or stuck", body: "Press Done when it's finished. For a result, like signing a client, you're asked if it really happened.\nPress “I'm stuck” to ask anyone in the company for help. They're told straight away and can reply here." },
       { target: "td-split", title: "Too big?", body: (me) => (givesTasks(me) ? "Break it into smaller tasks and give them to different people. This one finishes by itself when they're all done." : "Break it into smaller steps. This one finishes by itself when they're all done.") },
       { target: "td-comments", title: "Comments", body: "Ask or answer here, so it stays with the task." },
     ],

@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { trpc } from "../trpc";
 import { useAction, useGoalUi, useMeasureUi, useTaskUi } from "../app-state";
-import { fmtDateTime, fmtNumber, fmtUnit, fmtValue, HEALTH_META } from "../format";
-import type { Health } from "../types";
-import { Avatar, Button, EmptyState, ErrorNote, Field, Icon, IconButton, Input, Modal, PageLoading, Progress } from "../ui";
+import { fmtDateTime, fmtNumber, fmtUnit, fmtValue, HEALTH_META, timeAgo } from "../format";
+import type { Health, RouterOutputs } from "../types";
+import { Avatar, Badge, Button, EmptyState, ErrorNote, Field, Icon, IconButton, Input, Modal, PageLoading, Progress } from "../ui";
+import { SendBack } from "./tasks";
+import { UpdateValueForm } from "./goal-forms";
 
 /** Record work done without a task. Creates a completed, linked task. */
 export function LogButton({ leadMeasureId, wigId, name, unit, iconOnly }: { leadMeasureId?: string; wigId?: string; name: string; unit: string; iconOnly?: boolean }) {
@@ -14,7 +16,7 @@ export function LogButton({ leadMeasureId, wigId, name, unit, iconOnly }: { lead
   const [note, setNote] = useState("");
   const action = useAction();
   const log = trpc.tasks.quickLog.useMutation({
-    onSuccess: () => {
+    onSuccess: (t) => {
       action.onSuccess(`Added ${amount} ${fmtUnit(Number(amount), unit)}`);
       setOpen(false);
       setAmount("1");
@@ -45,7 +47,7 @@ export function LogButton({ leadMeasureId, wigId, name, unit, iconOnly }: { lead
         }
       >
         <div className="space-y-4">
-          <p className="text-[13px] text-zinc-600">{wigId ? "For a result that wasn't on your task list. It moves the goal straight away." : "For work you've already done that wasn't on your task list."}</p>
+          <p className="text-[13px] text-zinc-600">{wigId ? "For a result that wasn't on anyone's task list. The goal moves right away, and whoever runs it is asked if that's right." : "For work you've already done that wasn't on your task list."}</p>
           <Field label={`How many ${unit}?`}>
             <Input autoFocus type="number" min="0.1" step="any" value={amount} onChange={(e) => setAmount(e.target.value)} className="max-w-32" />
           </Field>
@@ -109,11 +111,37 @@ export function MeasureDetailDialog() {
   );
 }
 
-/** Opens from any goal's number: everything that moved it. */
+type ComingResult = RouterOutputs["goals"]["history"]["coming"][number];
+
+function Coming({ c, unit, onOpen }: { c: ComingResult; unit: string; onOpen: () => void }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 py-2">
+      <Avatar name={c.assignee.name} size="sm" />
+      <button disabled={!c.canOpen} onClick={onOpen} className="min-w-40 flex-1 text-left enabled:hover:underline">
+        <span className="block truncate text-sm text-zinc-900">{c.title ?? "A teammate's result"}</span>
+        <span className="block text-xs text-zinc-500">
+          {[c.assignee.name, c.team, `started ${timeAgo(c.createdAt)}`].filter(Boolean).join(" · ")}
+        </span>
+      </button>
+      {c.stuck && <Badge tone="red">Stuck</Badge>}
+      <span className="text-sm tabular-nums text-zinc-600">
+        +{fmtNumber(c.countValue)} {fmtUnit(c.countValue, unit)}
+      </span>
+    </div>
+  );
+}
+
+/** Opens from any goal's number: what's coming, and everything that moved it. */
 export function GoalHistoryDialog() {
   const { goalId, closeGoal } = useGoalUi();
   const openTask = useTaskUi((s) => s.openTask);
   const { data, isLoading, error } = trpc.goals.history.useQuery({ wigId: goalId ?? "" }, { enabled: Boolean(goalId) });
+  const [correcting, setCorrecting] = useState(false);
+  const action = useAction();
+  const confirmIt = trpc.goals.confirmNumber.useMutation({ onSuccess: () => action.onSuccess("Thanks. That's confirmed"), onError: action.onError });
+  const working = data?.coming ?? [];
+  const unchecked = data?.entries.filter((e) => e.needsCheck) ?? [];
+  const settled = data?.entries.filter((e) => !e.needsCheck) ?? [];
   const recorded = data?.entries.reduce((sum, e) => sum + e.delta, 0) ?? 0;
   const before = data ? Math.round((data.currentValue - recorded) * 1e6) / 1e6 : 0;
   return (
@@ -123,16 +151,58 @@ export function GoalHistoryDialog() {
       {data && (
         <div>
           <p className="text-[13px] text-zinc-600">
-            Now <span className="text-2xl font-semibold tabular-nums text-zinc-900">{fmtValue(data.currentValue, data.unit)}</span>. Here&apos;s what moved it.
+            Now <span className="text-2xl font-semibold tabular-nums text-zinc-900">{fmtValue(data.currentValue, data.unit)}</span>
           </p>
-          <div className="-mx-5 mt-4 divide-y divide-zinc-100 border-t border-zinc-100">
-            {data.entries.map((e) => {
+          {unchecked.length > 0 && (
+            <section className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
+              <h3 className="text-sm font-semibold text-amber-900">
+                {data.canConfirm ? `${data.from === data.to ? "It changed and is still at" : `It went from ${fmtValue(data.from, data.unit)} to`} ${fmtValue(data.to, data.unit)}. Is that right?` : "Not confirmed yet"}
+              </h3>
+              <div className="mt-1 divide-y divide-amber-200">
+                {unchecked.map((e) => (
+                  <div key={e.id} className="flex flex-wrap items-center gap-3 py-2.5">
+                    <button disabled={!e.taskId} onClick={() => { closeGoal(); openTask(e.taskId!); }} className="min-w-40 flex-1 text-left enabled:hover:underline">
+                      <span className="block text-sm text-zinc-900">{e.byHand ? "Number updated by hand" : (e.title ?? "A teammate's result")}</span>
+                      <span className="block text-xs text-zinc-600">{[e.user?.name, e.team, e.note, !e.ready && "their Team Lead is asked first"].filter(Boolean).join(" · ")}</span>
+                    </button>
+                    <span className="text-sm font-medium tabular-nums text-zinc-900">
+                      {e.delta > 0 ? "+" : "−"}
+                      {fmtNumber(Math.abs(e.delta))}
+                    </span>
+                    {e.canSendBack && e.taskId && <SendBack taskId={e.taskId} />}
+                  </div>
+                ))}
+              </div>
+              {data.canConfirm && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  <Button size="sm" onClick={() => setCorrecting(true)}>
+                    Type the right number
+                  </Button>
+                  <Button size="sm" variant="primary" loading={confirmIt.isPending} onClick={() => confirmIt.mutate({ id: goalId!, changes: unchecked.filter((e) => e.ready).map((e) => e.id) })}>
+                    Yes, that&apos;s right
+                  </Button>
+                </div>
+              )}
+              {correcting && <UpdateValueForm open onClose={() => setCorrecting(false)} wig={{ id: goalId!, ...data }} />}
+            </section>
+          )}
+          {working.length > 0 && (
+            <section className="mt-5">
+              <h3 className="text-sm font-semibold text-zinc-900">In the works</h3>
+              {working.map((c) => (
+                <Coming key={c.id} c={c} unit={data.unit} onOpen={() => { closeGoal(); openTask(c.id); }} />
+              ))}
+            </section>
+          )}
+          <h3 className="mt-5 text-sm font-semibold text-zinc-900">What has moved it</h3>
+          <div className="-mx-5 mt-2 divide-y divide-zinc-100 border-t border-zinc-100">
+            {settled.map((e) => {
               const row = (
                 <>
                   {e.user ? <Avatar name={e.user.name} size="sm" /> : <Icon name="edit" className="text-[20px] text-zinc-400" />}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm text-zinc-900">{e.byHand ? "Number updated by hand" : (e.title ?? "A teammate's task")}</span>
-                    <span className="block text-xs text-zinc-500">{[e.user?.name, e.team, fmtDateTime(e.createdAt)].filter(Boolean).join(" · ")}</span>
+                    <span className="block text-xs text-zinc-500">{[e.user?.name, e.team, fmtDateTime(e.createdAt), e.checkedBy && e.checkedBy !== e.user?.name && `confirmed by ${e.checkedBy}`].filter(Boolean).join(" · ")}</span>
                   </span>
                   <span className="text-sm font-medium tabular-nums text-zinc-900">
                     {e.delta > 0 ? "+" : "−"}

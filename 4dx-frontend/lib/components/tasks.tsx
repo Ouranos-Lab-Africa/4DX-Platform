@@ -66,12 +66,14 @@ export function TaskRow({
   const setStatus = trpc.tasks.setStatus.useMutation({ onSuccess: () => action.onSuccess(), onError: action.onError });
   const approve = trpc.tasks.approve.useMutation({ onSuccess: () => action.onSuccess("Approved — it's on their list now"), onError: action.onError });
   const [declining, setDeclining] = useState(false);
+  const [closing, setClosing] = useState(false);
 
   const mine = task.assigneeId === me?.id;
   const subTotal = task.subTasks.length;
   const subDone = task.subTasks.filter((s) => s.status === "DONE").length;
   const live = !["AWAITING_APPROVAL", "DECLINED"].includes(task.status);
-  const canTick = mine && live && subTotal === 0;
+  // A result with steps can be closed once they're done; other parents finish by themselves.
+  const canTick = mine && live && (task.wig ? subDone === subTotal || task.status === "DONE" : subTotal === 0);
   const done = task.status === "DONE";
   const due = dueLabel(task.deadline, done);
   const meta = STATUS_META[task.status];
@@ -80,7 +82,7 @@ export function TaskRow({
     <div className="group flex items-start gap-3 px-4 py-3 hover:bg-zinc-50/80">
       <button
         disabled={!canTick || setStatus.isPending}
-        onClick={() => setStatus.mutate({ id: task.id, status: done ? "TODO" : "DONE" })}
+        onClick={() => (task.wig && !done ? setClosing(true) : setStatus.mutate({ id: task.id, status: done ? "TODO" : "DONE" }))}
         aria-label={done ? "Mark as not done" : "Mark as done"}
         title={canTick ? (done ? "Mark as not done" : "Mark as done") : mine && live && subTotal > 0 ? "Finishes by itself when all its smaller tasks are done" : meta.label}
         className={cn(
@@ -119,8 +121,10 @@ export function TaskRow({
             </span>
           )}
           {task.wig && (
-            <span title={`Finishing this moves the goal “${task.wig.title}”`} className="font-medium text-zinc-700">
-              +{fmtNumber(task.countValue)} {fmtUnit(task.countValue, task.wig.unit)}
+            <span title={`A result for the goal “${task.wig.title}”`} className="inline-flex items-center gap-1 font-medium text-zinc-700">
+              <Icon name="flag" className="text-[14px]" />
+              {task.outcome === "LOST" ? "Didn't happen" : `+${fmtNumber(task.countValue)} ${fmtUnit(task.countValue, task.wig.unit)}`}
+              {task.outcome === "CLAIMED" && <Badge tone="amber">Not confirmed yet</Badge>}
             </span>
           )}
           {subTotal > 0 && (
@@ -139,6 +143,7 @@ export function TaskRow({
         {task.status === "DECLINED" && task.declineReason && <p className="mt-1 text-xs text-zinc-500">Declined: “{task.declineReason}”</p>}
       </button>
 
+      {task.wig && closing && <ResultDialog task={task} open onClose={() => setClosing(false)} />}
       {approval && (
         <div className="flex shrink-0 gap-1.5">
           <Button size="sm" variant="secondary" onClick={() => setDeclining(true)}>
@@ -193,6 +198,125 @@ function DeclineDialog({ open, taskId, onClose }: { open: boolean; taskId: strin
         <Textarea autoFocus value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. She's fully booked on client visits this week" />
       </Field>
     </Modal>
+  );
+}
+
+// ─── Results ("did you get it?") ────────────────────────────────────────────
+
+type ResultTask = { id: string; title: string; countValue: number; wig: { id: string; title: string; unit: string } | null };
+
+/** Closing a task that stands for a result means saying how it turned out. */
+function ResultDialog({ task, open, onClose, won: startWon = true }: { task: ResultTask; open: boolean; onClose: () => void; won?: boolean }) {
+  const [won, setWon] = useState(startWon);
+  const [amount, setAmount] = useState(String(task.countValue));
+  const [note, setNote] = useState("");
+  const action = useAction();
+  useEffect(() => {
+    if (!open) return;
+    setWon(startWon);
+    setAmount(String(task.countValue));
+    setNote("");
+  }, [open, startWon, task.countValue]);
+  const save = trpc.tasks.setStatus.useMutation({
+    onSuccess: (t) => {
+      action.onSuccess(t.outcome === "LOST" ? "Closed. The goal hasn't changed" : "Well done! The goal has moved");
+      onClose();
+    },
+    onError: action.onError,
+  });
+  if (!task.wig) return null;
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Did it happen?"
+      footer={
+        <>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button variant="primary" loading={save.isPending} disabled={won && !(Number(amount) > 0)} onClick={() => save.mutate({ id: task.id, status: "DONE", result: { won, amount: won ? Number(amount) : undefined, note: note.trim() || undefined } })}>
+            {won ? "Yes, we got it" : "Close it"}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <p className="text-sm font-medium text-zinc-900">{task.title}</p>
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            { v: true, label: "Yes, we got it" },
+            { v: false, label: "No, it didn't happen" },
+          ].map((o) => (
+            <button key={o.label} type="button" aria-pressed={won === o.v} onClick={() => setWon(o.v)} className={cn("rounded-lg border px-3 py-2.5 text-sm font-medium", won === o.v ? "border-zinc-900 text-zinc-900" : "border-zinc-200 text-zinc-600 hover:border-zinc-400")}>
+              {o.label}
+            </button>
+          ))}
+        </div>
+        {won && (
+          <Field label={`How many ${task.wig.unit}?`}>
+            <Input type="number" min="0.1" step="any" value={amount} onChange={(e) => setAmount(e.target.value)} className="w-28" />
+          </Field>
+        )}
+        <Field label={won ? "What shows it? (optional)" : "What happened? (optional)"}>
+          <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder={won ? "e.g. Contract signed on 22 December" : "e.g. They chose another supplier"} />
+        </Field>
+        <p className="text-[13px] text-zinc-600">{won ? `“${task.wig.title}” moves right away, and whoever runs it is asked if that's right.` : `This closes the task. “${task.wig.title}” won't change.`}</p>
+      </div>
+    </Modal>
+  );
+}
+
+/** For whoever runs the goal: is it true? */
+/** Takes one result off a goal's number and puts the task back on that person's list. */
+export function SendBack({ taskId, onDone }: { taskId: string; onDone?: () => void }) {
+  const [asking, setAsking] = useState(false);
+  const [note, setNote] = useState("");
+  const action = useAction();
+  const send = trpc.tasks.sendBack.useMutation({
+    onSuccess: () => {
+      action.onSuccess("Sent back. The number has gone back too");
+      setAsking(false);
+      setNote("");
+      onDone?.();
+    },
+    onError: action.onError,
+  });
+  return (
+    <>
+      <Button size="sm" onClick={() => setAsking(true)}>
+        Not true
+      </Button>
+      <Modal
+        open={asking}
+        onClose={() => setAsking(false)}
+        title="Not there yet?"
+        footer={
+          <>
+            <Button onClick={() => setAsking(false)}>Cancel</Button>
+            <Button variant="primary" loading={send.isPending} onClick={() => send.mutate({ id: taskId, note: note.trim() || undefined })}>
+              Send it back
+            </Button>
+          </>
+        }
+      >
+        <Field label="What's missing? (optional)" hint="It stops counting, and the task goes back on their list with this as a comment.">
+          <Textarea autoFocus value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="e.g. We need the signed contract first" />
+        </Field>
+      </Modal>
+    </>
+  );
+}
+
+/** The same question as on the goal, asked about a single task. */
+function ConfirmResult({ taskId }: { taskId: string }) {
+  const action = useAction();
+  const yes = trpc.tasks.confirmResult.useMutation({ onSuccess: () => action.onSuccess("Thanks. That's confirmed"), onError: action.onError });
+  return (
+    <span className="flex gap-1.5">
+      <SendBack taskId={taskId} />
+      <Button size="sm" variant="primary" loading={yes.isPending} onClick={() => yes.mutate({ id: taskId })}>
+        Yes, that&apos;s right
+      </Button>
+    </span>
   );
 }
 
@@ -353,12 +477,12 @@ function CountsForFields({ link, value, onChange, amount, onAmount }: { link: Re
       <Field
         label="What does it count toward?"
         className="min-w-56 flex-1"
-        hint={nothing ? "There are no targets or goals for this person yet." : link.chosen?.isGoal ? "Finishing this task moves the goal by itself." : undefined}
+        hint={nothing ? "There are no targets or goals for this person yet." : link.chosen?.isGoal ? "It can take weeks or months. The goal moves when they say it happened, and then someone confirms the number." : undefined}
       >
         <Select value={value} onChange={(e) => onChange(e.target.value)} disabled={nothing}>
           <option value="">Nothing, just a task</option>
           {link.goals.length > 0 && (
-            <optgroup label="A result: moves the goal">
+            <optgroup label="A result for a goal">
               {link.goals.map((g) => (
                 <option key={g.id} value={`goal:${g.id}`}>
                   {g.title} ({g.unit})
@@ -476,7 +600,7 @@ export function NewTaskDialog() {
       >
         {newTask?.parentTitle && (
           <p className="rounded-lg bg-zinc-50 px-3 py-2 text-[13px] text-zinc-600">
-            Part of <span className="font-medium text-zinc-900">{newTask.parentTitle}</span>. That one finishes by itself when all its parts are done.
+            Part of <span className="font-medium text-zinc-900">{newTask.parentTitle}</span>. 
           </p>
         )}
         <Field label="What needs to be done?" tour="nt-title">
@@ -555,6 +679,7 @@ export function TaskDrawer() {
   const { data: task, isLoading, error } = trpc.tasks.get.useQuery({ id: taskId ?? "" }, { enabled: Boolean(taskId), refetchInterval: 15_000 });
 
   const [helpOpen, setHelpOpen] = useState(false);
+  const [closing, setClosing] = useState<"won" | "lost" | null>(null);
   const [editing, setEditing] = useState(false);
   const [declining, setDeclining] = useState(false);
   const [comment, setComment] = useState("");
@@ -674,6 +799,31 @@ export function TaskDrawer() {
               </div>
             )}
 
+            {task.outcome === "CLAIMED" && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                <p className="text-sm font-medium text-amber-900">
+                  {p?.canCheckResult ? `${task.assignee.name} says this happened. Is that right?` : "Not confirmed yet"}
+                </p>
+                <p className="mt-1 whitespace-pre-wrap text-[13px] text-amber-900">
+                  {task.resultNote ? `“${task.resultNote}”` : p?.canCheckResult ? "They didn't add any details." : "It counts already. Whoever runs the goal is asked if it's right."}
+                </p>
+                {p?.canCheckResult && (
+                  <div className="mt-3">
+                    <ConfirmResult taskId={task.id} />
+                  </div>
+                )}
+              </div>
+            )}
+            {(task.outcome === "CONFIRMED" || task.outcome === "LOST") && (
+              <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-[13px] text-zinc-700">
+                <span className="font-medium text-zinc-900">
+                  {task.outcome === "LOST" ? "It didn't happen, so the goal didn't move." : `Counted${task.outcomeCheckedBy ? `, confirmed by ${task.outcomeCheckedBy}` : ""}.`}
+                </span>{" "}
+                {task.resultNote}
+              </div>
+            )}
+            {task.wig && closing && <ResultDialog task={task} open won={closing === "won"} onClose={() => setClosing(null)} />}
+
             {p?.canChangeStatus ? (
               <div data-tour="td-status" className="space-y-2">
                 {task.status === "BLOCKED" && <p className="text-sm font-medium text-red-700">You&apos;re stuck on this{openHelp.length > 0 ? `. Asked ${openHelp.map((h) => h.helper.name.split(" ")[0]).join(", ")} for help.` : "."}</p>}
@@ -682,17 +832,17 @@ export function TaskDrawer() {
                     <Badge tone="green" icon="check_circle" className="px-2.5 py-1.5 text-sm">
                       Done
                     </Badge>
-                    {p.canMarkDone && (
+                    {(p.canMarkDone || task.wig) && (
                       <Button size="sm" variant="ghost" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ id: task.id, status: "TODO" })}>
-                        Not finished after all
+                        {task.wig ? "Open it again" : "Not finished after all"}
                       </Button>
                     )}
                   </div>
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     {p.canMarkDone && (
-                      <Button variant="success" icon="check" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ id: task.id, status: "DONE" })}>
-                        Done
+                      <Button variant="success" icon="check" disabled={setStatus.isPending} onClick={() => (task.wig ? setClosing("won") : setStatus.mutate({ id: task.id, status: "DONE" }))}>
+                        {task.wig ? "We got it" : "Done"}
                       </Button>
                     )}
                     {task.status === "TODO" && (
@@ -716,10 +866,15 @@ export function TaskDrawer() {
                         I&apos;m stuck
                       </Button>
                     )}
+                    {task.wig && (
+                      <Button variant="ghost" onClick={() => setClosing("lost")}>
+                        It didn&apos;t happen
+                      </Button>
+                    )}
                   </div>
                 )}
                 {task.status === "IN_PROGRESS" && <p className="text-[13px] text-zinc-500">You&apos;ve started this.</p>}
-                {!p.canMarkDone && task.status !== "DONE" && <p className="text-xs text-zinc-500">This finishes by itself when all its parts are done.</p>}
+                {!p.canMarkDone && task.status !== "DONE" && <p className="text-xs text-zinc-500">{task.wig ? "Finish its parts, then say if you got it." : "This finishes by itself when all its parts are done."}</p>}
               </div>
             ) : (
               <Badge tone={STATUS_META[task.status].tone} icon={STATUS_META[task.status].icon} className="text-[13px]">
@@ -749,11 +904,11 @@ export function TaskDrawer() {
               )}
               {task.wig && (
                 <>
-                  <dt className="text-zinc-500">Moves the goal</dt>
+                  <dt className="text-zinc-500">Result for</dt>
                   <dd className="text-zinc-900">
                     {task.wig.title}{" "}
                     <span className="text-zinc-500">
-                      (+{fmtNumber(task.countValue)} {fmtUnit(task.countValue, task.wig.unit)} when done)
+                      (+{fmtNumber(task.countValue)} {fmtUnit(task.countValue, task.wig.unit)}{task.status === "DONE" ? "" : " if it happens"})
                     </span>
                   </dd>
                 </>

@@ -198,6 +198,8 @@ export const GoalEntryScalarFieldEnum = {
   id: 'id',
   delta: 'delta',
   createdAt: 'createdAt',
+  needsCheck: 'needsCheck',
+  checkedBy: 'checkedBy',
   wigId: 'wigId',
   viaWigId: 'viaWigId',
   taskId: 'taskId',
@@ -240,6 +242,9 @@ export const TaskScalarFieldEnum = {
   createdById: 'createdById',
   approvedById: 'approvedById',
   leadMeasureId: 'leadMeasureId',
+  outcome: 'outcome',
+  resultNote: 'resultNote',
+  outcomeCheckedBy: 'outcomeCheckedBy',
   wigId: 'wigId',
   parentTaskId: 'parentTaskId'
 } as const

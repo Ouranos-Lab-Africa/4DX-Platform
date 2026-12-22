@@ -2,7 +2,7 @@ import { router, actorProcedure } from "../trpc";
 import { approvalQueueWhere, isAdmin, isOrgLeader } from "../access";
 import { myMeasures } from "../scoreboard";
 import { weekRange } from "../time";
-import { goalsWaitingFor } from "../goalNumbers";
+import { goalsWaitingFor, numbersToCheck } from "../goalNumbers";
 import { taskListInclude } from "./tasks";
 
 export const homeRouter = router({
@@ -11,7 +11,7 @@ export const homeRouter = router({
     const { actor, db } = ctx;
     const range = weekRange(actor.timeZone);
 
-    const [open, doneThisWeek, helpRequests, approvals, measures, goalsToConfirm] = await Promise.all([
+    const [open, doneThisWeek, helpRequests, approvals, measures, goalsToConfirm, numbers] = await Promise.all([
       db.task.findMany({
         where: { orgId: actor.orgId, assigneeId: actor.userId, status: { in: ["TODO", "IN_PROGRESS", "BLOCKED"] } },
         include: taskListInclude,
@@ -39,6 +39,7 @@ export const homeRouter = router({
         timeZone: actor.timeZone,
       }),
       goalsWaitingFor(db, actor.orgId, actor.userId, range.start),
+      numbersToCheck(db, actor),
     ]);
 
     return {
@@ -49,6 +50,7 @@ export const homeRouter = router({
       approvals,
       measures,
       goalsToConfirm,
+      numbers,
       checklist: await setupChecklist(ctx),
     };
   }),

@@ -55,6 +55,15 @@ export const TargetType = {
 export type TargetType = (typeof TargetType)[keyof typeof TargetType]
 
 
+export const ResultOutcome = {
+  CLAIMED: 'CLAIMED',
+  CONFIRMED: 'CONFIRMED',
+  LOST: 'LOST'
+} as const
+
+export type ResultOutcome = (typeof ResultOutcome)[keyof typeof ResultOutcome]
+
+
 export const TaskStatus = {
   AWAITING_APPROVAL: 'AWAITING_APPROVAL',
   DECLINED: 'DECLINED',

@@ -38,6 +38,8 @@ export type GoalEntryMinAggregateOutputType = {
   id: string | null
   delta: number | null
   createdAt: Date | null
+  needsCheck: boolean | null
+  checkedBy: string | null
   wigId: string | null
   viaWigId: string | null
   taskId: string | null
@@ -48,6 +50,8 @@ export type GoalEntryMaxAggregateOutputType = {
   id: string | null
   delta: number | null
   createdAt: Date | null
+  needsCheck: boolean | null
+  checkedBy: string | null
   wigId: string | null
   viaWigId: string | null
   taskId: string | null
@@ -58,6 +62,8 @@ export type GoalEntryCountAggregateOutputType = {
   id: number
   delta: number
   createdAt: number
+  needsCheck: number
+  checkedBy: number
   wigId: number
   viaWigId: number
   taskId: number
@@ -78,6 +84,8 @@ export type GoalEntryMinAggregateInputType = {
   id?: true
   delta?: true
   createdAt?: true
+  needsCheck?: true
+  checkedBy?: true
   wigId?: true
   viaWigId?: true
   taskId?: true
@@ -88,6 +96,8 @@ export type GoalEntryMaxAggregateInputType = {
   id?: true
   delta?: true
   createdAt?: true
+  needsCheck?: true
+  checkedBy?: true
   wigId?: true
   viaWigId?: true
   taskId?: true
@@ -98,6 +108,8 @@ export type GoalEntryCountAggregateInputType = {
   id?: true
   delta?: true
   createdAt?: true
+  needsCheck?: true
+  checkedBy?: true
   wigId?: true
   viaWigId?: true
   taskId?: true
@@ -195,6 +207,8 @@ export type GoalEntryGroupByOutputType = {
   id: string
   delta: number
   createdAt: Date
+  needsCheck: boolean
+  checkedBy: string | null
   wigId: string
   viaWigId: string | null
   taskId: string | null
@@ -228,6 +242,8 @@ export type GoalEntryWhereInput = {
   id?: Prisma.StringFilter<"GoalEntry"> | string
   delta?: Prisma.FloatFilter<"GoalEntry"> | number
   createdAt?: Prisma.DateTimeFilter<"GoalEntry"> | Date | string
+  needsCheck?: Prisma.BoolFilter<"GoalEntry"> | boolean
+  checkedBy?: Prisma.StringNullableFilter<"GoalEntry"> | string | null
   wigId?: Prisma.StringFilter<"GoalEntry"> | string
   viaWigId?: Prisma.StringNullableFilter<"GoalEntry"> | string | null
   taskId?: Prisma.StringNullableFilter<"GoalEntry"> | string | null
@@ -242,6 +258,8 @@ export type GoalEntryOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   delta?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  needsCheck?: Prisma.SortOrder
+  checkedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   wigId?: Prisma.SortOrder
   viaWigId?: Prisma.SortOrderInput | Prisma.SortOrder
   taskId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -260,6 +278,8 @@ export type GoalEntryWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.GoalEntryWhereInput | Prisma.GoalEntryWhereInput[]
   delta?: Prisma.FloatFilter<"GoalEntry"> | number
   createdAt?: Prisma.DateTimeFilter<"GoalEntry"> | Date | string
+  needsCheck?: Prisma.BoolFilter<"GoalEntry"> | boolean
+  checkedBy?: Prisma.StringNullableFilter<"GoalEntry"> | string | null
   wigId?: Prisma.StringFilter<"GoalEntry"> | string
   viaWigId?: Prisma.StringNullableFilter<"GoalEntry"> | string | null
   taskId?: Prisma.StringNullableFilter<"GoalEntry"> | string | null
@@ -274,6 +294,8 @@ export type GoalEntryOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   delta?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  needsCheck?: Prisma.SortOrder
+  checkedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   wigId?: Prisma.SortOrder
   viaWigId?: Prisma.SortOrderInput | Prisma.SortOrder
   taskId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -292,6 +314,8 @@ export type GoalEntryScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"GoalEntry"> | string
   delta?: Prisma.FloatWithAggregatesFilter<"GoalEntry"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"GoalEntry"> | Date | string
+  needsCheck?: Prisma.BoolWithAggregatesFilter<"GoalEntry"> | boolean
+  checkedBy?: Prisma.StringNullableWithAggregatesFilter<"GoalEntry"> | string | null
   wigId?: Prisma.StringWithAggregatesFilter<"GoalEntry"> | string
   viaWigId?: Prisma.StringNullableWithAggregatesFilter<"GoalEntry"> | string | null
   taskId?: Prisma.StringNullableWithAggregatesFilter<"GoalEntry"> | string | null
@@ -302,6 +326,8 @@ export type GoalEntryCreateInput = {
   id?: string
   delta: number
   createdAt?: Date | string
+  needsCheck?: boolean
+  checkedBy?: string | null
   wig: Prisma.WIGCreateNestedOneWithoutEntriesInput
   viaWig?: Prisma.WIGCreateNestedOneWithoutPassedOnInput
   task?: Prisma.TaskCreateNestedOneWithoutGoalEntriesInput
@@ -312,6 +338,8 @@ export type GoalEntryUncheckedCreateInput = {
   id?: string
   delta: number
   createdAt?: Date | string
+  needsCheck?: boolean
+  checkedBy?: string | null
   wigId: string
   viaWigId?: string | null
   taskId?: string | null
@@ -322,6 +350,8 @@ export type GoalEntryUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   delta?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  checkedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wig?: Prisma.WIGUpdateOneRequiredWithoutEntriesNestedInput
   viaWig?: Prisma.WIGUpdateOneWithoutPassedOnNestedInput
   task?: Prisma.TaskUpdateOneWithoutGoalEntriesNestedInput
@@ -332,6 +362,8 @@ export type GoalEntryUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   delta?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  checkedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.StringFieldUpdateOperationsInput | string
   viaWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -342,6 +374,8 @@ export type GoalEntryCreateManyInput = {
   id?: string
   delta: number
   createdAt?: Date | string
+  needsCheck?: boolean
+  checkedBy?: string | null
   wigId: string
   viaWigId?: string | null
   taskId?: string | null
@@ -352,12 +386,16 @@ export type GoalEntryUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   delta?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  checkedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GoalEntryUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   delta?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  checkedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.StringFieldUpdateOperationsInput | string
   viaWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -383,6 +421,8 @@ export type GoalEntryCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   delta?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  needsCheck?: Prisma.SortOrder
+  checkedBy?: Prisma.SortOrder
   wigId?: Prisma.SortOrder
   viaWigId?: Prisma.SortOrder
   taskId?: Prisma.SortOrder
@@ -397,6 +437,8 @@ export type GoalEntryMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   delta?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  needsCheck?: Prisma.SortOrder
+  checkedBy?: Prisma.SortOrder
   wigId?: Prisma.SortOrder
   viaWigId?: Prisma.SortOrder
   taskId?: Prisma.SortOrder
@@ -407,6 +449,8 @@ export type GoalEntryMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   delta?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  needsCheck?: Prisma.SortOrder
+  checkedBy?: Prisma.SortOrder
   wigId?: Prisma.SortOrder
   viaWigId?: Prisma.SortOrder
   taskId?: Prisma.SortOrder
@@ -589,6 +633,8 @@ export type GoalEntryCreateWithoutUserInput = {
   id?: string
   delta: number
   createdAt?: Date | string
+  needsCheck?: boolean
+  checkedBy?: string | null
   wig: Prisma.WIGCreateNestedOneWithoutEntriesInput
   viaWig?: Prisma.WIGCreateNestedOneWithoutPassedOnInput
   task?: Prisma.TaskCreateNestedOneWithoutGoalEntriesInput
@@ -598,6 +644,8 @@ export type GoalEntryUncheckedCreateWithoutUserInput = {
   id?: string
   delta: number
   createdAt?: Date | string
+  needsCheck?: boolean
+  checkedBy?: string | null
   wigId: string
   viaWigId?: string | null
   taskId?: string | null
@@ -636,6 +684,8 @@ export type GoalEntryScalarWhereInput = {
   id?: Prisma.StringFilter<"GoalEntry"> | string
   delta?: Prisma.FloatFilter<"GoalEntry"> | number
   createdAt?: Prisma.DateTimeFilter<"GoalEntry"> | Date | string
+  needsCheck?: Prisma.BoolFilter<"GoalEntry"> | boolean
+  checkedBy?: Prisma.StringNullableFilter<"GoalEntry"> | string | null
   wigId?: Prisma.StringFilter<"GoalEntry"> | string
   viaWigId?: Prisma.StringNullableFilter<"GoalEntry"> | string | null
   taskId?: Prisma.StringNullableFilter<"GoalEntry"> | string | null
@@ -646,6 +696,8 @@ export type GoalEntryCreateWithoutWigInput = {
   id?: string
   delta: number
   createdAt?: Date | string
+  needsCheck?: boolean
+  checkedBy?: string | null
   viaWig?: Prisma.WIGCreateNestedOneWithoutPassedOnInput
   task?: Prisma.TaskCreateNestedOneWithoutGoalEntriesInput
   user?: Prisma.UserCreateNestedOneWithoutGoalEntriesInput
@@ -655,6 +707,8 @@ export type GoalEntryUncheckedCreateWithoutWigInput = {
   id?: string
   delta: number
   createdAt?: Date | string
+  needsCheck?: boolean
+  checkedBy?: string | null
   viaWigId?: string | null
   taskId?: string | null
   userId?: string | null
@@ -674,6 +728,8 @@ export type GoalEntryCreateWithoutViaWigInput = {
   id?: string
   delta: number
   createdAt?: Date | string
+  needsCheck?: boolean
+  checkedBy?: string | null
   wig: Prisma.WIGCreateNestedOneWithoutEntriesInput
   task?: Prisma.TaskCreateNestedOneWithoutGoalEntriesInput
   user?: Prisma.UserCreateNestedOneWithoutGoalEntriesInput
@@ -683,6 +739,8 @@ export type GoalEntryUncheckedCreateWithoutViaWigInput = {
   id?: string
   delta: number
   createdAt?: Date | string
+  needsCheck?: boolean
+  checkedBy?: string | null
   wigId: string
   taskId?: string | null
   userId?: string | null
@@ -734,6 +792,8 @@ export type GoalEntryCreateWithoutTaskInput = {
   id?: string
   delta: number
   createdAt?: Date | string
+  needsCheck?: boolean
+  checkedBy?: string | null
   wig: Prisma.WIGCreateNestedOneWithoutEntriesInput
   viaWig?: Prisma.WIGCreateNestedOneWithoutPassedOnInput
   user?: Prisma.UserCreateNestedOneWithoutGoalEntriesInput
@@ -743,6 +803,8 @@ export type GoalEntryUncheckedCreateWithoutTaskInput = {
   id?: string
   delta: number
   createdAt?: Date | string
+  needsCheck?: boolean
+  checkedBy?: string | null
   wigId: string
   viaWigId?: string | null
   userId?: string | null
@@ -778,6 +840,8 @@ export type GoalEntryCreateManyUserInput = {
   id?: string
   delta: number
   createdAt?: Date | string
+  needsCheck?: boolean
+  checkedBy?: string | null
   wigId: string
   viaWigId?: string | null
   taskId?: string | null
@@ -787,6 +851,8 @@ export type GoalEntryUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   delta?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  checkedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wig?: Prisma.WIGUpdateOneRequiredWithoutEntriesNestedInput
   viaWig?: Prisma.WIGUpdateOneWithoutPassedOnNestedInput
   task?: Prisma.TaskUpdateOneWithoutGoalEntriesNestedInput
@@ -796,6 +862,8 @@ export type GoalEntryUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   delta?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  checkedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.StringFieldUpdateOperationsInput | string
   viaWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -805,6 +873,8 @@ export type GoalEntryUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   delta?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  checkedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.StringFieldUpdateOperationsInput | string
   viaWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -814,6 +884,8 @@ export type GoalEntryCreateManyWigInput = {
   id?: string
   delta: number
   createdAt?: Date | string
+  needsCheck?: boolean
+  checkedBy?: string | null
   viaWigId?: string | null
   taskId?: string | null
   userId?: string | null
@@ -823,6 +895,8 @@ export type GoalEntryCreateManyViaWigInput = {
   id?: string
   delta: number
   createdAt?: Date | string
+  needsCheck?: boolean
+  checkedBy?: string | null
   wigId: string
   taskId?: string | null
   userId?: string | null
@@ -832,6 +906,8 @@ export type GoalEntryUpdateWithoutWigInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   delta?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  checkedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   viaWig?: Prisma.WIGUpdateOneWithoutPassedOnNestedInput
   task?: Prisma.TaskUpdateOneWithoutGoalEntriesNestedInput
   user?: Prisma.UserUpdateOneWithoutGoalEntriesNestedInput
@@ -841,6 +917,8 @@ export type GoalEntryUncheckedUpdateWithoutWigInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   delta?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  checkedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   viaWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -850,6 +928,8 @@ export type GoalEntryUncheckedUpdateManyWithoutWigInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   delta?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  checkedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   viaWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -859,6 +939,8 @@ export type GoalEntryUpdateWithoutViaWigInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   delta?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  checkedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wig?: Prisma.WIGUpdateOneRequiredWithoutEntriesNestedInput
   task?: Prisma.TaskUpdateOneWithoutGoalEntriesNestedInput
   user?: Prisma.UserUpdateOneWithoutGoalEntriesNestedInput
@@ -868,6 +950,8 @@ export type GoalEntryUncheckedUpdateWithoutViaWigInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   delta?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  checkedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.StringFieldUpdateOperationsInput | string
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -877,6 +961,8 @@ export type GoalEntryUncheckedUpdateManyWithoutViaWigInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   delta?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  checkedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.StringFieldUpdateOperationsInput | string
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -886,6 +972,8 @@ export type GoalEntryCreateManyTaskInput = {
   id?: string
   delta: number
   createdAt?: Date | string
+  needsCheck?: boolean
+  checkedBy?: string | null
   wigId: string
   viaWigId?: string | null
   userId?: string | null
@@ -895,6 +983,8 @@ export type GoalEntryUpdateWithoutTaskInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   delta?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  checkedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wig?: Prisma.WIGUpdateOneRequiredWithoutEntriesNestedInput
   viaWig?: Prisma.WIGUpdateOneWithoutPassedOnNestedInput
   user?: Prisma.UserUpdateOneWithoutGoalEntriesNestedInput
@@ -904,6 +994,8 @@ export type GoalEntryUncheckedUpdateWithoutTaskInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   delta?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  checkedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.StringFieldUpdateOperationsInput | string
   viaWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -913,6 +1005,8 @@ export type GoalEntryUncheckedUpdateManyWithoutTaskInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   delta?: Prisma.FloatFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  checkedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.StringFieldUpdateOperationsInput | string
   viaWigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -924,6 +1018,8 @@ export type GoalEntrySelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   id?: boolean
   delta?: boolean
   createdAt?: boolean
+  needsCheck?: boolean
+  checkedBy?: boolean
   wigId?: boolean
   viaWigId?: boolean
   taskId?: boolean
@@ -938,6 +1034,8 @@ export type GoalEntrySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   id?: boolean
   delta?: boolean
   createdAt?: boolean
+  needsCheck?: boolean
+  checkedBy?: boolean
   wigId?: boolean
   viaWigId?: boolean
   taskId?: boolean
@@ -952,6 +1050,8 @@ export type GoalEntrySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   id?: boolean
   delta?: boolean
   createdAt?: boolean
+  needsCheck?: boolean
+  checkedBy?: boolean
   wigId?: boolean
   viaWigId?: boolean
   taskId?: boolean
@@ -966,13 +1066,15 @@ export type GoalEntrySelectScalar = {
   id?: boolean
   delta?: boolean
   createdAt?: boolean
+  needsCheck?: boolean
+  checkedBy?: boolean
   wigId?: boolean
   viaWigId?: boolean
   taskId?: boolean
   userId?: boolean
 }
 
-export type GoalEntryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "delta" | "createdAt" | "wigId" | "viaWigId" | "taskId" | "userId", ExtArgs["result"]["goalEntry"]>
+export type GoalEntryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "delta" | "createdAt" | "needsCheck" | "checkedBy" | "wigId" | "viaWigId" | "taskId" | "userId", ExtArgs["result"]["goalEntry"]>
 export type GoalEntryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   wig?: boolean | Prisma.WIGDefaultArgs<ExtArgs>
   viaWig?: boolean | Prisma.GoalEntry$viaWigArgs<ExtArgs>
@@ -1004,6 +1106,11 @@ export type $GoalEntryPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     id: string
     delta: number
     createdAt: Date
+    /**
+     * The number has moved, but nobody has said yet that it's right.
+     */
+    needsCheck: boolean
+    checkedBy: string | null
     wigId: string
     /**
      * Set when it came up from a team goal.
@@ -1444,6 +1551,8 @@ export interface GoalEntryFieldRefs {
   readonly id: Prisma.FieldRef<"GoalEntry", 'String'>
   readonly delta: Prisma.FieldRef<"GoalEntry", 'Float'>
   readonly createdAt: Prisma.FieldRef<"GoalEntry", 'DateTime'>
+  readonly needsCheck: Prisma.FieldRef<"GoalEntry", 'Boolean'>
+  readonly checkedBy: Prisma.FieldRef<"GoalEntry", 'String'>
   readonly wigId: Prisma.FieldRef<"GoalEntry", 'String'>
   readonly viaWigId: Prisma.FieldRef<"GoalEntry", 'String'>
   readonly taskId: Prisma.FieldRef<"GoalEntry", 'String'>
