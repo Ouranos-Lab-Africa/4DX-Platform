@@ -13,6 +13,7 @@ import {
   visibleTaskWhere,
 } from "../access";
 import { notify } from "../notify";
+import { localParts, zonedTime } from "../time";
 import { askAboutNumber, confirmTask, mayCheckResult, resultCheckers, syncTaskResult, takeBackBeforeDelete, tellTakenBack } from "../goalNumbers";
 
 const OPEN: TaskStatus[] = ["TODO", "IN_PROGRESS", "BLOCKED"];
@@ -160,6 +161,24 @@ const taskInput = {
 };
 
 export const tasksRouter = router({
+  /** How many of the tasks behind "My team" / "Everyone" are late or stuck, other than your own. */
+  othersInTrouble: actorProcedure.query(async ({ ctx }) => {
+    const { actor, db } = ctx;
+    if (!isOrgLeader(actor) && actor.managedTeamIds.length === 0) return { count: 0 };
+    const now = localParts(new Date(), actor.timeZone);
+    const today = zonedTime(now.year, now.month, now.day, 0, 0, actor.timeZone);
+    const count = await db.task.count({
+      where: {
+        AND: [
+          visibleTaskWhere(actor),
+          { assigneeId: { not: actor.userId }, status: { in: OPEN }, OR: [{ status: "BLOCKED" }, { deadline: { lt: today } }] },
+          isOrgLeader(actor) ? {} : { assignee: { teamMemberships: { some: { teamId: { in: actor.managedTeamIds } } } } },
+        ],
+      },
+    });
+    return { count };
+  }),
+
   list: actorProcedure
     .input(
       z.object({

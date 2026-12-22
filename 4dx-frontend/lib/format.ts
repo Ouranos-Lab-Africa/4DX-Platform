@@ -81,6 +81,10 @@ export function dueLabel(deadline: Date | string | null | undefined, done = fals
   return { text: `Due ${fmtDate(deadline)}`, tone: "neutral" };
 }
 
+type Troubled = { status: TaskStatus; deadline?: Date | string | null };
+export const isStuck = (t: Troubled) => t.status === "BLOCKED";
+export const isLate = (t: Troubled) => !["DONE", "DECLINED"].includes(t.status) && Boolean(t.deadline) && daysFromToday(new Date(t.deadline!)) < 0;
+
 export const STATUS_META: Record<TaskStatus, { label: string; tone: Tone; icon: string }> = {
   TODO: { label: "To do", tone: "neutral", icon: "radio_button_unchecked" },
   IN_PROGRESS: { label: "Started", tone: "blue", icon: "timelapse" },

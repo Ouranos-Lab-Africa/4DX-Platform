@@ -83,13 +83,18 @@ export function Card({ className, children, ...rest }: React.HTMLAttributes<HTML
   );
 }
 
-export function SectionTitle({ children, count, action, hint }: { children: ReactNode; count?: number; action?: ReactNode; hint?: ReactNode }) {
+/** A number that needs attention: solid colour, so it's the first thing you see. */
+export function CountPill({ tone, children, className }: { tone: "red" | "amber"; children: ReactNode; className?: string }) {
+  return <span className={cn("inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums", tone === "red" ? "bg-red-600 text-white" : "bg-amber-400 text-amber-950", className)}>{children}</span>;
+}
+
+export function SectionTitle({ children, count, urgent, action, hint }: { children: ReactNode; count?: number; /** The count is something to deal with, so it stands out. */ urgent?: boolean; action?: ReactNode; hint?: ReactNode }) {
   return (
     <div className="mb-3 flex items-end justify-between gap-3">
       <div>
         <h2 className="text-[15px] font-semibold text-zinc-900">
           {children}
-          {count !== undefined && <span className="ml-2 font-normal text-zinc-400">{count}</span>}
+          {count !== undefined && (urgent ? <CountPill tone="amber" className="ml-2">{count}</CountPill> : <span className="ml-2 font-normal text-zinc-400">{count}</span>)}
         </h2>
         {hint && <p className="mt-0.5 text-[13px] text-zinc-500">{hint}</p>}
       </div>
@@ -112,10 +117,10 @@ export function PageHeader({ title, subtitle, actions, tour, actionsTour }: { ti
 
 const TONES: Record<Tone, string> = {
   neutral: "bg-zinc-100 text-zinc-700",
-  green: "bg-emerald-50 text-emerald-800",
-  amber: "bg-amber-50 text-amber-800",
-  red: "bg-red-50 text-red-700",
-  blue: "bg-sky-50 text-sky-800",
+  green: "bg-emerald-100 text-emerald-800",
+  amber: "bg-amber-100 text-amber-900",
+  red: "bg-red-100 text-red-800",
+  blue: "bg-sky-100 text-sky-800",
   dark: "bg-zinc-900 text-white",
 };
 
@@ -147,10 +152,13 @@ const BAR: Record<Health, string> = {
 };
 
 /** value and marker are 0..1. The marker shows where we should be by now. */
+/** The empty part is tinted too, so a target nobody has started still shows as behind. */
+const TRACK: Record<Health, string> = { green: "bg-emerald-100", amber: "bg-amber-100", red: "bg-red-200", neutral: "bg-zinc-100" };
+
 export function Progress({ value, health = "neutral", marker, className, thin }: { value: number; health?: Health; marker?: number; className?: string; thin?: boolean }) {
   const pct = Math.max(0, Math.min(1, value)) * 100;
   return (
-    <div className={cn("relative w-full rounded-full bg-zinc-100", thin ? "h-1.5" : "h-2.5", className)}>
+    <div className={cn("relative w-full rounded-full", TRACK[health], thin ? "h-1.5" : "h-2.5", className)}>
       <div className={cn("h-full rounded-full transition-[width]", BAR[health])} style={{ width: `${pct}%` }} />
       {marker !== undefined && marker > 0 && marker < 1 && (
         <div className="absolute -top-1 -bottom-1 w-0.5 rounded bg-zinc-900/60" style={{ left: `${marker * 100}%` }} title="Where we should be by now" />
@@ -200,9 +208,9 @@ export function ErrorNote({ error }: { error: { message: string } | null | undef
   );
 }
 
-export function Segmented<T extends string>({ value, onChange, options, className, tour }: { tour?: string; value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode; count?: number }[]; className?: string }) {
+export function Segmented<T extends string>({ value, onChange, options, className, tour, title }: { tour?: string; title?: string; value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode; count?: number; urgent?: boolean }[]; className?: string }) {
   return (
-    <div data-tour={tour} className={cn("inline-flex max-w-full overflow-x-auto rounded-lg bg-zinc-100 p-0.5", className)}>
+    <div data-tour={tour} title={title} className={cn("inline-flex max-w-full overflow-x-auto rounded-lg bg-zinc-100 p-0.5", className)}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -213,7 +221,7 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
           )}
         >
           {o.label}
-          {o.count !== undefined && o.count > 0 && <span className="ml-1.5 text-zinc-400">{o.count}</span>}
+          {o.count !== undefined && o.count > 0 && (o.urgent ? <CountPill tone="red" className="ml-1.5">{o.count}</CountPill> : <span className="ml-1.5 text-zinc-400">{o.count}</span>)}
         </button>
       ))}
     </div>

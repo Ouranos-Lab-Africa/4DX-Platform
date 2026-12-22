@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { trpc } from "../trpc";
 import { useAction, useMe, useTaskUi } from "../app-state";
 import { HelpButton } from "../help/tour";
-import { dueLabel, fmtDate, fmtDateTime, fmtNumber, fmtUnit, ORG_ROLE_LABEL, STATUS_META, TEAM_ROLE_LABEL, timeAgo } from "../format";
+import { dueLabel, fmtDate, fmtDateTime, fmtNumber, fmtUnit, ORG_ROLE_LABEL, STATUS_META, TEAM_ROLE_LABEL, timeAgo, isLate, isStuck } from "../format";
 import type { Person, TaskDetail, TaskItem } from "../types";
 import {
   Avatar,
@@ -77,9 +77,10 @@ export function TaskRow({
   const done = task.status === "DONE";
   const due = dueLabel(task.deadline, done);
   const meta = STATUS_META[task.status];
+  const trouble = isStuck(task) || isLate(task);
 
   return (
-    <div className="group flex items-start gap-3 px-4 py-3 hover:bg-zinc-50/80">
+    <div id={`task-${task.id}`} className={cn("group flex items-start gap-3 px-4 py-3", trouble ? "bg-red-50 shadow-[inset_3px_0_0_var(--color-red-500)] hover:bg-red-100/70" : "hover:bg-zinc-50/80")}>
       <button
         disabled={!canTick || setStatus.isPending}
         onClick={() => (task.wig && !done ? setClosing(true) : setStatus.mutate({ id: task.id, status: done ? "TODO" : "DONE" }))}

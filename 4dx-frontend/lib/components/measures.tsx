@@ -242,9 +242,9 @@ export function TargetLine({ name, note, actual, target, unit, health }: { name:
         </span>
       </span>
       <Progress value={target ? actual / target : 0} health={health} thin className="mt-1.5" />
-      <span className="mt-1 flex justify-between gap-3 text-xs text-zinc-500">
+      <span className="mt-1.5 flex items-center justify-between gap-3 text-xs text-zinc-500">
         <span className="truncate">{note}</span>
-        <span className="shrink-0">{actual >= target && target > 0 ? "Target hit" : HEALTH_META[health].label}</span>
+        <Badge tone={actual >= target && target > 0 ? "green" : HEALTH_META[health].tone}>{actual >= target && target > 0 ? "Target hit" : HEALTH_META[health].label}</Badge>
       </span>
     </span>
   );

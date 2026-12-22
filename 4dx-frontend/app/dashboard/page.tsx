@@ -11,9 +11,9 @@ import { WelcomeCard } from "@/lib/help/welcome";
 import { QuickAdd, TaskList, TasksEmpty } from "@/lib/components/tasks";
 import { UpdateValueForm } from "@/lib/components/goal-forms";
 import { LogButton, TargetLine } from "@/lib/components/measures";
-import { daysFromToday, fmtNumber, fmtValue, plural, timeAgo } from "@/lib/format";
+import { daysFromToday, fmtNumber, isLate, isStuck, fmtValue, plural, timeAgo } from "@/lib/format";
 import type { Me, RouterOutputs, TaskItem } from "@/lib/types";
-import { Avatar, Button, Card, cn, Icon, IconButton, PageHeader, PageLoading, SectionTitle, Segmented, Select } from "@/lib/ui";
+import { Avatar, Badge, Button, Card, cn, CountPill, Icon, IconButton, PageHeader, PageLoading, SectionTitle, Segmented, Select } from "@/lib/ui";
 
 type Show = "open" | "stuck" | "done";
 
@@ -32,6 +32,7 @@ export default function MyTasksPage() {
 function Tasks() {
   const { data: me } = useMe();
   const params = useSearchParams();
+  const { data: trouble } = trpc.tasks.othersInTrouble.useQuery(undefined, { enabled: Boolean(me && (me.isOrgLeader || me.managesATeam)) });
   useHelpPage("home");
   if (!me) return <PageLoading />;
 
@@ -57,12 +58,13 @@ function Tasks() {
         actions={
           givesTasks && (
             <Segmented
+              title={trouble?.count ? `${plural(trouble.count, "task")} late or stuck` : undefined}
               tour="task-views"
               value={tab}
               onChange={(v) => go({ who: v === "mine" ? "" : v === "given" ? "given" : everyone, show: "open" })}
               options={[
                 { value: "mine", label: "Mine" },
-                { value: "others", label: me.isOrgLeader ? "Everyone" : "My team" },
+                { value: "others", label: me.isOrgLeader ? "Everyone" : "My team", count: trouble?.count, urgent: true },
                 { value: "given", label: "I gave out" },
               ]}
             />
@@ -108,6 +110,7 @@ function Mine({ me, show, onShow }: { me: Me; show: Show; onShow: (s: Show) => v
 
   return (
     <div className="space-y-6">
+      <Alerts tasks={data.tasks} />
       <WelcomeCard me={me} />
       {data.checklist.map((group) => (
         <Setup key={group.title} group={group} />
@@ -140,7 +143,7 @@ function Mine({ me, show, onShow }: { me: Me; show: Show; onShow: (s: Show) => v
 
       {!adminOnly && (
         <section data-tour="my-tasks">
-          <Card>
+          <Card className="overflow-hidden">
             <div className="flex items-center justify-between gap-3 px-4 pt-3">
               <Segmented
                 value={show === "done" ? "done" : "open"}
@@ -150,7 +153,7 @@ function Mine({ me, show, onShow }: { me: Me; show: Show; onShow: (s: Show) => v
                   { value: "done", label: "Done" },
                 ]}
               />
-              <span className="text-[13px] text-zinc-500">{plural(data.doneThisWeek, "task")} done this week</span>
+              <span className={cn("text-[13px]", data.doneThisWeek ? "font-medium text-emerald-700" : "text-zinc-500")}>{plural(data.doneThisWeek, "task")} done this week</span>
             </div>
             {show === "done" ? (
               done.isLoading ? <PageLoading /> : <div className="pt-2"><TaskList tasks={done.data ?? []} showCreator empty={<TasksEmpty title="Nothing finished yet" />} /></div>
@@ -176,11 +179,52 @@ function Mine({ me, show, onShow }: { me: Me; show: Show; onShow: (s: Show) => v
   );
 }
 
+/** How many of these are late or stuck. Nothing when all is well. */
+function Trouble({ tasks }: { tasks: TaskItem[] }) {
+  const late = tasks.filter(isLate).length;
+  const stuck = tasks.filter(isStuck).length;
+  return (
+    <span className="flex gap-1.5">
+      {late > 0 && <Badge tone="red">{late} late</Badge>}
+      {stuck > 0 && <Badge tone="red">{stuck} stuck</Badge>}
+    </span>
+  );
+}
+
+/** First thing on the page when something of yours is wrong. Press one to go to it. */
+function Alerts({ tasks }: { tasks: TaskItem[] }) {
+  const openTask = useTaskUi((s) => s.openTask);
+  const today = tasks.filter((t) => t.deadline && !isStuck(t) && daysFromToday(new Date(t.deadline)) === 0);
+  const alerts = [
+    { label: "late", icon: "schedule", list: tasks.filter(isLate), look: "bg-red-600 text-white hover:bg-red-700" },
+    { label: "stuck", icon: "block", list: tasks.filter(isStuck), look: "bg-red-600 text-white hover:bg-red-700" },
+    { label: "due today", icon: "today", list: today, look: "bg-amber-400 text-amber-950 hover:bg-amber-500" },
+  ].filter((a) => a.list.length > 0);
+  if (alerts.length === 0) return null;
+  return (
+    <div className="-mt-2 flex flex-wrap gap-2">
+      {alerts.map((a) => (
+        <button
+          key={a.label}
+          className={cn("inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold", a.look)}
+          onClick={() => (a.list.length === 1 ? openTask(a.list[0].id) : document.getElementById(`task-${a.list[0].id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }))}
+        >
+          <Icon name={a.icon} className="text-[18px]" />
+          {a.list.length} {a.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Group({ title, tasks, late }: { title: string; tasks: TaskItem[]; late?: boolean }) {
   if (tasks.length === 0) return null;
   return (
     <div>
-      <h3 className={cn("px-4 pb-1 pt-4 text-[13px] font-semibold", late ? "text-red-700" : "text-zinc-500")}>{title}</h3>
+      <h3 className={cn("px-4 pb-1 pt-4 text-[13px] font-semibold", late ? "text-red-700" : "text-zinc-500")}>
+        {title}
+        {late && <CountPill tone="red" className="ml-2">{tasks.length}</CountPill>}
+      </h3>
       <TaskList tasks={tasks} showCreator />
     </div>
   );
@@ -232,8 +276,8 @@ function NeedsYou({ data }: { data: RouterOutputs["home"]["get"] }) {
   if (count === 0) return null;
   return (
     <section data-tour="needs-you">
-      <SectionTitle count={count}>Waiting for you</SectionTitle>
-      <Card className="divide-y divide-zinc-100 border-amber-300">
+      <SectionTitle count={count} urgent>Waiting for you</SectionTitle>
+      <Card className="divide-y divide-amber-200/70 overflow-hidden border-amber-300 bg-amber-50! shadow-[inset_3px_0_0_var(--color-amber-400)]">
         {data.helpRequests.map((h) => (
           <div key={h.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <Avatar name={h.requester.name} />
@@ -405,7 +449,7 @@ function Others({ me, who, show, go, everyone }: { me: Me; who: string; show: Sh
           onChange={(s) => go({ show: s })}
           options={[
             { value: "open", label: "To do" },
-            { value: "stuck", label: "Stuck", count: stuck },
+            { value: "stuck", label: "Stuck", count: stuck, urgent: true },
             { value: "done", label: "Done" },
           ]}
         />
@@ -420,12 +464,13 @@ function Others({ me, who, show, go, everyone }: { me: Me; who: string; show: Sh
       ) : grouped ? (
         <div className="space-y-4">
           {byPerson.map((p) => (
-            <Card key={p.id}>
+            <Card key={p.id} className="overflow-hidden">
               <div className="flex items-center gap-2.5 px-4 pb-1 pt-3">
                 <Avatar name={p.name} />
                 <span className="flex-1 text-sm font-semibold text-zinc-900">
                   {p.id === me.id ? "You" : p.name} <span className="font-normal text-zinc-500">{p.tasks.length}</span>
                 </span>
+                <Trouble tasks={p.tasks} />
                 {canGive(p.id) && <IconButton icon="add" label={`Give ${p.name} a task`} onClick={() => openNewTask({ assigneeId: p.id })} />}
               </div>
               <TaskList tasks={p.tasks} />
@@ -433,7 +478,7 @@ function Others({ me, who, show, go, everyone }: { me: Me; who: string; show: Sh
           ))}
         </div>
       ) : (
-        <Card>
+        <Card className="overflow-hidden">
           <TaskList tasks={tasks} showAssignee showCreator={Boolean(personId)} />
         </Card>
       )}
