@@ -45,3 +45,6 @@ next-env.d.ts
 # local debug output
 *.log
 *cookies*.txt
+
+# local helper logs
+setup-4dx.log
