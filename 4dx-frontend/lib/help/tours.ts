@@ -89,6 +89,7 @@ export const TOURS = {
     title: "Weekly meeting",
     steps: [
       { target: "meeting-start", title: "Start and end", body: "Get on the call, press “Start meeting” and share your screen. Everyone is told to join.\n“End meeting” saves who came and your notes.", show: givesTasks },
+      { target: "meeting-guests", title: "Add someone", body: "Bring in anyone from the company for this one meeting. They're told straight away, and you can give them a task under question 3.", show: givesTasks },
       { target: "meeting-steps", title: "Three questions", body: "How are we doing? Look at the goal and targets.\nWho's stuck? Sort it out while everyone is there.\nWhat will we each do? Add each person's one or two tasks for the week." },
     ],
   },

@@ -8,6 +8,7 @@ import { trpc } from "@/lib/trpc";
 import { useAction, useActiveTeam, useMe, useTaskUi } from "@/lib/app-state";
 import { useHelpPage } from "@/lib/help/tour";
 import { OrgBoardView, TeamBoardView } from "@/lib/components/boards";
+import { MeetingGuests } from "@/lib/components/meeting-guests";
 import { TaskList } from "@/lib/components/tasks";
 import { fmtTime, timeAgo } from "@/lib/format";
 import type { RouterOutputs, TaskItem } from "@/lib/types";
@@ -135,6 +136,9 @@ function MeetingBody({ data }: { data: MeetingData }) {
           Meeting in progress, started {fmtTime(data.active.startedAt)} by {data.active.startedBy.name}
         </p>
       )}
+      <div className="mb-4 empty:hidden">
+        <MeetingGuests meeting={data} />
+      </div>
       <div className="mb-5 grid grid-cols-3 gap-2" data-tour="meeting-steps">
         {STEPS.map((s, i) => (
           <button
@@ -210,14 +214,17 @@ function Commitments({ data }: { data: MeetingData }) {
   const openNewTask = useTaskUi((s) => s.openNewTask);
   const view = data.canRun ? (data.teamId ? "team" : "all") : "mine";
   const { data: tasks } = trpc.tasks.list.useQuery({ view, teamId: data.teamId ?? undefined });
+  // A guest from another team: whoever runs the meeting sees the tasks they gave them.
+  const { data: given } = trpc.tasks.list.useQuery({ view: "sent" }, { enabled: data.canRun && data.participants.some((p) => p.guest) });
   const byPerson = useMemo(() => {
     const map = new Map<string, TaskItem[]>();
-    for (const t of tasks ?? []) {
+    const all = new Map([...(tasks ?? []), ...(given ?? [])].map((t) => [t.id, t]));
+    for (const t of all.values()) {
       if (!map.has(t.assigneeId)) map.set(t.assigneeId, []);
       map.get(t.assigneeId)!.push(t);
     }
     return map;
-  }, [tasks]);
+  }, [tasks, given]);
 
   const people = data.canRun ? data.participants : data.participants.filter((p) => p.id === me?.id);
   const { data: peopleList } = trpc.people.list.useQuery(undefined, { staleTime: 60_000 });
@@ -234,9 +241,12 @@ function Commitments({ data }: { data: MeetingData }) {
               <Avatar name={p.name} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-zinc-900">{p.id === me?.id ? `${p.name} (you)` : p.name}</p>
-                <p className="text-xs text-zinc-500">{list.length} open</p>
+                <p className="text-xs text-zinc-500">
+                  {p.guest && "Guest · "}
+                  {list.length} open
+                </p>
               </div>
-              {mode && mode !== "APPROVAL" && (
+              {mode && (mode !== "APPROVAL" || p.guest) && (
                 <Button size="sm" variant="secondary" icon="add" onClick={() => openNewTask({ assigneeId: p.id })}>
                   Give a task
                 </Button>

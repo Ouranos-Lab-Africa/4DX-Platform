@@ -206,6 +206,8 @@ export type UserWhereInput = {
   helpRequestsToMe?: Prisma.HelpRequestListRelationFilter
   meetingsStarted?: Prisma.MeetingListRelationFilter
   meetingsAttended?: Prisma.MeetingAttendeeListRelationFilter
+  meetingGuestAt?: Prisma.MeetingGuestListRelationFilter
+  meetingGuestsAdded?: Prisma.MeetingGuestListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -231,6 +233,8 @@ export type UserOrderByWithRelationInput = {
   helpRequestsToMe?: Prisma.HelpRequestOrderByRelationAggregateInput
   meetingsStarted?: Prisma.MeetingOrderByRelationAggregateInput
   meetingsAttended?: Prisma.MeetingAttendeeOrderByRelationAggregateInput
+  meetingGuestAt?: Prisma.MeetingGuestOrderByRelationAggregateInput
+  meetingGuestsAdded?: Prisma.MeetingGuestOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -259,6 +263,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   helpRequestsToMe?: Prisma.HelpRequestListRelationFilter
   meetingsStarted?: Prisma.MeetingListRelationFilter
   meetingsAttended?: Prisma.MeetingAttendeeListRelationFilter
+  meetingGuestAt?: Prisma.MeetingGuestListRelationFilter
+  meetingGuestsAdded?: Prisma.MeetingGuestListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -308,6 +314,8 @@ export type UserCreateInput = {
   helpRequestsToMe?: Prisma.HelpRequestCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestCreateNestedManyWithoutAddedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -333,6 +341,8 @@ export type UserUncheckedCreateInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingUncheckedCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutAddedByInput
 }
 
 export type UserUpdateInput = {
@@ -358,6 +368,8 @@ export type UserUpdateInput = {
   helpRequestsToMe?: Prisma.HelpRequestUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -383,6 +395,8 @@ export type UserUncheckedUpdateInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUncheckedUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -619,6 +633,34 @@ export type UserUpdateOneRequiredWithoutMeetingsAttendedNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMeetingsAttendedInput, Prisma.UserUpdateWithoutMeetingsAttendedInput>, Prisma.UserUncheckedUpdateWithoutMeetingsAttendedInput>
 }
 
+export type UserCreateNestedOneWithoutMeetingGuestAtInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMeetingGuestAtInput, Prisma.UserUncheckedCreateWithoutMeetingGuestAtInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMeetingGuestAtInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutMeetingGuestsAddedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMeetingGuestsAddedInput, Prisma.UserUncheckedCreateWithoutMeetingGuestsAddedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMeetingGuestsAddedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutMeetingGuestAtNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMeetingGuestAtInput, Prisma.UserUncheckedCreateWithoutMeetingGuestAtInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMeetingGuestAtInput
+  upsert?: Prisma.UserUpsertWithoutMeetingGuestAtInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMeetingGuestAtInput, Prisma.UserUpdateWithoutMeetingGuestAtInput>, Prisma.UserUncheckedUpdateWithoutMeetingGuestAtInput>
+}
+
+export type UserUpdateOneRequiredWithoutMeetingGuestsAddedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMeetingGuestsAddedInput, Prisma.UserUncheckedCreateWithoutMeetingGuestsAddedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMeetingGuestsAddedInput
+  upsert?: Prisma.UserUpsertWithoutMeetingGuestsAddedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMeetingGuestsAddedInput, Prisma.UserUpdateWithoutMeetingGuestsAddedInput>, Prisma.UserUncheckedUpdateWithoutMeetingGuestsAddedInput>
+}
+
 export type UserCreateNestedOneWithoutNotificationsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationsInput, Prisma.UserUncheckedCreateWithoutNotificationsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationsInput
@@ -697,6 +739,8 @@ export type UserCreateWithoutOrgMembershipsInput = {
   helpRequestsToMe?: Prisma.HelpRequestCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestCreateNestedManyWithoutAddedByInput
 }
 
 export type UserUncheckedCreateWithoutOrgMembershipsInput = {
@@ -721,6 +765,8 @@ export type UserUncheckedCreateWithoutOrgMembershipsInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingUncheckedCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutAddedByInput
 }
 
 export type UserCreateOrConnectWithoutOrgMembershipsInput = {
@@ -761,6 +807,8 @@ export type UserUpdateWithoutOrgMembershipsInput = {
   helpRequestsToMe?: Prisma.HelpRequestUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrgMembershipsInput = {
@@ -785,6 +833,8 @@ export type UserUncheckedUpdateWithoutOrgMembershipsInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUncheckedUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserCreateWithoutInvitesInput = {
@@ -809,6 +859,8 @@ export type UserCreateWithoutInvitesInput = {
   helpRequestsToMe?: Prisma.HelpRequestCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestCreateNestedManyWithoutAddedByInput
 }
 
 export type UserUncheckedCreateWithoutInvitesInput = {
@@ -833,6 +885,8 @@ export type UserUncheckedCreateWithoutInvitesInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingUncheckedCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutAddedByInput
 }
 
 export type UserCreateOrConnectWithoutInvitesInput = {
@@ -873,6 +927,8 @@ export type UserUpdateWithoutInvitesInput = {
   helpRequestsToMe?: Prisma.HelpRequestUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvitesInput = {
@@ -897,6 +953,8 @@ export type UserUncheckedUpdateWithoutInvitesInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUncheckedUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserCreateWithoutTeamMembershipsInput = {
@@ -921,6 +979,8 @@ export type UserCreateWithoutTeamMembershipsInput = {
   helpRequestsToMe?: Prisma.HelpRequestCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestCreateNestedManyWithoutAddedByInput
 }
 
 export type UserUncheckedCreateWithoutTeamMembershipsInput = {
@@ -945,6 +1005,8 @@ export type UserUncheckedCreateWithoutTeamMembershipsInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingUncheckedCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutAddedByInput
 }
 
 export type UserCreateOrConnectWithoutTeamMembershipsInput = {
@@ -985,6 +1047,8 @@ export type UserUpdateWithoutTeamMembershipsInput = {
   helpRequestsToMe?: Prisma.HelpRequestUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTeamMembershipsInput = {
@@ -1009,6 +1073,8 @@ export type UserUncheckedUpdateWithoutTeamMembershipsInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUncheckedUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserCreateWithoutCreatedWigsInput = {
@@ -1033,6 +1099,8 @@ export type UserCreateWithoutCreatedWigsInput = {
   helpRequestsToMe?: Prisma.HelpRequestCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestCreateNestedManyWithoutAddedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedWigsInput = {
@@ -1057,6 +1125,8 @@ export type UserUncheckedCreateWithoutCreatedWigsInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingUncheckedCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutAddedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedWigsInput = {
@@ -1097,6 +1167,8 @@ export type UserUpdateWithoutCreatedWigsInput = {
   helpRequestsToMe?: Prisma.HelpRequestUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedWigsInput = {
@@ -1121,6 +1193,8 @@ export type UserUncheckedUpdateWithoutCreatedWigsInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUncheckedUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserCreateWithoutAssignedTasksInput = {
@@ -1145,6 +1219,8 @@ export type UserCreateWithoutAssignedTasksInput = {
   helpRequestsToMe?: Prisma.HelpRequestCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestCreateNestedManyWithoutAddedByInput
 }
 
 export type UserUncheckedCreateWithoutAssignedTasksInput = {
@@ -1169,6 +1245,8 @@ export type UserUncheckedCreateWithoutAssignedTasksInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingUncheckedCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutAddedByInput
 }
 
 export type UserCreateOrConnectWithoutAssignedTasksInput = {
@@ -1198,6 +1276,8 @@ export type UserCreateWithoutCreatedTasksInput = {
   helpRequestsToMe?: Prisma.HelpRequestCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestCreateNestedManyWithoutAddedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedTasksInput = {
@@ -1222,6 +1302,8 @@ export type UserUncheckedCreateWithoutCreatedTasksInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingUncheckedCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutAddedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedTasksInput = {
@@ -1251,6 +1333,8 @@ export type UserCreateWithoutApprovedTasksInput = {
   helpRequestsToMe?: Prisma.HelpRequestCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestCreateNestedManyWithoutAddedByInput
 }
 
 export type UserUncheckedCreateWithoutApprovedTasksInput = {
@@ -1275,6 +1359,8 @@ export type UserUncheckedCreateWithoutApprovedTasksInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingUncheckedCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutAddedByInput
 }
 
 export type UserCreateOrConnectWithoutApprovedTasksInput = {
@@ -1315,6 +1401,8 @@ export type UserUpdateWithoutAssignedTasksInput = {
   helpRequestsToMe?: Prisma.HelpRequestUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedTasksInput = {
@@ -1339,6 +1427,8 @@ export type UserUncheckedUpdateWithoutAssignedTasksInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUncheckedUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUpsertWithoutCreatedTasksInput = {
@@ -1374,6 +1464,8 @@ export type UserUpdateWithoutCreatedTasksInput = {
   helpRequestsToMe?: Prisma.HelpRequestUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedTasksInput = {
@@ -1398,6 +1490,8 @@ export type UserUncheckedUpdateWithoutCreatedTasksInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUncheckedUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUpsertWithoutApprovedTasksInput = {
@@ -1433,6 +1527,8 @@ export type UserUpdateWithoutApprovedTasksInput = {
   helpRequestsToMe?: Prisma.HelpRequestUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedTasksInput = {
@@ -1457,6 +1553,8 @@ export type UserUncheckedUpdateWithoutApprovedTasksInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUncheckedUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserCreateWithoutTaskCommentsInput = {
@@ -1481,6 +1579,8 @@ export type UserCreateWithoutTaskCommentsInput = {
   helpRequestsToMe?: Prisma.HelpRequestCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestCreateNestedManyWithoutAddedByInput
 }
 
 export type UserUncheckedCreateWithoutTaskCommentsInput = {
@@ -1505,6 +1605,8 @@ export type UserUncheckedCreateWithoutTaskCommentsInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingUncheckedCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutAddedByInput
 }
 
 export type UserCreateOrConnectWithoutTaskCommentsInput = {
@@ -1545,6 +1647,8 @@ export type UserUpdateWithoutTaskCommentsInput = {
   helpRequestsToMe?: Prisma.HelpRequestUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTaskCommentsInput = {
@@ -1569,6 +1673,8 @@ export type UserUncheckedUpdateWithoutTaskCommentsInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUncheckedUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserCreateWithoutHelpRequestsSentInput = {
@@ -1593,6 +1699,8 @@ export type UserCreateWithoutHelpRequestsSentInput = {
   helpRequestsToMe?: Prisma.HelpRequestCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestCreateNestedManyWithoutAddedByInput
 }
 
 export type UserUncheckedCreateWithoutHelpRequestsSentInput = {
@@ -1617,6 +1725,8 @@ export type UserUncheckedCreateWithoutHelpRequestsSentInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingUncheckedCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutAddedByInput
 }
 
 export type UserCreateOrConnectWithoutHelpRequestsSentInput = {
@@ -1646,6 +1756,8 @@ export type UserCreateWithoutHelpRequestsToMeInput = {
   helpRequestsSent?: Prisma.HelpRequestCreateNestedManyWithoutRequesterInput
   meetingsStarted?: Prisma.MeetingCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestCreateNestedManyWithoutAddedByInput
 }
 
 export type UserUncheckedCreateWithoutHelpRequestsToMeInput = {
@@ -1670,6 +1782,8 @@ export type UserUncheckedCreateWithoutHelpRequestsToMeInput = {
   helpRequestsSent?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutRequesterInput
   meetingsStarted?: Prisma.MeetingUncheckedCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutAddedByInput
 }
 
 export type UserCreateOrConnectWithoutHelpRequestsToMeInput = {
@@ -1710,6 +1824,8 @@ export type UserUpdateWithoutHelpRequestsSentInput = {
   helpRequestsToMe?: Prisma.HelpRequestUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHelpRequestsSentInput = {
@@ -1734,6 +1850,8 @@ export type UserUncheckedUpdateWithoutHelpRequestsSentInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUncheckedUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUpsertWithoutHelpRequestsToMeInput = {
@@ -1769,6 +1887,8 @@ export type UserUpdateWithoutHelpRequestsToMeInput = {
   helpRequestsSent?: Prisma.HelpRequestUpdateManyWithoutRequesterNestedInput
   meetingsStarted?: Prisma.MeetingUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHelpRequestsToMeInput = {
@@ -1793,6 +1913,8 @@ export type UserUncheckedUpdateWithoutHelpRequestsToMeInput = {
   helpRequestsSent?: Prisma.HelpRequestUncheckedUpdateManyWithoutRequesterNestedInput
   meetingsStarted?: Prisma.MeetingUncheckedUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserCreateWithoutMeetingsStartedInput = {
@@ -1817,6 +1939,8 @@ export type UserCreateWithoutMeetingsStartedInput = {
   helpRequestsSent?: Prisma.HelpRequestCreateNestedManyWithoutRequesterInput
   helpRequestsToMe?: Prisma.HelpRequestCreateNestedManyWithoutHelperInput
   meetingsAttended?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestCreateNestedManyWithoutAddedByInput
 }
 
 export type UserUncheckedCreateWithoutMeetingsStartedInput = {
@@ -1841,6 +1965,8 @@ export type UserUncheckedCreateWithoutMeetingsStartedInput = {
   helpRequestsSent?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutRequesterInput
   helpRequestsToMe?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutHelperInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutAddedByInput
 }
 
 export type UserCreateOrConnectWithoutMeetingsStartedInput = {
@@ -1881,6 +2007,8 @@ export type UserUpdateWithoutMeetingsStartedInput = {
   helpRequestsSent?: Prisma.HelpRequestUpdateManyWithoutRequesterNestedInput
   helpRequestsToMe?: Prisma.HelpRequestUpdateManyWithoutHelperNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMeetingsStartedInput = {
@@ -1905,6 +2033,8 @@ export type UserUncheckedUpdateWithoutMeetingsStartedInput = {
   helpRequestsSent?: Prisma.HelpRequestUncheckedUpdateManyWithoutRequesterNestedInput
   helpRequestsToMe?: Prisma.HelpRequestUncheckedUpdateManyWithoutHelperNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserCreateWithoutMeetingsAttendedInput = {
@@ -1929,6 +2059,8 @@ export type UserCreateWithoutMeetingsAttendedInput = {
   helpRequestsSent?: Prisma.HelpRequestCreateNestedManyWithoutRequesterInput
   helpRequestsToMe?: Prisma.HelpRequestCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingCreateNestedManyWithoutStartedByInput
+  meetingGuestAt?: Prisma.MeetingGuestCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestCreateNestedManyWithoutAddedByInput
 }
 
 export type UserUncheckedCreateWithoutMeetingsAttendedInput = {
@@ -1953,6 +2085,8 @@ export type UserUncheckedCreateWithoutMeetingsAttendedInput = {
   helpRequestsSent?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutRequesterInput
   helpRequestsToMe?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingUncheckedCreateNestedManyWithoutStartedByInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutAddedByInput
 }
 
 export type UserCreateOrConnectWithoutMeetingsAttendedInput = {
@@ -1993,6 +2127,8 @@ export type UserUpdateWithoutMeetingsAttendedInput = {
   helpRequestsSent?: Prisma.HelpRequestUpdateManyWithoutRequesterNestedInput
   helpRequestsToMe?: Prisma.HelpRequestUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUpdateManyWithoutStartedByNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMeetingsAttendedInput = {
@@ -2017,6 +2153,248 @@ export type UserUncheckedUpdateWithoutMeetingsAttendedInput = {
   helpRequestsSent?: Prisma.HelpRequestUncheckedUpdateManyWithoutRequesterNestedInput
   helpRequestsToMe?: Prisma.HelpRequestUncheckedUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUncheckedUpdateManyWithoutStartedByNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedUpdateManyWithoutAddedByNestedInput
+}
+
+export type UserCreateWithoutMeetingGuestAtInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  createdAt?: Date | string
+  defaultTeamId?: string | null
+  orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
+  teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+  approvedTasks?: Prisma.TaskCreateNestedManyWithoutApprovedByInput
+  taskComments?: Prisma.TaskCommentCreateNestedManyWithoutAuthorInput
+  helpRequestsSent?: Prisma.HelpRequestCreateNestedManyWithoutRequesterInput
+  helpRequestsToMe?: Prisma.HelpRequestCreateNestedManyWithoutHelperInput
+  meetingsStarted?: Prisma.MeetingCreateNestedManyWithoutStartedByInput
+  meetingsAttended?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestCreateNestedManyWithoutAddedByInput
+}
+
+export type UserUncheckedCreateWithoutMeetingGuestAtInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  createdAt?: Date | string
+  defaultTeamId?: string | null
+  orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
+  teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+  approvedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutApprovedByInput
+  taskComments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutAuthorInput
+  helpRequestsSent?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutRequesterInput
+  helpRequestsToMe?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutHelperInput
+  meetingsStarted?: Prisma.MeetingUncheckedCreateNestedManyWithoutStartedByInput
+  meetingsAttended?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutAddedByInput
+}
+
+export type UserCreateOrConnectWithoutMeetingGuestAtInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutMeetingGuestAtInput, Prisma.UserUncheckedCreateWithoutMeetingGuestAtInput>
+}
+
+export type UserCreateWithoutMeetingGuestsAddedInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  createdAt?: Date | string
+  defaultTeamId?: string | null
+  orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
+  teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+  approvedTasks?: Prisma.TaskCreateNestedManyWithoutApprovedByInput
+  taskComments?: Prisma.TaskCommentCreateNestedManyWithoutAuthorInput
+  helpRequestsSent?: Prisma.HelpRequestCreateNestedManyWithoutRequesterInput
+  helpRequestsToMe?: Prisma.HelpRequestCreateNestedManyWithoutHelperInput
+  meetingsStarted?: Prisma.MeetingCreateNestedManyWithoutStartedByInput
+  meetingsAttended?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutMeetingGuestsAddedInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  createdAt?: Date | string
+  defaultTeamId?: string | null
+  orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
+  teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+  approvedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutApprovedByInput
+  taskComments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutAuthorInput
+  helpRequestsSent?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutRequesterInput
+  helpRequestsToMe?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutHelperInput
+  meetingsStarted?: Prisma.MeetingUncheckedCreateNestedManyWithoutStartedByInput
+  meetingsAttended?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutMeetingGuestsAddedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutMeetingGuestsAddedInput, Prisma.UserUncheckedCreateWithoutMeetingGuestsAddedInput>
+}
+
+export type UserUpsertWithoutMeetingGuestAtInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutMeetingGuestAtInput, Prisma.UserUncheckedUpdateWithoutMeetingGuestAtInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutMeetingGuestAtInput, Prisma.UserUncheckedCreateWithoutMeetingGuestAtInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutMeetingGuestAtInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutMeetingGuestAtInput, Prisma.UserUncheckedUpdateWithoutMeetingGuestAtInput>
+}
+
+export type UserUpdateWithoutMeetingGuestAtInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
+  teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+  approvedTasks?: Prisma.TaskUpdateManyWithoutApprovedByNestedInput
+  taskComments?: Prisma.TaskCommentUpdateManyWithoutAuthorNestedInput
+  helpRequestsSent?: Prisma.HelpRequestUpdateManyWithoutRequesterNestedInput
+  helpRequestsToMe?: Prisma.HelpRequestUpdateManyWithoutHelperNestedInput
+  meetingsStarted?: Prisma.MeetingUpdateManyWithoutStartedByNestedInput
+  meetingsAttended?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUpdateManyWithoutAddedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutMeetingGuestAtInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
+  teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  approvedTasks?: Prisma.TaskUncheckedUpdateManyWithoutApprovedByNestedInput
+  taskComments?: Prisma.TaskCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  helpRequestsSent?: Prisma.HelpRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  helpRequestsToMe?: Prisma.HelpRequestUncheckedUpdateManyWithoutHelperNestedInput
+  meetingsStarted?: Prisma.MeetingUncheckedUpdateManyWithoutStartedByNestedInput
+  meetingsAttended?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedUpdateManyWithoutAddedByNestedInput
+}
+
+export type UserUpsertWithoutMeetingGuestsAddedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutMeetingGuestsAddedInput, Prisma.UserUncheckedUpdateWithoutMeetingGuestsAddedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutMeetingGuestsAddedInput, Prisma.UserUncheckedCreateWithoutMeetingGuestsAddedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutMeetingGuestsAddedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutMeetingGuestsAddedInput, Prisma.UserUncheckedUpdateWithoutMeetingGuestsAddedInput>
+}
+
+export type UserUpdateWithoutMeetingGuestsAddedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
+  teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+  approvedTasks?: Prisma.TaskUpdateManyWithoutApprovedByNestedInput
+  taskComments?: Prisma.TaskCommentUpdateManyWithoutAuthorNestedInput
+  helpRequestsSent?: Prisma.HelpRequestUpdateManyWithoutRequesterNestedInput
+  helpRequestsToMe?: Prisma.HelpRequestUpdateManyWithoutHelperNestedInput
+  meetingsStarted?: Prisma.MeetingUpdateManyWithoutStartedByNestedInput
+  meetingsAttended?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutMeetingGuestsAddedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
+  teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  approvedTasks?: Prisma.TaskUncheckedUpdateManyWithoutApprovedByNestedInput
+  taskComments?: Prisma.TaskCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  helpRequestsSent?: Prisma.HelpRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  helpRequestsToMe?: Prisma.HelpRequestUncheckedUpdateManyWithoutHelperNestedInput
+  meetingsStarted?: Prisma.MeetingUncheckedUpdateManyWithoutStartedByNestedInput
+  meetingsAttended?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -2041,6 +2419,8 @@ export type UserCreateWithoutNotificationsInput = {
   helpRequestsToMe?: Prisma.HelpRequestCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestCreateNestedManyWithoutAddedByInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -2065,6 +2445,8 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingUncheckedCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutAddedByInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -2105,6 +2487,8 @@ export type UserUpdateWithoutNotificationsInput = {
   helpRequestsToMe?: Prisma.HelpRequestUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -2129,6 +2513,8 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUncheckedUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -2153,6 +2539,8 @@ export type UserCreateWithoutAuditLogsInput = {
   helpRequestsToMe?: Prisma.HelpRequestCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestCreateNestedManyWithoutAddedByInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -2177,6 +2565,8 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingUncheckedCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutAddedByInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -2217,6 +2607,8 @@ export type UserUpdateWithoutAuditLogsInput = {
   helpRequestsToMe?: Prisma.HelpRequestUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -2241,6 +2633,8 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUncheckedUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserCreateWithoutCreatedInvitesInput = {
@@ -2265,6 +2659,8 @@ export type UserCreateWithoutCreatedInvitesInput = {
   helpRequestsToMe?: Prisma.HelpRequestCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestCreateNestedManyWithoutAddedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedInvitesInput = {
@@ -2289,6 +2685,8 @@ export type UserUncheckedCreateWithoutCreatedInvitesInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingUncheckedCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutAddedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedInvitesInput = {
@@ -2329,6 +2727,8 @@ export type UserUpdateWithoutCreatedInvitesInput = {
   helpRequestsToMe?: Prisma.HelpRequestUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedInvitesInput = {
@@ -2353,6 +2753,8 @@ export type UserUncheckedUpdateWithoutCreatedInvitesInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUncheckedUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserCreateWithoutPasswordResetTokensInput = {
@@ -2377,6 +2779,8 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   helpRequestsToMe?: Prisma.HelpRequestCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestCreateNestedManyWithoutAddedByInput
 }
 
 export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
@@ -2401,6 +2805,8 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutHelperInput
   meetingsStarted?: Prisma.MeetingUncheckedCreateNestedManyWithoutStartedByInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutAddedByInput
 }
 
 export type UserCreateOrConnectWithoutPasswordResetTokensInput = {
@@ -2441,6 +2847,8 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   helpRequestsToMe?: Prisma.HelpRequestUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUpdateManyWithoutAddedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
@@ -2465,6 +2873,8 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   helpRequestsToMe?: Prisma.HelpRequestUncheckedUpdateManyWithoutHelperNestedInput
   meetingsStarted?: Prisma.MeetingUncheckedUpdateManyWithoutStartedByNestedInput
   meetingsAttended?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedUpdateManyWithoutAddedByNestedInput
 }
 
 
@@ -2489,6 +2899,8 @@ export type UserCountOutputType = {
   helpRequestsToMe: number
   meetingsStarted: number
   meetingsAttended: number
+  meetingGuestAt: number
+  meetingGuestsAdded: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2508,6 +2920,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   helpRequestsToMe?: boolean | UserCountOutputTypeCountHelpRequestsToMeArgs
   meetingsStarted?: boolean | UserCountOutputTypeCountMeetingsStartedArgs
   meetingsAttended?: boolean | UserCountOutputTypeCountMeetingsAttendedArgs
+  meetingGuestAt?: boolean | UserCountOutputTypeCountMeetingGuestAtArgs
+  meetingGuestsAdded?: boolean | UserCountOutputTypeCountMeetingGuestsAddedArgs
 }
 
 /**
@@ -2632,6 +3046,20 @@ export type UserCountOutputTypeCountMeetingsAttendedArgs<ExtArgs extends runtime
   where?: Prisma.MeetingAttendeeWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountMeetingGuestAtArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MeetingGuestWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountMeetingGuestsAddedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MeetingGuestWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2656,6 +3084,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   helpRequestsToMe?: boolean | Prisma.User$helpRequestsToMeArgs<ExtArgs>
   meetingsStarted?: boolean | Prisma.User$meetingsStartedArgs<ExtArgs>
   meetingsAttended?: boolean | Prisma.User$meetingsAttendedArgs<ExtArgs>
+  meetingGuestAt?: boolean | Prisma.User$meetingGuestAtArgs<ExtArgs>
+  meetingGuestsAdded?: boolean | Prisma.User$meetingGuestsAddedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2704,6 +3134,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   helpRequestsToMe?: boolean | Prisma.User$helpRequestsToMeArgs<ExtArgs>
   meetingsStarted?: boolean | Prisma.User$meetingsStartedArgs<ExtArgs>
   meetingsAttended?: boolean | Prisma.User$meetingsAttendedArgs<ExtArgs>
+  meetingGuestAt?: boolean | Prisma.User$meetingGuestAtArgs<ExtArgs>
+  meetingGuestsAdded?: boolean | Prisma.User$meetingGuestsAddedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2728,6 +3160,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     helpRequestsToMe: Prisma.$HelpRequestPayload<ExtArgs>[]
     meetingsStarted: Prisma.$MeetingPayload<ExtArgs>[]
     meetingsAttended: Prisma.$MeetingAttendeePayload<ExtArgs>[]
+    meetingGuestAt: Prisma.$MeetingGuestPayload<ExtArgs>[]
+    meetingGuestsAdded: Prisma.$MeetingGuestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3146,6 +3580,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   helpRequestsToMe<T extends Prisma.User$helpRequestsToMeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$helpRequestsToMeArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HelpRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   meetingsStarted<T extends Prisma.User$meetingsStartedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$meetingsStartedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MeetingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   meetingsAttended<T extends Prisma.User$meetingsAttendedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$meetingsAttendedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MeetingAttendeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  meetingGuestAt<T extends Prisma.User$meetingGuestAtArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$meetingGuestAtArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MeetingGuestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  meetingGuestsAdded<T extends Prisma.User$meetingGuestsAddedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$meetingGuestsAddedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MeetingGuestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3955,6 +4391,54 @@ export type User$meetingsAttendedArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.MeetingAttendeeScalarFieldEnum | Prisma.MeetingAttendeeScalarFieldEnum[]
+}
+
+/**
+ * User.meetingGuestAt
+ */
+export type User$meetingGuestAtArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MeetingGuest
+   */
+  select?: Prisma.MeetingGuestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MeetingGuest
+   */
+  omit?: Prisma.MeetingGuestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MeetingGuestInclude<ExtArgs> | null
+  where?: Prisma.MeetingGuestWhereInput
+  orderBy?: Prisma.MeetingGuestOrderByWithRelationInput | Prisma.MeetingGuestOrderByWithRelationInput[]
+  cursor?: Prisma.MeetingGuestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MeetingGuestScalarFieldEnum | Prisma.MeetingGuestScalarFieldEnum[]
+}
+
+/**
+ * User.meetingGuestsAdded
+ */
+export type User$meetingGuestsAddedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MeetingGuest
+   */
+  select?: Prisma.MeetingGuestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MeetingGuest
+   */
+  omit?: Prisma.MeetingGuestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MeetingGuestInclude<ExtArgs> | null
+  where?: Prisma.MeetingGuestWhereInput
+  orderBy?: Prisma.MeetingGuestOrderByWithRelationInput | Prisma.MeetingGuestOrderByWithRelationInput[]
+  cursor?: Prisma.MeetingGuestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MeetingGuestScalarFieldEnum | Prisma.MeetingGuestScalarFieldEnum[]
 }
 
 /**

@@ -30,6 +30,7 @@ model Organization {
   wigs         WIG[]
   tasks        Task[]
   meetings     Meeting[]
+  meetingGuests MeetingGuest[]
 }
 
 // ─── USER ───────────────────────────────────────────────────────────────────
@@ -59,6 +60,8 @@ model User {
   helpRequestsToMe HelpRequest[]     @relation("HelpHelper")
   meetingsStarted  Meeting[]
   meetingsAttended MeetingAttendee[]
+  meetingGuestAt   MeetingGuest[]    @relation("MeetingGuestUser")
+  meetingGuestsAdded MeetingGuest[]  @relation("MeetingGuestAddedBy")
 }
 
 // ─── ORG MEMBERSHIP ─────────────────────────────────────────────────────────
@@ -132,6 +135,7 @@ model Team {
   wigs     WIG[]
   invites  Invite[]
   meetings Meeting[]
+  meetingGuests MeetingGuest[]
 
   @@index([orgId])
 }
@@ -360,6 +364,30 @@ model MeetingAttendee {
   user   User   @relation(fields: [userId], references: [id])
 
   @@id([meetingId, userId])
+  @@index([userId])
+}
+
+/// Someone added to one meeting who isn't normally in it. Dropped when that
+/// meeting ends, or at expiresAt if nobody ends it in the app.
+model MeetingGuest {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  orgId String
+  org   Organization @relation(fields: [orgId], references: [id])
+
+  /// null = the leadership meeting
+  teamId String?
+  team   Team?   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation("MeetingGuestUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  addedById String
+  addedBy   User   @relation("MeetingGuestAddedBy", fields: [addedById], references: [id], onDelete: Cascade)
+
+  @@index([orgId, teamId])
   @@index([userId])
 }
 

@@ -7,6 +7,7 @@ import { replaceQuery } from "@/lib/url";
 import { trpc } from "@/lib/trpc";
 import { useAction, useActiveTeam, useMe } from "@/lib/app-state";
 import { useHelpPage } from "@/lib/help/tour";
+import { MeetingGuests } from "@/lib/components/meeting-guests";
 import { ScheduleForm } from "@/lib/components/schedule-form";
 import { fmtDate, fmtDateTime, TEAM_ROLE_LABEL, WEEKDAYS } from "@/lib/format";
 import type { RouterOutputs } from "@/lib/types";
@@ -61,14 +62,15 @@ function Leadership({ picker }: { picker: React.ReactNode }) {
   const { data: me } = useMe();
   const { data } = trpc.meetings.get.useQuery({ teamId: null });
   if (!data) return <PageLoading />;
+  const people = data.participants.filter((p) => !p.guest);
   return (
     <div className="space-y-8">
       <PageHeader title="Leadership" subtitle="The MD, the MD Assistant and every Team Lead" actions={picker} />
       <MeetingCard teamId={null} schedule={data.schedule} canManage={data.canRun} meeting={data} />
       <section data-tour="team-people">
-        <SectionTitle count={data.participants.length}>People</SectionTitle>
+        <SectionTitle count={people.length}>People</SectionTitle>
         <Card className="divide-y divide-zinc-100">
-          {data.participants.map((p) => (
+          {people.map((p) => (
             <div key={p.id} className="flex items-center gap-3 px-4 py-3">
               <Avatar name={p.name} />
               <p className="text-sm font-medium text-zinc-900">
@@ -187,6 +189,11 @@ function MeetingCard({ teamId, schedule, canManage, meeting }: { teamId: string 
             </Link>
           )}
         </div>
+        {meeting && (meeting.canRun || meeting.participants.some((p) => p.guest)) && (
+          <div className="border-t border-zinc-100 px-5 py-2.5">
+            <MeetingGuests meeting={meeting} />
+          </div>
+        )}
         {meeting && meeting.history.length > 0 && (
           <div className="border-t border-zinc-100 px-5 py-2" data-tour="past-meetings">
             <button aria-expanded={showPast} onClick={() => setShowPast((s) => !s)} className="flex w-full items-center justify-between py-1.5 text-[13px] font-medium text-zinc-600 hover:text-zinc-900">
@@ -199,7 +206,7 @@ function MeetingCard({ teamId, schedule, canManage, meeting }: { teamId: string 
                   <p className="font-medium text-zinc-900">
                     {fmtDate(m.startedAt, { weekday: "long", day: "numeric", month: "short" })}{" "}
                     <span className="font-normal text-zinc-500">
-                      {m.attendees.length} of {meeting.participants.length} came
+                      {m.attendees.length} came
                     </span>
                   </p>
                   <p>{m.attendees.map((a) => a.user.name).join(", ") || "Nobody was marked present"}</p>

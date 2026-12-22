@@ -269,6 +269,7 @@ export type TeamWhereInput = {
   wigs?: Prisma.WIGListRelationFilter
   invites?: Prisma.InviteListRelationFilter
   meetings?: Prisma.MeetingListRelationFilter
+  meetingGuests?: Prisma.MeetingGuestListRelationFilter
 }
 
 export type TeamOrderByWithRelationInput = {
@@ -288,6 +289,7 @@ export type TeamOrderByWithRelationInput = {
   wigs?: Prisma.WIGOrderByRelationAggregateInput
   invites?: Prisma.InviteOrderByRelationAggregateInput
   meetings?: Prisma.MeetingOrderByRelationAggregateInput
+  meetingGuests?: Prisma.MeetingGuestOrderByRelationAggregateInput
 }
 
 export type TeamWhereUniqueInput = Prisma.AtLeast<{
@@ -310,6 +312,7 @@ export type TeamWhereUniqueInput = Prisma.AtLeast<{
   wigs?: Prisma.WIGListRelationFilter
   invites?: Prisma.InviteListRelationFilter
   meetings?: Prisma.MeetingListRelationFilter
+  meetingGuests?: Prisma.MeetingGuestListRelationFilter
 }, "id" | "slug">
 
 export type TeamOrderByWithAggregationInput = {
@@ -364,6 +367,7 @@ export type TeamCreateInput = {
   wigs?: Prisma.WIGCreateNestedManyWithoutTeamInput
   invites?: Prisma.InviteCreateNestedManyWithoutTeamInput
   meetings?: Prisma.MeetingCreateNestedManyWithoutTeamInput
+  meetingGuests?: Prisma.MeetingGuestCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateInput = {
@@ -382,6 +386,7 @@ export type TeamUncheckedCreateInput = {
   wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutTeamInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutTeamInput
   meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutTeamInput
+  meetingGuests?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUpdateInput = {
@@ -400,6 +405,7 @@ export type TeamUpdateInput = {
   wigs?: Prisma.WIGUpdateManyWithoutTeamNestedInput
   invites?: Prisma.InviteUpdateManyWithoutTeamNestedInput
   meetings?: Prisma.MeetingUpdateManyWithoutTeamNestedInput
+  meetingGuests?: Prisma.MeetingGuestUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateInput = {
@@ -418,6 +424,7 @@ export type TeamUncheckedUpdateInput = {
   wigs?: Prisma.WIGUncheckedUpdateManyWithoutTeamNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutTeamNestedInput
   meetings?: Prisma.MeetingUncheckedUpdateManyWithoutTeamNestedInput
+  meetingGuests?: Prisma.MeetingGuestUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateManyInput = {
@@ -635,6 +642,22 @@ export type TeamUpdateOneWithoutMeetingsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TeamUpdateToOneWithWhereWithoutMeetingsInput, Prisma.TeamUpdateWithoutMeetingsInput>, Prisma.TeamUncheckedUpdateWithoutMeetingsInput>
 }
 
+export type TeamCreateNestedOneWithoutMeetingGuestsInput = {
+  create?: Prisma.XOR<Prisma.TeamCreateWithoutMeetingGuestsInput, Prisma.TeamUncheckedCreateWithoutMeetingGuestsInput>
+  connectOrCreate?: Prisma.TeamCreateOrConnectWithoutMeetingGuestsInput
+  connect?: Prisma.TeamWhereUniqueInput
+}
+
+export type TeamUpdateOneWithoutMeetingGuestsNestedInput = {
+  create?: Prisma.XOR<Prisma.TeamCreateWithoutMeetingGuestsInput, Prisma.TeamUncheckedCreateWithoutMeetingGuestsInput>
+  connectOrCreate?: Prisma.TeamCreateOrConnectWithoutMeetingGuestsInput
+  upsert?: Prisma.TeamUpsertWithoutMeetingGuestsInput
+  disconnect?: Prisma.TeamWhereInput | boolean
+  delete?: Prisma.TeamWhereInput | boolean
+  connect?: Prisma.TeamWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TeamUpdateToOneWithWhereWithoutMeetingGuestsInput, Prisma.TeamUpdateWithoutMeetingGuestsInput>, Prisma.TeamUncheckedUpdateWithoutMeetingGuestsInput>
+}
+
 export type TeamCreateWithoutOrgInput = {
   id?: string
   name: string
@@ -650,6 +673,7 @@ export type TeamCreateWithoutOrgInput = {
   wigs?: Prisma.WIGCreateNestedManyWithoutTeamInput
   invites?: Prisma.InviteCreateNestedManyWithoutTeamInput
   meetings?: Prisma.MeetingCreateNestedManyWithoutTeamInput
+  meetingGuests?: Prisma.MeetingGuestCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutOrgInput = {
@@ -667,6 +691,7 @@ export type TeamUncheckedCreateWithoutOrgInput = {
   wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutTeamInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutTeamInput
   meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutTeamInput
+  meetingGuests?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutOrgInput = {
@@ -727,6 +752,7 @@ export type TeamCreateWithoutInvitesInput = {
   members?: Prisma.TeamMembershipCreateNestedManyWithoutTeamInput
   wigs?: Prisma.WIGCreateNestedManyWithoutTeamInput
   meetings?: Prisma.MeetingCreateNestedManyWithoutTeamInput
+  meetingGuests?: Prisma.MeetingGuestCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutInvitesInput = {
@@ -744,6 +770,7 @@ export type TeamUncheckedCreateWithoutInvitesInput = {
   members?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutTeamInput
   wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutTeamInput
   meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutTeamInput
+  meetingGuests?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutInvitesInput = {
@@ -777,6 +804,7 @@ export type TeamUpdateWithoutInvitesInput = {
   members?: Prisma.TeamMembershipUpdateManyWithoutTeamNestedInput
   wigs?: Prisma.WIGUpdateManyWithoutTeamNestedInput
   meetings?: Prisma.MeetingUpdateManyWithoutTeamNestedInput
+  meetingGuests?: Prisma.MeetingGuestUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutInvitesInput = {
@@ -794,6 +822,7 @@ export type TeamUncheckedUpdateWithoutInvitesInput = {
   members?: Prisma.TeamMembershipUncheckedUpdateManyWithoutTeamNestedInput
   wigs?: Prisma.WIGUncheckedUpdateManyWithoutTeamNestedInput
   meetings?: Prisma.MeetingUncheckedUpdateManyWithoutTeamNestedInput
+  meetingGuests?: Prisma.MeetingGuestUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutMembersInput = {
@@ -811,6 +840,7 @@ export type TeamCreateWithoutMembersInput = {
   wigs?: Prisma.WIGCreateNestedManyWithoutTeamInput
   invites?: Prisma.InviteCreateNestedManyWithoutTeamInput
   meetings?: Prisma.MeetingCreateNestedManyWithoutTeamInput
+  meetingGuests?: Prisma.MeetingGuestCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutMembersInput = {
@@ -828,6 +858,7 @@ export type TeamUncheckedCreateWithoutMembersInput = {
   wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutTeamInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutTeamInput
   meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutTeamInput
+  meetingGuests?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutMembersInput = {
@@ -861,6 +892,7 @@ export type TeamUpdateWithoutMembersInput = {
   wigs?: Prisma.WIGUpdateManyWithoutTeamNestedInput
   invites?: Prisma.InviteUpdateManyWithoutTeamNestedInput
   meetings?: Prisma.MeetingUpdateManyWithoutTeamNestedInput
+  meetingGuests?: Prisma.MeetingGuestUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutMembersInput = {
@@ -878,6 +910,7 @@ export type TeamUncheckedUpdateWithoutMembersInput = {
   wigs?: Prisma.WIGUncheckedUpdateManyWithoutTeamNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutTeamNestedInput
   meetings?: Prisma.MeetingUncheckedUpdateManyWithoutTeamNestedInput
+  meetingGuests?: Prisma.MeetingGuestUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutWigsInput = {
@@ -895,6 +928,7 @@ export type TeamCreateWithoutWigsInput = {
   members?: Prisma.TeamMembershipCreateNestedManyWithoutTeamInput
   invites?: Prisma.InviteCreateNestedManyWithoutTeamInput
   meetings?: Prisma.MeetingCreateNestedManyWithoutTeamInput
+  meetingGuests?: Prisma.MeetingGuestCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutWigsInput = {
@@ -912,6 +946,7 @@ export type TeamUncheckedCreateWithoutWigsInput = {
   members?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutTeamInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutTeamInput
   meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutTeamInput
+  meetingGuests?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutWigsInput = {
@@ -945,6 +980,7 @@ export type TeamUpdateWithoutWigsInput = {
   members?: Prisma.TeamMembershipUpdateManyWithoutTeamNestedInput
   invites?: Prisma.InviteUpdateManyWithoutTeamNestedInput
   meetings?: Prisma.MeetingUpdateManyWithoutTeamNestedInput
+  meetingGuests?: Prisma.MeetingGuestUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutWigsInput = {
@@ -962,6 +998,7 @@ export type TeamUncheckedUpdateWithoutWigsInput = {
   members?: Prisma.TeamMembershipUncheckedUpdateManyWithoutTeamNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutTeamNestedInput
   meetings?: Prisma.MeetingUncheckedUpdateManyWithoutTeamNestedInput
+  meetingGuests?: Prisma.MeetingGuestUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutMeetingsInput = {
@@ -979,6 +1016,7 @@ export type TeamCreateWithoutMeetingsInput = {
   members?: Prisma.TeamMembershipCreateNestedManyWithoutTeamInput
   wigs?: Prisma.WIGCreateNestedManyWithoutTeamInput
   invites?: Prisma.InviteCreateNestedManyWithoutTeamInput
+  meetingGuests?: Prisma.MeetingGuestCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutMeetingsInput = {
@@ -996,6 +1034,7 @@ export type TeamUncheckedCreateWithoutMeetingsInput = {
   members?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutTeamInput
   wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutTeamInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutTeamInput
+  meetingGuests?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutMeetingsInput = {
@@ -1029,6 +1068,7 @@ export type TeamUpdateWithoutMeetingsInput = {
   members?: Prisma.TeamMembershipUpdateManyWithoutTeamNestedInput
   wigs?: Prisma.WIGUpdateManyWithoutTeamNestedInput
   invites?: Prisma.InviteUpdateManyWithoutTeamNestedInput
+  meetingGuests?: Prisma.MeetingGuestUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutMeetingsInput = {
@@ -1046,6 +1086,95 @@ export type TeamUncheckedUpdateWithoutMeetingsInput = {
   members?: Prisma.TeamMembershipUncheckedUpdateManyWithoutTeamNestedInput
   wigs?: Prisma.WIGUncheckedUpdateManyWithoutTeamNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutTeamNestedInput
+  meetingGuests?: Prisma.MeetingGuestUncheckedUpdateManyWithoutTeamNestedInput
+}
+
+export type TeamCreateWithoutMeetingGuestsInput = {
+  id?: string
+  name: string
+  slug: string
+  description?: string | null
+  createdAt?: Date | string
+  archivedAt?: Date | string | null
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
+  org: Prisma.OrganizationCreateNestedOneWithoutTeamsInput
+  members?: Prisma.TeamMembershipCreateNestedManyWithoutTeamInput
+  wigs?: Prisma.WIGCreateNestedManyWithoutTeamInput
+  invites?: Prisma.InviteCreateNestedManyWithoutTeamInput
+  meetings?: Prisma.MeetingCreateNestedManyWithoutTeamInput
+}
+
+export type TeamUncheckedCreateWithoutMeetingGuestsInput = {
+  id?: string
+  name: string
+  slug: string
+  description?: string | null
+  createdAt?: Date | string
+  archivedAt?: Date | string | null
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
+  orgId: string
+  members?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutTeamInput
+  wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutTeamInput
+  invites?: Prisma.InviteUncheckedCreateNestedManyWithoutTeamInput
+  meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutTeamInput
+}
+
+export type TeamCreateOrConnectWithoutMeetingGuestsInput = {
+  where: Prisma.TeamWhereUniqueInput
+  create: Prisma.XOR<Prisma.TeamCreateWithoutMeetingGuestsInput, Prisma.TeamUncheckedCreateWithoutMeetingGuestsInput>
+}
+
+export type TeamUpsertWithoutMeetingGuestsInput = {
+  update: Prisma.XOR<Prisma.TeamUpdateWithoutMeetingGuestsInput, Prisma.TeamUncheckedUpdateWithoutMeetingGuestsInput>
+  create: Prisma.XOR<Prisma.TeamCreateWithoutMeetingGuestsInput, Prisma.TeamUncheckedCreateWithoutMeetingGuestsInput>
+  where?: Prisma.TeamWhereInput
+}
+
+export type TeamUpdateToOneWithWhereWithoutMeetingGuestsInput = {
+  where?: Prisma.TeamWhereInput
+  data: Prisma.XOR<Prisma.TeamUpdateWithoutMeetingGuestsInput, Prisma.TeamUncheckedUpdateWithoutMeetingGuestsInput>
+}
+
+export type TeamUpdateWithoutMeetingGuestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  org?: Prisma.OrganizationUpdateOneRequiredWithoutTeamsNestedInput
+  members?: Prisma.TeamMembershipUpdateManyWithoutTeamNestedInput
+  wigs?: Prisma.WIGUpdateManyWithoutTeamNestedInput
+  invites?: Prisma.InviteUpdateManyWithoutTeamNestedInput
+  meetings?: Prisma.MeetingUpdateManyWithoutTeamNestedInput
+}
+
+export type TeamUncheckedUpdateWithoutMeetingGuestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orgId?: Prisma.StringFieldUpdateOperationsInput | string
+  members?: Prisma.TeamMembershipUncheckedUpdateManyWithoutTeamNestedInput
+  wigs?: Prisma.WIGUncheckedUpdateManyWithoutTeamNestedInput
+  invites?: Prisma.InviteUncheckedUpdateManyWithoutTeamNestedInput
+  meetings?: Prisma.MeetingUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateManyOrgInput = {
@@ -1076,6 +1205,7 @@ export type TeamUpdateWithoutOrgInput = {
   wigs?: Prisma.WIGUpdateManyWithoutTeamNestedInput
   invites?: Prisma.InviteUpdateManyWithoutTeamNestedInput
   meetings?: Prisma.MeetingUpdateManyWithoutTeamNestedInput
+  meetingGuests?: Prisma.MeetingGuestUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutOrgInput = {
@@ -1093,6 +1223,7 @@ export type TeamUncheckedUpdateWithoutOrgInput = {
   wigs?: Prisma.WIGUncheckedUpdateManyWithoutTeamNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutTeamNestedInput
   meetings?: Prisma.MeetingUncheckedUpdateManyWithoutTeamNestedInput
+  meetingGuests?: Prisma.MeetingGuestUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateManyWithoutOrgInput = {
@@ -1118,6 +1249,7 @@ export type TeamCountOutputType = {
   wigs: number
   invites: number
   meetings: number
+  meetingGuests: number
 }
 
 export type TeamCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1125,6 +1257,7 @@ export type TeamCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   wigs?: boolean | TeamCountOutputTypeCountWigsArgs
   invites?: boolean | TeamCountOutputTypeCountInvitesArgs
   meetings?: boolean | TeamCountOutputTypeCountMeetingsArgs
+  meetingGuests?: boolean | TeamCountOutputTypeCountMeetingGuestsArgs
 }
 
 /**
@@ -1165,6 +1298,13 @@ export type TeamCountOutputTypeCountMeetingsArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.MeetingWhereInput
 }
 
+/**
+ * TeamCountOutputType without action
+ */
+export type TeamCountOutputTypeCountMeetingGuestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MeetingGuestWhereInput
+}
+
 
 export type TeamSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1183,6 +1323,7 @@ export type TeamSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   wigs?: boolean | Prisma.Team$wigsArgs<ExtArgs>
   invites?: boolean | Prisma.Team$invitesArgs<ExtArgs>
   meetings?: boolean | Prisma.Team$meetingsArgs<ExtArgs>
+  meetingGuests?: boolean | Prisma.Team$meetingGuestsArgs<ExtArgs>
   _count?: boolean | Prisma.TeamCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["team"]>
 
@@ -1237,6 +1378,7 @@ export type TeamInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   wigs?: boolean | Prisma.Team$wigsArgs<ExtArgs>
   invites?: boolean | Prisma.Team$invitesArgs<ExtArgs>
   meetings?: boolean | Prisma.Team$meetingsArgs<ExtArgs>
+  meetingGuests?: boolean | Prisma.Team$meetingGuestsArgs<ExtArgs>
   _count?: boolean | Prisma.TeamCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TeamIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1254,6 +1396,7 @@ export type $TeamPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     wigs: Prisma.$WIGPayload<ExtArgs>[]
     invites: Prisma.$InvitePayload<ExtArgs>[]
     meetings: Prisma.$MeetingPayload<ExtArgs>[]
+    meetingGuests: Prisma.$MeetingGuestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1666,6 +1809,7 @@ export interface Prisma__TeamClient<T, Null = never, ExtArgs extends runtime.Typ
   wigs<T extends Prisma.Team$wigsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Team$wigsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WIGPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invites<T extends Prisma.Team$invitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Team$invitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   meetings<T extends Prisma.Team$meetingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Team$meetingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MeetingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  meetingGuests<T extends Prisma.Team$meetingGuestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Team$meetingGuestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MeetingGuestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2200,6 +2344,30 @@ export type Team$meetingsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.MeetingScalarFieldEnum | Prisma.MeetingScalarFieldEnum[]
+}
+
+/**
+ * Team.meetingGuests
+ */
+export type Team$meetingGuestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MeetingGuest
+   */
+  select?: Prisma.MeetingGuestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MeetingGuest
+   */
+  omit?: Prisma.MeetingGuestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MeetingGuestInclude<ExtArgs> | null
+  where?: Prisma.MeetingGuestWhereInput
+  orderBy?: Prisma.MeetingGuestOrderByWithRelationInput | Prisma.MeetingGuestOrderByWithRelationInput[]
+  cursor?: Prisma.MeetingGuestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MeetingGuestScalarFieldEnum | Prisma.MeetingGuestScalarFieldEnum[]
 }
 
 /**

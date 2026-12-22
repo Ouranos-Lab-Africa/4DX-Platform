@@ -234,21 +234,23 @@ export function PersonPicker({
   mode,
   value,
   onChange,
+  exclude,
 }: {
   mode: "assign" | "help";
   value: string | null;
   onChange: (id: string) => void;
+  exclude?: string[];
 }) {
   const { data, isLoading } = trpc.people.list.useQuery(undefined, { staleTime: 60_000 });
   const { data: me } = useMe();
   const [query, setQuery] = useState("");
 
   const people = useMemo(() => {
-    const list = (data?.people ?? []).filter((p) => (mode === "assign" ? p.assign !== null : p.id !== me?.id));
+    const list = (data?.people ?? []).filter((p) => (mode === "assign" ? p.assign !== null : p.id !== me?.id) && !exclude?.includes(p.id));
     const q = query.trim().toLowerCase();
     const filtered = q ? list.filter((p) => `${p.name} ${p.email} ${personSubtitle(p)}`.toLowerCase().includes(q)) : list;
     return [...filtered].sort((a, b) => (a.assign === "SELF" ? -1 : b.assign === "SELF" ? 1 : 0));
-  }, [data, mode, me, query]);
+  }, [data, mode, me, query, exclude]);
 
   if (isLoading) return <div className="py-4 text-center text-zinc-400"><Spinner /></div>;
 

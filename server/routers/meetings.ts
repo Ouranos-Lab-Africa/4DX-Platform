@@ -10,7 +10,7 @@ import { taskListInclude } from "./tasks";
 /** teamId = null → the leadership meeting (MD, Assistant, all Team Leads). */
 const scopeInput = z.object({ teamId: z.string().nullable() });
 
-export async function meetingParticipants(db: PrismaClient, orgId: string, teamId: string | null) {
+async function regulars(db: PrismaClient, orgId: string, teamId: string | null) {
   if (teamId) {
     const members = await db.teamMembership.findMany({
       where: { teamId },
@@ -33,6 +33,34 @@ export async function meetingParticipants(db: PrismaClient, orgId: string, teamI
   for (const l of leaders) people.set(l.user.id, { ...l.user, role: l.role });
   for (const l of leads) if (!people.has(l.user.id)) people.set(l.user.id, { ...l.user, role: `Lead · ${l.team.name}` });
   return [...people.values()];
+}
+
+/** People added to the current or next occurrence of this meeting only. */
+const activeGuests = (orgId: string, teamId: string | null, now = new Date()) => ({ orgId, teamId, expiresAt: { gt: now } });
+
+/** Everyone expected: the people who are always in this meeting, then this time's guests. */
+export async function meetingParticipants(db: PrismaClient, orgId: string, teamId: string | null) {
+  const [always, guests] = await Promise.all([
+    regulars(db, orgId, teamId),
+    db.meetingGuest.findMany({ where: activeGuests(orgId, teamId), select: { user: { select: { id: true, name: true } } }, orderBy: { createdAt: "asc" } }),
+  ]);
+  const ids = new Set(always.map((p) => p.id));
+  return [
+    ...always.map((p) => ({ ...p, guest: false })),
+    ...guests.filter((g) => !ids.has(g.user.id)).map((g) => ({ ...g.user, role: "Guest", guest: true })),
+  ];
+}
+
+/** Guests can't open the meeting page (it shows the team's or company's progress), so they get their own tasks page. */
+export function meetingPath(teamId: string | null, guest: boolean) {
+  return guest ? "/dashboard" : `/dashboard/meeting${teamId ? `?team=${teamId}` : "?scope=leadership"}`;
+}
+
+const HOUR = 3600000;
+/** A guest stays for the meeting that's on or the next one, with room for it to run over. */
+function guestUntil(live: boolean, nextAt: Date | null, now = new Date()) {
+  if (live) return new Date(now.getTime() + 12 * HOUR);
+  return nextAt ? new Date(nextAt.getTime() + 12 * HOUR) : new Date(now.getTime() + 7 * 24 * HOUR);
 }
 
 function canRun(actor: Actor, teamId: string | null) {
@@ -67,7 +95,7 @@ export const meetingsRouter = router({
 
     const schedule = await loadSchedule(db, actor, input.teamId);
     const participants = await meetingParticipants(db, actor.orgId, input.teamId);
-    const ids = participants.map((p) => p.id);
+    const ids = participants.filter((p) => !p.guest).map((p) => p.id);
 
     const [active, history, blockedTasks, helpRequests] = await Promise.all([
       db.meeting.findFirst({
@@ -114,7 +142,7 @@ export const meetingsRouter = router({
   banner: actorProcedure.query(async ({ ctx }) => {
     const { actor, db } = ctx;
     const now = new Date();
-    const out: { teamId: string | null; name: string; link: string | null; startsAt: Date; live: boolean }[] = [];
+    const out: { teamId: string | null; name: string; link: string | null; startsAt: Date; live: boolean; guest?: boolean }[] = [];
 
     const teams = await db.team.findMany({
       where: { id: { in: actor.teams.map((t) => t.teamId) }, archivedAt: null },
@@ -161,7 +189,62 @@ export const meetingsRouter = router({
         });
       }
     }
+
+    // Meetings this person was added to for one time.
+    const invites = await db.meetingGuest.findMany({
+      where: { userId: actor.userId, orgId: actor.orgId, expiresAt: { gt: now }, OR: [{ teamId: null }, { team: { archivedAt: null } }] },
+      select: {
+        teamId: true,
+        team: { select: { name: true, meetingDay: true, meetingTime: true, meetingLink: true } },
+        org: { select: { meetingDay: true, meetingTime: true, meetingLink: true } },
+      },
+    });
+    for (const g of invites) {
+      if (out.some((o) => o.teamId === g.teamId)) continue;
+      const s = g.team ?? g.org;
+      const at = upcomingMeeting(s.meetingDay, s.meetingTime, actor.timeZone, now);
+      const isLive = Boolean(await db.meeting.findFirst({ where: { orgId: actor.orgId, teamId: g.teamId, endedAt: null, startedAt: { gte: new Date(now.getTime() - 3 * HOUR) } }, select: { id: true } }));
+      if (!isLive && !(at && isInMeetingWindow(at, now))) continue;
+      out.push({ teamId: g.teamId, name: g.team ? `${g.team.name} weekly meeting` : "Leadership meeting", link: s.meetingLink, startsAt: isLive || !at ? now : at, live: isLive, guest: true });
+    }
     return out;
+  }),
+
+  /** Bring one more person into the meeting that's on, or the next one. */
+  addGuest: actorProcedure.input(scopeInput.extend({ userId: z.string() })).mutation(async ({ ctx, input }) => {
+    const { actor, db } = ctx;
+    if (!canRun(actor, input.teamId)) throw new TRPCError({ code: "FORBIDDEN", message: "Only whoever runs this meeting can add people to it." });
+    const member = await db.orgMembership.findUnique({ where: { userId_orgId: { userId: input.userId, orgId: actor.orgId } } });
+    if (!member) throw new TRPCError({ code: "NOT_FOUND", message: "That person isn't in this organization." });
+    const participants = await meetingParticipants(db, actor.orgId, input.teamId);
+    if (participants.some((p) => p.id === input.userId)) throw new TRPCError({ code: "BAD_REQUEST", message: "They're already in this meeting." });
+
+    const schedule = await loadSchedule(db, actor, input.teamId);
+    const live = Boolean(await db.meeting.findFirst({ where: { orgId: actor.orgId, teamId: input.teamId, endedAt: null }, select: { id: true } }));
+    const nextAt = upcomingMeeting(schedule.day, schedule.time, actor.timeZone);
+    await db.meetingGuest.create({
+      data: { orgId: actor.orgId, teamId: input.teamId, userId: input.userId, addedById: actor.userId, expiresAt: guestUntil(live, nextAt) },
+    });
+    const by = await db.user.findUniqueOrThrow({ where: { id: actor.userId }, select: { name: true } });
+    const when = nextAt && new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: actor.timeZone }).format(nextAt);
+    await notify(db, {
+      userIds: [input.userId],
+      type: "MEETING_INVITE",
+      email: true,
+      payload: {
+        title: live ? `${by.name} wants you in the ${schedule.name} now` : `${by.name} added you to the ${schedule.name}`,
+        body: [!live && when && `${when}.`, schedule.link ? `Call link: ${schedule.link}` : "They'll share the call link with you."].filter(Boolean).join(" "),
+        link: meetingPath(input.teamId, true),
+      },
+    });
+    return { ok: true };
+  }),
+
+  removeGuest: actorProcedure.input(scopeInput.extend({ userId: z.string() })).mutation(async ({ ctx, input }) => {
+    const { actor, db } = ctx;
+    if (!canRun(actor, input.teamId)) throw new TRPCError({ code: "FORBIDDEN" });
+    await db.meetingGuest.deleteMany({ where: { orgId: actor.orgId, teamId: input.teamId, userId: input.userId } });
+    return { ok: true };
   }),
 
   updateSchedule: actorProcedure
@@ -183,6 +266,11 @@ export const meetingsRouter = router({
       const data = { meetingDay: input.day, meetingTime: input.time || null, meetingLink: link, meetingReminderSentFor: null };
       if (input.teamId) await db.team.update({ where: { id: input.teamId }, data });
       else await db.organization.update({ where: { id: actor.orgId }, data });
+      // Guests were added for the next meeting, so they move with it.
+      await db.meetingGuest.updateMany({
+        where: activeGuests(actor.orgId, input.teamId),
+        data: { expiresAt: guestUntil(false, upcomingMeeting(input.day, input.time, actor.timeZone)) },
+      });
       return { ok: true };
     }),
 
@@ -197,16 +285,20 @@ export const meetingsRouter = router({
     });
     const schedule = await loadSchedule(db, actor, input.teamId);
     const participants = await meetingParticipants(db, actor.orgId, input.teamId);
-    await notify(db, {
-      userIds: participants.map((p) => p.id),
-      type: "MEETING_STARTED",
-      excludeUserId: actor.userId,
-      payload: {
-        title: `${schedule.name} has started — join the call`,
-        body: schedule.link ?? undefined,
-        link: `/dashboard/meeting${input.teamId ? `?team=${input.teamId}` : "?scope=leadership"}`,
-      },
-    });
+    for (const guest of [false, true]) {
+      const userIds = participants.filter((p) => p.guest === guest).map((p) => p.id);
+      if (userIds.length === 0) continue;
+      await notify(db, {
+        userIds,
+        type: "MEETING_STARTED",
+        excludeUserId: actor.userId,
+        payload: {
+          title: `${schedule.name} has started — join the call`,
+          body: schedule.link ?? undefined,
+          link: meetingPath(input.teamId, guest),
+        },
+      });
+    }
     return meeting;
   }),
 
@@ -228,6 +320,7 @@ export const meetingsRouter = router({
           where: { id: meeting.id },
           data: { endedAt: new Date(), notes: input.notes || null },
         }),
+        db.meetingGuest.deleteMany({ where: { orgId: actor.orgId, teamId: meeting.teamId } }),
       ]);
       return { ok: true };
     }),

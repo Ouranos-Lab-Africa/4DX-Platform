@@ -64,6 +64,7 @@ export const ModelName = {
   HelpRequest: 'HelpRequest',
   Meeting: 'Meeting',
   MeetingAttendee: 'MeetingAttendee',
+  MeetingGuest: 'MeetingGuest',
   Notification: 'Notification',
   AuditLog: 'AuditLog',
   ApiKey: 'ApiKey',
@@ -272,6 +273,19 @@ export const MeetingAttendeeScalarFieldEnum = {
 } as const
 
 export type MeetingAttendeeScalarFieldEnum = (typeof MeetingAttendeeScalarFieldEnum)[keyof typeof MeetingAttendeeScalarFieldEnum]
+
+
+export const MeetingGuestScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt',
+  orgId: 'orgId',
+  teamId: 'teamId',
+  userId: 'userId',
+  addedById: 'addedById'
+} as const
+
+export type MeetingGuestScalarFieldEnum = (typeof MeetingGuestScalarFieldEnum)[keyof typeof MeetingGuestScalarFieldEnum]
 
 
 export const NotificationScalarFieldEnum = {

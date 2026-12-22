@@ -333,9 +333,11 @@ function MeetingBanner() {
               <span className="font-semibold">{m.name}</span> {when}. 
             </span>
             <div className="flex gap-2">
-              <Link href={`/dashboard/meeting${m.teamId ? `?team=${m.teamId}` : "?scope=leadership"}`} className="rounded-lg px-3 py-1.5 text-[13px] font-medium text-zinc-300 hover:text-white">
-                Open meeting
-              </Link>
+              {!m.guest && (
+                <Link href={`/dashboard/meeting${m.teamId ? `?team=${m.teamId}` : "?scope=leadership"}`} className="rounded-lg px-3 py-1.5 text-[13px] font-medium text-zinc-300 hover:text-white">
+                  Open meeting
+                </Link>
+              )}
               {m.link ? (
                 <a href={m.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-[13px] font-semibold text-zinc-900 hover:bg-zinc-100">
                   <Icon name="videocam" className="text-[18px]" />

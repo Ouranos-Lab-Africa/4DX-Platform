@@ -12,6 +12,7 @@ export type NotificationType =
   | "HELP_RESOLVED"
   | "MEETING_SOON"
   | "MEETING_STARTED"
+  | "MEETING_INVITE"
   | "TEAM_MEMBER_ADDED"
   | "PASSWORD_CHANGED";
 

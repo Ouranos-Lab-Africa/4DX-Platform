@@ -397,6 +397,7 @@ export const ModelName = {
   HelpRequest: 'HelpRequest',
   Meeting: 'Meeting',
   MeetingAttendee: 'MeetingAttendee',
+  MeetingGuest: 'MeetingGuest',
   Notification: 'Notification',
   AuditLog: 'AuditLog',
   ApiKey: 'ApiKey',
@@ -417,7 +418,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "orgMembership" | "invite" | "team" | "teamMembership" | "wIG" | "leadMeasure" | "task" | "taskComment" | "helpRequest" | "meeting" | "meetingAttendee" | "notification" | "auditLog" | "apiKey" | "inviteToken" | "passwordResetToken"
+    modelProps: "organization" | "user" | "orgMembership" | "invite" | "team" | "teamMembership" | "wIG" | "leadMeasure" | "task" | "taskComment" | "helpRequest" | "meeting" | "meetingAttendee" | "meetingGuest" | "notification" | "auditLog" | "apiKey" | "inviteToken" | "passwordResetToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1383,6 +1384,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MeetingGuest: {
+      payload: Prisma.$MeetingGuestPayload<ExtArgs>
+      fields: Prisma.MeetingGuestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MeetingGuestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingGuestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MeetingGuestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingGuestPayload>
+        }
+        findFirst: {
+          args: Prisma.MeetingGuestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingGuestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MeetingGuestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingGuestPayload>
+        }
+        findMany: {
+          args: Prisma.MeetingGuestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingGuestPayload>[]
+        }
+        create: {
+          args: Prisma.MeetingGuestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingGuestPayload>
+        }
+        createMany: {
+          args: Prisma.MeetingGuestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MeetingGuestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingGuestPayload>[]
+        }
+        delete: {
+          args: Prisma.MeetingGuestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingGuestPayload>
+        }
+        update: {
+          args: Prisma.MeetingGuestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingGuestPayload>
+        }
+        deleteMany: {
+          args: Prisma.MeetingGuestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MeetingGuestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MeetingGuestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingGuestPayload>[]
+        }
+        upsert: {
+          args: Prisma.MeetingGuestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MeetingGuestPayload>
+        }
+        aggregate: {
+          args: Prisma.MeetingGuestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMeetingGuest>
+        }
+        groupBy: {
+          args: Prisma.MeetingGuestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MeetingGuestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MeetingGuestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MeetingGuestCountAggregateOutputType> | number
+        }
+      }
+    }
     Notification: {
       payload: Prisma.$NotificationPayload<ExtArgs>
       fields: Prisma.NotificationFieldRefs
@@ -1979,6 +2054,19 @@ export const MeetingAttendeeScalarFieldEnum = {
 export type MeetingAttendeeScalarFieldEnum = (typeof MeetingAttendeeScalarFieldEnum)[keyof typeof MeetingAttendeeScalarFieldEnum]
 
 
+export const MeetingGuestScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt',
+  orgId: 'orgId',
+  teamId: 'teamId',
+  userId: 'userId',
+  addedById: 'addedById'
+} as const
+
+export type MeetingGuestScalarFieldEnum = (typeof MeetingGuestScalarFieldEnum)[keyof typeof MeetingGuestScalarFieldEnum]
+
+
 export const NotificationScalarFieldEnum = {
   id: 'id',
   type: 'type',
@@ -2377,6 +2465,7 @@ export type GlobalOmitConfig = {
   helpRequest?: Prisma.HelpRequestOmit
   meeting?: Prisma.MeetingOmit
   meetingAttendee?: Prisma.MeetingAttendeeOmit
+  meetingGuest?: Prisma.MeetingGuestOmit
   notification?: Prisma.NotificationOmit
   auditLog?: Prisma.AuditLogOmit
   apiKey?: Prisma.ApiKeyOmit

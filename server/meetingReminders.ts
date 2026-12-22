@@ -1,6 +1,6 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { notify } from "./notify";
-import { meetingParticipants } from "./routers/meetings";
+import { meetingParticipants, meetingPath } from "./routers/meetings";
 import { MEETING_WINDOW_BEFORE_MIN, upcomingMeeting } from "./time";
 
 /** A run that is late by up to this much still sends the reminder. */
@@ -59,16 +59,20 @@ export async function sendMeetingReminders(db: PrismaClient, now = new Date()) {
       if (participants.length === 0) continue;
 
       const minutes = Math.max(0, Math.round((at.getTime() - now.getTime()) / 60000));
-      await notify(db, {
-        userIds: participants.map((p) => p.id),
-        type: "MEETING_SOON",
-        email: true,
-        payload: {
-          title: minutes > 0 ? `${m.name} starts in ${minutes} minutes` : `${m.name} is starting now`,
-          body: [`${fmtWhen(at, org.timezone)} (${org.timezone}).`, m.meetingLink ? `Call link: ${m.meetingLink}` : "Your lead will share the call link."].join(" "),
-          link: `/dashboard/meeting${m.teamId ? `?team=${m.teamId}` : "?scope=leadership"}`,
-        },
-      });
+      for (const guest of [false, true]) {
+        const userIds = participants.filter((p) => p.guest === guest).map((p) => p.id);
+        if (userIds.length === 0) continue;
+        await notify(db, {
+          userIds,
+          type: "MEETING_SOON",
+          email: true,
+          payload: {
+            title: minutes > 0 ? `${m.name} starts in ${minutes} minutes` : `${m.name} is starting now`,
+            body: [`${fmtWhen(at, org.timezone)} (${org.timezone}).`, m.meetingLink ? `Call link: ${m.meetingLink}` : "Your lead will share the call link."].join(" "),
+            link: meetingPath(m.teamId, guest),
+          },
+        });
+      }
       sent.push(`${m.name} (${participants.length} people)`);
     }
   }

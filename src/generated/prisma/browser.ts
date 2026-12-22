@@ -86,6 +86,12 @@ export type Meeting = Prisma.MeetingModel
  */
 export type MeetingAttendee = Prisma.MeetingAttendeeModel
 /**
+ * Model MeetingGuest
+ * Someone added to one meeting who isn't normally in it. Dropped when that
+ * meeting ends, or at expiresAt if nobody ends it in the app.
+ */
+export type MeetingGuest = Prisma.MeetingGuestModel
+/**
  * Model Notification
  * 
  */
