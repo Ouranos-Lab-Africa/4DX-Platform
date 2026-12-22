@@ -6,13 +6,13 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { replaceQuery } from "@/lib/url";
 import { trpc } from "@/lib/trpc";
-import { useMe, useTaskUi } from "@/lib/app-state";
+import { useGoalUi, useMe, useTaskUi } from "@/lib/app-state";
 import { NewTaskDialog, TaskDrawer } from "@/lib/components/tasks";
 import { HelpButton, TourOverlay, useTour } from "@/lib/help/tour";
 import { GoalHistoryDialog, MeasureDetailDialog } from "@/lib/components/measures";
 import { ORG_ROLE_LABEL, TEAM_ROLE_LABEL, fmtTime, timeAgo } from "@/lib/format";
 import type { Me } from "@/lib/types";
-import { Avatar, Button, cn, Icon, Menu, MenuItem, PageLoading, Toaster } from "@/lib/ui";
+import { Avatar, Button, cn, Icon, Menu, MenuItem, Modal, PageLoading, Toaster } from "@/lib/ui";
 
 type NavItem = { href: string; label: string; icon: string; show: (me: Me) => boolean; also?: string };
 
@@ -47,24 +47,28 @@ function Shell({ children }: { children: React.ReactNode }) {
   const { data: me, isLoading, error } = useMe();
   const openTask = useTaskUi((s) => s.openTask);
   const openNewTask = useTaskUi((s) => s.openNewTask);
+  const openGoal = useGoalUi((s) => s.openGoal);
 
   useEffect(() => {
     if (status === "unauthenticated") router.replace("/login");
   }, [status, router]);
 
-  // Deep links from notifications and emails: ?task=<id>, ?new=1
+  // Deep links from emails and other pages: ?task=<id>, ?goal=<id>, ?new=1
   const taskParam = params.get("task");
+  const goalParam = params.get("goal");
   const newParam = params.get("new");
   useEffect(() => {
-    if (!taskParam && !newParam) return;
+    if (!taskParam && !goalParam && !newParam) return;
     if (taskParam) openTask(taskParam);
+    if (goalParam) openGoal(goalParam);
     if (newParam) openNewTask({});
     // Take it back out of the address, so a reload doesn't reopen it and the same link works twice.
     const rest = new URLSearchParams(params.toString());
     rest.delete("task");
+    rest.delete("goal");
     rest.delete("new");
     replaceQuery(rest.size ? `${pathname}?${rest}` : pathname);
-  }, [taskParam, newParam, openTask, openNewTask, params, pathname]);
+  }, [taskParam, goalParam, newParam, openTask, openGoal, openNewTask, params, pathname]);
 
   // "Show me" links in the Guide: ?help=1 starts the page's walkthrough once it has loaded.
   const helpParam = params.get("help");
@@ -244,62 +248,104 @@ function UserMenu({ me, compact }: { me: Me; compact?: boolean }) {
   );
 }
 
+type Notice = { title: string; body?: string; link?: string; createdAt: Date | string };
+
+/** Text with any web address in it made clickable, such as a meeting's call link. */
+function WithLinks({ text }: { text: string }) {
+  return text.split(/(https?:\/\/\S+)/).map((part, i) =>
+    /^https?:\/\//.test(part) ? (
+      <a key={i} href={part} target="_blank" rel="noreferrer" className="break-all font-medium text-zinc-900 underline underline-offset-2">
+        {part}
+      </a>
+    ) : (
+      part
+    ),
+  );
+}
+
 function Notifications() {
   const router = useRouter();
+  const { openTask, closeTask } = useTaskUi();
+  const { openGoal, closeGoal } = useGoalUi();
+  const [reading, setReading] = useState<Notice | null>(null);
   const utils = trpc.useUtils();
   const { data: count } = trpc.notifications.getUnreadCount.useQuery(undefined, { refetchInterval: 30_000 });
   const { data: items } = trpc.notifications.recent.useQuery(undefined, { refetchInterval: 60_000 });
   const markRead = trpc.notifications.markRead.useMutation({ onSuccess: () => utils.notifications.invalidate() });
   const markAll = trpc.notifications.markAllRead.useMutation({ onSuccess: () => utils.notifications.invalidate() });
 
+  /** A notification opens the very thing it's about. One that isn't about a task, goal, team or meeting opens on its own. */
+  const open = (notice: Notice) => {
+    closeTask();
+    closeGoal();
+    const url = new URL(notice.link ?? "/dashboard", window.location.origin);
+    const task = url.searchParams.get("task");
+    const goal = url.searchParams.get("goal");
+    if (task) openTask(task);
+    else if (goal) openGoal(goal, [`${notice.title} (${timeAgo(notice.createdAt)})`, notice.body].filter(Boolean).join("\n"));
+    else if (url.pathname === "/dashboard") setReading(notice);
+    else router.push(url.pathname + url.search);
+  };
+
   return (
-    <Menu
-      trigger={(toggle) => (
-        <button onClick={toggle} aria-label="Notifications" data-tour="bell" className="relative flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900">
-          <Icon name="notifications" className="text-[22px]" />
-          {count && count.count > 0 ? (
-            <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold text-white">{count.count > 9 ? "9+" : count.count}</span>
-          ) : null}
-        </button>
-      )}
-    >
-      {(close) => (
-        <div className="w-[min(22rem,calc(100vw-2rem))]">
-          <div className="flex items-center justify-between border-b border-zinc-100 px-3 py-2">
-            <span className="text-sm font-semibold">Notifications</span>
-            {count && count.count > 0 && (
-              <button className="text-xs font-medium text-zinc-500 hover:text-zinc-900" onClick={() => markAll.mutate()}>
-                Mark all read
-              </button>
-            )}
-          </div>
-          <div className="max-h-96 overflow-y-auto">
-            {!items?.length && <p className="px-3 py-6 text-center text-[13px] text-zinc-500">You're all caught up.</p>}
-            {items?.map((n) => {
-              const payload = (n.payloadJson ?? {}) as { title?: string; body?: string; link?: string };
-              return (
-                <button
-                  key={n.id}
-                  onClick={() => {
-                    if (!n.readAt) markRead.mutate({ notificationId: n.id });
-                    close();
-                    if (payload.link) router.push(payload.link);
-                  }}
-                  className="flex w-full gap-2.5 border-b border-zinc-50 px-3 py-2.5 text-left hover:bg-zinc-50"
-                >
-                  <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-sky-500")} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[13px] text-zinc-900">{payload.title ?? n.type}</span>
-                    {payload.body && <span className="line-clamp-2 block text-xs text-zinc-500">{payload.body}</span>}
-                    <span className="block text-[11px] text-zinc-400">{timeAgo(n.createdAt)}</span>
-                  </span>
+    <>
+      <Menu
+        trigger={(toggle) => (
+          <button onClick={toggle} aria-label="Notifications" data-tour="bell" className="relative flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900">
+            <Icon name="notifications" className="text-[22px]" />
+            {count && count.count > 0 ? (
+              <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold text-white">{count.count > 9 ? "9+" : count.count}</span>
+            ) : null}
+          </button>
+        )}
+      >
+        {(close) => (
+          <div className="w-[min(22rem,calc(100vw-2rem))]">
+            <div className="flex items-center justify-between border-b border-zinc-100 px-3 py-2">
+              <span className="text-sm font-semibold">Notifications</span>
+              {count && count.count > 0 && (
+                <button className="text-xs font-medium text-zinc-500 hover:text-zinc-900" onClick={() => markAll.mutate()}>
+                  Mark all read
                 </button>
-              );
-            })}
+              )}
+            </div>
+            <div className="max-h-96 overflow-y-auto">
+              {!items?.length && <p className="px-3 py-6 text-center text-[13px] text-zinc-500">You're all caught up.</p>}
+              {items?.map((n) => {
+                const payload = (n.payloadJson ?? {}) as { title?: string; body?: string; link?: string };
+                const notice: Notice = { ...payload, title: payload.title ?? (n.type === "PASSWORD_CHANGED" ? "Your password was changed" : "Notification"), createdAt: n.createdAt };
+                return (
+                  <button
+                    key={n.id}
+                    onClick={() => {
+                      if (!n.readAt) markRead.mutate({ notificationId: n.id });
+                      close();
+                      open(notice);
+                    }}
+                    className="flex w-full gap-2.5 border-b border-zinc-50 px-3 py-2.5 text-left hover:bg-zinc-50"
+                  >
+                    <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-sky-500")} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13px] text-zinc-900">{notice.title}</span>
+                      {notice.body && <span className="line-clamp-2 block whitespace-pre-line text-xs text-zinc-500">{notice.body}</span>}
+                      <span className="block text-[11px] text-zinc-400">{timeAgo(n.createdAt)}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      )}
-    </Menu>
+        )}
+      </Menu>
+      <Modal open={Boolean(reading)} onClose={() => setReading(null)} title={reading?.title ?? ""} footer={<Button onClick={() => setReading(null)}>Close</Button>}>
+        {reading?.body && (
+          <p className="whitespace-pre-line text-sm text-zinc-700">
+            <WithLinks text={reading.body} />
+          </p>
+        )}
+        <p className="mt-2 text-[13px] text-zinc-500">{reading && timeAgo(reading.createdAt)}</p>
+      </Modal>
+    </>
   );
 }
 

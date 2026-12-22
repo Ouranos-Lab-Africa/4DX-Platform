@@ -233,17 +233,22 @@ export async function resultCheckers(db: PrismaClient, wig: { orgId: string; tea
 
 const num = (n: number) => n.toLocaleString("en-GB", { maximumFractionDigits: 2 });
 
+/** Opens the goal itself: what moved it, and the question if it is still waiting for an answer. */
+const goalLink = (id: string) => `/dashboard?goal=${id}`;
+
 /** The number just moved, so ask whoever has to say it's right. */
 export async function askAboutNumber(db: PrismaClient, actor: { userId: string }, wigId: string) {
-  const wig = await db.wIG.findUnique({ where: { id: wigId }, include: { entries: { where: { needsCheck: true }, include: { task: { select: { outcome: true } } } } } });
-  if (!wig || !wig.entries.some(readyToCheck)) return;
+  const wig = await db.wIG.findUnique({ where: { id: wigId }, include: { entries: { where: { needsCheck: true }, orderBy: { createdAt: "asc" }, include: { user: { select: { name: true } }, task: { select: { title: true, outcome: true } } } } } });
+  const ready = wig?.entries.filter(readyToCheck) ?? [];
+  if (!wig || ready.length === 0) return;
   const { from, to } = fromAndTo(wig.currentValue, wig.entries);
+  const why = ready.slice(-5).map((e) => `${e.delta > 0 ? "+" : "−"}${num(Math.abs(e.delta))} ${[e.user?.name, e.task?.title ?? "updated by hand"].filter(Boolean).join(": ")}`);
   await notify(db, {
     userIds: await resultCheckers(db, wig),
     type: "TASK_APPROVAL_NEEDED",
     email: true,
     excludeUserId: actor.userId,
-    payload: { title: `Is this right? ${wig.title}: ${from === to ? "" : `${num(from)} to `}${num(to)} ${wig.unit}`, body: "Open 4DX to say yes, or to put it right.", link: "/dashboard" },
+    payload: { title: `Is this right? ${wig.title}: ${from === to ? "" : `${num(from)} to `}${num(to)} ${wig.unit}`, body: why.join("\n"), link: goalLink(wig.id) },
   });
 }
 
@@ -257,7 +262,7 @@ export async function tellTakenBack(db: PrismaClient, actor: { userId: string; n
       userIds: await resultCheckers(db, goal),
       type: "TASK_COMMENT",
       excludeUserId: actor.userId,
-      payload: { title: `${goal.title} is back at ${num(goal.currentValue)} ${goal.unit}`, body: `${actor.name} took back “${task.title}”.`, link: "/dashboard/scoreboard" },
+      payload: { title: `${goal.title} is back at ${num(goal.currentValue)} ${goal.unit}`, body: `${actor.name} took back “${task.title}”.`, link: goalLink(goal.id) },
     });
   }
 }

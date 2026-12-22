@@ -65,10 +65,12 @@ export const useMeasureUi = create<{ detail: MeasureDetail | null; openMeasure: 
 }));
 
 /** "What moved this goal's number?" (global) */
-export const useGoalUi = create<{ goalId: string | null; openGoal: (id: string) => void; closeGoal: () => void }>((set) => ({
+export const useGoalUi = create<{ goalId: string | null; note: string | null; openGoal: (id: string, note?: string) => void; closeGoal: () => void }>((set) => ({
   goalId: null,
-  openGoal: (goalId) => set({ goalId }),
-  closeGoal: () => set({ goalId: null }),
+  /** Why it was opened, when a notification led here. */
+  note: null,
+  openGoal: (goalId, note) => set({ goalId, note: note ?? null }),
+  closeGoal: () => set({ goalId: null, note: null }),
 }));
 
 // ─── Active team ────────────────────────────────────────────────────────────

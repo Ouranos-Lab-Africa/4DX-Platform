@@ -75,7 +75,7 @@ export const teamsRouter = router({
         excludeUserId: actor.userId,
         payload: {
           title: input.role === "MEMBER" ? `You were added to ${team.name}` : `You are now ${input.role === "LEAD" ? "Team Lead" : "Deputy"} of ${team.name}`,
-          link: "/dashboard/team",
+          link: `/dashboard/team?team=${team.id}`,
         },
       });
       await auditLog({ db, actorUserId: actor.userId, entityType: "TEAM", entityId: team.id, action: "TEAM_MEMBER_ADDED", after: { userId: input.userId, role: input.role } });

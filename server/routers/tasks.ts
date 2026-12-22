@@ -244,7 +244,7 @@ export const tasksRouter = router({
         },
       },
     });
-    if (!task) throw new TRPCError({ code: "NOT_FOUND", message: "Task not found." });
+    if (!task) throw new TRPCError({ code: "NOT_FOUND", message: "This task was deleted, or you can no longer see it." });
 
     const canApprove = await canApproveTask(ctx.db, actor, task);
     const wig = task.wigId ? await ctx.db.wIG.findUnique({ where: { id: task.wigId }, select: { teamId: true } }) : null;
@@ -352,7 +352,7 @@ export const tasksRouter = router({
           payload: {
             title: `${actor.name} wants to give ${task.assignee.name} a task`,
             body: `"${task.title}" needs your approval before it reaches them.`,
-            link: "/dashboard",
+            link: taskLink(task.id),
           },
         });
       }

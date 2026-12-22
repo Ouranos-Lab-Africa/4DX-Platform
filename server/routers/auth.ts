@@ -190,7 +190,7 @@ export const authRouter = router({
         data: {
           userId: user.id,
           type: "PASSWORD_CHANGED",
-          payloadJson: { changedAt: new Date().toISOString() },
+          payloadJson: { title: "Your password was changed", body: "If this wasn't you, tell your Admin straight away." },
         },
       });
 

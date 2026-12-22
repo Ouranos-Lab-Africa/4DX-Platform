@@ -133,7 +133,7 @@ function Coming({ c, unit, onOpen }: { c: ComingResult; unit: string; onOpen: ()
 
 /** Opens from any goal's number: what's coming, and everything that moved it. */
 export function GoalHistoryDialog() {
-  const { goalId, closeGoal } = useGoalUi();
+  const { goalId, note, closeGoal } = useGoalUi();
   const openTask = useTaskUi((s) => s.openTask);
   const { data, isLoading, error } = trpc.goals.history.useQuery({ wigId: goalId ?? "" }, { enabled: Boolean(goalId) });
   const [correcting, setCorrecting] = useState(false);
@@ -150,6 +150,7 @@ export function GoalHistoryDialog() {
       <ErrorNote error={error} />
       {data && (
         <div>
+          {note && <p className="mb-4 whitespace-pre-line rounded-lg bg-zinc-50 px-3 py-2.5 text-[13px] text-zinc-600">{note}</p>}
           <p className="text-[13px] text-zinc-600">
             Now <span className="text-2xl font-semibold tabular-nums text-zinc-900">{fmtValue(data.currentValue, data.unit)}</span>
           </p>
