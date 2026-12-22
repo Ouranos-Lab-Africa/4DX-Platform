@@ -4,6 +4,7 @@ import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { trpc } from "@/lib/trpc";
 import { useAction, useActiveTeam, useMe, useTaskUi } from "@/lib/app-state";
+import { useHelpPage } from "@/lib/help/tour";
 import { OrgBoardView, TeamBoardView } from "@/lib/components/boards";
 import { ScheduleForm } from "@/lib/components/schedule-form";
 import { TaskList } from "@/lib/components/tasks";
@@ -22,6 +23,7 @@ export default function MeetingPage() {
 }
 
 function Meeting() {
+  useHelpPage("meeting");
   const { data: me } = useMe();
   const params = useSearchParams();
   const router = useRouter();
@@ -43,6 +45,7 @@ function Meeting() {
   return (
     <div>
       <PageHeader
+        tour="meeting-header"
         title={data?.schedule.name ?? "Weekly meeting"}
         subtitle={data ? <ScheduleLine data={data} /> : null}
         actions={
@@ -97,6 +100,7 @@ function ScheduleLine({ data }: { data: MeetingData }) {
 function MeetingBody({ data }: { data: MeetingData }) {
   const [editing, setEditing] = useState(false);
   const [ending, setEnding] = useState(false);
+  const router = useRouter();
   const action = useAction();
   const start = trpc.meetings.start.useMutation({ onSuccess: () => action.onSuccess("Meeting started — everyone's been told to join"), onError: action.onError });
   const cancel = trpc.meetings.cancel.useMutation({ onSuccess: () => action.onSuccess("Meeting cancelled"), onError: action.onError });
@@ -118,7 +122,7 @@ function MeetingBody({ data }: { data: MeetingData }) {
       )}
 
       {data.active ? (
-        <Card className="flex flex-wrap items-center gap-3 border-emerald-200 bg-emerald-50/60 p-4">
+        <Card data-tour="meeting-live" className="flex flex-wrap items-center gap-3 border-emerald-200 bg-emerald-50/60 p-4">
           <span className="relative flex h-3 w-3">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-500" />
@@ -139,8 +143,8 @@ function MeetingBody({ data }: { data: MeetingData }) {
         </Card>
       ) : (
         data.canRun && (
-          <Card className="flex flex-wrap items-center gap-4 p-5">
-            <div className="flex-1">
+          <Card data-tour="meeting-start" className="flex flex-wrap items-center gap-4 p-5">
+            <div className="min-w-48 flex-1">
               <p className="text-sm font-semibold text-zinc-900">Ready when the team is on the call</p>
               <p className="text-[13px] text-zinc-600">Start the meeting and share this screen. Go through the three steps below, together.</p>
             </div>
@@ -155,7 +159,7 @@ function MeetingBody({ data }: { data: MeetingData }) {
       )}
 
       <Step n={1} title="Review the scoreboard" hint="Are we winning? Look at the goal, then each lead measure and each person.">
-        {data.teamId ? <TeamBoardView teamId={data.teamId} weeksAgo={0} compact /> : <OrgBoardView compact />}
+        {data.teamId ? <TeamBoardView teamId={data.teamId} weeksAgo={0} compact /> : <OrgBoardView compact onOpenTeam={(id) => router.push(`/dashboard/scoreboard?team=${id}`)} />}
       </Step>
 
       <Step n={2} title="Clear the path" hint="Who's stuck? Sort blockers now, on the call, while everyone's here.">
@@ -190,7 +194,7 @@ function MeetingBody({ data }: { data: MeetingData }) {
         <Commitments data={data} />
       </Step>
 
-      <section>
+      <section data-tour="past-meetings">
         <SectionTitle>Past meetings</SectionTitle>
         {data.history.length === 0 ? (
           <Card>
@@ -224,7 +228,7 @@ function MeetingBody({ data }: { data: MeetingData }) {
 
 function Step({ n, title, hint, children }: { n: number; title: string; hint: string; children: React.ReactNode }) {
   return (
-    <section>
+    <section data-tour={`step-${n}`}>
       <div className="mb-3 flex items-start gap-3">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[13px] font-semibold text-white">{n}</span>
         <div>

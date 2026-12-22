@@ -5,7 +5,7 @@ import { type JWT } from "next-auth/jwt";
 import { type Session } from "next-auth";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
-import { checkBooleanRateLimit, getRequestIp } from "./rateLimit";
+import { checkBooleanRateLimit, clearRateLimit, getRequestIp } from "./rateLimit";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -43,14 +43,15 @@ const providers: NextAuthOptions["providers"] = [
       }
 
       const ip = getRequestIp(req as Request);
+      const attemptsKey = `login:${ip}:${normalizedEmail}`;
       const allowed = checkBooleanRateLimit({
-        key: `login:${ip}:${normalizedEmail}`,
+        key: attemptsKey,
         limit: 5,
         windowMs: 15 * 60 * 1000,
       });
 
       if (!allowed) {
-        return null;
+        throw new Error("TooManyAttempts");
       }
 
       const user = await db.user.findUnique({
@@ -75,6 +76,9 @@ const providers: NextAuthOptions["providers"] = [
       if (!passwordMatch) {
         return null;
       }
+
+      // Only failed sign-ins count toward the limit.
+      clearRateLimit(attemptsKey);
 
       return {
         id: user.id,

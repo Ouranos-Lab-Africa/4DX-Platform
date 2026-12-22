@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { useMe } from "@/lib/app-state";
+import { useHelpPage } from "@/lib/help/tour";
 import { ORG_ROLE_LABEL, TEAM_ROLE_LABEL } from "@/lib/format";
 import { Button, Card, ErrorNote, Field, Input, PageHeader, PageLoading, SectionTitle, toast } from "@/lib/ui";
 
 export default function SettingsPage() {
+  useHelpPage("settings");
   const { data: me } = useMe();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -25,7 +27,7 @@ export default function SettingsPage() {
   return (
     <div className="max-w-xl space-y-8">
       <PageHeader title="Account settings" />
-      <section>
+      <section data-tour="settings-you">
         <SectionTitle>You</SectionTitle>
         <Card className="space-y-2 p-5 text-sm">
           <p><span className="text-zinc-500">Name:</span> {me.name}</p>
@@ -38,7 +40,7 @@ export default function SettingsPage() {
           )}
         </Card>
       </section>
-      <section>
+      <section data-tour="settings-password">
         <SectionTitle>Change password</SectionTitle>
         <Card className="p-5">
           <form

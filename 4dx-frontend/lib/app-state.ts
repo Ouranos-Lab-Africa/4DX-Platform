@@ -53,6 +53,16 @@ export const useTaskUi = create<{
   closeNewTask: () => set({ newTask: null }),
 }));
 
+// ─── "What makes up this number?" (global) ─────────────────────────────────
+
+export type MeasureDetail = { leadMeasureId: string; weeksAgo?: number; userId?: string; userName?: string };
+
+export const useMeasureUi = create<{ detail: MeasureDetail | null; openMeasure: (d: MeasureDetail) => void; closeMeasure: () => void }>((set) => ({
+  detail: null,
+  openMeasure: (detail) => set({ detail }),
+  closeMeasure: () => set({ detail: null }),
+}));
+
 // ─── Active team ────────────────────────────────────────────────────────────
 
 const TEAM_KEY = "4dx.activeTeam";

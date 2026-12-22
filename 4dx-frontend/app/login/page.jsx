@@ -36,6 +36,9 @@ async function fetchCurrentSession() {
 }
 
 function getLoginFailureMessage(result, status) {
+  if (result?.url?.includes("TooManyAttempts")) {
+    return "Too many wrong attempts. Wait 15 minutes and try again, or ask an Admin to set a new password.";
+  }
   if (status === 401 || result?.url?.includes("error=CredentialsSignin")) {
     return "The email or password you entered is incorrect.";
   }

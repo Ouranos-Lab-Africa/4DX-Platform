@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { trpc } from "@/lib/trpc";
 import { useAction, useActiveTeam, useMe } from "@/lib/app-state";
+import { useHelpPage } from "@/lib/help/tour";
 import { ScheduleForm } from "@/lib/components/schedule-form";
 import { TEAM_ROLE_LABEL, WEEKDAYS } from "@/lib/format";
 import { Avatar, Badge, Button, Card, EmptyState, Icon, IconButton, PageHeader, PageLoading, SectionTitle, Select } from "@/lib/ui";
@@ -17,6 +18,7 @@ export default function TeamPage() {
 }
 
 function Team() {
+  useHelpPage("team");
   const { data: me } = useMe();
   const params = useSearchParams();
   const router = useRouter();
@@ -62,7 +64,7 @@ function Team() {
         }
       />
 
-      <section>
+      <section data-tour="team-people">
         <SectionTitle
           count={team.members.length}
           hint={team.canAssignRoles ? "Change Leads and Deputies in Admin → Teams." : "Team Lead and Deputy are chosen by an Admin."}
@@ -87,7 +89,7 @@ function Team() {
             </div>
           ))}
           {team.canManage && (
-            <div className="flex flex-wrap items-center gap-2 px-4 py-3">
+            <div data-tour="team-add" className="flex flex-wrap items-center gap-2 px-4 py-3">
               <Icon name="person_add" className="text-[20px] text-zinc-400" />
               <Select value={adding} onChange={(e) => setAdding(e.target.value)} className="h-9 w-auto min-w-56 flex-1">
                 <option value="">{candidates.length ? "Add someone to the team…" : "Everyone is already on this team"}</option>
@@ -105,7 +107,7 @@ function Team() {
         </Card>
       </section>
 
-      <section>
+      <section data-tour="team-meeting">
         <SectionTitle>Weekly meeting</SectionTitle>
         <Card className="flex flex-wrap items-center gap-4 p-5">
           <Icon name="event_repeat" className="text-[28px] text-zinc-400" />

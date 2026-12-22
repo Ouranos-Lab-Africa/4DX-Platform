@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { trpc } from "../trpc";
-import { managesTeam, useMe } from "../app-state";
-import { fmtDate, fmtNumber, fmtValue, HEALTH_META, TEAM_ROLE_LABEL, timeAgo, TREND_META } from "../format";
+import { managesTeam, useMe, useMeasureUi } from "../app-state";
+import { fmtDate, fmtNumber, fmtUnit, fmtValue, HEALTH_META, isTightUnit, TEAM_ROLE_LABEL, timeAgo, TREND_META } from "../format";
 import type { Health, OrgBoard, TeamBoard } from "../types";
 import { Avatar, Badge, Button, Card, cn, EmptyState, HealthDot, Icon, PageLoading, Progress, SectionTitle } from "../ui";
 import { CloseWigMenu, LeadMeasureForm, UpdateValueForm, WigForm } from "./goal-forms";
@@ -21,7 +21,7 @@ function WigHeader({ wig, canManage, teamId }: { wig: TeamWig | OrgBoard["wigs"]
   const trend = TREND_META[wig.health.trend];
   const progressHealth: Health = trend.tone === "green" ? "green" : trend.tone === "amber" ? "amber" : "red";
   return (
-    <div className="p-5">
+    <div className="p-5" data-tour="goal">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           {"parentWig" in wig && wig.parentWig && (
@@ -35,7 +35,7 @@ function WigHeader({ wig, canManage, teamId }: { wig: TeamWig | OrgBoard["wigs"]
             From {fmtValue(wig.fromValue, wig.unit)} to {fmtValue(wig.toValue, wig.unit)} by {fmtDate(wig.deadline, { day: "numeric", month: "long", year: "numeric" })}
           </p>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1" data-tour={canManage ? "goal-actions" : undefined}>
           <Badge tone={trend.tone}>{trend.label}</Badge>
           {canManage && (
             <>
@@ -48,14 +48,14 @@ function WigHeader({ wig, canManage, teamId }: { wig: TeamWig | OrgBoard["wigs"]
           )}
         </div>
       </div>
-      <div className="mt-4 flex items-end gap-6">
+      <div className="mt-4 flex items-end gap-6" data-tour="goal-progress">
         <div>
-          <span className="text-4xl font-semibold tabular-nums tracking-tight text-zinc-900">{fmtNumber(wig.currentValue)}</span>
-          <span className="ml-1.5 text-sm text-zinc-500">{wig.unit}</span>
+          <span className="text-4xl font-semibold tabular-nums tracking-tight text-zinc-900">{isTightUnit(wig.unit) ? fmtValue(wig.currentValue, wig.unit) : fmtNumber(wig.currentValue)}</span>
+          {!isTightUnit(wig.unit) && <span className="ml-1.5 text-sm text-zinc-500">{fmtUnit(wig.currentValue, wig.unit)}</span>}
         </div>
         <div className="flex-1 pb-2">
           <Progress value={wig.health.progress} marker={wig.health.expected} health={progressHealth} />
-          <div className="mt-1.5 flex justify-between text-xs text-zinc-500">
+          <div className="mt-1.5 flex flex-wrap justify-between gap-x-3 text-xs text-zinc-500">
             <span>{Math.round(wig.health.progress * 100)}% there · should be ~{Math.round(wig.health.expected * 100)}% by now</span>
             <span>{wig.health.daysLeft > 0 ? `${wig.health.daysLeft} days left` : "Deadline passed"}</span>
           </div>
@@ -68,14 +68,15 @@ function WigHeader({ wig, canManage, teamId }: { wig: TeamWig | OrgBoard["wigs"]
   );
 }
 
-function TeamLeadMeasureRow({ lm, wig, board, canManage, canLog, pace }: { lm: TeamLm; wig: TeamWig; board: TeamBoard; canManage: boolean; canLog: boolean; pace: number }) {
+function TeamLeadMeasureRow({ lm, wig, board, canManage, canLog, pace, weeksAgo }: { lm: TeamLm; wig: TeamWig; board: TeamBoard; canManage: boolean; canLog: boolean; pace: number; weeksAgo: number }) {
+  const openMeasure = useMeasureUi((s) => s.openMeasure);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const contributors = lm.byPerson
     .map((p) => ({ ...p, person: board.people.find((x) => x.userId === p.userId)! }))
     .filter((p) => p.person && (p.value > 0 || p.person.role !== "LEAD"));
   return (
-    <div className="px-5 py-3.5">
+    <div className="px-5 py-3.5" data-tour="lm-row">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <button className="flex min-w-0 flex-1 items-center gap-2.5 text-left" onClick={() => setOpen((o) => !o)}>
           <HealthDot health={lm.health} />
@@ -88,7 +89,7 @@ function TeamLeadMeasureRow({ lm, wig, board, canManage, canLog, pace }: { lm: T
           </span>
           <Icon name={open ? "expand_less" : "expand_more"} className="text-[18px] text-zinc-400" />
         </button>
-        <div className="w-full sm:w-56">
+        <button className="w-full rounded-md text-left hover:opacity-70 sm:w-56" title="See the tasks behind this number" onClick={() => openMeasure({ leadMeasureId: lm.id, weeksAgo })}>
           <div className="mb-1 flex justify-between text-xs">
             <span className="font-medium tabular-nums text-zinc-900">
               {fmtNumber(lm.actual)} / {fmtNumber(lm.teamTarget)}
@@ -96,7 +97,7 @@ function TeamLeadMeasureRow({ lm, wig, board, canManage, canLog, pace }: { lm: T
             <span className="text-zinc-500">{HEALTH_META[lm.health].label}</span>
           </div>
           <Progress value={lm.teamTarget ? lm.actual / lm.teamTarget : 0} marker={pace < 1 ? pace : undefined} health={lm.health} thin />
-        </div>
+        </button>
         <div className="flex gap-1">
           {canLog && <LogButton leadMeasureId={lm.id} name={lm.name} unit={lm.unit} />}
           {canManage && <Button size="sm" variant="ghost" icon="edit" aria-label="Edit lead measure" onClick={() => setEditing(true)} />}
@@ -106,19 +107,32 @@ function TeamLeadMeasureRow({ lm, wig, board, canManage, canLog, pace }: { lm: T
         <div className="mt-3 grid gap-x-6 gap-y-1.5 pl-5 sm:grid-cols-2">
           {contributors.length === 0 && <p className="text-xs text-zinc-500">No one on this team yet.</p>}
           {contributors.map((c) => (
-            <div key={c.userId} className="flex items-center gap-2 text-[13px]">
+            <button key={c.userId} title={`See ${c.person.name}'s tasks behind this number`} onClick={() => openMeasure({ leadMeasureId: lm.id, weeksAgo, userId: c.userId, userName: c.person.name })} className="-mx-1.5 flex items-center gap-2 rounded-md px-1.5 py-0.5 text-left text-[13px] hover:bg-zinc-50">
               <Avatar name={c.person.name} size="sm" />
               <span className="flex-1 truncate text-zinc-700">{c.person.name}</span>
               <span className="tabular-nums text-zinc-900">
                 {fmtNumber(c.value)}
                 {lm.targetType === "PER_PERSON" && c.person.role !== "LEAD" && <span className="text-zinc-400"> / {fmtNumber(lm.target)}</span>}
               </span>
-            </div>
+            </button>
           ))}
         </div>
       )}
       <LeadMeasureForm open={editing} onClose={() => setEditing(false)} wigId={wig.id} isTeam parentWigId={wig.parentWig?.id} lm={lm} />
     </div>
+  );
+}
+
+/** A person with no weekly target (the Lead) is judged on their tasks, so don't call it "pace". */
+const NO_TARGET_LABEL: Record<Health, string> = { green: "Tasks on time", amber: "Has late or stuck tasks", red: "Many late tasks", neutral: "No tasks yet" };
+
+/** A count in the people table; opens that person's tasks for whoever may see them. */
+function PersonCount({ value, userId, done, linked }: { value: number; userId: string; done?: boolean; linked: boolean }) {
+  if (!linked || value === 0) return <>{value}</>;
+  return (
+    <Link href={`/dashboard/tasks?view=person&person=${userId}${done ? "&done=1" : ""}`} className="underline decoration-zinc-300 underline-offset-2 hover:decoration-current">
+      {value}
+    </Link>
   );
 }
 
@@ -128,9 +142,11 @@ export function TeamBoardView({ teamId, weeksAgo = 0, compact = false }: { teamI
   const { data: orgGoals } = trpc.goals.orgGoals.useQuery();
   const [addingGoal, setAddingGoal] = useState(false);
   const [addingLmFor, setAddingLmFor] = useState<TeamWig | null>(null);
+  const openMeasure = useMeasureUi((s) => s.openMeasure);
 
   if (isLoading || !board) return <PageLoading />;
   const canManage = !compact && managesTeam(me, teamId);
+  const canSeeTasks = managesTeam(me, teamId) || Boolean(me?.isOrgLeader);
   const canLog = !compact && Boolean(me?.teams.some((t) => t.id === teamId));
 
   return (
@@ -154,11 +170,11 @@ export function TeamBoardView({ teamId, weeksAgo = 0, compact = false }: { teamI
         board.wigs.map((wig) => (
           <Card key={wig.id}>
             <WigHeader wig={wig} canManage={canManage} teamId={teamId} />
-            <div className="border-t border-zinc-100">
+            <div className="border-t border-zinc-100" data-tour="lead-measures">
               <div className="flex items-center justify-between px-5 pt-3">
                 <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Lead measures {weeksAgo ? "last week" : "this week"}</h4>
                 {canManage && (
-                  <Button size="sm" variant="ghost" icon="add" onClick={() => setAddingLmFor(wig)}>
+                  <Button size="sm" variant="ghost" icon="add" data-tour="lm-add" onClick={() => setAddingLmFor(wig)}>
                     Add
                   </Button>
                 )}
@@ -168,7 +184,7 @@ export function TeamBoardView({ teamId, weeksAgo = 0, compact = false }: { teamI
               ) : (
                 <div className="divide-y divide-zinc-100">
                   {wig.leadMeasures.map((lm) => (
-                    <TeamLeadMeasureRow key={lm.id} lm={lm} wig={wig} board={board} canManage={canManage} canLog={canLog && weeksAgo === 0} pace={board.pace} />
+                    <TeamLeadMeasureRow key={lm.id} lm={lm} wig={wig} board={board} canManage={canManage} canLog={canLog && weeksAgo === 0} pace={board.pace} weeksAgo={weeksAgo} />
                   ))}
                 </div>
               )}
@@ -178,13 +194,13 @@ export function TeamBoardView({ teamId, weeksAgo = 0, compact = false }: { teamI
       )}
 
       {canManage && board.wigs.length > 0 && board.wigs.length < MAX_WIGS && (
-        <button onClick={() => setAddingGoal(true)} className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-300 py-3 text-[13px] font-medium text-zinc-500 hover:border-zinc-400 hover:text-zinc-800">
+        <button data-tour="add-goal" onClick={() => setAddingGoal(true)} className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-300 py-3 text-[13px] font-medium text-zinc-500 hover:border-zinc-400 hover:text-zinc-800">
           <Icon name="add" className="text-[18px]" />
           Add another goal ({board.wigs.length} of {MAX_WIGS})
         </button>
       )}
 
-      <section>
+      <section data-tour="people-table">
         <SectionTitle hint={board.pace > 0 && board.pace < 1 ? `Judged against where people should be by now (${Math.round(board.pace * 100)}% of the week).` : undefined}>Who's on track</SectionTitle>
         <Card className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
@@ -205,7 +221,7 @@ export function TeamBoardView({ teamId, weeksAgo = 0, compact = false }: { teamI
                     <div className="flex items-center gap-2.5">
                       <Avatar name={p.name} />
                       <div>
-                        {canManage ? (
+                        {canSeeTasks ? (
                           <Link href={`/dashboard/tasks?view=person&person=${p.userId}`} className="font-medium text-zinc-900 hover:underline">
                             {p.name}
                           </Link>
@@ -222,23 +238,23 @@ export function TeamBoardView({ teamId, weeksAgo = 0, compact = false }: { teamI
                     ) : (
                       <div className="flex flex-wrap gap-x-4 gap-y-1">
                         {p.measures.map((m) => (
-                          <span key={m.leadMeasureId} className="text-xs text-zinc-600">
+                          <button key={m.leadMeasureId} title={`${m.name}: see the tasks behind this number`} onClick={() => openMeasure({ leadMeasureId: m.leadMeasureId, weeksAgo, userId: p.userId, userName: p.name })} className="rounded text-xs text-zinc-600 hover:underline">
                             <span className={cn("font-semibold tabular-nums", m.actual >= m.target ? "text-emerald-700" : "text-zinc-900")}>
                               {fmtNumber(m.actual)}/{fmtNumber(m.target)}
                             </span>{" "}
                             {m.unit}
-                          </span>
+                          </button>
                         ))}
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-3 text-right tabular-nums">{p.done}</td>
-                  <td className={cn("px-3 py-3 text-right tabular-nums", p.overdue > 0 && "font-semibold text-red-700")}>{p.overdue}</td>
-                  <td className={cn("px-3 py-3 text-right tabular-nums", p.blocked > 0 && "font-semibold text-red-700")}>{p.blocked}</td>
+                  <td className="px-3 py-3 text-right tabular-nums"><PersonCount value={p.done} userId={p.userId} done linked={canSeeTasks} /></td>
+                  <td className={cn("px-3 py-3 text-right tabular-nums", p.overdue > 0 && "font-semibold text-red-700")}><PersonCount value={p.overdue} userId={p.userId} linked={canSeeTasks} /></td>
+                  <td className={cn("px-3 py-3 text-right tabular-nums", p.blocked > 0 && "font-semibold text-red-700")}><PersonCount value={p.blocked} userId={p.userId} linked={canSeeTasks} /></td>
                   <td className="px-5 py-3">
                     <span className="inline-flex items-center gap-1.5 text-xs text-zinc-600">
                       <HealthDot health={p.health} />
-                      {HEALTH_META[p.health].label}
+                      {p.score === null ? NO_TARGET_LABEL[p.health] : HEALTH_META[p.health].label}
                     </span>
                   </td>
                 </tr>
@@ -261,10 +277,13 @@ export function OrgBoardView({ weeksAgo = 0, compact = false, onOpenTeam }: { we
   const { data: board, isLoading } = trpc.scoreboard.org.useQuery({ weeksAgo }, { refetchInterval: 60_000 });
   const [addingGoal, setAddingGoal] = useState(false);
   const [addingLmFor, setAddingLmFor] = useState<string | null>(null);
+  const openMeasure = useMeasureUi((s) => s.openMeasure);
   const [editingLm, setEditingLm] = useState<{ wigId: string; lm: OrgBoard["wigs"][number]["leadMeasures"][number] } | null>(null);
 
   if (isLoading || !board) return <PageLoading />;
   const canManage = !compact && Boolean(me?.isOrgLeader);
+  // Leads see every team's summary here, but can only open their own team's board.
+  const canOpen = (teamId: string | undefined) => Boolean(onOpenTeam && teamId && (me?.isOrgLeader || me?.isAdmin || me?.teams.some((t) => t.id === teamId)));
 
   return (
     <div className="space-y-6">
@@ -283,11 +302,11 @@ export function OrgBoardView({ weeksAgo = 0, compact = false, onOpenTeam }: { we
         <Card key={wig.id}>
           <WigHeader wig={wig} canManage={canManage} teamId={null} />
 
-          <div className="border-t border-zinc-100">
+          <div className="border-t border-zinc-100" data-tour="lead-measures">
             <div className="flex items-center justify-between px-5 pt-3">
               <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Company lead measures {weeksAgo ? "last week" : "this week"}</h4>
               {canManage && (
-                <Button size="sm" variant="ghost" icon="add" onClick={() => setAddingLmFor(wig.id)}>
+                <Button size="sm" variant="ghost" icon="add" data-tour="lm-add" onClick={() => setAddingLmFor(wig.id)}>
                   Add
                 </Button>
               )}
@@ -308,7 +327,7 @@ export function OrgBoardView({ weeksAgo = 0, compact = false, onOpenTeam }: { we
                           </p>
                         </div>
                       </div>
-                      <div className="w-full sm:w-56">
+                      <button className="w-full rounded-md text-left hover:opacity-70 sm:w-56" title="See the tasks behind this number" onClick={() => openMeasure({ leadMeasureId: lm.id, weeksAgo })}>
                         <div className="mb-1 flex justify-between text-xs">
                           <span className="font-medium tabular-nums text-zinc-900">
                             {fmtNumber(lm.actual)} / {fmtNumber(lm.target)}
@@ -316,14 +335,16 @@ export function OrgBoardView({ weeksAgo = 0, compact = false, onOpenTeam }: { we
                           <span className="text-zinc-500">{HEALTH_META[lm.health].label}</span>
                         </div>
                         <Progress value={lm.target ? lm.actual / lm.target : 0} marker={board.pace < 1 ? board.pace : undefined} health={lm.health} thin />
-                      </div>
+                      </button>
                       {canManage && <Button size="sm" variant="ghost" icon="edit" aria-label="Edit" onClick={() => setEditingLm({ wigId: wig.id, lm })} />}
                     </div>
                     <div className="mt-2 flex flex-wrap gap-2 pl-5">
                       {lm.contributions.map((c) => (
-                        <Badge key={c.leadMeasureId} tone="neutral">
-                          {c.team?.name}: {fmtNumber(c.value)}
-                        </Badge>
+                        <button key={c.leadMeasureId} title="See the tasks behind this number" className="hover:opacity-70" onClick={() => openMeasure({ leadMeasureId: c.leadMeasureId, weeksAgo })}>
+                          <Badge tone="neutral">
+                            {c.team?.name}: {fmtNumber(c.value)}
+                          </Badge>
+                        </button>
                       ))}
                       {lm.direct > 0 && <Badge tone="neutral">Direct: {fmtNumber(lm.direct)}</Badge>}
                       {lm.contributions.length === 0 && <span className="text-xs text-zinc-400">No team lead measures feed this yet.</span>}
@@ -334,7 +355,7 @@ export function OrgBoardView({ weeksAgo = 0, compact = false, onOpenTeam }: { we
             )}
           </div>
 
-          <div className="border-t border-zinc-100 px-5 py-3">
+          <div data-tour="team-goals" className="border-t border-zinc-100 px-5 py-3">
             <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">Team goals supporting this</h4>
             {wig.teamWigs.length === 0 ? (
               <p className="text-[13px] text-zinc-500">No team has set a goal under this yet.</p>
@@ -343,7 +364,7 @@ export function OrgBoardView({ weeksAgo = 0, compact = false, onOpenTeam }: { we
                 {wig.teamWigs.map((tw) => {
                   const t = TREND_META[tw.health.trend];
                   return (
-                    <button key={tw.id} onClick={() => tw.team && onOpenTeam?.(tw.team.id)} className="rounded-lg border border-zinc-200 p-3 text-left hover:border-zinc-300">
+                    <button key={tw.id} disabled={!canOpen(tw.team?.id)} onClick={() => tw.team && onOpenTeam?.(tw.team.id)} className="rounded-lg border border-zinc-200 p-3 text-left enabled:hover:border-zinc-300">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-medium text-zinc-500">{tw.team?.name}</span>
                         <Badge tone={t.tone}>{t.label}</Badge>
@@ -363,13 +384,13 @@ export function OrgBoardView({ weeksAgo = 0, compact = false, onOpenTeam }: { we
       ))}
 
       {canManage && board.wigs.length > 0 && board.wigs.length < MAX_WIGS && (
-        <button onClick={() => setAddingGoal(true)} className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-300 py-3 text-[13px] font-medium text-zinc-500 hover:border-zinc-400 hover:text-zinc-800">
+        <button data-tour="add-goal" onClick={() => setAddingGoal(true)} className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-300 py-3 text-[13px] font-medium text-zinc-500 hover:border-zinc-400 hover:text-zinc-800">
           <Icon name="add" className="text-[18px]" />
           Add another company goal ({board.wigs.length} of {MAX_WIGS})
         </button>
       )}
 
-      <section>
+      <section data-tour="teams-table">
         <SectionTitle>Teams</SectionTitle>
         <Card className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
@@ -386,7 +407,7 @@ export function OrgBoardView({ weeksAgo = 0, compact = false, onOpenTeam }: { we
             </thead>
             <tbody className="divide-y divide-zinc-50">
               {board.teams.map((t) => (
-                <tr key={t.id} className={onOpenTeam ? "cursor-pointer hover:bg-zinc-50" : undefined} onClick={() => onOpenTeam?.(t.id)}>
+                <tr key={t.id} className={canOpen(t.id) ? "cursor-pointer hover:bg-zinc-50" : undefined} onClick={() => canOpen(t.id) && onOpenTeam?.(t.id)}>
                   <td className="px-5 py-3">
                     <p className="font-medium text-zinc-900">{t.name}</p>
                     <p className="text-xs text-zinc-500">{t.lead ? `Lead: ${t.lead.name}` : "No lead yet"}</p>

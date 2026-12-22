@@ -48,3 +48,4 @@ next-env.d.ts
 
 # local helper logs
 setup-4dx.log
+.localdb/

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { trpc } from "@/lib/trpc";
 import { useActiveTeam, useMe } from "@/lib/app-state";
+import { useHelpPage } from "@/lib/help/tour";
 import { OrgBoardView, TeamBoardView } from "@/lib/components/boards";
 import { EmptyState, PageHeader, PageLoading, Segmented, Select } from "@/lib/ui";
 
@@ -21,6 +22,9 @@ function Scoreboard() {
   const router = useRouter();
   const { teamId: activeTeam, choose } = useActiveTeam(me, params.get("team"));
   const weeksAgo = params.get("week") === "last" ? 1 : 0;
+
+  const showsCompany = params.get("scope") === "company" || (!params.get("team") && Boolean(me && (me.isOrgLeader || me.isAdmin)));
+  useHelpPage(showsCompany ? "scoreboardCompany" : "scoreboardTeam");
 
   const canSeeCompany = Boolean(me && (me.isOrgLeader || me.isAdmin || me.leadsATeam));
   const seesAllTeams = Boolean(me && (me.isOrgLeader || me.isAdmin));
@@ -61,6 +65,7 @@ function Scoreboard() {
     <div>
       <PageHeader
         title="Scoreboard"
+        actionsTour="board-scope"
         subtitle={`${scopeName} · ${weekLabel}${org?.range && scope === "company" ? ` (from ${org.range.label})` : ""}`}
         actions={
           <>

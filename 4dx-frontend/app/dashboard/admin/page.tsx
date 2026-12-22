@@ -4,6 +4,8 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { trpc } from "@/lib/trpc";
 import { useAction, useMe } from "@/lib/app-state";
+import { useHelpPage } from "@/lib/help/tour";
+import { WelcomeCard } from "@/lib/help/welcome";
 import { ORG_ROLE_LABEL, TEAM_ROLE_LABEL } from "@/lib/format";
 import type { RouterOutputs } from "@/lib/types";
 import { Avatar, Badge, Button, Card, EmptyState, ErrorNote, Field, Icon, IconButton, Input, Menu, MenuItem, Modal, PageHeader, PageLoading, Segmented, Select } from "@/lib/ui";
@@ -27,6 +29,7 @@ function Admin() {
   const params = useSearchParams();
   const router = useRouter();
   const tab = (params.get("tab") as Tab) || "people";
+  useHelpPage(tab === "teams" ? "adminTeams" : tab === "org" ? "adminOrg" : "adminPeople");
   const { data, isLoading } = trpc.admin.overview.useQuery(undefined, { enabled: Boolean(me?.isAdmin) });
 
   if (!me) return <PageLoading />;
@@ -40,6 +43,7 @@ function Admin() {
         subtitle={`${data.org.name} · ${data.users.length} people · ${data.teams.length} teams`}
         actions={
           <Segmented
+            tour="admin-tabs"
             value={tab}
             onChange={(v) => router.replace(v === "people" ? "/dashboard/admin" : `/dashboard/admin?tab=${v}`)}
             options={[
@@ -50,6 +54,7 @@ function Admin() {
           />
         }
       />
+      <WelcomeCard me={me} className="mb-6" />
       {tab === "people" && <People data={data} meId={me.id} />}
       {tab === "teams" && <Teams data={data} />}
       {tab === "org" && <Org data={data} />}
@@ -74,11 +79,11 @@ function People({ data, meId }: { data: Overview; meId: string }) {
           <span className="font-medium text-zinc-800">MD</span> sets company goals and can give anyone a task. The <span className="font-medium text-zinc-800">MD Assistant</span> does the same, except assign to the MD. Both sit above teams. One of each.
           {!hasMd && <span className="text-amber-700"> Nobody is MD yet.</span>}
         </p>
-        <Button variant="primary" icon="person_add" onClick={() => setAdding(true)}>
+        <Button variant="primary" icon="person_add" data-tour="admin-add-person" onClick={() => setAdding(true)}>
           Add person
         </Button>
       </div>
-      <Card className="overflow-x-auto">
+      <Card data-tour="admin-people" className="overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
           <thead>
             <tr className="border-b border-zinc-100 text-left text-xs text-zinc-500">
@@ -104,7 +109,11 @@ function People({ data, meId }: { data: Overview; meId: string }) {
                   </div>
                 </td>
                 <td className="px-3 py-3">
-                  <Select value={u.orgRole} onChange={(e) => setRole.mutate({ userId: u.id, role: e.target.value as (typeof ORG_ROLES)[number] })} className="h-9 w-40">
+                  <Select value={u.orgRole} onChange={(e) => {
+                      const role = e.target.value as (typeof ORG_ROLES)[number];
+                      const who = u.id === meId ? "yourself" : u.name;
+                      if (confirm(`Make ${who} ${ORG_ROLE_LABEL[role]}? What they can see and do changes straight away.`)) setRole.mutate({ userId: u.id, role });
+                    }} className="h-9 w-40">
                     {ORG_ROLES.map((r) => (
                       <option key={r} value={r}>
                         {ORG_ROLE_LABEL[r]}
@@ -288,7 +297,7 @@ function Teams({ data }: { data: Overview }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-[13px] text-zinc-600">Each team has one Team Lead and one Deputy. The Deputy runs the team day-to-day alongside the Lead.</p>
-        <Button variant="primary" icon="add" onClick={() => setCreating(true)}>
+        <Button variant="primary" icon="add" data-tour="admin-new-team" onClick={() => setCreating(true)}>
           New team
         </Button>
       </div>
@@ -297,7 +306,7 @@ function Teams({ data }: { data: Overview }) {
           <EmptyState icon="groups" title="No teams yet" body="Create your first team, then choose its Lead and Deputy." />
         </Card>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div data-tour="admin-team-cards" className="grid gap-3 md:grid-cols-2">
           {data.teams.map((t) => (
             <Card key={t.id} className="p-5">
               <div className="flex items-start justify-between gap-3">
@@ -443,7 +452,7 @@ function ManageTeam({ team, data, onClose }: { team: Overview["teams"][number]; 
                   </option>
                 ))}
               </Select>
-              <IconButton icon="close" label="Remove" onClick={() => remove.mutate({ teamId: team.id, userId: m.id })} />
+              <IconButton icon="close" label="Remove" onClick={() => confirm(`Remove ${m.name} from ${team.name}?`) && remove.mutate({ teamId: team.id, userId: m.id })} />
             </div>
           ))}
         </div>
@@ -489,7 +498,7 @@ function Org({ data }: { data: Overview }) {
   const save = trpc.admin.updateOrg.useMutation({ onSuccess: () => action.onSuccess("Saved"), onError: action.onError });
   const zones = ZONES.includes(data.org.timezone) ? ZONES : [data.org.timezone, ...ZONES];
   return (
-    <Card className="max-w-xl space-y-4 p-5">
+    <Card data-tour="admin-org" className="max-w-xl space-y-4 p-5">
       <Field label="Organization name">
         <Input value={name} onChange={(e) => setName(e.target.value)} />
       </Field>

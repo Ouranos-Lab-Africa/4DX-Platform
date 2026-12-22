@@ -514,7 +514,11 @@ export const tasksRouter = router({
       userIds: [request.requesterId, request.helperId],
       type: "HELP_RESOLVED",
       excludeUserId: actor.userId,
-      payload: { title: `${actor.name} marked the help request as sorted: ${request.task.title}`, link: taskLink(request.task.id) },
+      payload: {
+        title: `${actor.name} marked the help request as sorted: ${request.task.title}`,
+        body: actor.userId === request.helperId ? "The task is still marked Blocked. Open it and choose In progress when you're moving again." : undefined,
+        link: taskLink(request.task.id),
+      },
     });
     return { ok: true };
   }),

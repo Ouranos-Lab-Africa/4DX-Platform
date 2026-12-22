@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { trpc } from "@/lib/trpc";
 import { useMe, useTaskUi } from "@/lib/app-state";
+import { useHelpPage } from "@/lib/help/tour";
 import { QuickAdd, TaskList, TasksEmpty } from "@/lib/components/tasks";
 import { Button, Card, PageHeader, PageLoading, Segmented, Select } from "@/lib/ui";
 
@@ -31,6 +32,7 @@ function Tasks() {
   const { data: me } = useMe();
   const params = useSearchParams();
   const router = useRouter();
+  useHelpPage("tasks");
   const openNewTask = useTaskUi((s) => s.openNewTask);
 
   const managesATeam = Boolean(me?.managesATeam);
@@ -38,13 +40,14 @@ function Tasks() {
   const [view, setView] = useState<View>((params.get("view") as View) || "mine");
   const [personId, setPersonId] = useState<string>(params.get("person") ?? "");
   const [teamId, setTeamId] = useState<string>("");
-  const [showDone, setShowDone] = useState(false);
+  const [showDone, setShowDone] = useState(params.get("done") === "1");
 
   useEffect(() => {
     const v = params.get("view") as View | null;
     if (v) setView(v);
     const p = params.get("person");
     if (p) setPersonId(p);
+    if (params.get("done") === "1") setShowDone(true);
   }, [params]);
 
   const changeView = (v: View) => {
@@ -88,6 +91,7 @@ function Tasks() {
     <div>
       <PageHeader
         title="Tasks"
+        actionsTour="page-new-task"
         actions={
           <Button variant="primary" icon="add" onClick={() => openNewTask({})}>
             New task
@@ -96,7 +100,7 @@ function Tasks() {
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        {views.length > 1 && <Segmented value={view} onChange={changeView} options={views} />}
+        {views.length > 1 && <Segmented tour="task-views" value={view} onChange={changeView} options={views} />}
         {view === "person" && (
           <Select value={personId} onChange={(e) => setPersonId(e.target.value)} className="w-auto min-w-52">
             <option value="">Choose a person…</option>
@@ -119,6 +123,7 @@ function Tasks() {
         )}
         {view !== "approvals" && (
           <Segmented
+            tour="task-open-done"
             className="ml-auto"
             value={showDone ? "done" : "open"}
             onChange={(v) => setShowDone(v === "done")}
@@ -130,7 +135,7 @@ function Tasks() {
         )}
       </div>
 
-      <Card>
+      <Card data-tour="task-list">
         {view === "mine" && !showDone && <QuickAdd />}
         {query.isLoading ? (
           <PageLoading />

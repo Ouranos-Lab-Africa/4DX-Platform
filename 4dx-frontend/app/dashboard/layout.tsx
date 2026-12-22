@@ -7,6 +7,8 @@ import { signOut, useSession } from "next-auth/react";
 import { trpc } from "@/lib/trpc";
 import { useMe, useTaskUi } from "@/lib/app-state";
 import { NewTaskDialog, TaskDrawer } from "@/lib/components/tasks";
+import { HelpButton, TourOverlay, useTour } from "@/lib/help/tour";
+import { MeasureDetailDialog } from "@/lib/components/measures";
 import { ORG_ROLE_LABEL, TEAM_ROLE_LABEL, fmtTime, timeAgo } from "@/lib/format";
 import type { Me } from "@/lib/types";
 import { Avatar, Button, cn, Icon, Menu, MenuItem, PageLoading, Toaster } from "@/lib/ui";
@@ -23,6 +25,8 @@ const NAV: NavItem[] = [
   { href: "/dashboard/team", label: "Team", icon: "diversity_3", show: inTeam },
   { href: "/dashboard/admin", label: "Admin", icon: "admin_panel_settings", show: (me) => me.isAdmin },
 ];
+
+const GUIDE = { href: "/dashboard/guide", label: "Guide", icon: "menu_book" };
 
 function roleSummary(me: Me) {
   if (me.orgRole && me.orgRole !== "MEMBER") return ORG_ROLE_LABEL[me.orgRole];
@@ -55,11 +59,34 @@ function Shell({ children }: { children: React.ReactNode }) {
   const taskParam = params.get("task");
   const newParam = params.get("new");
   useEffect(() => {
+    if (!taskParam && !newParam) return;
     if (taskParam) openTask(taskParam);
-  }, [taskParam, openTask]);
-  useEffect(() => {
     if (newParam) openNewTask({});
-  }, [newParam, openNewTask]);
+    // Take it back out of the address, so a reload doesn't reopen it and the same link works twice.
+    const rest = new URLSearchParams(params.toString());
+    rest.delete("task");
+    rest.delete("new");
+    router.replace(rest.size ? `${pathname}?${rest}` : pathname, { scroll: false });
+  }, [taskParam, newParam, openTask, openNewTask, params, pathname, router]);
+
+  // "Show me" links in the Guide: ?help=1 starts the page's walkthrough once it has loaded.
+  const helpParam = params.get("help");
+  const pageKey = useTour((s) => s.pageKey);
+  const startTour = useTour((s) => s.start);
+  useEffect(() => {
+    if (!helpParam || !me || !pageKey) return;
+    let tries = 0;
+    const id = setInterval(() => {
+      const loading = document.querySelector("main [role=status]");
+      if (loading && tries++ < 40) return;
+      clearInterval(id);
+      const rest = new URLSearchParams(window.location.search);
+      rest.delete("help");
+      router.replace(rest.size ? `${pathname}?${rest}` : pathname, { scroll: false });
+      startTour(pageKey, me);
+    }, 200);
+    return () => clearInterval(id);
+  }, [helpParam, me, pageKey, pathname, router, startTour]);
 
   if (status === "loading" || isLoading) {
     return (
@@ -96,8 +123,8 @@ function Shell({ children }: { children: React.ReactNode }) {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-[13px] font-bold text-white">4DX</span>
           <span className="truncate text-sm font-semibold">{me.org.name}</span>
         </div>
-        <nav className="flex-1 space-y-0.5 px-3 py-2">
-          {nav.map((n) => (
+        <nav data-tour="nav" className="space-y-0.5 px-3 py-2">
+          {[...nav, GUIDE].map((n) => (
             <Link
               key={n.href}
               href={n.href}
@@ -111,8 +138,9 @@ function Shell({ children }: { children: React.ReactNode }) {
             </Link>
           ))}
         </nav>
+        <div className="flex-1" />
         {(!me.isAdmin || me.teams.length > 0) && (
-          <div className="px-3 pb-3">
+          <div className="px-3 pb-3" data-tour="new-task">
             <Button variant="primary" icon="add" className="w-full" onClick={() => openNewTask({})}>
               New task
             </Button>
@@ -130,13 +158,15 @@ function Shell({ children }: { children: React.ReactNode }) {
           <span className="text-sm font-semibold">{me.org.name}</span>
         </span>
         <div className="flex items-center gap-1">
+          <HelpButton compact />
           <Notifications />
           <UserMenu me={me} compact />
         </div>
       </header>
 
       <div className="md:pl-60">
-        <div className="sticky top-0 z-10 hidden h-12 items-center justify-end gap-2 px-8 md:flex">
+        <div className="sticky top-0 z-20 hidden h-12 bg-zinc-50 items-center justify-end gap-2 px-8 md:flex">
+          <HelpButton />
           <Notifications />
         </div>
         <MeetingBanner />
@@ -144,7 +174,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Bottom nav (mobile) */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-zinc-200 bg-white md:hidden">
+      <nav data-tour="nav" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-zinc-200 bg-white md:hidden">
         {nav.slice(0, 5).map((n) => (
           <Link key={n.href} href={n.href} className={cn("flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium", isActive(n.href) ? "text-zinc-900" : "text-zinc-400")}>
             <Icon name={n.icon} filled={isActive(n.href)} className="text-[22px]" />
@@ -156,6 +186,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         <button
           onClick={() => openNewTask({})}
           aria-label="New task"
+          data-tour="new-task"
           className="fixed bottom-20 right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-zinc-900 text-white shadow-lg md:hidden"
         >
           <Icon name="add" className="text-[28px]" />
@@ -164,6 +195,8 @@ function Shell({ children }: { children: React.ReactNode }) {
 
       <TaskDrawer />
       <NewTaskDialog />
+      <MeasureDetailDialog />
+      <TourOverlay />
       <Toaster />
     </div>
   );
@@ -198,6 +231,9 @@ function UserMenu({ me, compact }: { me: Me; compact?: boolean }) {
             <p className="text-sm font-medium">{me.name}</p>
             <p className="text-xs text-zinc-500">{me.email}</p>
           </div>
+          <MenuItem icon="menu_book" onClick={() => { close(); router.push("/dashboard/guide"); }}>
+            Guide
+          </MenuItem>
           <MenuItem icon="settings" onClick={() => { close(); router.push("/dashboard/settings"); }}>
             Account settings
           </MenuItem>
@@ -221,7 +257,7 @@ function Notifications() {
   return (
     <Menu
       trigger={(toggle) => (
-        <button onClick={toggle} aria-label="Notifications" className="relative flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900">
+        <button onClick={toggle} aria-label="Notifications" data-tour="bell" className="relative flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900">
           <Icon name="notifications" className="text-[22px]" />
           {count && count.count > 0 ? (
             <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold text-white">{count.count > 9 ? "9+" : count.count}</span>

@@ -1,8 +1,12 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { trpc } from "@/lib/trpc";
-import { useAction, useMe, useTaskUi } from "@/lib/app-state";
+import { useAction, useMe, useMeasureUi, useTaskUi } from "@/lib/app-state";
+import { useHelpPage } from "@/lib/help/tour";
+import { WelcomeCard } from "@/lib/help/welcome";
 import { QuickAdd, TaskList } from "@/lib/components/tasks";
 import { LogButton, MeasureNumbers } from "@/lib/components/measures";
 import { daysFromToday, plural, timeAgo } from "@/lib/format";
@@ -36,7 +40,16 @@ export default function MyWeekPage() {
   const action = useAction();
   const resolveHelp = trpc.tasks.resolveHelp.useMutation({ onSuccess: () => action.onSuccess("Marked as sorted"), onError: action.onError });
 
-  if (isLoading || !data || !me) return <PageLoading />;
+  useHelpPage("home");
+  const openMeasure = useMeasureUi((s) => s.openMeasure);
+  const router = useRouter();
+  // An Admin whose set-up is finished has nothing on My Week, so take them to Admin.
+  const nothingHere = Boolean(me?.isAdmin && me.teams.length === 0 && data && data.checklist.length === 0 && data.helpRequests.length === 0);
+  useEffect(() => {
+    if (nothingHere) router.replace("/dashboard/admin");
+  }, [nothingHere, router]);
+
+  if (isLoading || !data || !me || nothingHere) return <PageLoading />;
   const groups = groupTasks(data.tasks);
   const firstName = me.name.split(" ")[0];
   const adminOnly = me.isAdmin && me.teams.length === 0;
@@ -52,8 +65,10 @@ export default function MyWeekPage() {
         }
       />
 
+      <WelcomeCard me={me} />
+
       {data.checklist.map((group) => (
-        <Card key={group.title} className="p-5">
+        <Card key={group.title} data-tour="checklist" className="p-5">
           <SectionTitle hint="Finish these and the team has everything it needs.">{group.title}</SectionTitle>
           <ol className="space-y-1">
             {group.steps.map((s, i) => (
@@ -74,7 +89,7 @@ export default function MyWeekPage() {
       ))}
 
       {data.approvals.length > 0 && (
-        <section>
+        <section data-tour="approvals">
           <SectionTitle count={data.approvals.length} hint="Other teams want to give your people these tasks.">
             Waiting for your approval
           </SectionTitle>
@@ -85,7 +100,7 @@ export default function MyWeekPage() {
       )}
 
       {data.helpRequests.length > 0 && (
-        <section>
+        <section data-tour="help-requests">
           <SectionTitle count={data.helpRequests.length}>People asking for your help</SectionTitle>
           <div className="grid gap-3 md:grid-cols-2">
             {data.helpRequests.map((h) => (
@@ -110,7 +125,7 @@ export default function MyWeekPage() {
       )}
 
       {data.measures.length > 0 && (
-        <section>
+        <section data-tour="numbers">
           <SectionTitle hint="Lead measures fill up as you finish linked tasks.">Your numbers this week</SectionTitle>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {data.measures.map((m) => (
@@ -122,9 +137,15 @@ export default function MyWeekPage() {
                       {m.scope === "me" ? "Your target" : m.scope === "team" ? `${m.teamName} total` : "Company total"} · {m.wigTitle}
                     </p>
                   </div>
-                  {m.scope !== "org" && <LogButton leadMeasureId={m.id} name={m.name} unit={m.unit} />}
+                  {m.scope !== "org" && <span data-tour="log"><LogButton leadMeasureId={m.id} name={m.name} unit={m.unit} /></span>}
                 </div>
-                <MeasureNumbers actual={m.actual} target={m.target} unit={m.unit} health={m.health} />
+                <button
+                  className="-m-2 block w-[calc(100%+1rem)] rounded-lg p-2 text-left hover:bg-zinc-50"
+                  title="See the tasks behind this number"
+                  onClick={() => openMeasure({ leadMeasureId: m.id, userId: m.scope === "me" ? me.id : undefined, userName: m.scope === "me" ? "you" : undefined })}
+                >
+                  <MeasureNumbers actual={m.actual} target={m.target} unit={m.unit} health={m.health} />
+                </button>
               </Card>
             ))}
           </div>
@@ -132,7 +153,7 @@ export default function MyWeekPage() {
       )}
 
       {!adminOnly && (
-        <section>
+        <section data-tour="my-tasks">
           <SectionTitle
             count={data.tasks.length}
             action={

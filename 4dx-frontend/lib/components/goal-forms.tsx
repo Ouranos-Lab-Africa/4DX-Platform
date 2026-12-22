@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { trpc } from "../trpc";
 import { useAction } from "../app-state";
 import { fmtDate, fmtValue } from "../format";
+import { HelpButton } from "../help/tour";
 import { Button, ErrorNote, Field, Input, Menu, MenuItem, Modal, Select, Textarea } from "../ui";
 
 type WigLike = {
@@ -83,6 +84,7 @@ export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose
       open={open}
       onClose={onClose}
       title={wig ? "Edit goal" : teamId ? "Set a team goal" : "Set a company goal"}
+      help={<HelpButton tour="goalForm" />}
       wide
       footer={
         <>
@@ -97,12 +99,12 @@ export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose
         <p className="text-sm text-zinc-600">Team goals have to support a company goal, and the MD hasn't set one yet. Once they do, you can set yours.</p>
       ) : (
         <div className="space-y-4">
-          <div className="rounded-xl bg-zinc-900 px-4 py-3 text-white">
+          <div data-tour="gf-sentence" className="rounded-xl bg-zinc-900 px-4 py-3 text-white">
             <p className="text-xs uppercase tracking-wide text-zinc-400">{title.trim() || "Your goal"}</p>
             <p className="mt-0.5 text-lg font-semibold">{sentence}</p>
           </div>
           {teamId !== null && (
-            <Field label="Supports which company goal?" hint="Every team goal must help win one of the company's goals.">
+            <Field tour="gf-parent" label="Supports which company goal?" hint="Every team goal must help win one of the company's goals.">
               <Select value={parentWigId} onChange={(e) => setParentWigId(e.target.value)}>
                 <option value="">Choose…</option>
                 {orgGoals?.map((g) => (
@@ -113,10 +115,10 @@ export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose
               </Select>
             </Field>
           )}
-          <Field label="What are you trying to achieve?" hint="The result, not the activity. e.g. “Sign new corporate clients”.">
+          <Field tour="gf-title" label="What are you trying to achieve?" hint="The result, not the activity. e.g. “Sign new corporate clients”.">
             <Input value={title} onChange={(e) => setTitle(e.target.value)} />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div data-tour="gf-numbers" className="grid gap-4 sm:grid-cols-3">
             <Field label="From (today)">
               <Input type="number" step="any" value={from} onChange={(e) => setFrom(e.target.value)} />
             </Field>
@@ -127,7 +129,7 @@ export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose
               <Input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="clients, ₦M, %" />
             </Field>
           </div>
-          <Field label="By when?">
+          <Field tour="gf-deadline" label="By when?">
             <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="max-w-48" />
           </Field>
           <Field label="Notes (optional)">
@@ -271,6 +273,7 @@ export function LeadMeasureForm({
       onClose={onClose}
       title={lm ? "Edit lead measure" : "Add a lead measure"}
       wide
+      help={<HelpButton tour="lmForm" />}
       footer={
         <>
           {lm && (
@@ -286,13 +289,13 @@ export function LeadMeasureForm({
       }
     >
       <div className="space-y-4">
-        <div className="rounded-lg bg-sky-50 px-3 py-2.5 text-[13px] text-sky-900">
+        <div data-tour="lf-tip" className="rounded-lg bg-sky-50 px-3 py-2.5 text-[13px] text-sky-900">
           <span className="font-semibold">A good lead measure</span> is something the team <em>does</em> every week that predicts the goal and that they control: “15 prospect calls”, not “close 3 deals”.
         </div>
-        <Field label="What will people do?">
+        <Field tour="lf-name" label="What will people do?">
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Prospect calls" />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div data-tour="lf-target" className="grid gap-4 sm:grid-cols-3">
           <Field label="Weekly target">
             <Input type="number" min="0" step="any" value={target} onChange={(e) => setTarget(e.target.value)} />
           </Field>
@@ -307,7 +310,7 @@ export function LeadMeasureForm({
           </Field>
         </div>
         {isTeam && (
-          <Field label="Also counts toward a company lead measure? (optional)" hint="Everything counted here will also count there, automatically.">
+          <Field tour="lf-feeds" label="Also counts toward a company lead measure? (optional)" hint="Everything counted here will also count there, automatically.">
             <Select value={feeds} onChange={(e) => setFeeds(e.target.value)} disabled={parentLms.length === 0}>
               <option value="">{parentLms.length === 0 ? "The company goal has no lead measures yet" : "No — team only"}</option>
               {parentLms.map((p) => (

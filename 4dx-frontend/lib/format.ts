@@ -46,11 +46,26 @@ export function fmtNumber(n: number) {
   return Number.isInteger(n) ? n.toLocaleString() : n.toLocaleString(undefined, { maximumFractionDigits: 1 });
 }
 
+/** "demos" → "demo" when there is exactly one. Symbols and unusual words are left alone. */
+export function fmtUnit(n: number, unit: string) {
+  const u = unit.trim();
+  if (n !== 1 || !/^[a-z -]+$/i.test(u)) return u;
+  if (/ies$/i.test(u)) return `${u.slice(0, -3)}y`;
+  if (/(ss|x|ch|sh)es$/i.test(u)) return u.slice(0, -2);
+  if (/(ss|us|is)$/i.test(u)) return u;
+  return u.replace(/s$/i, "");
+}
+
+/** Units written against the number: 88%, ₦2M. */
+export function isTightUnit(unit: string) {
+  return /^[%₦$€£]/.test(unit.trim());
+}
+
 export function fmtValue(n: number, unit: string) {
   const u = unit.trim();
   if (["%"].includes(u)) return `${fmtNumber(n)}%`;
   if (/^[₦$€£]/.test(u)) return `${u[0]}${fmtNumber(n)}${u.slice(1)}`;
-  return `${fmtNumber(n)} ${u}`;
+  return `${fmtNumber(n)} ${fmtUnit(n, u)}`;
 }
 
 export type Tone = "neutral" | "green" | "amber" | "red" | "blue" | "dark";

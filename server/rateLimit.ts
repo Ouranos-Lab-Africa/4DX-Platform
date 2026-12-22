@@ -53,6 +53,11 @@ export function checkBooleanRateLimit({
   return bucket.count <= limit;
 }
 
+/** Forget earlier attempts, e.g. after a successful sign-in. */
+export function clearRateLimit(key: string) {
+  buckets.delete(key);
+}
+
 type HeaderLike = Headers | Record<string, string | string[] | undefined>;
 
 function readHeader(headers: HeaderLike | undefined, name: string) {

@@ -98,14 +98,14 @@ export function SectionTitle({ children, count, action, hint }: { children: Reac
   );
 }
 
-export function PageHeader({ title, subtitle, actions }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
+export function PageHeader({ title, subtitle, actions, tour, actionsTour }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; tour?: string; actionsTour?: string }) {
   return (
-    <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div data-tour={tour} className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
         <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{title}</h1>
         {subtitle && <div className="mt-1 text-sm text-zinc-500">{subtitle}</div>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div data-tour={actionsTour} className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
@@ -200,9 +200,9 @@ export function ErrorNote({ error }: { error: { message: string } | null | undef
   );
 }
 
-export function Segmented<T extends string>({ value, onChange, options, className }: { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode; count?: number }[]; className?: string }) {
+export function Segmented<T extends string>({ value, onChange, options, className, tour }: { tour?: string; value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode; count?: number }[]; className?: string }) {
   return (
-    <div className={cn("inline-flex max-w-full overflow-x-auto rounded-lg bg-zinc-100 p-0.5", className)}>
+    <div data-tour={tour} className={cn("inline-flex max-w-full overflow-x-auto rounded-lg bg-zinc-100 p-0.5", className)}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -222,9 +222,9 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
 
 // ─── Forms ──────────────────────────────────────────────────────────────────
 
-export function Field({ label, hint, children, className }: { label: string; hint?: ReactNode; children: ReactNode; className?: string }) {
+export function Field({ label, hint, children, className, tour }: { label: string; hint?: ReactNode; children: ReactNode; className?: string; tour?: string }) {
   return (
-    <label className={cn("block", className)}>
+    <label className={cn("block", className)} data-tour={tour}>
       <span className="mb-1.5 block text-[13px] font-medium text-zinc-800">{label}</span>
       {children}
       {hint && <span className="mt-1 block text-xs text-zinc-500">{hint}</span>}
@@ -269,7 +269,7 @@ function useEscape(open: boolean, onClose: () => void) {
   }, [open]);
 }
 
-export function Modal({ open, onClose, title, children, footer, wide }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+export function Modal({ open, onClose, title, children, footer, wide, help }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean; help?: ReactNode }) {
   useEscape(open, onClose);
   if (!open) return null;
   return (
@@ -277,7 +277,10 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
       <div role="dialog" aria-modal className={cn("flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-xl sm:rounded-2xl", wide ? "sm:max-w-2xl" : "sm:max-w-lg")}>
         <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
           <h2 className="text-base font-semibold text-zinc-900">{title}</h2>
-          <IconButton icon="close" label="Close" onClick={onClose} />
+          <div className="flex items-center gap-1">
+            {help}
+            <IconButton icon="close" label="Close" onClick={onClose} />
+          </div>
         </div>
         <div className="overflow-y-auto px-5 py-4">{children}</div>
         {footer && <div className="flex justify-end gap-2 border-t border-zinc-100 px-5 py-3">{footer}</div>}
