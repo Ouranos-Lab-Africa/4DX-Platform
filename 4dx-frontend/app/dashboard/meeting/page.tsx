@@ -1,17 +1,17 @@
 "use client";
 
 import { Suspense, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { replaceQuery } from "@/lib/url";
 import { trpc } from "@/lib/trpc";
 import { useAction, useActiveTeam, useMe, useTaskUi } from "@/lib/app-state";
 import { useHelpPage } from "@/lib/help/tour";
 import { OrgBoardView, TeamBoardView } from "@/lib/components/boards";
-import { ScheduleForm } from "@/lib/components/schedule-form";
 import { TaskList } from "@/lib/components/tasks";
-import { fmtDate, fmtDateTime, fmtTime, timeAgo, WEEKDAYS } from "@/lib/format";
+import { fmtTime, timeAgo } from "@/lib/format";
 import type { RouterOutputs, TaskItem } from "@/lib/types";
-import { Avatar, Badge, Button, Card, EmptyState, Icon, Modal, PageHeader, PageLoading, SectionTitle, Select, Textarea } from "@/lib/ui";
+import { Avatar, Button, Card, cn, EmptyState, Icon, Modal, PageHeader, PageLoading, Select, Textarea } from "@/lib/ui";
 
 type MeetingData = RouterOutputs["meetings"]["get"];
 
@@ -44,14 +44,18 @@ function Meeting() {
 
   return (
     <div>
+      <Link href={teamId ? `/dashboard/team?team=${teamId}` : "/dashboard/team?team=leadership"} className="mb-2 inline-flex items-center gap-1 text-[13px] font-medium text-zinc-500 hover:text-zinc-900">
+        <Icon name="arrow_back" className="text-[16px]" />
+        Team
+      </Link>
       <PageHeader
         tour="meeting-header"
         title={data?.schedule.name ?? "Weekly meeting"}
-        subtitle={data ? <ScheduleLine data={data} /> : null}
         actions={
           <>
             {options.length > 1 && (
               <Select
+                aria-label="Which meeting"
                 value={scopeValue}
                 onChange={(e) => {
                   const v = e.target.value;
@@ -71,173 +75,133 @@ function Meeting() {
               </Select>
             )}
             {data?.schedule.link && (
-              <a href={data.schedule.link} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg bg-emerald-700 px-4 text-sm font-medium text-white hover:bg-emerald-600">
+              <a href={data.schedule.link} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-800 hover:bg-zinc-50">
                 <Icon name="videocam" className="text-[19px]" />
                 Join call
               </a>
             )}
+            {data && <RunButtons data={data} />}
           </>
         }
       />
       {isLoading && <PageLoading />}
       {error && <EmptyState icon="lock" title="You can't open this meeting" body={error.message} />}
-      {data && <MeetingBody data={data} />}
+      {data && <MeetingBody key={scopeValue} data={data} />}
     </div>
   );
 }
 
-function ScheduleLine({ data }: { data: MeetingData }) {
-  const s = data.schedule;
-  if (s.day === null || !s.time) return <>No time set yet</>;
+function RunButtons({ data }: { data: MeetingData }) {
+  const [ending, setEnding] = useState(false);
+  const action = useAction();
+  const start = trpc.meetings.start.useMutation({ onSuccess: () => action.onSuccess("Meeting started. Everyone's been told to join"), onError: action.onError });
+  const cancel = trpc.meetings.cancel.useMutation({ onSuccess: () => action.onSuccess("Meeting cancelled"), onError: action.onError });
+  if (!data.canRun) return null;
+  if (!data.active)
+    return (
+      <Button variant="primary" icon="play_arrow" data-tour="meeting-start" loading={start.isPending} onClick={() => start.mutate({ teamId: data.teamId })}>
+        Start meeting
+      </Button>
+    );
   return (
-    <>
-      Every {WEEKDAYS[s.day]} at {s.time} ({s.timeZone}) · {data.participants.length} people
-      {s.nextAt && !data.active && <> · next: {fmtDateTime(s.nextAt, s.timeZone)}</>}
-    </>
+    <span className="flex gap-2" data-tour="meeting-start">
+      <Button variant="ghost" onClick={() => confirm("Cancel this meeting without saving it?") && cancel.mutate({ meetingId: data.active!.id })}>
+        Cancel meeting
+      </Button>
+      <Button variant="primary" onClick={() => setEnding(true)}>
+        End meeting
+      </Button>
+      <EndMeeting open={ending} onClose={() => setEnding(false)} data={data} />
+    </span>
   );
 }
+
+const STEPS = [
+  { title: "How are we doing?", hint: "Look at the goal and the week's targets together. About 5 minutes." },
+  { title: "Who's stuck?", hint: "Sort these out now, while everyone is on the call." },
+  { title: "What will we each do?", hint: "Each person names one or two things for this week. Add them as tasks." },
+];
 
 function MeetingBody({ data }: { data: MeetingData }) {
-  const [editing, setEditing] = useState(false);
-  const [ending, setEnding] = useState(false);
+  const [step, setStep] = useState(0);
   const router = useRouter();
-  const action = useAction();
-  const start = trpc.meetings.start.useMutation({ onSuccess: () => action.onSuccess("Meeting started — everyone's been told to join"), onError: action.onError });
-  const cancel = trpc.meetings.cancel.useMutation({ onSuccess: () => action.onSuccess("Meeting cancelled"), onError: action.onError });
-  const noSchedule = data.schedule.day === null || !data.schedule.time;
+  const stuck = data.blockedTasks.length;
 
   return (
-    <div className="space-y-6">
-      {noSchedule && data.canRun && (
-        <Card className="flex flex-wrap items-center gap-4 border-amber-200 bg-amber-50/60 p-5">
-          <Icon name="event" className="text-[28px] text-amber-700" />
-          <div className="flex-1">
-            <p className="text-sm font-semibold text-zinc-900">Set your weekly meeting</p>
-            <p className="text-[13px] text-zinc-600">Pick a day, time and call link. The app reminds everyone and shows a Join call button when it's time.</p>
-          </div>
-          <Button variant="primary" onClick={() => setEditing(true)}>
-            Set it up
+    <div>
+      {data.active && (
+        <p className="mb-4 flex items-center gap-2 text-sm text-emerald-800">
+          <Icon name="radio_button_checked" className="text-[18px] text-emerald-600" />
+          Meeting in progress, started {fmtTime(data.active.startedAt)} by {data.active.startedBy.name}
+        </p>
+      )}
+      <div className="mb-5 grid grid-cols-3 gap-2" data-tour="meeting-steps">
+        {STEPS.map((s, i) => (
+          <button
+            key={s.title}
+            aria-current={i === step ? "step" : undefined}
+            onClick={() => setStep(i)}
+            className={cn("rounded-xl border px-3 py-3 text-left text-sm font-medium sm:px-4", i === step ? "border-zinc-900 bg-white text-zinc-900" : "border-zinc-200 text-zinc-500 hover:border-zinc-400")}
+          >
+            <span className="mr-1.5 text-zinc-500">{i + 1}.</span>
+            {s.title}
+            {i === 1 && stuck > 0 && <span className="ml-1.5 text-red-700">{stuck}</span>}
+          </button>
+        ))}
+      </div>
+      <p className="mb-4 text-sm text-zinc-600">{STEPS[step].hint}</p>
+
+      {step === 0 && (data.teamId ? <TeamBoardView teamId={data.teamId} weeksAgo={0} compact /> : <OrgBoardView compact onOpenTeam={(id) => router.push(`/dashboard/scoreboard?team=${id}`)} />)}
+      {step === 1 && <Stuck data={data} />}
+      {step === 2 && <Commitments data={data} />}
+
+      <div className="mt-6 flex justify-between">
+        {step > 0 ? (
+          <Button icon="arrow_back" onClick={() => setStep(step - 1)}>
+            Back
           </Button>
-        </Card>
-      )}
-
-      {data.active ? (
-        <Card data-tour="meeting-live" className="flex flex-wrap items-center gap-3 border-emerald-200 bg-emerald-50/60 p-4">
-          <span className="relative flex h-3 w-3">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-500" />
-          </span>
-          <p className="flex-1 text-sm text-zinc-800">
-            <span className="font-semibold">Meeting in progress</span> · started {fmtTime(data.active.startedAt)} by {data.active.startedBy.name}
-          </p>
-          {data.canRun && (
-            <>
-              <Button size="sm" variant="ghost" onClick={() => confirm("Cancel this meeting without saving it?") && cancel.mutate({ meetingId: data.active!.id })}>
-                Cancel
-              </Button>
-              <Button size="sm" variant="primary" onClick={() => setEnding(true)}>
-                End meeting
-              </Button>
-            </>
-          )}
-        </Card>
-      ) : (
-        data.canRun && (
-          <Card data-tour="meeting-start" className="flex flex-wrap items-center gap-4 p-5">
-            <div className="min-w-48 flex-1">
-              <p className="text-sm font-semibold text-zinc-900">Ready when the team is on the call</p>
-              <p className="text-[13px] text-zinc-600">Start the meeting and share this screen. Go through the three steps below, together.</p>
-            </div>
-            <Button variant="secondary" icon="schedule" onClick={() => setEditing(true)}>
-              Schedule
-            </Button>
-            <Button variant="primary" icon="play_arrow" loading={start.isPending} onClick={() => start.mutate({ teamId: data.teamId })}>
-              Start meeting
-            </Button>
-          </Card>
-        )
-      )}
-
-      <Step n={1} title="Review the scoreboard" hint="Are we winning? Look at the goal, then each lead measure and each person.">
-        {data.teamId ? <TeamBoardView teamId={data.teamId} weeksAgo={0} compact /> : <OrgBoardView compact onOpenTeam={(id) => router.push(`/dashboard/scoreboard?team=${id}`)} />}
-      </Step>
-
-      <Step n={2} title="Clear the path" hint="Who's stuck? Sort blockers now, on the call, while everyone's here.">
-        {data.blockedTasks.length === 0 && data.helpRequests.length === 0 ? (
-          <Card>
-            <EmptyState icon="check_circle" title="Nobody is blocked" compact />
-          </Card>
         ) : (
-          <div className="space-y-3">
-            {data.blockedTasks.length > 0 && (
-              <Card>
-                <TaskList tasks={data.blockedTasks} showAssignee />
-              </Card>
-            )}
-            {data.helpRequests.length > 0 && (
-              <Card className="divide-y divide-zinc-100">
-                {data.helpRequests.map((h) => (
-                  <div key={h.id} className="px-4 py-3 text-sm">
-                    <p className="text-zinc-700">
-                      <span className="font-medium text-zinc-900">{h.requester.name}</span> asked <span className="font-medium text-zinc-900">{h.helper.name}</span> for help on “{h.task.title}” · {timeAgo(h.createdAt)}
-                    </p>
-                    <p className="mt-0.5 text-[13px] text-zinc-600">“{h.message}”</p>
-                  </div>
-                ))}
-              </Card>
-            )}
-          </div>
+          <span />
         )}
-      </Step>
-
-      <Step n={3} title="Commit to this week" hint="Each person says what they'll do. Capture it as tasks, linked to lead measures.">
-        <Commitments data={data} />
-      </Step>
-
-      <section data-tour="past-meetings">
-        <SectionTitle>Past meetings</SectionTitle>
-        {data.history.length === 0 ? (
-          <Card>
-            <EmptyState icon="history" title="No meetings yet" body="Finished meetings are listed here with who attended." compact />
-          </Card>
-        ) : (
-          <Card className="divide-y divide-zinc-100">
-            {data.history.map((m) => (
-              <details key={m.id} className="group px-4 py-3">
-                <summary className="flex cursor-pointer list-none items-center gap-3">
-                  <Icon name="event_available" className="text-[20px] text-zinc-400" />
-                  <span className="flex-1 text-sm font-medium text-zinc-900">{fmtDate(m.startedAt, { weekday: "long", day: "numeric", month: "short" })}</span>
-                  <Badge>{m.attendees.length}/{data.participants.length} attended</Badge>
-                  <Icon name="expand_more" className="text-[18px] text-zinc-400 group-open:rotate-180" />
-                </summary>
-                <div className="mt-2 pl-8 text-[13px] text-zinc-600">
-                  <p>{m.attendees.map((a) => a.user.name).join(", ") || "No attendance recorded"}</p>
-                  {m.notes && <p className="mt-1 whitespace-pre-wrap text-zinc-800">{m.notes}</p>}
-                </div>
-              </details>
-            ))}
-          </Card>
+        {step < 2 && (
+          <Button variant="primary" onClick={() => setStep(step + 1)}>
+            Next: {STEPS[step + 1].title}
+          </Button>
         )}
-      </section>
-
-      <ScheduleForm open={editing} onClose={() => setEditing(false)} teamId={data.teamId} current={{ ...data.schedule, timeZone: data.schedule.timeZone }} />
-      {data.active && <EndMeeting open={ending} onClose={() => setEnding(false)} data={data} />}
+      </div>
     </div>
   );
 }
 
-function Step({ n, title, hint, children }: { n: number; title: string; hint: string; children: React.ReactNode }) {
+function Stuck({ data }: { data: MeetingData }) {
+  const listed = new Set(data.blockedTasks.map((t) => t.id));
+  const messages = data.helpRequests;
+  const others = messages.filter((h) => !listed.has(h.task.id));
+  if (data.blockedTasks.length === 0 && others.length === 0)
+    return (
+      <Card>
+        <EmptyState icon="check_circle" title="Nobody is stuck" compact />
+      </Card>
+    );
   return (
-    <section data-tour={`step-${n}`}>
-      <div className="mb-3 flex items-start gap-3">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[13px] font-semibold text-white">{n}</span>
-        <div>
-          <h2 className="text-base font-semibold text-zinc-900">{title}</h2>
-          <p className="text-[13px] text-zinc-500">{hint}</p>
-        </div>
-      </div>
-      {children}
-    </section>
+    <div className="space-y-3">
+      {data.blockedTasks.map((t) => (
+        <Card key={t.id}>
+          <TaskList tasks={[t]} showAssignee />
+          {messages.filter((h) => h.task.id === t.id).map((h) => <Ask key={h.id} h={h} />)}
+        </Card>
+      ))}
+      {others.length > 0 && <Card className="py-2">{others.map((h) => <Ask key={h.id} h={h} withTask />)}</Card>}
+    </div>
+  );
+}
+
+function Ask({ h, withTask }: { h: MeetingData["helpRequests"][number]; withTask?: boolean }) {
+  return (
+    <p className="px-4 pb-3 text-[13px] text-zinc-600 sm:pl-[3.25rem]">
+      <span className="font-medium text-zinc-900">{h.requester.name}</span> asked <span className="font-medium text-zinc-900">{h.helper.name}</span>
+      {withTask && ` about “${h.task.title}”`}: {h.message} <span className="text-zinc-500">({timeAgo(h.createdAt)})</span>
+    </p>
   );
 }
 
@@ -274,7 +238,7 @@ function Commitments({ data }: { data: MeetingData }) {
               </div>
               {mode && mode !== "APPROVAL" && (
                 <Button size="sm" variant="secondary" icon="add" onClick={() => openNewTask({ assigneeId: p.id })}>
-                  Task
+                  Give a task
                 </Button>
               )}
             </div>
@@ -284,7 +248,7 @@ function Commitments({ data }: { data: MeetingData }) {
           </Card>
         );
       })}
-      {!data.canRun && <p className="text-[13px] text-zinc-500 md:col-span-2">Your Lead or Deputy captures everyone's commitments during the call. Add your own with “New task”.</p>}
+      {!data.canRun && <p className="text-[13px] text-zinc-500 md:col-span-2">Your Lead or Deputy adds everyone's tasks during the call. You can add your own with “New task”.</p>}
     </div>
   );
 }

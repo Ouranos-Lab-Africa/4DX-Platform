@@ -14,20 +14,16 @@ import { ORG_ROLE_LABEL, TEAM_ROLE_LABEL, fmtTime, timeAgo } from "@/lib/format"
 import type { Me } from "@/lib/types";
 import { Avatar, Button, cn, Icon, Menu, MenuItem, PageLoading, Toaster } from "@/lib/ui";
 
-type NavItem = { href: string; label: string; icon: string; show: (me: Me) => boolean };
+type NavItem = { href: string; label: string; icon: string; show: (me: Me) => boolean; also?: string };
 
-const inTeam = (me: Me) => me.teams.length > 0;
+const doesTasks = (me: Me) => !me.isAdmin || me.teams.length > 0;
 
 const NAV: NavItem[] = [
-  { href: "/dashboard", label: "My Week", icon: "today", show: (me) => !me.isAdmin || inTeam(me) },
-  { href: "/dashboard/tasks", label: "Tasks", icon: "checklist", show: (me) => !me.isAdmin || inTeam(me) },
-  { href: "/dashboard/scoreboard", label: "Scoreboard", icon: "scoreboard", show: () => true },
-  { href: "/dashboard/meeting", label: "Meeting", icon: "groups", show: (me) => inTeam(me) || me.isOrgLeader },
-  { href: "/dashboard/team", label: "Team", icon: "diversity_3", show: inTeam },
+  { href: "/dashboard", label: "Tasks", icon: "checklist", show: doesTasks },
+  { href: "/dashboard/scoreboard", label: "Progress", icon: "trending_up", show: () => true },
+  { href: "/dashboard/team", label: "Team", icon: "groups", show: (me) => me.teams.length > 0 || me.isOrgLeader, also: "/dashboard/meeting" },
   { href: "/dashboard/admin", label: "Admin", icon: "admin_panel_settings", show: (me) => me.isAdmin },
 ];
-
-const GUIDE = { href: "/dashboard/guide", label: "Guide", icon: "menu_book" };
 
 function roleSummary(me: Me) {
   if (me.orgRole && me.orgRole !== "MEMBER") return ORG_ROLE_LABEL[me.orgRole];
@@ -114,7 +110,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   }
 
   const nav = NAV.filter((n) => n.show(me));
-  const isActive = (href: string) => (href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(href));
+  const isActive = (n: NavItem) => (n.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(n.href) || Boolean(n.also && pathname.startsWith(n.also)));
 
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900">
@@ -125,22 +121,22 @@ function Shell({ children }: { children: React.ReactNode }) {
           <span className="truncate text-sm font-semibold">{me.org.name}</span>
         </div>
         <nav data-tour="nav" className="space-y-0.5 px-3 py-2">
-          {[...nav, GUIDE].map((n) => (
+          {nav.map((n) => (
             <Link
               key={n.href}
               href={n.href}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                isActive(n.href) ? "bg-zinc-100 text-zinc-900" : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900",
+                isActive(n) ? "bg-zinc-100 text-zinc-900" : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900",
               )}
             >
-              <Icon name={n.icon} filled={isActive(n.href)} className="text-[20px]" />
+              <Icon name={n.icon} filled={isActive(n)} className="text-[20px]" />
               {n.label}
             </Link>
           ))}
         </nav>
         <div className="flex-1" />
-        {(!me.isAdmin || me.teams.length > 0) && (
+        {doesTasks(me) && (
           <div className="px-3 pb-3" data-tour="new-task">
             <Button variant="primary" icon="add" className="w-full" onClick={() => openNewTask({})}>
               New task
@@ -176,14 +172,14 @@ function Shell({ children }: { children: React.ReactNode }) {
 
       {/* Bottom nav (mobile) */}
       <nav data-tour="nav" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-zinc-200 bg-white md:hidden">
-        {nav.slice(0, 5).map((n) => (
-          <Link key={n.href} href={n.href} className={cn("flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium", isActive(n.href) ? "text-zinc-900" : "text-zinc-400")}>
-            <Icon name={n.icon} filled={isActive(n.href)} className="text-[22px]" />
+        {nav.map((n) => (
+          <Link key={n.href} href={n.href} className={cn("flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium", isActive(n) ? "text-zinc-900" : "text-zinc-400")}>
+            <Icon name={n.icon} filled={isActive(n)} className="text-[22px]" />
             {n.label}
           </Link>
         ))}
       </nav>
-      {(!me.isAdmin || me.teams.length > 0) && (
+      {doesTasks(me) && (
         <button
           onClick={() => openNewTask({})}
           aria-label="New task"
@@ -233,7 +229,7 @@ function UserMenu({ me, compact }: { me: Me; compact?: boolean }) {
             <p className="text-xs text-zinc-500">{me.email}</p>
           </div>
           <MenuItem icon="menu_book" onClick={() => { close(); router.push("/dashboard/guide"); }}>
-            Guide
+            How 4DX works
           </MenuItem>
           <MenuItem icon="settings" onClick={() => { close(); router.push("/dashboard/settings"); }}>
             Account settings
@@ -317,9 +313,11 @@ function useNow(intervalMs: number) {
 }
 
 function MeetingBanner() {
+  const pathname = usePathname();
   const { data } = trpc.meetings.banner.useQuery(undefined, { refetchInterval: 60_000 });
   const now = useNow(30_000);
-  if (!data?.length) return null;
+  // The meeting page has its own Join button.
+  if (!data?.length || pathname.startsWith("/dashboard/meeting")) return null;
   return (
     <div className="mx-auto max-w-6xl space-y-2 px-4 pb-2 pt-3 md:px-8 md:pt-0">
       {data.map((m) => {
@@ -332,7 +330,7 @@ function MeetingBanner() {
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
             </span>
             <span className="flex-1 text-sm">
-              <span className="font-semibold">{m.name}</span> {when}. Get on the call with your team.
+              <span className="font-semibold">{m.name}</span> {when}. 
             </span>
             <div className="flex gap-2">
               <Link href={`/dashboard/meeting${m.teamId ? `?team=${m.teamId}` : "?scope=leadership"}`} className="rounded-lg px-3 py-1.5 text-[13px] font-medium text-zinc-300 hover:text-white">

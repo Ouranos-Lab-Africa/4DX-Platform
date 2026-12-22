@@ -1,31 +1,88 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { trpc } from "@/lib/trpc";
+import { replaceQuery } from "@/lib/url";
 import { useAction, useMe, useMeasureUi, useTaskUi } from "@/lib/app-state";
 import { useHelpPage } from "@/lib/help/tour";
 import { WelcomeCard } from "@/lib/help/welcome";
-import { QuickAdd, TaskList } from "@/lib/components/tasks";
-import { LogButton, MeasureNumbers } from "@/lib/components/measures";
+import { QuickAdd, TaskList, TasksEmpty } from "@/lib/components/tasks";
+import { LogButton, TargetLine } from "@/lib/components/measures";
 import { daysFromToday, plural, timeAgo } from "@/lib/format";
-import type { TaskItem } from "@/lib/types";
-import { Badge, Button, Card, EmptyState, Icon, PageHeader, PageLoading, SectionTitle } from "@/lib/ui";
+import type { Me, RouterOutputs, TaskItem } from "@/lib/types";
+import { Avatar, Button, Card, cn, Icon, IconButton, PageHeader, PageLoading, SectionTitle, Segmented, Select } from "@/lib/ui";
 
-function greeting() {
-  const h = new Date().getHours();
-  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+type Show = "open" | "stuck" | "done";
+
+/**
+ * One page for tasks. ?who= picks whose: nothing for your own, "team" or "all",
+ * "team:<id>", a person's id, or "given" for tasks you gave out. ?show= filters.
+ */
+export default function MyTasksPage() {
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <Tasks />
+    </Suspense>
+  );
 }
 
+function Tasks() {
+  const { data: me } = useMe();
+  const params = useSearchParams();
+  useHelpPage("home");
+  if (!me) return <PageLoading />;
+
+  const givesTasks = me.isOrgLeader || me.managesATeam;
+  const who = givesTasks ? (params.get("who") ?? "") : "";
+  const showParam = params.get("show");
+  const show: Show = showParam === "done" ? "done" : showParam === "stuck" && who ? "stuck" : "open";
+  const everyone = me.isOrgLeader ? "all" : "team";
+  const go = (next: { who?: string; show?: Show }) => {
+    const w = next.who ?? who;
+    const s = next.show ?? show;
+    const q = new URLSearchParams();
+    if (w) q.set("who", w);
+    if (s !== "open" && (w || s === "done")) q.set("show", s);
+    replaceQuery(q.size ? `/dashboard?${q}` : "/dashboard");
+  };
+  const tab = !who ? "mine" : who === "given" ? "given" : "others";
+
+  return (
+    <div>
+      <PageHeader
+        title={tab === "mine" ? "My tasks" : tab === "given" ? "Tasks I gave out" : me.isOrgLeader ? "Everyone's tasks" : "Team tasks"}
+        actions={
+          givesTasks && (
+            <Segmented
+              tour="task-views"
+              value={tab}
+              onChange={(v) => go({ who: v === "mine" ? "" : v === "given" ? "given" : everyone, show: "open" })}
+              options={[
+                { value: "mine", label: "Mine" },
+                { value: "others", label: me.isOrgLeader ? "Everyone" : "My team" },
+                { value: "given", label: "I gave out" },
+              ]}
+            />
+          )
+        }
+      />
+      {tab === "mine" ? <Mine me={me} show={show} onShow={(s) => go({ show: s })} /> : <Others me={me} who={who} show={show} go={go} everyone={everyone} />}
+    </div>
+  );
+}
+
+// ─── Mine ───────────────────────────────────────────────────────────────────
+
 function groupTasks(tasks: TaskItem[]) {
-  const groups = { overdue: [] as TaskItem[], week: [] as TaskItem[], later: [] as TaskItem[], none: [] as TaskItem[] };
+  const groups = { late: [] as TaskItem[], week: [] as TaskItem[], later: [] as TaskItem[], none: [] as TaskItem[] };
   const sunday = 7 - ((new Date().getDay() + 6) % 7) - 1;
   for (const t of tasks) {
     if (!t.deadline) groups.none.push(t);
     else {
       const d = daysFromToday(new Date(t.deadline));
-      if (d < 0) groups.overdue.push(t);
+      if (d < 0) groups.late.push(t);
       else if (d <= sunday) groups.week.push(t);
       else groups.later.push(t);
     }
@@ -33,119 +90,47 @@ function groupTasks(tasks: TaskItem[]) {
   return groups;
 }
 
-export default function MyWeekPage() {
-  const { data: me } = useMe();
+function Mine({ me, show, onShow }: { me: Me; show: Show; onShow: (s: Show) => void }) {
   const { data, isLoading } = trpc.home.get.useQuery();
-  const openTask = useTaskUi((s) => s.openTask);
-  const action = useAction();
-  const resolveHelp = trpc.tasks.resolveHelp.useMutation({ onSuccess: () => action.onSuccess("Marked as sorted"), onError: action.onError });
-
-  useHelpPage("home");
+  const done = trpc.tasks.list.useQuery({ view: "mine", showDone: true }, { enabled: show === "done" });
   const openMeasure = useMeasureUi((s) => s.openMeasure);
   const router = useRouter();
-  // An Admin whose set-up is finished has nothing on My Week, so take them to Admin.
-  const nothingHere = Boolean(me?.isAdmin && me.teams.length === 0 && data && data.checklist.length === 0 && data.helpRequests.length === 0);
+  const adminOnly = me.isAdmin && me.teams.length === 0;
+  // An Admin whose set-up is finished has nothing here, so take them to Admin.
+  const nothingHere = Boolean(adminOnly && data && data.checklist.length === 0 && data.helpRequests.length === 0);
   useEffect(() => {
     if (nothingHere) router.replace("/dashboard/admin");
   }, [nothingHere, router]);
 
-  if (isLoading || !data || !me || nothingHere) return <PageLoading />;
+  if (isLoading || !data || nothingHere) return <PageLoading />;
   const groups = groupTasks(data.tasks);
-  const firstName = me.name.split(" ")[0];
-  const adminOnly = me.isAdmin && me.teams.length === 0;
 
   return (
-    <div className="space-y-8">
-      <PageHeader
-        title={`${greeting()}, ${firstName}`}
-        subtitle={
-          adminOnly
-            ? "You set up the organization. Teams, people and roles live in Admin."
-            : `Week of ${data.week.label} · ${plural(data.doneThisWeek, "task")} done so far`
-        }
-      />
-
+    <div className="space-y-6">
       <WelcomeCard me={me} />
-
       {data.checklist.map((group) => (
-        <Card key={group.title} data-tour="checklist" className="p-5">
-          <SectionTitle hint="Finish these and the team has everything it needs.">{group.title}</SectionTitle>
-          <ol className="space-y-1">
-            {group.steps.map((s, i) => (
-              <li key={s.key}>
-                <Link href={s.href} className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-zinc-50">
-                  {s.done ? (
-                    <Icon name="check_circle" filled className="text-[22px] text-emerald-600" />
-                  ) : (
-                    <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-zinc-300 text-[11px] font-semibold text-zinc-500">{i + 1}</span>
-                  )}
-                  <span className={s.done ? "text-sm text-zinc-400 line-through" : "text-sm font-medium text-zinc-800"}>{s.label}</span>
-                  {!s.done && <Icon name="chevron_right" className="ml-auto text-[20px] text-zinc-400" />}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </Card>
+        <Setup key={group.title} group={group} />
       ))}
-
-      {data.approvals.length > 0 && (
-        <section data-tour="approvals">
-          <SectionTitle count={data.approvals.length} hint="Other teams want to give your people these tasks.">
-            Waiting for your approval
-          </SectionTitle>
-          <Card>
-            <TaskList tasks={data.approvals} approval showAssignee showCreator />
-          </Card>
-        </section>
-      )}
-
-      {data.helpRequests.length > 0 && (
-        <section data-tour="help-requests">
-          <SectionTitle count={data.helpRequests.length}>People asking for your help</SectionTitle>
-          <div className="grid gap-3 md:grid-cols-2">
-            {data.helpRequests.map((h) => (
-              <Card key={h.id} className="border-red-200 p-4">
-                <p className="text-[13px] text-zinc-500">
-                  <span className="font-medium text-zinc-900">{h.requester.name}</span> · {timeAgo(h.createdAt)}
-                </p>
-                <p className="mt-1 text-sm font-medium text-zinc-900">{h.task.title}</p>
-                <p className="mt-1 whitespace-pre-wrap text-sm text-zinc-700">“{h.message}”</p>
-                <div className="mt-3 flex gap-2">
-                  <Button size="sm" variant="primary" onClick={() => openTask(h.task.id)}>
-                    Open & reply
-                  </Button>
-                  <Button size="sm" variant="ghost" onClick={() => resolveHelp.mutate({ helpRequestId: h.id })}>
-                    Mark sorted
-                  </Button>
-                </div>
-              </Card>
-            ))}
-          </div>
-        </section>
-      )}
+      <NeedsYou data={data} />
 
       {data.measures.length > 0 && (
         <section data-tour="numbers">
-          <SectionTitle hint="Lead measures fill up as you finish linked tasks.">Your numbers this week</SectionTitle>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <SectionTitle>{data.measures[0].scope === "me" ? "My targets this week" : data.measures[0].scope === "team" ? "Team targets this week" : "Company targets this week"}</SectionTitle>
+          <div className="grid gap-3 sm:grid-cols-2">
             {data.measures.map((m) => (
-              <Card key={m.id} className="p-4">
-                <div className="mb-3 flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-zinc-900">{m.name}</p>
-                    <p className="truncate text-xs text-zinc-500">
-                      {m.scope === "me" ? "Your target" : m.scope === "team" ? `${m.teamName} total` : "Company total"} · {m.wigTitle}
-                    </p>
-                  </div>
-                  {m.scope !== "org" && <span data-tour="log"><LogButton leadMeasureId={m.id} name={m.name} unit={m.unit} /></span>}
-                </div>
+              <Card key={m.id} className="flex items-center gap-1 p-1.5 pr-3">
                 <button
-                  className="-m-2 block w-[calc(100%+1rem)] rounded-lg p-2 text-left hover:bg-zinc-50"
+                  className="min-w-0 flex-1 rounded-lg px-3 py-2 text-left hover:bg-zinc-50"
                   title="See the tasks behind this number"
                   onClick={() => openMeasure({ leadMeasureId: m.id, userId: m.scope === "me" ? me.id : undefined, userName: m.scope === "me" ? "you" : undefined })}
                 >
-                  <MeasureNumbers actual={m.actual} target={m.target} unit={m.unit} health={m.health} />
+                  <TargetLine name={m.name} actual={m.actual} target={m.target} unit={m.unit} health={m.health} note={m.scope === "team" && data.measures.some((x) => x.scope !== "team" || x.teamName !== m.teamName) ? `${m.teamName} total` : undefined} />
                 </button>
+                {m.scope !== "org" && (
+                  <span data-tour="log">
+                    <LogButton iconOnly leadMeasureId={m.id} name={m.name} unit={m.unit} />
+                  </span>
+                )}
               </Card>
             ))}
           </div>
@@ -154,26 +139,33 @@ export default function MyWeekPage() {
 
       {!adminOnly && (
         <section data-tour="my-tasks">
-          <SectionTitle
-            count={data.tasks.length}
-            action={
-              <Link href="/dashboard/tasks" className="text-[13px] font-medium text-zinc-500 hover:text-zinc-900">
-                All tasks →
-              </Link>
-            }
-          >
-            Your tasks
-          </SectionTitle>
           <Card>
-            <QuickAdd />
-            {data.tasks.length === 0 ? (
-              <EmptyState icon="task_alt" title="You're clear" body="Nothing open. Add a task above, or check the scoreboard for what moves the goal." compact />
+            <div className="flex items-center justify-between gap-3 px-4 pt-3">
+              <Segmented
+                value={show === "done" ? "done" : "open"}
+                onChange={onShow}
+                options={[
+                  { value: "open", label: "To do", count: data.tasks.length },
+                  { value: "done", label: "Done" },
+                ]}
+              />
+              <span className="text-[13px] text-zinc-500">{plural(data.doneThisWeek, "task")} done this week</span>
+            </div>
+            {show === "done" ? (
+              done.isLoading ? <PageLoading /> : <div className="pt-2"><TaskList tasks={done.data ?? []} showCreator empty={<TasksEmpty title="Nothing finished yet" />} /></div>
             ) : (
               <>
-                <Group title="Overdue" tone="red" tasks={groups.overdue} />
-                <Group title="This week" tasks={groups.week} />
-                <Group title="Later" tasks={groups.later} />
-                <Group title="No deadline" tasks={groups.none} />
+                <QuickAdd />
+                {data.tasks.length === 0 ? (
+                  <TasksEmpty title="You're all clear" body="Nothing left to do. Add something above when it comes up." />
+                ) : (
+                  <>
+                    <Group title="Late" late tasks={groups.late} />
+                    <Group title="This week" tasks={groups.week} />
+                    <Group title="Later" tasks={groups.later} />
+                    <Group title="No date" tasks={groups.none} />
+                  </>
+                )}
               </>
             )}
           </Card>
@@ -183,15 +175,193 @@ export default function MyWeekPage() {
   );
 }
 
-function Group({ title, tasks, tone }: { title: string; tasks: TaskItem[]; tone?: "red" }) {
+function Group({ title, tasks, late }: { title: string; tasks: TaskItem[]; late?: boolean }) {
   if (tasks.length === 0) return null;
   return (
     <div>
-      <div className="flex items-center gap-2 bg-zinc-50/70 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">
-        {title}
-        {tone === "red" ? <Badge tone="red">{tasks.length}</Badge> : <span className="text-zinc-400">{tasks.length}</span>}
-      </div>
+      <h3 className={cn("px-4 pb-1 pt-4 text-[13px] font-semibold", late ? "text-red-700" : "text-zinc-500")}>{title}</h3>
       <TaskList tasks={tasks} showCreator />
+    </div>
+  );
+}
+
+/** Set-up steps: shows the next one, and the rest on request. */
+function Setup({ group }: { group: RouterOutputs["home"]["get"]["checklist"][number] }) {
+  const [all, setAll] = useState(false);
+  const next = group.steps.find((s) => !s.done)!;
+  const doneCount = group.steps.filter((s) => s.done).length;
+  return (
+    <Card data-tour="checklist" className="p-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="min-w-52 flex-1">
+          <p className="text-[13px] text-zinc-500">
+            {group.title}: {doneCount} of {group.steps.length} done
+          </p>
+          <p className="text-sm font-semibold text-zinc-900">Next: {next.label}</p>
+        </div>
+        <Button size="sm" variant="ghost" onClick={() => setAll((a) => !a)}>
+          {all ? "Hide steps" : "All steps"}
+        </Button>
+        <Link href={next.href} className="inline-flex h-8 items-center rounded-lg bg-zinc-900 px-3 text-[13px] font-medium text-white hover:bg-zinc-700">
+          Do this now
+        </Link>
+      </div>
+      {all && (
+        <ol className="mt-3 border-t border-zinc-100 pt-2">
+          {group.steps.map((s) => (
+            <li key={s.key}>
+              <Link href={s.href} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 text-sm hover:bg-zinc-50">
+                <Icon name={s.done ? "check_circle" : "radio_button_unchecked"} filled={s.done} className={cn("text-[20px]", s.done ? "text-emerald-600" : "text-zinc-400")} />
+                <span className={s.done ? "text-zinc-500 line-through" : "font-medium text-zinc-800"}>{s.label}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      )}
+    </Card>
+  );
+}
+
+/** Everything another person is waiting on you for. */
+function NeedsYou({ data }: { data: RouterOutputs["home"]["get"] }) {
+  const openTask = useTaskUi((s) => s.openTask);
+  const action = useAction();
+  const resolveHelp = trpc.tasks.resolveHelp.useMutation({ onSuccess: () => action.onSuccess("Marked as sorted"), onError: action.onError });
+  if (data.approvals.length + data.helpRequests.length === 0) return null;
+  return (
+    <section data-tour="needs-you">
+      <SectionTitle count={data.approvals.length + data.helpRequests.length}>Waiting for you</SectionTitle>
+      <Card className="divide-y divide-zinc-100 border-amber-300">
+        {data.helpRequests.map((h) => (
+          <div key={h.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+            <Avatar name={h.requester.name} />
+            <div className="min-w-52 flex-1">
+              <p className="text-sm text-zinc-900">
+                <span className="font-medium">{h.requester.name}</span> needs your help with “{h.task.title}”
+              </p>
+              <p className="whitespace-pre-wrap text-[13px] text-zinc-600">
+                {h.message} <span className="text-zinc-500">({timeAgo(h.createdAt)})</span>
+              </p>
+            </div>
+            <div className="flex gap-1.5">
+              <Button size="sm" onClick={() => resolveHelp.mutate({ helpRequestId: h.id })}>
+                Sorted
+              </Button>
+              <Button size="sm" variant="primary" onClick={() => openTask(h.task.id)}>
+                Reply
+              </Button>
+            </div>
+          </div>
+        ))}
+        {data.approvals.length > 0 && (
+          <div>
+            <p className="px-4 pt-3 text-[13px] text-zinc-600">Another team wants to give your people {data.approvals.length === 1 ? "this task" : "these tasks"}:</p>
+            <TaskList tasks={data.approvals} approval showAssignee showCreator />
+          </div>
+        )}
+      </Card>
+    </section>
+  );
+}
+
+// ─── Other people's ─────────────────────────────────────────────────────────
+
+function Others({ me, who, show, go, everyone }: { me: Me; who: string; show: Show; go: (n: { who?: string; show?: Show }) => void; everyone: string }) {
+  const openNewTask = useTaskUi((s) => s.openNewTask);
+  const { data: people } = trpc.people.list.useQuery(undefined, { staleTime: 60_000 });
+  const teamId = who.startsWith("team:") ? who.slice(5) : undefined;
+  const personId = !teamId && !["team", "all", "given"].includes(who) ? who : undefined;
+  const query = trpc.tasks.list.useQuery({
+    view: who === "given" ? "sent" : personId ? "person" : teamId || who === "team" ? "team" : "all",
+    teamId,
+    personId,
+    showDone: show === "done",
+  });
+
+  // People the viewer can look at: their teams' people, or everyone for the MD and Assistant.
+  const { visible, teams } = useMemo(() => {
+    const managed = me.teams.filter((t) => t.role === "LEAD" || t.role === "DEPUTY");
+    const list = (people?.people ?? []).filter((p) => (me.isOrgLeader ? p.orgRole !== "ADMIN" : p.teams.some((t) => managed.some((m) => m.id === t.id))));
+    const all = new Map(list.flatMap((p) => p.teams.map((t) => [t.id, t.name] as const)));
+    return { visible: list, teams: me.isOrgLeader ? [...all].map(([id, name]) => ({ id, name })) : managed.length > 1 ? managed.map((t) => ({ id: t.id, name: t.name })) : [] };
+  }, [people, me]);
+
+  const all = query.data ?? [];
+  const tasks = show === "stuck" ? all.filter((t) => t.status === "BLOCKED") : all;
+  const byPerson = useMemo(() => {
+    const map = new Map<string, { id: string; name: string; tasks: TaskItem[] }>();
+    for (const t of tasks) {
+      if (!map.has(t.assigneeId)) map.set(t.assigneeId, { id: t.assigneeId, name: t.assignee.name, tasks: [] });
+      map.get(t.assigneeId)!.tasks.push(t);
+    }
+    return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }, [tasks]);
+  const canGive = (id: string) => ["DIRECT", "SELF"].includes(people?.people.find((p) => p.id === id)?.assign ?? "");
+  const grouped = show === "open" && who !== "given" && !personId;
+  const stuck = show === "done" ? 0 : all.filter((t) => t.status === "BLOCKED").length;
+  const empty = show === "stuck" ? "Nobody is stuck" : show === "done" ? "Nothing finished yet" : who === "given" ? "You haven't given anyone a task" : "No open tasks";
+
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap items-center gap-3" data-tour="task-filter">
+        {who !== "given" && (
+          <Select aria-label="Whose tasks" value={who} onChange={(e) => go({ who: e.target.value })} className="w-auto min-w-52">
+            <option value={everyone}>{me.isOrgLeader ? "Everyone" : "Everyone on my team"}</option>
+            {teams.length > 0 && (
+              <optgroup label="Teams">
+                {teams.map((t) => (
+                  <option key={t.id} value={`team:${t.id}`}>
+                    {t.name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            <optgroup label="People">
+              {visible.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </optgroup>
+          </Select>
+        )}
+        <Segmented
+          value={show}
+          onChange={(s) => go({ show: s })}
+          options={[
+            { value: "open", label: "To do" },
+            { value: "stuck", label: "Stuck", count: stuck },
+            { value: "done", label: "Done" },
+          ]}
+        />
+      </div>
+
+      {query.isLoading ? (
+        <PageLoading />
+      ) : tasks.length === 0 ? (
+        <Card>
+          <TasksEmpty title={empty} body={show === "open" ? "Press “New task” to give someone something to do." : undefined} />
+        </Card>
+      ) : grouped ? (
+        <div className="space-y-4">
+          {byPerson.map((p) => (
+            <Card key={p.id}>
+              <div className="flex items-center gap-2.5 px-4 pb-1 pt-3">
+                <Avatar name={p.name} />
+                <span className="flex-1 text-sm font-semibold text-zinc-900">
+                  {p.id === me.id ? "You" : p.name} <span className="font-normal text-zinc-500">{p.tasks.length}</span>
+                </span>
+                {canGive(p.id) && <IconButton icon="add" label={`Give ${p.name} a task`} onClick={() => openNewTask({ assigneeId: p.id })} />}
+              </div>
+              <TaskList tasks={p.tasks} />
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <Card>
+          <TaskList tasks={tasks} showAssignee showCreator={Boolean(personId)} />
+        </Card>
+      )}
     </div>
   );
 }

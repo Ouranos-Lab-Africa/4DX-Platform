@@ -64,7 +64,7 @@ function Scoreboard() {
   return (
     <div>
       <PageHeader
-        title="Scoreboard"
+        title="Progress"
         actionsTour="board-scope"
         subtitle={`${scopeName} · ${weekLabel}${org?.range && scope === "company" ? ` (from ${org.range.label})` : ""}`}
         actions={
@@ -95,7 +95,7 @@ function Scoreboard() {
       ) : scope ? (
         <TeamBoardView key={scope} teamId={scope} weeksAgo={weeksAgo} />
       ) : (
-        <EmptyState icon="groups" title="You're not on a team yet" body="Once an Admin adds you to a team, its scoreboard shows up here." />
+        <EmptyState icon="groups" title="You're not on a team yet" body="Once an Admin adds you to a team, its progress shows up here." />
       )}
     </div>
   );

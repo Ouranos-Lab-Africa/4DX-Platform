@@ -35,7 +35,7 @@ async function assertParentLeadMeasure(db: PrismaClient, wig: { parentWigId: str
   if (!parent) {
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: "A team lead measure can only feed a lead measure of the company goal it supports.",
+      message: "A team's weekly target can only count toward a target of the company goal it helps.",
     });
   }
 }
@@ -225,7 +225,7 @@ export const goalsRouter = router({
       assertCanManageWig(actor, wig);
       if (wig.status !== "ACTIVE") throw new TRPCError({ code: "BAD_REQUEST", message: "This goal is closed." });
       if (wig.teamId === null && input.parentLeadMeasureId) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Company lead measures don't feed anything." });
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Company weekly targets don't count toward anything else." });
       }
       await assertParentLeadMeasure(db, wig, input.parentLeadMeasureId);
       return db.leadMeasure.create({
@@ -259,11 +259,11 @@ export const goalsRouter = router({
         where: { id: input.id, wig: { orgId: actor.orgId } },
         include: { wig: true },
       });
-      if (!lm) throw new TRPCError({ code: "NOT_FOUND", message: "Lead measure not found." });
+      if (!lm) throw new TRPCError({ code: "NOT_FOUND", message: "Weekly target not found." });
       assertCanManageWig(actor, lm.wig);
       if (input.parentLeadMeasureId !== undefined) {
         if (lm.wig.teamId === null && input.parentLeadMeasureId) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "Company lead measures don't feed anything." });
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Company weekly targets don't count toward anything else." });
         }
         await assertParentLeadMeasure(db, lm.wig, input.parentLeadMeasureId);
       }
@@ -286,7 +286,7 @@ export const goalsRouter = router({
       where: { id: input.id, wig: { orgId: actor.orgId } },
       include: { wig: true },
     });
-    if (!lm) throw new TRPCError({ code: "NOT_FOUND", message: "Lead measure not found." });
+    if (!lm) throw new TRPCError({ code: "NOT_FOUND", message: "Weekly target not found." });
     assertCanManageWig(actor, lm.wig);
     await db.leadMeasure.updateMany({ where: { parentLeadMeasureId: lm.id }, data: { parentLeadMeasureId: null } });
     return db.leadMeasure.update({ where: { id: lm.id }, data: { archivedAt: new Date() } });

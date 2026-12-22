@@ -96,7 +96,7 @@ export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose
       }
     >
       {noParents ? (
-        <p className="text-sm text-zinc-600">Team goals have to support a company goal, and the MD hasn't set one yet. Once they do, you can set yours.</p>
+        <p className="text-sm text-zinc-600">Team goals help a company goal, and the MD hasn't set one yet. Once they do, you can set yours.</p>
       ) : (
         <div className="space-y-4">
           <div data-tour="gf-sentence" className="rounded-xl bg-zinc-900 px-4 py-3 text-white">
@@ -104,7 +104,7 @@ export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose
             <p className="mt-0.5 text-lg font-semibold">{sentence}</p>
           </div>
           {teamId !== null && (
-            <Field tour="gf-parent" label="Supports which company goal?" hint="Every team goal must help win one of the company's goals.">
+            <Field tour="gf-parent" label="Which company goal does it help?" >
               <Select value={parentWigId} onChange={(e) => setParentWigId(e.target.value)}>
                 <option value="">Choose…</option>
                 {orgGoals?.map((g) => (
@@ -179,20 +179,24 @@ export function UpdateValueForm({ open, onClose, wig }: { open: boolean; onClose
   );
 }
 
-export function CloseWigMenu({ wigId }: { wigId: string }) {
+/** Everything else you can do with a goal, out of the way until needed. */
+export function GoalMenu({ wigId, onEdit, onAddTarget }: { wigId: string; onEdit: () => void; onAddTarget: () => void }) {
   const action = useAction();
   const close = trpc.goals.closeWig.useMutation({ onSuccess: () => action.onSuccess("Goal closed"), onError: action.onError });
   const pick = (status: "ACHIEVED" | "MISSED" | "ABANDONED") => {
     const label = { ACHIEVED: "achieved", MISSED: "missed", ABANDONED: "abandoned" }[status];
-    if (confirm(`Close this goal as ${label}? It leaves the scoreboard.`)) close.mutate({ id: wigId, status });
+    if (confirm(`Close this goal as ${label}? It leaves the Progress page.`)) close.mutate({ id: wigId, status });
   };
   return (
-    <Menu trigger={(toggle) => <Button size="sm" variant="ghost" icon="more_horiz" onClick={toggle} aria-label="More" />}>
+    <Menu trigger={(toggle) => <Button size="sm" variant="ghost" icon="more_horiz" onClick={toggle} aria-label="More for this goal" />}>
       {(closeMenu) => (
         <>
-          <MenuItem icon="emoji_events" onClick={() => { closeMenu(); pick("ACHIEVED"); }}>Close as achieved</MenuItem>
-          <MenuItem icon="event_busy" onClick={() => { closeMenu(); pick("MISSED"); }}>Close as missed</MenuItem>
-          <MenuItem icon="delete" danger onClick={() => { closeMenu(); pick("ABANDONED"); }}>Abandon</MenuItem>
+          <MenuItem icon="edit" onClick={() => { closeMenu(); onEdit(); }}>Edit goal</MenuItem>
+          <MenuItem icon="add" onClick={() => { closeMenu(); onAddTarget(); }}>Add weekly target</MenuItem>
+          <div className="my-1 border-t border-zinc-100" />
+          <MenuItem icon="emoji_events" onClick={() => { closeMenu(); pick("ACHIEVED"); }}>We reached it</MenuItem>
+          <MenuItem icon="event_busy" onClick={() => { closeMenu(); pick("MISSED"); }}>We missed it</MenuItem>
+          <MenuItem icon="delete" danger onClick={() => { closeMenu(); pick("ABANDONED"); }}>Drop this goal</MenuItem>
         </>
       )}
     </Menu>
@@ -246,12 +250,12 @@ export function LeadMeasureForm({
   }, [open, lm, isTeam]);
 
   const done = () => {
-    action.onSuccess(lm ? "Lead measure updated" : "Lead measure added");
+    action.onSuccess(lm ? "Weekly target updated" : "Weekly target added");
     onClose();
   };
   const create = trpc.goals.createLeadMeasure.useMutation({ onSuccess: done, onError: action.onError });
   const update = trpc.goals.updateLeadMeasure.useMutation({ onSuccess: done, onError: action.onError });
-  const archive = trpc.goals.archiveLeadMeasure.useMutation({ onSuccess: () => { action.onSuccess("Lead measure removed"); onClose(); }, onError: action.onError });
+  const archive = trpc.goals.archiveLeadMeasure.useMutation({ onSuccess: () => { action.onSuccess("Weekly target removed"); onClose(); }, onError: action.onError });
 
   const valid = name.trim().length >= 3 && unit.trim() && Number(target) > 0;
   const submit = () => {
@@ -271,13 +275,13 @@ export function LeadMeasureForm({
     <Modal
       open={open}
       onClose={onClose}
-      title={lm ? "Edit lead measure" : "Add a lead measure"}
+      title={lm ? "Edit weekly target" : "Add a weekly target"}
       wide
       help={<HelpButton tour="lmForm" />}
       footer={
         <>
           {lm && (
-            <Button variant="danger" className="mr-auto" loading={archive.isPending} onClick={() => confirm("Remove this lead measure? Past tasks stay, but it leaves the scoreboard.") && archive.mutate({ id: lm.id })}>
+            <Button variant="danger" className="mr-auto" loading={archive.isPending} onClick={() => confirm("Remove this weekly target? Past tasks stay, but it leaves the Progress page.") && archive.mutate({ id: lm.id })}>
               Remove
             </Button>
           )}
@@ -290,13 +294,13 @@ export function LeadMeasureForm({
     >
       <div className="space-y-4">
         <div data-tour="lf-tip" className="rounded-lg bg-sky-50 px-3 py-2.5 text-[13px] text-sky-900">
-          <span className="font-semibold">A good lead measure</span> is something the team <em>does</em> every week that predicts the goal and that they control: “15 prospect calls”, not “close 3 deals”.
+          Pick something people can simply decide to do each week: “15 prospect calls”, not “close 3 deals”.
         </div>
         <Field tour="lf-name" label="What will people do?">
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Prospect calls" />
         </Field>
         <div data-tour="lf-target" className="grid gap-4 sm:grid-cols-3">
-          <Field label="Weekly target">
+          <Field label="How many a week?">
             <Input type="number" min="0" step="any" value={target} onChange={(e) => setTarget(e.target.value)} />
           </Field>
           <Field label="Counted in">
@@ -310,9 +314,9 @@ export function LeadMeasureForm({
           </Field>
         </div>
         {isTeam && (
-          <Field tour="lf-feeds" label="Also counts toward a company lead measure? (optional)" hint="Everything counted here will also count there, automatically.">
+          <Field tour="lf-feeds" label="Does it count toward a company target too? (optional)" hint="Everything counted here will also count there, automatically.">
             <Select value={feeds} onChange={(e) => setFeeds(e.target.value)} disabled={parentLms.length === 0}>
-              <option value="">{parentLms.length === 0 ? "The company goal has no lead measures yet" : "No — team only"}</option>
+              <option value="">{parentLms.length === 0 ? "The company goal has no weekly targets yet" : "No — team only"}</option>
               {parentLms.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}

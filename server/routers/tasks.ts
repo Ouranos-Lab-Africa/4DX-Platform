@@ -26,7 +26,7 @@ export const taskListInclude = {
   _count: { select: { comments: true } },
 } satisfies Prisma.TaskInclude;
 
-const taskLink = (id: string) => `/dashboard/tasks?task=${id}`;
+const taskLink = (id: string) => `/dashboard?task=${id}`;
 
 async function findVisibleTask(db: PrismaClient, actor: Actor, id: string) {
   const task = await db.task.findFirst({ where: { AND: [{ id }, visibleTaskWhere(actor)] } });
@@ -66,7 +66,7 @@ async function assertLinkable(db: PrismaClient, actor: Actor, assigneeId: string
   if (!allowed.some((lm) => lm.id === leadMeasureId)) {
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: "That lead measure isn't available for this person's task.",
+      message: "That weekly target isn't available for this person's task.",
     });
   }
 }
@@ -306,7 +306,7 @@ export const tasksRouter = router({
           payload: {
             title: `${actor.name} wants to give ${task.assignee.name} a task`,
             body: `"${task.title}" needs your approval before it reaches them.`,
-            link: "/dashboard/tasks?view=approvals",
+            link: "/dashboard",
           },
         });
       }
@@ -516,7 +516,7 @@ export const tasksRouter = router({
       excludeUserId: actor.userId,
       payload: {
         title: `${actor.name} marked the help request as sorted: ${request.task.title}`,
-        body: actor.userId === request.helperId ? "The task is still marked Blocked. Open it and choose In progress when you're moving again." : undefined,
+        body: actor.userId === request.helperId ? "The task is still marked as stuck. Open it and press “I'm moving again” when you are." : undefined,
         link: taskLink(request.task.id),
       },
     });

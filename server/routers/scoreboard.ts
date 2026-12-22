@@ -19,7 +19,7 @@ export const scoreboardRouter = router({
     .input(z.object({ weeksAgo: z.number().int().min(0).max(52).default(0) }))
     .query(async ({ ctx, input }) => {
       if (!isOrgLeader(ctx.actor) && ctx.actor.leadTeamIds.length === 0 && ctx.actor.orgRole !== "ADMIN") {
-        throw new TRPCError({ code: "FORBIDDEN", message: "The company scoreboard is for the MD, Assistant and Team Leads." });
+        throw new TRPCError({ code: "FORBIDDEN", message: "The company's progress is for the MD, Assistant and Team Leads." });
       }
       return orgScoreboard(ctx.db, ctx.actor.orgId, ctx.actor.timeZone, input.weeksAgo);
     }),
@@ -40,7 +40,7 @@ export const scoreboardRouter = router({
           feeders: { where: { archivedAt: null, wig: { status: "ACTIVE" } }, select: { id: true } },
         },
       });
-      if (!lm) throw new TRPCError({ code: "NOT_FOUND", message: "Lead measure not found." });
+      if (!lm) throw new TRPCError({ code: "NOT_FOUND", message: "Weekly target not found." });
       const allowed = lm.wig.teamId
         ? canViewTeam(actor, lm.wig.teamId)
         : isOrgLeader(actor) || actor.leadTeamIds.length > 0 || actor.orgRole === "ADMIN";

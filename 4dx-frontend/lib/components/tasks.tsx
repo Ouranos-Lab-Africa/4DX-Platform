@@ -5,7 +5,7 @@ import { trpc } from "../trpc";
 import { useAction, useMe, useTaskUi } from "../app-state";
 import { HelpButton } from "../help/tour";
 import { dueLabel, fmtDate, fmtDateTime, fmtNumber, fmtUnit, ORG_ROLE_LABEL, STATUS_META, TEAM_ROLE_LABEL, timeAgo } from "../format";
-import type { Person, TaskDetail, TaskItem, TaskStatus } from "../types";
+import type { Person, TaskDetail, TaskItem } from "../types";
 import {
   Avatar,
   Badge,
@@ -18,6 +18,8 @@ import {
   Icon,
   IconButton,
   Input,
+  Menu,
+  MenuItem,
   Modal,
   PageLoading,
   Select,
@@ -80,10 +82,11 @@ export function TaskRow({
         disabled={!canTick || setStatus.isPending}
         onClick={() => setStatus.mutate({ id: task.id, status: done ? "TODO" : "DONE" })}
         aria-label={done ? "Mark as not done" : "Mark as done"}
-        title={canTick ? (done ? "Mark as not done" : "Mark as done") : mine && live && subTotal > 0 ? "Finishes by itself when all its sub-tasks are done" : meta.label}
+        title={canTick ? (done ? "Mark as not done" : "Mark as done") : mine && live && subTotal > 0 ? "Finishes by itself when all its smaller tasks are done" : meta.label}
         className={cn(
           "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
-          canTick ? "text-zinc-400 hover:text-emerald-600" : "cursor-default",
+          canTick ? "hover:text-emerald-600" : "cursor-default",
+          ["TODO", "DECLINED"].includes(task.status) && (canTick ? "text-zinc-500" : "text-zinc-300"),
           done && "text-emerald-600",
           task.status === "BLOCKED" && "text-red-600",
           task.status === "IN_PROGRESS" && "text-sky-600",
@@ -103,24 +106,21 @@ export function TaskRow({
             </span>
           )}
           {showCreator && task.createdById !== task.assigneeId && <span>from {task.createdBy.id === me?.id ? "you" : task.createdBy.name}</span>}
-          {task.status !== "TODO" && task.status !== "DONE" && <Badge tone={meta.tone}>{meta.label}</Badge>}
+          {!["TODO", "IN_PROGRESS", "DONE"].includes(task.status) && (
+            <Badge tone={meta.tone}>
+              {meta.label}
+              {task.helpRequests.length > 0 && `, asked ${task.helpRequests.map((h) => (h.helper.id === me?.id ? "you" : h.helper.name.split(" ")[0])).join(", ")}`}
+            </Badge>
+          )}
           {due && <Badge tone={due.tone}>{due.text}</Badge>}
           {task.leadMeasure && (
-            <span className="inline-flex items-center gap-1 text-zinc-600">
-              <Icon name="trending_up" className="text-[14px]" />
-              {fmtNumber(task.countValue)} {fmtUnit(task.countValue, task.leadMeasure.unit)}
+            <span title={`Finishing this adds ${fmtNumber(task.countValue)} to “${task.leadMeasure.name}”`}>
+              +{fmtNumber(task.countValue)} {fmtUnit(task.countValue, task.leadMeasure.unit)}
             </span>
           )}
           {subTotal > 0 && (
-            <span className="inline-flex items-center gap-1">
-              <Icon name="account_tree" className="text-[14px]" />
-              {subDone}/{subTotal}
-            </span>
-          )}
-          {task.helpRequests.length > 0 && (
-            <span className="inline-flex items-center gap-1 text-red-700">
-              <Icon name="support" className="text-[14px]" />
-              asked {task.helpRequests.map((h) => h.helper.name.split(" ")[0]).join(", ")}
+            <span>
+              {subDone} of {subTotal} parts done
             </span>
           )}
           {task._count.comments > 0 && (
@@ -129,7 +129,7 @@ export function TaskRow({
               {task._count.comments}
             </span>
           )}
-          {task.parentTask && <span className="truncate">↳ {task.parentTask.title}</span>}
+          {task.parentTask && <span className="truncate">part of {task.parentTask.title}</span>}
         </div>
         {task.status === "DECLINED" && task.declineReason && <p className="mt-1 text-xs text-zinc-500">Declined: “{task.declineReason}”</p>}
       </button>
@@ -193,7 +193,7 @@ function DeclineDialog({ open, taskId, onClose }: { open: boolean; taskId: strin
 
 // ─── Quick add (for yourself) ───────────────────────────────────────────────
 
-export function QuickAdd({ placeholder = "Add a task for yourself and press Enter" }: { placeholder?: string }) {
+export function QuickAdd({ placeholder = "Add a task and press Enter" }: { placeholder?: string }) {
   const [title, setTitle] = useState("");
   const action = useAction();
   const openNewTask = useTaskUi((s) => s.openNewTask);
@@ -221,8 +221,8 @@ export function QuickAdd({ placeholder = "Add a task for yourself and press Ente
         className="h-8 flex-1 bg-transparent text-sm placeholder:text-zinc-400 focus:outline-none"
       />
       {create.isPending ? <Spinner /> : null}
-      <button type="button" onClick={() => openNewTask({})} className="text-xs font-medium text-zinc-500 hover:text-zinc-900">
-        More details
+      <button type="button" onClick={() => openNewTask({})} className="whitespace-nowrap text-xs font-medium text-zinc-500 hover:text-zinc-900">
+        More options
       </button>
     </form>
   );
@@ -281,6 +281,38 @@ export function PersonPicker({
   );
 }
 
+// ─── Deadline ───────────────────────────────────────────────────────────────
+
+const toInput = (d: Date) => deadlineToDateInput(d);
+
+function DeadlinePicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const today = new Date();
+  const plus = (n: number) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + n);
+  const toFriday = (5 - today.getDay() + 7) % 7;
+  const choices = [
+    { label: "No date", v: "" },
+    { label: "Today", v: toInput(today) },
+    { label: "Tomorrow", v: toInput(plus(1)) },
+    ...(toFriday > 1 ? [{ label: "Friday", v: toInput(plus(toFriday)) }] : [{ label: "In a week", v: toInput(plus(7)) }]),
+  ];
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {choices.map((c) => (
+        <button
+          key={c.label}
+          type="button"
+          aria-pressed={value === c.v}
+          onClick={() => onChange(c.v)}
+          className={cn("h-10 rounded-lg border px-2.5 text-sm", value === c.v ? "border-zinc-900 bg-zinc-900 text-white" : "border-zinc-300 text-zinc-700 hover:border-zinc-500")}
+        >
+          {c.label}
+        </button>
+      ))}
+      <Input type="date" aria-label="Pick a date" value={value} onChange={(e) => onChange(e.target.value)} className="w-auto" />
+    </div>
+  );
+}
+
 // ─── New task dialog ────────────────────────────────────────────────────────
 
 export function NewTaskDialog() {
@@ -295,6 +327,9 @@ export function NewTaskDialog() {
   const [deadline, setDeadline] = useState("");
   const [leadMeasureId, setLeadMeasureId] = useState("");
   const [countValue, setCountValue] = useState("1");
+  const [picking, setPicking] = useState(false);
+  const [showDescription, setShowDescription] = useState(false);
+  const [showTarget, setShowTarget] = useState(false);
 
   useEffect(() => {
     if (!newTask) return;
@@ -304,6 +339,9 @@ export function NewTaskDialog() {
     setAssigneeId(newTask.assigneeId ?? me?.id ?? null);
     setLeadMeasureId(newTask.leadMeasureId ?? "");
     setCountValue("1");
+    setPicking(false);
+    setShowDescription(false);
+    setShowTarget(Boolean(newTask.leadMeasureId));
   }, [newTask, me?.id]);
 
   const canAssignOthers = (peopleData?.people ?? []).some((p) => p.assign === "DIRECT" || p.assign === "APPROVAL");
@@ -356,14 +394,13 @@ export function NewTaskDialog() {
     <Modal
       open={Boolean(newTask)}
       onClose={closeNewTask}
-      title={newTask?.parentTaskId ? "Break down into a sub-task" : "New task"}
-      wide
+      title={newTask?.parentTaskId ? "Add a smaller task" : "New task"}
       help={<HelpButton tour="newTask" />}
       footer={
         <>
           <Button onClick={closeNewTask}>Cancel</Button>
           <Button variant="primary" disabled={!title.trim() || !assigneeId} loading={create.isPending} onClick={submit}>
-            {assignee?.assign === "APPROVAL" ? "Send for approval" : assigneeId === me?.id ? "Add task" : "Assign task"}
+            {assignee?.assign === "APPROVAL" ? "Send for approval" : assigneeId === me?.id ? "Add task" : "Give task"}
           </Button>
         </>
       }
@@ -377,47 +414,88 @@ export function NewTaskDialog() {
       >
         {newTask?.parentTitle && (
           <p className="rounded-lg bg-zinc-50 px-3 py-2 text-[13px] text-zinc-600">
-            Part of <span className="font-medium text-zinc-900">{newTask.parentTitle}</span>. It completes automatically when every sub-task is done.
+            Part of <span className="font-medium text-zinc-900">{newTask.parentTitle}</span>. That one finishes by itself when all its parts are done.
           </p>
         )}
-        <Field label="Title" tour="nt-title">
-          <Input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What needs to be done?" />
-        </Field>
-        <Field label="Description" tour="nt-description" hint="Instructions, links, what “done” looks like.">
-          <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4} />
+        <Field label="What needs to be done?" tour="nt-title">
+          <Input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Call the 5 trade fair leads" />
         </Field>
 
-        {canAssignOthers ? (
-          <Field label="Assign to" tour="nt-assign" hint={peopleData?.rule}>
-            <PersonPicker mode="assign" value={assigneeId} onChange={setAssigneeId} />
-          </Field>
-        ) : (
-          <p className="text-[13px] text-zinc-500">This task is for you.</p>
+        {canAssignOthers && (
+          <div data-tour="nt-assign">
+            <span className="mb-1.5 block text-[13px] font-medium text-zinc-800">Who will do it?</span>
+            {picking ? (
+              <PersonPicker
+                mode="assign"
+                value={assigneeId}
+                onChange={(id) => {
+                  setAssigneeId(id);
+                  setPicking(false);
+                }}
+              />
+            ) : (
+              <button type="button" onClick={() => setPicking(true)} className="flex h-11 w-full items-center gap-2.5 rounded-lg border border-zinc-300 px-3 text-left text-sm hover:border-zinc-500">
+                {assignee ? (
+                  <>
+                    <Avatar name={assignee.name} size="sm" />
+                    <span className="flex-1 truncate text-zinc-900">{assignee.id === me?.id ? `${assignee.name} (you)` : assignee.name}</span>
+                  </>
+                ) : (
+                  <span className="flex-1 text-zinc-500">Choose a person</span>
+                )}
+                <span className="text-[13px] font-medium text-zinc-500">Change</span>
+              </button>
+            )}
+            {!picking && assignee?.assign === "APPROVAL" && <span className="mt-1 block text-xs text-amber-800">{assignee.name.split(" ")[0]} is on another team, so their Lead or Deputy approves it first.</span>}
+          </div>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Deadline (optional)" tour="nt-deadline">
-            <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
-          </Field>
-          <Field label="Counts toward (optional)" tour="nt-link" hint={linkable.data?.length === 0 ? "No lead measures available for this person yet." : "Only linked tasks move a lead measure."}>
-            <Select value={leadMeasureId} onChange={(e) => setLeadMeasureId(e.target.value)} disabled={!linkable.data?.length}>
-              <option value="">Not linked — just a task</option>
-              {grouped.map((g) => (
-                <optgroup key={g.label} label={g.label}>
-                  {g.items.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </Select>
-          </Field>
+        <div data-tour="nt-deadline">
+          <span className="mb-1.5 block text-[13px] font-medium text-zinc-800">By when?</span>
+          <DeadlinePicker value={deadline} onChange={setDeadline} />
         </div>
-        {lm && (
-          <Field label={`When done, this counts as how many ${lm.unit}?`}>
-            <Input type="number" min="0.1" step="any" value={countValue} onChange={(e) => setCountValue(e.target.value)} className="max-w-32" />
+
+        {showDescription && (
+          <Field label="Instructions" hint="Links, details, what “done” looks like.">
+            <Textarea autoFocus value={description} onChange={(e) => setDescription(e.target.value)} rows={4} />
           </Field>
+        )}
+        {showTarget && (
+          <div className="flex flex-wrap items-start gap-3">
+            <Field label="Which weekly target does it count toward?" className="min-w-56 flex-1" hint={linkable.data?.length === 0 ? "There are no weekly targets for this person yet." : undefined}>
+              <Select value={leadMeasureId} onChange={(e) => setLeadMeasureId(e.target.value)} disabled={!linkable.data?.length}>
+                <option value="">None</option>
+                {grouped.map((g) => (
+                  <optgroup key={g.label} label={g.label}>
+                    {g.items.map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </Select>
+            </Field>
+            {lm && (
+              <Field label={`How many ${lm.unit}?`}>
+                <Input type="number" min="0.1" step="any" value={countValue} onChange={(e) => setCountValue(e.target.value)} className="w-28" />
+              </Field>
+            )}
+          </div>
+        )}
+        {(!showDescription || !showTarget) && (
+          <div data-tour="nt-more" className="flex flex-wrap gap-2">
+            {!showDescription && (
+              <Button size="sm" variant="ghost" icon="add" onClick={() => setShowDescription(true)}>
+                Instructions
+              </Button>
+            )}
+            {!showTarget && (
+              <Button size="sm" variant="ghost" icon="add" onClick={() => setShowTarget(true)}>
+                Count toward a weekly target
+              </Button>
+            )}
+          </div>
         )}
         <ErrorNote error={create.error} />
         <button type="submit" className="hidden" />
@@ -427,8 +505,6 @@ export function NewTaskDialog() {
 }
 
 // ─── Task drawer ────────────────────────────────────────────────────────────
-
-const STATUS_CHOICES = ["TODO", "IN_PROGRESS", "BLOCKED", "DONE"] as const satisfies readonly TaskStatus[];
 
 export function TaskDrawer() {
   const { taskId, closeTask, openTask, openNewTask } = useTaskUi();
@@ -483,15 +559,35 @@ export function TaskDrawer() {
         </div>
         <div className="flex items-center gap-1">
           {task && <HelpButton tour="taskDrawer" />}
-          {p?.canEdit && !editing && <IconButton icon="edit" label="Edit" onClick={() => setEditing(true)} />}
-          {p?.canDelete && (
-            <IconButton
-              icon="delete"
-              label="Delete"
-              onClick={() => {
-                if (confirm("Delete this task? Its sub-tasks and comments go too.")) remove.mutate({ id: task!.id });
-              }}
-            />
+          {task && (p?.canEdit || p?.canDelete || (p?.canChangeStatus && task.status === "IN_PROGRESS")) && (
+            <Menu trigger={(toggle) => <IconButton icon="more_horiz" label="More" onClick={toggle} />}>
+              {(close) => (
+                <>
+                  {p?.canEdit && (
+                    <MenuItem icon="edit" onClick={() => { close(); setEditing(true); }}>
+                      Edit
+                    </MenuItem>
+                  )}
+                  {p?.canChangeStatus && task.status === "IN_PROGRESS" && (
+                    <MenuItem icon="undo" onClick={() => { close(); setStatus.mutate({ id: task.id, status: "TODO" }); }}>
+                      Set back to not started
+                    </MenuItem>
+                  )}
+                  {p?.canDelete && (
+                    <MenuItem
+                      icon="delete"
+                      danger
+                      onClick={() => {
+                        close();
+                        if (confirm("Delete this task? Its smaller tasks and comments go too.")) remove.mutate({ id: task.id });
+                      }}
+                    >
+                      Delete
+                    </MenuItem>
+                  )}
+                </>
+              )}
+            </Menu>
           )}
           <IconButton icon="close" label="Close" onClick={closeTask} />
         </div>
@@ -532,50 +628,56 @@ export function TaskDrawer() {
             ) : (
               <div data-tour="td-title">
                 <h2 className="text-xl font-semibold leading-snug text-zinc-900">{task.title}</h2>
-                {task.description ? (
-                  <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-zinc-700">{task.description}</p>
-                ) : (
-                  <p className="mt-2 text-sm text-zinc-400">No description.</p>
-                )}
+                {task.description && <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-zinc-700">{task.description}</p>}
               </div>
             )}
 
             {p?.canChangeStatus ? (
-              <div data-tour="td-status">
-                <div className="grid grid-cols-4 gap-1 rounded-lg bg-zinc-100 p-1">
-                  {STATUS_CHOICES.map((s) => {
-                    const disabled = s === "DONE" && !p.canMarkDone;
-                    return (
-                      <button
-                        key={s}
-                        disabled={disabled || setStatus.isPending}
-                        title={disabled ? "Finishes automatically when all sub-tasks are done" : undefined}
-                        onClick={() => {
-                          if (s === "BLOCKED") setHelpOpen(true);
-                          else setStatus.mutate({ id: task.id, status: s });
-                        }}
-                        className={cn(
-                          "flex items-center justify-center gap-1 rounded-md py-2 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-                          task.status === s
-                            ? s === "DONE"
-                              ? "bg-emerald-600 text-white"
-                              : s === "BLOCKED"
-                                ? "bg-red-600 text-white"
-                                : "bg-white text-zinc-900 shadow-sm"
-                            : "text-zinc-600 hover:text-zinc-900",
+              <div data-tour="td-status" className="space-y-2">
+                {task.status === "BLOCKED" && <p className="text-sm font-medium text-red-700">You&apos;re stuck on this{openHelp.length > 0 ? `. Asked ${openHelp.map((h) => h.helper.name.split(" ")[0]).join(", ")} for help.` : "."}</p>}
+                {task.status === "DONE" ? (
+                  <div className="flex items-center gap-3">
+                    <Badge tone="green" icon="check_circle" className="px-2.5 py-1.5 text-sm">
+                      Done
+                    </Badge>
+                    {p.canMarkDone && (
+                      <Button size="sm" variant="ghost" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ id: task.id, status: "TODO" })}>
+                        Not finished after all
+                      </Button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {p.canMarkDone && (
+                      <Button variant="success" icon="check" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ id: task.id, status: "DONE" })}>
+                        Done
+                      </Button>
+                    )}
+                    {task.status === "TODO" && (
+                      <Button icon="play_arrow" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ id: task.id, status: "IN_PROGRESS" })}>
+                        Start
+                      </Button>
+                    )}
+                    {task.status === "BLOCKED" ? (
+                      <>
+                        <Button disabled={setStatus.isPending} onClick={() => setStatus.mutate({ id: task.id, status: "IN_PROGRESS" })}>
+                          I&apos;m moving again
+                        </Button>
+                        {openHelp.length === 0 && (
+                          <Button icon="support" onClick={() => setHelpOpen(true)}>
+                            Ask for help
+                          </Button>
                         )}
-                      >
-                        {STATUS_META[s].label}
-                      </button>
-                    );
-                  })}
-                </div>
-                {!p.canMarkDone && <p className="mt-2 text-xs text-zinc-500">This task finishes by itself when all its sub-tasks are done.</p>}
-                {task.status === "BLOCKED" && openHelp.length === 0 && (
-                  <button className="mt-2 text-[13px] font-medium text-red-700 hover:underline" onClick={() => setHelpOpen(true)}>
-                    Ask someone for help →
-                  </button>
+                      </>
+                    ) : (
+                      <Button icon="front_hand" onClick={() => setHelpOpen(true)}>
+                        I&apos;m stuck
+                      </Button>
+                    )}
+                  </div>
                 )}
+                {task.status === "IN_PROGRESS" && <p className="text-[13px] text-zinc-500">You&apos;ve started this.</p>}
+                {!p.canMarkDone && task.status !== "DONE" && <p className="text-xs text-zinc-500">This finishes by itself when all its parts are done.</p>}
               </div>
             ) : (
               <Badge tone={STATUS_META[task.status].tone} icon={STATUS_META[task.status].icon} className="text-[13px]">
@@ -584,26 +686,37 @@ export function TaskDrawer() {
             )}
 
             <dl data-tour="td-details" className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-2.5 text-sm">
-              <dt className="text-zinc-500">Assigned to</dt>
+              <dt className="text-zinc-500">For</dt>
               <dd className="flex items-center gap-2 text-zinc-900">
                 <Avatar name={task.assignee.name} size="sm" />
                 {task.assignee.id === me?.id ? "You" : task.assignee.name}
               </dd>
-              <dt className="text-zinc-500">Given by</dt>
-              <dd className="text-zinc-900">{task.createdBy.id === task.assignee.id ? "Self-created" : task.createdBy.id === me?.id ? "You" : task.createdBy.name}</dd>
-              <dt className="text-zinc-500">Deadline</dt>
-              <dd>{task.deadline ? <Badge tone={dueLabel(task.deadline, task.status === "DONE")!.tone}>{fmtDate(task.deadline, { weekday: "short", day: "numeric", month: "short" })}</Badge> : <span className="text-zinc-400">None</span>}</dd>
-              <dt className="text-zinc-500">Counts toward</dt>
-              <dd className="text-zinc-900">
-                {task.leadMeasure ? (
-                  <>
-                    {task.leadMeasure.name} <span className="text-zinc-500">· {fmtNumber(task.countValue)} {fmtUnit(task.countValue, task.leadMeasure.unit)}</span>
-                    <span className="block text-xs text-zinc-500">{task.leadMeasure.wig.title}</span>
-                  </>
-                ) : (
-                  <span className="text-zinc-400">Not linked to a lead measure</span>
-                )}
-              </dd>
+              {task.createdBy.id !== task.assignee.id && (
+                <>
+                  <dt className="text-zinc-500">From</dt>
+                  <dd className="text-zinc-900">{task.createdBy.id === me?.id ? "You" : task.createdBy.name}</dd>
+                </>
+              )}
+              {task.deadline && (
+                <>
+                  <dt className="text-zinc-500">Due</dt>
+                  <dd>
+                    <Badge tone={dueLabel(task.deadline, task.status === "DONE")!.tone}>{fmtDate(task.deadline, { weekday: "short", day: "numeric", month: "short" })}</Badge>
+                  </dd>
+                </>
+              )}
+              {task.leadMeasure && (
+                <>
+                  <dt className="text-zinc-500">Counts toward</dt>
+                  <dd className="text-zinc-900">
+                    {task.leadMeasure.name}{" "}
+                    <span className="text-zinc-500">
+                      (+{fmtNumber(task.countValue)} {fmtUnit(task.countValue, task.leadMeasure.unit)})
+                    </span>
+                    <span className="block text-xs text-zinc-500">Goal: {task.leadMeasure.wig.title}</span>
+                  </dd>
+                </>
+              )}
               {task.approvedBy && task.status !== "DECLINED" && (
                 <>
                   <dt className="text-zinc-500">Approved by</dt>
@@ -632,7 +745,7 @@ export function TaskDrawer() {
 
             {task.helpRequests.length > 0 && (
               <section>
-                <h3 className="mb-2 text-[13px] font-semibold uppercase tracking-wide text-zinc-500">Help</h3>
+                <h3 className="mb-2 text-sm font-semibold text-zinc-900">Help</h3>
                 <div className="space-y-2">
                   {task.helpRequests.map((h) => (
                     <div key={h.id} className={cn("rounded-lg border p-3", h.status === "OPEN" ? "border-red-200 bg-red-50/50" : "border-zinc-200")}>
@@ -644,7 +757,7 @@ export function TaskDrawer() {
                         {h.status === "OPEN" ? (
                           (h.helper.id === me?.id || h.requester.id === me?.id) && (
                             <Button size="sm" variant="ghost" onClick={() => resolveHelp.mutate({ helpRequestId: h.id })}>
-                              Mark sorted
+                              Sorted
                             </Button>
                           )
                         ) : (
@@ -663,38 +776,30 @@ export function TaskDrawer() {
               </section>
             )}
 
-            {(task.subTasks.length > 0 || p?.canAddSubTasks) && (
+            {task.subTasks.length > 0 && (
               <section data-tour="td-subtasks">
-                <div className="mb-2 flex items-center justify-between">
-                  <h3 className="text-[13px] font-semibold uppercase tracking-wide text-zinc-500">
-                    Sub-tasks {task.subTasks.length > 0 && `· ${task.subTasks.filter((s) => s.status === "DONE").length}/${task.subTasks.length}`}
-                  </h3>
-                  {p?.canAddSubTasks && (
-                    <Button size="sm" variant="ghost" icon="add" onClick={() => openNewTask({ parentTaskId: task.id, parentTitle: task.title })}>
-                      Break down
-                    </Button>
-                  )}
+                <h3 className="mb-2 text-sm font-semibold text-zinc-900">
+                  Parts <span className="font-normal text-zinc-500">{task.subTasks.filter((s) => s.status === "DONE").length} of {task.subTasks.length} done</span>
+                </h3>
+                <div className="divide-y divide-zinc-100 rounded-lg border border-zinc-200">
+                  {task.subTasks.map((s) => (
+                    <button key={s.id} onClick={() => openTask(s.id)} className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-zinc-50">
+                      <Icon name={STATUS_META[s.status].icon} filled={s.status === "DONE"} className={cn("text-[18px]", s.status === "DONE" ? "text-emerald-600" : s.status === "BLOCKED" ? "text-red-600" : "text-zinc-400")} />
+                      <span className={cn("flex-1 text-sm", s.status === "DONE" && "text-zinc-500 line-through")}>{s.title}</span>
+                      <Avatar name={s.assignee.name} size="sm" />
+                    </button>
+                  ))}
                 </div>
-                {task.subTasks.length === 0 ? (
-                  <p className="text-[13px] text-zinc-500">
-                    {me?.isOrgLeader || me?.managesATeam ? "Split this into smaller tasks for your team." : "Split this into smaller steps."} It completes when they're all done.
-                  </p>
-                ) : (
-                  <div className="divide-y divide-zinc-100 rounded-lg border border-zinc-200">
-                    {task.subTasks.map((s) => (
-                      <button key={s.id} onClick={() => openTask(s.id)} className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-zinc-50">
-                        <Icon name={STATUS_META[s.status].icon} filled={s.status === "DONE"} className={cn("text-[18px]", s.status === "DONE" ? "text-emerald-600" : s.status === "BLOCKED" ? "text-red-600" : "text-zinc-400")} />
-                        <span className={cn("flex-1 text-sm", s.status === "DONE" && "text-zinc-500 line-through")}>{s.title}</span>
-                        <Avatar name={s.assignee.name} size="sm" />
-                      </button>
-                    ))}
-                  </div>
-                )}
               </section>
+            )}
+            {p?.canAddSubTasks && (
+              <Button size="sm" variant="ghost" icon="add" className="-ml-3" data-tour="td-split" onClick={() => openNewTask({ parentTaskId: task.id, parentTitle: task.title })}>
+                {task.subTasks.length > 0 ? "Add another part" : "Break into smaller tasks"}
+              </Button>
             )}
 
             <section data-tour="td-comments">
-              <h3 className="mb-2 text-[13px] font-semibold uppercase tracking-wide text-zinc-500">Comments</h3>
+              <h3 className="mb-2 text-sm font-semibold text-zinc-900">Comments</h3>
               <div className="space-y-3">
                 {task.comments.map((c) => (
                   <div key={c.id} className="flex gap-2.5">
@@ -742,8 +847,8 @@ function HelpForm({ taskId, alreadyBlocked, onClose, onBlockOnly }: { taskId: st
   return (
     <section className="space-y-3 rounded-xl border border-red-200 bg-red-50/40 p-4">
       <div>
-        <h3 className="text-sm font-semibold text-zinc-900">What's blocking you? Who can help?</h3>
-        <p className="text-[13px] text-zinc-600">Anyone in the company. They'll get a notification and an email.</p>
+        <h3 className="text-sm font-semibold text-zinc-900">Who can help you?</h3>
+        <p className="text-[13px] text-zinc-600">Anyone in the company. They'll be told straight away.</p>
       </div>
       <PersonPicker mode="help" value={helperId} onChange={setHelperId} />
       <Textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="e.g. I need the signed pricing approval before I can send the proposal" />
@@ -753,7 +858,7 @@ function HelpForm({ taskId, alreadyBlocked, onClose, onBlockOnly }: { taskId: st
         </Button>
         {!alreadyBlocked && (
           <Button size="sm" onClick={onBlockOnly}>
-            Just mark blocked
+            Just mark me stuck
           </Button>
         )}
         <Button size="sm" variant="primary" disabled={!helperId || !message.trim()} loading={ask.isPending} onClick={() => ask.mutate({ id: taskId, helperId: helperId!, message: message.trim() })}>
@@ -783,14 +888,14 @@ function EditTask({ task, onDone }: { task: TaskDetail; onDone: () => void }) {
   return (
     <div className="space-y-3">
       <Input value={title} onChange={(e) => setTitle(e.target.value)} className="text-base font-medium" />
-      <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={5} placeholder="Description" />
+      <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={5} placeholder="Instructions" />
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Deadline">
+        <Field label="Due">
           <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
         </Field>
-        <Field label="Counts toward">
+        <Field label="Counts toward a weekly target">
           <Select value={leadMeasureId} onChange={(e) => setLeadMeasureId(e.target.value)}>
-            <option value="">Not linked</option>
+            <option value="">None</option>
             {linkable.data?.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.name} ({l.wig.team?.name ?? "Company"})

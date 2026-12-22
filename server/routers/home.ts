@@ -81,12 +81,12 @@ async function setupChecklist({ actor, db }: { actor: import("../access").Actor;
       db.task.count({ where: { orgId: actor.orgId, createdById: actor.userId, assigneeId: { not: actor.userId } } }),
     ]);
     groups.push({
-      title: "Set the company's direction",
+      title: "Set up the company",
       steps: [
         { key: "wig", label: "Set at least one company goal", done: wigs > 0, href: "/dashboard/scoreboard" },
-        { key: "lm", label: "Add the lead measures that drive it", done: lms > 0, href: "/dashboard/scoreboard" },
-        { key: "meeting", label: "Set the weekly leadership meeting", done: org.meetingDay !== null && Boolean(org.meetingTime), href: "/dashboard/meeting?scope=leadership" },
-        { key: "tasks", label: "Hand out the first tasks to your leads", done: tasks > 0, href: "/dashboard/tasks?new=1" },
+        { key: "lm", label: "Add weekly targets to it", done: lms > 0, href: "/dashboard/scoreboard" },
+        { key: "meeting", label: "Choose a time for the leadership meeting", done: org.meetingDay !== null && Boolean(org.meetingTime), href: "/dashboard/team?team=leadership" },
+        { key: "tasks", label: "Give your leads their first tasks", done: tasks > 0, href: "/dashboard?new=1" },
       ],
     });
   }
@@ -100,17 +100,17 @@ async function setupChecklist({ actor, db }: { actor: import("../access").Actor;
       db.wIG.count({ where: { orgId: actor.orgId, teamId: null, status: "ACTIVE" } }),
     ]);
     groups.push({
-      title: `Get ${team.name} running`,
+      title: `Set up ${team.name}`,
       steps: [
         {
           key: "wig",
-          label: orgWigs === 0 ? "Set a team goal (waiting for the MD to set company goals)" : "Set your team goal",
+          label: orgWigs === 0 ? "Set a team goal (the MD sets the company goal first)" : "Set your team goal",
           done: wigs > 0,
           href: `/dashboard/scoreboard?team=${teamId}`,
         },
-        { key: "lm", label: "Add 1–3 lead measures", done: lms > 0, href: `/dashboard/scoreboard?team=${teamId}` },
-        { key: "meeting", label: "Set the weekly meeting time and call link", done: team.meetingDay !== null && Boolean(team.meetingTime), href: `/dashboard/meeting?team=${teamId}` },
-        { key: "tasks", label: "Assign the first tasks", done: tasks > 0, href: "/dashboard/tasks?new=1" },
+        { key: "lm", label: "Add weekly targets to it", done: lms > 0, href: `/dashboard/scoreboard?team=${teamId}` },
+        { key: "meeting", label: "Choose a time for the weekly meeting", done: team.meetingDay !== null && Boolean(team.meetingTime), href: `/dashboard/team?team=${teamId}` },
+        { key: "tasks", label: "Give out the first tasks", done: tasks > 0, href: "/dashboard?new=1" },
       ],
     });
   }

@@ -74,7 +74,7 @@ export function dueLabel(deadline: Date | string | null | undefined, done = fals
   if (!deadline) return null;
   const days = daysFromToday(new Date(deadline));
   if (done) return { text: fmtDate(deadline), tone: "neutral" };
-  if (days < 0) return { text: days === -1 ? "Overdue · yesterday" : `Overdue · ${-days} days`, tone: "red" };
+  if (days < 0) return { text: days === -1 ? "Late · yesterday" : `Late · ${-days} days`, tone: "red" };
   if (days === 0) return { text: "Due today", tone: "amber" };
   if (days === 1) return { text: "Due tomorrow", tone: "neutral" };
   if (days < 7) return { text: `Due ${new Date(deadline).toLocaleDateString(undefined, { weekday: "long" })}`, tone: "neutral" };
@@ -83,24 +83,24 @@ export function dueLabel(deadline: Date | string | null | undefined, done = fals
 
 export const STATUS_META: Record<TaskStatus, { label: string; tone: Tone; icon: string }> = {
   TODO: { label: "To do", tone: "neutral", icon: "radio_button_unchecked" },
-  IN_PROGRESS: { label: "In progress", tone: "blue", icon: "timelapse" },
-  BLOCKED: { label: "Blocked", tone: "red", icon: "block" },
+  IN_PROGRESS: { label: "Started", tone: "blue", icon: "timelapse" },
+  BLOCKED: { label: "Stuck", tone: "red", icon: "block" },
   DONE: { label: "Done", tone: "green", icon: "check_circle" },
-  AWAITING_APPROVAL: { label: "Awaiting approval", tone: "amber", icon: "hourglass_top" },
+  AWAITING_APPROVAL: { label: "Waiting for approval", tone: "amber", icon: "hourglass_top" },
   DECLINED: { label: "Declined", tone: "neutral", icon: "cancel" },
 };
 
 export const HEALTH_META: Record<Health, { label: string; tone: Tone }> = {
-  green: { label: "On pace", tone: "green" },
-  amber: { label: "Slipping", tone: "amber" },
-  red: { label: "Off pace", tone: "red" },
-  neutral: { label: "No data yet", tone: "neutral" },
+  green: { label: "On track", tone: "green" },
+  amber: { label: "Behind", tone: "amber" },
+  red: { label: "Behind", tone: "red" },
+  neutral: { label: "Not started", tone: "neutral" },
 };
 
 export const TREND_META = {
   achieved: { label: "Achieved", tone: "green" as Tone },
   on_track: { label: "On track", tone: "green" as Tone },
-  at_risk: { label: "At risk", tone: "amber" as Tone },
+  at_risk: { label: "Behind", tone: "amber" as Tone },
   behind: { label: "Behind", tone: "red" as Tone },
 };
 
@@ -130,4 +130,9 @@ export function initials(name: string) {
 
 export function plural(n: number, one: string, many = `${one}s`) {
   return `${fmtNumber(n)} ${n === 1 ? one : many}`;
+}
+
+/** "3 of 20 clients", "88% of 95%". */
+export function fmtOf(current: number, target: number, unit: string) {
+  return isTightUnit(unit) ? `${fmtValue(current, unit)} of ${fmtValue(target, unit)}` : `${fmtNumber(current)} of ${fmtNumber(target)} ${fmtUnit(target, unit)}`;
 }

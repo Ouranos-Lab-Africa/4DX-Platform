@@ -39,14 +39,14 @@ export function WelcomeCard({ me, className }: { me: Me; className?: string }) {
       <Icon name="waving_hand" className="text-[26px] text-zinc-500" />
       <div className="min-w-56 flex-1">
         <p className="text-sm font-semibold text-zinc-900">New here?</p>
-        <p className="text-[13px] text-zinc-600">The Guide explains the whole idea in a few minutes. On any page, “Help” walks you through what you&apos;re looking at.</p>
+        <p className="text-[13px] text-zinc-600">See how 4DX works in two minutes, or press Help on any page.</p>
       </div>
       <div className="flex items-center gap-2">
         <Button size="sm" onClick={() => pageKey && start(pageKey, me)}>
-          Show me this page
+          Show me around
         </Button>
         <Link href="/dashboard/guide" className="inline-flex h-8 items-center rounded-lg bg-zinc-900 px-3 text-[13px] font-medium text-white hover:bg-zinc-700">
-          Read the Guide
+          How it works
         </Link>
         <IconButton icon="close" label="Don't show this again" onClick={dismiss} />
       </div>
