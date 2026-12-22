@@ -29,6 +29,9 @@ foreach ($id in $ids) {
   else { Fail "Port 3000 is used by another program: $c" }
 }
 
+# Close the window the old server ran in, so they don't pile up
+Get-CimInstance Win32_Process -Filter "Name='cmd.exe'" | Where-Object { $_.CommandLine -match 'title 4DX - http://localhost:3000' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+
 # Private database
 $bin = Get-ChildItem 'C:\Program Files\PostgreSQL\*\bin\initdb.exe' -ErrorAction SilentlyContinue | Sort-Object { [int]$_.Directory.Parent.Name } -Descending | Select-Object -First 1 | ForEach-Object { $_.DirectoryName }
 if (-not $bin) { Fail 'PostgreSQL is not installed in C:\Program Files\PostgreSQL.' }
