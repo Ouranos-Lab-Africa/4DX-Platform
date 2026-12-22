@@ -1,7 +1,8 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { replaceQuery } from "@/lib/url";
 import { trpc } from "@/lib/trpc";
 import { useAction, useMe } from "@/lib/app-state";
 import { useHelpPage } from "@/lib/help/tour";
@@ -27,7 +28,6 @@ export default function AdminPage() {
 function Admin() {
   const { data: me } = useMe();
   const params = useSearchParams();
-  const router = useRouter();
   const tab = (params.get("tab") as Tab) || "people";
   useHelpPage(tab === "teams" ? "adminTeams" : tab === "org" ? "adminOrg" : "adminPeople");
   const { data, isLoading } = trpc.admin.overview.useQuery(undefined, { enabled: Boolean(me?.isAdmin) });
@@ -45,7 +45,7 @@ function Admin() {
           <Segmented
             tour="admin-tabs"
             value={tab}
-            onChange={(v) => router.replace(v === "people" ? "/dashboard/admin" : `/dashboard/admin?tab=${v}`)}
+            onChange={(v) => replaceQuery(v === "people" ? "/dashboard/admin" : `/dashboard/admin?tab=${v}`)}
             options={[
               { value: "people", label: "People" },
               { value: "teams", label: "Teams" },

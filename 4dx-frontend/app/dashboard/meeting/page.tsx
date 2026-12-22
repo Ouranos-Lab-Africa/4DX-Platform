@@ -2,6 +2,7 @@
 
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { replaceQuery } from "@/lib/url";
 import { trpc } from "@/lib/trpc";
 import { useAction, useActiveTeam, useMe, useTaskUi } from "@/lib/app-state";
 import { useHelpPage } from "@/lib/help/tour";
@@ -26,7 +27,6 @@ function Meeting() {
   useHelpPage("meeting");
   const { data: me } = useMe();
   const params = useSearchParams();
-  const router = useRouter();
   const { teamId: activeTeam, choose } = useActiveTeam(me, params.get("team"));
   const canLeadership = Boolean(me && (me.isOrgLeader || me.leadsATeam));
   const leadership = params.get("scope") === "leadership" || (me?.isOrgLeader && me.teams.length === 0 && !params.get("team"));
@@ -55,10 +55,10 @@ function Meeting() {
                 value={scopeValue}
                 onChange={(e) => {
                   const v = e.target.value;
-                  if (v === "leadership") router.replace("/dashboard/meeting?scope=leadership");
+                  if (v === "leadership") replaceQuery("/dashboard/meeting?scope=leadership");
                   else {
                     choose(v);
-                    router.replace(`/dashboard/meeting?team=${v}`);
+                    replaceQuery(`/dashboard/meeting?team=${v}`);
                   }
                 }}
                 className="w-auto min-w-52"

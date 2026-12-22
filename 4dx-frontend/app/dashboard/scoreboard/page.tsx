@@ -1,7 +1,8 @@
 "use client";
 
 import { Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { replaceQuery } from "@/lib/url";
 import { trpc } from "@/lib/trpc";
 import { useActiveTeam, useMe } from "@/lib/app-state";
 import { useHelpPage } from "@/lib/help/tour";
@@ -19,7 +20,6 @@ export default function ScoreboardPage() {
 function Scoreboard() {
   const { data: me } = useMe();
   const params = useSearchParams();
-  const router = useRouter();
   const { teamId: activeTeam, choose } = useActiveTeam(me, params.get("team"));
   const weeksAgo = params.get("week") === "last" ? 1 : 0;
 
@@ -55,7 +55,7 @@ function Scoreboard() {
       if (me.teams.some((t) => t.id === s)) choose(s);
     }
     if (w) q.set("week", "last");
-    router.replace(`/dashboard/scoreboard?${q.toString()}`, { scroll: false });
+    replaceQuery(`/dashboard/scoreboard?${q.toString()}`);
   };
 
   const weekLabel = weeksAgo ? "Last week" : "This week";

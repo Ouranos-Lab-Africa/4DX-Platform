@@ -1,7 +1,8 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { replaceQuery } from "@/lib/url";
 import { trpc } from "@/lib/trpc";
 import { useMe, useTaskUi } from "@/lib/app-state";
 import { useHelpPage } from "@/lib/help/tour";
@@ -31,7 +32,6 @@ export default function TasksPage() {
 function Tasks() {
   const { data: me } = useMe();
   const params = useSearchParams();
-  const router = useRouter();
   useHelpPage("tasks");
   const openNewTask = useTaskUi((s) => s.openNewTask);
 
@@ -52,7 +52,7 @@ function Tasks() {
 
   const changeView = (v: View) => {
     setView(v);
-    router.replace(v === "mine" ? "/dashboard/tasks" : `/dashboard/tasks?view=${v}`, { scroll: false });
+    replaceQuery(v === "mine" ? "/dashboard/tasks" : `/dashboard/tasks?view=${v}`);
   };
 
   const { data: people } = trpc.people.list.useQuery(undefined, { enabled: managesATeam || leader, staleTime: 60_000 });

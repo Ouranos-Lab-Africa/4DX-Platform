@@ -7,6 +7,11 @@ export const metadata: Metadata = {
   description: "Execution made simple.",
 };
 
+// Every page depends on who is signed in, so nothing gains from being prerendered.
+// It also avoids a Next.js fault: with a prerendered page opened at a ?query, links
+// to the same page without that query do nothing.
+export const dynamic = "force-dynamic";
+
 export default function RootLayout({
   children,
 }: {

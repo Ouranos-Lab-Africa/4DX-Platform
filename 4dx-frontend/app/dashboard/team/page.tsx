@@ -1,7 +1,8 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { replaceQuery } from "@/lib/url";
 import { trpc } from "@/lib/trpc";
 import { useAction, useActiveTeam, useMe } from "@/lib/app-state";
 import { useHelpPage } from "@/lib/help/tour";
@@ -21,7 +22,6 @@ function Team() {
   useHelpPage("team");
   const { data: me } = useMe();
   const params = useSearchParams();
-  const router = useRouter();
   const { teamId, choose } = useActiveTeam(me, params.get("team"));
   const { data: team, isLoading } = trpc.teams.get.useQuery({ teamId: teamId ?? "" }, { enabled: Boolean(teamId) });
   const { data: people } = trpc.people.list.useQuery(undefined, { enabled: Boolean(team?.canManage), staleTime: 60_000 });
@@ -50,7 +50,7 @@ function Team() {
               value={teamId}
               onChange={(e) => {
                 choose(e.target.value);
-                router.replace(`/dashboard/team?team=${e.target.value}`);
+                replaceQuery(`/dashboard/team?team=${e.target.value}`);
               }}
               className="w-auto min-w-44"
             >

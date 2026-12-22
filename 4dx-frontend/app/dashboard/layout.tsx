@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
+import { replaceQuery } from "@/lib/url";
 import { trpc } from "@/lib/trpc";
 import { useMe, useTaskUi } from "@/lib/app-state";
 import { NewTaskDialog, TaskDrawer } from "@/lib/components/tasks";
@@ -66,8 +67,8 @@ function Shell({ children }: { children: React.ReactNode }) {
     const rest = new URLSearchParams(params.toString());
     rest.delete("task");
     rest.delete("new");
-    router.replace(rest.size ? `${pathname}?${rest}` : pathname, { scroll: false });
-  }, [taskParam, newParam, openTask, openNewTask, params, pathname, router]);
+    replaceQuery(rest.size ? `${pathname}?${rest}` : pathname);
+  }, [taskParam, newParam, openTask, openNewTask, params, pathname]);
 
   // "Show me" links in the Guide: ?help=1 starts the page's walkthrough once it has loaded.
   const helpParam = params.get("help");
@@ -82,11 +83,11 @@ function Shell({ children }: { children: React.ReactNode }) {
       clearInterval(id);
       const rest = new URLSearchParams(window.location.search);
       rest.delete("help");
-      router.replace(rest.size ? `${pathname}?${rest}` : pathname, { scroll: false });
+      replaceQuery(rest.size ? `${pathname}?${rest}` : pathname);
       startTour(pageKey, me);
     }, 200);
     return () => clearInterval(id);
-  }, [helpParam, me, pageKey, pathname, router, startTour]);
+  }, [helpParam, me, pageKey, pathname, startTour]);
 
   if (status === "loading" || isLoading) {
     return (
