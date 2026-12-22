@@ -98,7 +98,7 @@ export const authOptions: NextAuthOptions = {
   providers,
   session: {
     strategy: "jwt",
-    maxAge: 10 * 60,
+    maxAge: 8 * 60 * 60, // 8 hours
   },
   callbacks: {
     async signIn({ user, account }) {
