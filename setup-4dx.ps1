@@ -82,7 +82,8 @@ for ($i = 0; $i -lt 60; $i++) {
   try { $r = Invoke-WebRequest 'http://localhost:3000/login' -UseBasicParsing -TimeoutSec 10; if ($r.StatusCode -eq 200) { $up = $true; break } } catch {}
 }
 if (-not $up) { Get-Content $serverLog -Tail 30 | Out-Host; Fail '4DX did not start. See server-4dx.log.' }
-if ($StartOnly) { Start-Process 'http://localhost:3000' }
+# Open it in Edge, or in the usual browser if Edge isn't there
+try { Start-Process msedge 'http://localhost:3000' -ErrorAction Stop } catch { Start-Process 'http://localhost:3000' }
 Write-Host ''
 Write-Host 'DONE. 4DX is running at http://localhost:3000  (md@acme.test / password123)' -ForegroundColor Green
 Write-Host 'You can close this window. To stop 4DX, open stop-4dx.'
