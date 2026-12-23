@@ -93,6 +93,9 @@ export async function notify(
   }
 }
 
+/** Notifications carrying this link. Those from before the Tasks page moved to /dashboard have the old address. */
+const about = (link: string) => [link, link.replace("/dashboard?task=", "/dashboard/tasks?task=")].map((l) => ({ payloadJson: { path: ["link"], equals: l } }));
+
 /**
  * A question several people were asked has been answered by one of them. Everyone
  * else's copy now says so, and stops counting as unread.
@@ -100,7 +103,7 @@ export async function notify(
 export async function settleNotifications(db: PrismaClient, { type, link, title, body, orgId }: { type: NotificationType; link: string; title: string; body?: string; orgId: string }) {
   try {
     const open = await db.notification.findMany({
-      where: { type, payloadJson: { path: ["link"], equals: link }, user: { orgMemberships: { some: { orgId } } } },
+      where: { type, OR: about(link), user: { orgMemberships: { some: { orgId } } } },
       select: { id: true, payloadJson: true },
     });
     for (const n of open) {
@@ -115,6 +118,6 @@ export async function settleNotifications(db: PrismaClient, { type, link, title,
 
 /** This person has looked at (or dealt with) what these were about, so they no longer count as unread. */
 export async function markSeen(db: PrismaClient, userId: string, link: string) {
-  const { count } = await db.notification.updateMany({ where: { userId, readAt: null, payloadJson: { path: ["link"], equals: link } }, data: { readAt: new Date() } });
+  const { count } = await db.notification.updateMany({ where: { userId, readAt: null, OR: about(link) }, data: { readAt: new Date() } });
   return count;
 }
