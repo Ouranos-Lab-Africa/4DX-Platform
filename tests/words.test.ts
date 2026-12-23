@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
+import * as guide from "../4dx-frontend/lib/help/guide";
+import { LESSONS, MORE, PATHS } from "../4dx-frontend/lib/help/lessons";
 import { TOURS, type TourStep } from "../4dx-frontend/lib/help/tours";
 
 /** Help has to make sense to someone who has never seen the app, so keep it at about a third-grade level. */
@@ -27,10 +31,10 @@ export function grade(text: string) {
   return 0.39 * (w.length / s.length) + 11.8 * (w.reduce((n, x) => n + syllables(x), 0) / w.length) - 15.59;
 }
 
-function check(name: string, text: string) {
+function check(name: string, text: string, max = MAX_GRADE) {
   const g = grade(text);
-  assert.ok(g <= MAX_GRADE, `${name} reads at grade ${g.toFixed(1)}`);
-  for (const s of sentences(text)) assert.ok(words(s).length <= MAX_WORDS, `${name}: too long: “${s}”`);
+  assert.ok(g <= max, `${name} reads at grade ${g.toFixed(1)}`);
+  assert.deepEqual(sentences(text).filter((s) => words(s).length > MAX_WORDS), [], `${name}: too long`);
 }
 
 test("walkthroughs are easy to read, for everyone who sees them", () => {
@@ -42,11 +46,51 @@ test("walkthroughs are easy to read, for everyone who sees them", () => {
   }
 });
 
-test("the story and the guide are easy to read", () => {
-  const strings = (file: string, from: string, to: string) => {
-    const s = readFileSync(new URL(`../4dx-frontend/${file}`, import.meta.url), "utf8");
-    return [...s.slice(s.indexOf(from), s.indexOf(to)).matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]).filter((x) => / .+[.?]$/.test(x)).join("\n");
-  };
-  check("story", strings("lib/help/intro.tsx", "function yourPart", "export function Intro"));
-  check("guide", strings("app/dashboard/guide/page.tsx", "const DOES", "const WHO"));
+/** Every text in a piece of guide, but not ids, icons and links. */
+function texts(x: unknown, key = ""): string[] {
+  if (typeof x === "string") return ["icon", "href", "lesson", "for", "tone", "look", "page", "health", "colour", "badge", "label", "value"].includes(key) || !/ /.test(x) ? [] : [/[.?!”]$/.test(x) ? x : `${x}.`];
+  if (Array.isArray(x)) return x.flatMap((y) => texts(y, key));
+  return x && typeof x === "object" ? Object.entries(x).flatMap(([k, y]) => texts(y, k)) : [];
+}
+
+test("the story is easy to read", () => {
+  const s = readFileSync(new URL("../4dx-frontend/lib/help/intro.tsx", import.meta.url), "utf8");
+  const strings = [...s.slice(s.indexOf("function yourPart"), s.indexOf("export function Intro")).matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]);
+  check("story", strings.filter((x) => / .+[.?]$/.test(x)).join("\n"));
+});
+
+test("every part of the guide is easy to read", () => {
+  for (const g of guide.HOWTO) for (const h of g.items) check(h.q, texts(h).join("\n"), 5);
+  for (const p of guide.PROBLEMS) check(p.q, `${p.q}.\n${p.a}`, 5);
+  for (const [name, part] of Object.entries(guide)) check(name, texts(part).join("\n"));
+});
+
+test("lessons are easy to read, and ask for one thing at a time", () => {
+  for (const [key, lesson] of Object.entries(LESSONS)) {
+    check(key, [lesson.about, lesson.learned, ...lesson.steps.flatMap((s) => [s.say, "why" in s ? s.why : ""])].join("\n"));
+    for (const s of lesson.steps) {
+      const n = (JSON.stringify(s.scene).match(/"press[A-Za-z]*":(true|"\w+")/g) ?? []).length;
+      assert.ok(n <= 1, `${key}: “${s.say}” has ${n} things to press`);
+      if (/\bPress (“|the box|her|the line|the task|the circle|the green|the bell|the first|it\b)/.test(s.say) && !/later|need to|when you/i.test(s.say)) assert.equal(n, 1, `${key}: “${s.say}” has nothing to press`);
+    }
+  }
+  for (const list of [...Object.values(PATHS), ...Object.values(MORE)]) for (const k of list) assert.ok(k in LESSONS);
+  for (const role of Object.keys(PATHS) as (keyof typeof PATHS)[]) assert.equal(new Set([...PATHS[role], ...MORE[role]]).size, PATHS[role].length + MORE[role].length, `${role} has a lesson twice`);
+});
+
+test("button names in the guide and lessons are the ones in the app", () => {
+  const dir = fileURLToPath(new URL("../4dx-frontend/", import.meta.url));
+  const files = ["app", "lib"].flatMap((d) => readdirSync(join(dir, d), { recursive: true, encoding: "utf8" }).map((f) => join(dir, d, f))).filter((f) => /\.[jt]sx?$/.test(f) && !/lib.help/.test(f));
+  const app = files.map((f) => readFileSync(f, "utf8")).join("\n").replaceAll("&apos;", "'").replaceAll("&amp;", "&");
+  /** Things people type or read, not buttons. */
+  const said = /Zenith|Make the slides|Mrs Ade|\+1 call|The 4 Disc|late|password|What you do|Plan the party|Take me there|Practice this|calls?”|customers?”|Make calls|Add a task”|Bola Ade|New customers|Get new customers|My team|Tomorrow|Friday/i;
+  const missing = new Set<string>();
+  const quotes = (t: string) => [...t.matchAll(/“[^”]+”/g)].map((m) => m[0]);
+  const labels: string[] = [];
+  for (const l of Object.values(LESSONS)) for (const s of l.steps) for (const m of JSON.stringify(s.scene).matchAll(/"label":"([^"]+)","(?:icon|look|press)|\{"label":"([^"]+)"\}/g)) labels.push(`“${m[1] ?? m[2]}”`);
+  for (const q of [...quotes(JSON.stringify(guide)), ...quotes(JSON.stringify(LESSONS)), ...labels]) {
+    const text = q.slice(1, -1).replace(/[.,?]$/, "");
+    if (!said.test(q) && !/^(Add \d|\d\.)/.test(text) && !app.includes(text)) missing.add(text);
+  }
+  assert.deepEqual([...missing], []);
 });

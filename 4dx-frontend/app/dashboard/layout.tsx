@@ -10,6 +10,7 @@ import { NewTaskDialog, TaskDrawer } from "@/lib/components/tasks";
 import { SearchButton, SearchDialog } from "@/lib/components/search";
 import { InstallDialog, KeepReady, leave4dx, OfflineGate, SyncBar, useInstall } from "@/lib/offline/ui";
 import { Intro } from "@/lib/help/intro";
+import { Practice } from "@/lib/help/practice";
 import { HelpButton, TourOverlay, useTour } from "@/lib/help/tour";
 import { GoalHistoryDialog, MeasureDetailDialog } from "@/lib/components/measures";
 import { ORG_ROLE_LABEL, TEAM_ROLE_LABEL, fmtTime, timeAgo } from "@/lib/format";
@@ -213,6 +214,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <MeasureDetailDialog />
       <GoalHistoryDialog />
       <Intro />
+      <Practice />
       <TourOverlay />
       <Asker />
       <Toaster />

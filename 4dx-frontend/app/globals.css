@@ -334,3 +334,16 @@ html, body {
   text-decoration: underline;
 }
 }
+
+/* Practice: the one thing to press. */
+@keyframes practice-ring {
+  50% {
+    outline-offset: 6px;
+    outline-color: var(--color-amber-300);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .practice-ring {
+    animation: practice-ring 1.4s ease-in-out infinite;
+  }
+}

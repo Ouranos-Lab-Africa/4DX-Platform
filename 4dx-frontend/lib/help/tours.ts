@@ -56,6 +56,7 @@ export const TOURS = {
       },
       { target: "task-filter", title: "Pick who to look at", body: "Choose a team or one person.\nPress “Stuck” to see who can't go on without help.", show: givesTasks },
       { target: "new-task", title: "Make a new task", body: (me) => (givesTasks(me) ? "Press this to give someone a job. You can give one to yourself too." : "Press this to add a job for yourself.") },
+      { target: "search", title: "Find any task", body: "Type a word, or a person's name. Finished tasks show up too." },
       { target: "bell", title: "The bell", body: "The bell tells you when something happens. Press a message to see what it's about. The number is what you haven't seen yet.\nOn work days you also get one short message in the morning. It lists what to do that day." },
     ],
   },
@@ -139,8 +140,13 @@ export const TOURS = {
   guide: {
     title: "How 4DX works",
     steps: [
-      { target: "guide-idea", title: "Start here", body: "This shows how 4DX works, with one simple story." },
-      { target: "guide-howto", title: "How do I…?", body: "Press a question to see the steps. “Show me” takes you there." },
+      { target: "guide-search", title: "Ask a question", body: "Type one word, like “late” or “password”. You'll see all we have on it." },
+      { target: "guide-practice", title: "Practice first", body: "Press the buttons on a pretend screen. Nothing is real, so you can't break anything." },
+      { target: "guide-idea", title: "How it works", body: "The whole of 4DX, in four small parts." },
+      { target: "guide-week", title: "What you do", body: "What to do each day and each week. Pick a role to see what other people do." },
+      { target: "guide-howto", title: "How do I…?", body: "Press a question to see the steps. “Practice this” lets you try it. “Take me there” opens the real page." },
+      { target: "guide-signs", title: "Signs and colours", body: "Did you see a sign you don't know? Look it up here." },
+      { target: "guide-problems", title: "Something is wrong", body: "Look here first when something doesn't work." },
     ],
   },
 
@@ -169,6 +175,7 @@ export const TOURS = {
   taskDrawer: {
     title: "Inside a task",
     steps: [
+      { target: "td-title", title: "The job", body: "This is what to do. If there is more to know, it's written under the name." },
       { target: "td-status", title: "Tell people how it's going", body: "Start: you're working on it.\nDone: you finished it.\nI'm stuck: you can't go on. Pick someone who can help. They get a message right away." },
       { target: "td-split", title: "Is it too big?", body: (me) => `Break it into smaller tasks.${givesTasks(me) ? " You can give them to different people." : ""}\nWhen all the small ones are done, the big one is done too.` },
       { target: "td-comments", title: "Talk about it here", body: "Ask a question or give an answer. Everyone on this task can see it." },

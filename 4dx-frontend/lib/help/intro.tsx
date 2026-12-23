@@ -6,6 +6,8 @@ import { usePathname, useRouter } from "next/navigation";
 import type { Me } from "../types";
 import { Button, cn, Icon, Modal, Progress } from "../ui";
 import { useMe } from "../app-state";
+import { PATHS, roleOf } from "./lessons";
+import { openPractice } from "./practice";
 import { useTour } from "./tour";
 
 /** The whole idea in a minute, as one small story, for someone nobody has told anything. */
@@ -125,7 +127,7 @@ function slides(me: Me): { title: string; body: string; picture: React.ReactNode
     },
     {
       title: part.title,
-      body: "That's all there is to it. Next, we can show you your own page.",
+      body: "That's all there is to it. Now try it yourself, on a pretend screen.",
       picture: (
         <Picture>
           <Box className="space-y-2 text-sm text-zinc-800">
@@ -159,6 +161,10 @@ function Slides({ me }: { me: Me }) {
   const last = at === all.length - 1;
   const close = () => useIntro.setState({ open: false });
   const home = me.isAdmin && me.teams.length === 0 ? "/dashboard/admin" : "/dashboard";
+  const practise = () => {
+    close();
+    openPractice(PATHS[roleOf(me)][0]);
+  };
   const showPage = () => {
     close();
     if (pathname === home && pageKey) start(pageKey, me);
@@ -177,9 +183,9 @@ function Slides({ me }: { me: Me }) {
               Back
             </Button>
           )}
-          {last && <Button onClick={close}>I&apos;ll look around myself</Button>}
-          <Button variant="primary" onClick={() => (last ? showPage() : setAt(at + 1))}>
-            {last ? "Show me my page" : "Next"}
+          {last && <Button onClick={showPage}>Show me my page</Button>}
+          <Button variant="primary" onClick={() => (last ? practise() : setAt(at + 1))}>
+            {last ? "Try it" : "Next"}
           </Button>
         </>
       }
