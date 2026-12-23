@@ -18,7 +18,7 @@ export function SearchButton({ compact }: { compact?: boolean }) {
   useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.userAgent)), []);
   if (compact)
     return (
-      <button onClick={() => setOpen(true)} aria-label="Search tasks" className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-600 hover:bg-zinc-100">
+      <button onClick={() => setOpen(true)} aria-label="Search tasks" data-tour="search" className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-600 hover:bg-zinc-100">
         <Icon name="search" className="text-[22px]" />
       </button>
     );
