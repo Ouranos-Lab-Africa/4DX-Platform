@@ -156,7 +156,7 @@ function Mine({ me, show, onShow }: { me: Me; show: Show; onShow: (s: Show) => v
               <span className={cn("text-[13px]", data.doneThisWeek ? "font-medium text-emerald-700" : "text-zinc-500")}>{plural(data.doneThisWeek, "task")} done this week</span>
             </div>
             {show === "done" ? (
-              done.isLoading ? <PageLoading /> : <div className="pt-2"><TaskList tasks={done.data ?? []} showCreator empty={<TasksEmpty title="Nothing finished yet" />} /></div>
+              done.isLoading ? <PageLoading kind="rows" /> : <div className="pt-2"><TaskList tasks={done.data ?? []} showCreator empty={<TasksEmpty title="Nothing finished yet" />} /></div>
             ) : (
               <>
                 <QuickAdd />

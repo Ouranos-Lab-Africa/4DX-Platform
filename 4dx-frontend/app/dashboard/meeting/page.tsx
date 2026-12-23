@@ -12,7 +12,8 @@ import { MeetingGuests } from "@/lib/components/meeting-guests";
 import { TaskList } from "@/lib/components/tasks";
 import { fmtTime, isTightUnit, timeAgo } from "@/lib/format";
 import type { RouterOutputs, TaskItem } from "@/lib/types";
-import { ask, Avatar, Button, Card, cn, EmptyState, Icon, Input, Modal, PageHeader, PageLoading, Select, Textarea } from "@/lib/ui";
+import { ask, Avatar, Button, Card, cn, EmptyState, Icon, Input, Modal, PageHeader, PageLoading, Select, Switch, Textarea } from "@/lib/ui";
+import { Glide } from "@/lib/motion";
 
 type MeetingData = RouterOutputs["meetings"]["get"];
 
@@ -106,7 +107,7 @@ function RunButtons({ data }: { data: MeetingData }) {
     );
   return (
     <span className="flex gap-2" data-tour="meeting-start">
-      <Button variant="ghost" onClick={async () => (await ask({ title: "Cancel this meeting?", body: "Who came and your notes won't be saved.", yes: "Cancel meeting", no: "Keep going", danger: true })) && cancel.mutate({ meetingId: data.active!.id })}>
+      <Button variant="ghost" onClick={async () => (await ask({ title: "Cancel this meeting?", body: "Who came and your notes won't be saved.", yes: "Cancel meeting", no: "Keep going", hold: true, danger: true })) && cancel.mutate({ meetingId: data.active!.id })}>
         Cancel meeting
       </Button>
       <Button variant="primary" onClick={() => setEnding(true)}>
@@ -140,13 +141,15 @@ function MeetingBody({ data }: { data: MeetingData }) {
       <div className="mb-4 empty:hidden">
         <MeetingGuests meeting={data} />
       </div>
-      <div className="mb-5 grid grid-cols-3 gap-2" data-tour="meeting-steps">
+      <div className="relative isolate mb-5 grid grid-cols-3 gap-2" data-tour="meeting-steps">
+        <Glide on={String(step)} className="-z-10 rounded-xl border border-zinc-900 bg-white" />
         {STEPS.map((s, i) => (
           <button
             key={s.title}
             aria-current={i === step ? "step" : undefined}
+            data-on={i === step || undefined}
             onClick={() => setStep(i)}
-            className={cn("rounded-xl border px-3 py-3 text-left text-sm font-medium sm:px-4", i === step ? "border-zinc-900 bg-white text-zinc-900" : "border-zinc-200 text-zinc-500 hover:border-zinc-400")}
+            className={cn("rounded-xl border px-3 py-3 text-left text-sm font-medium sm:px-4", i === step ? "border-transparent text-zinc-900" : "border-zinc-200 text-zinc-500 hover:border-zinc-400")}
           >
             <span className="mr-1.5 text-zinc-500">{i + 1}.</span>
             {s.title}
@@ -303,9 +306,9 @@ function EndMeeting({ open, onClose, data }: { open: boolean; onClose: () => voi
           <div className="space-y-1">
             {data.participants.map((p) => (
               <label key={p.id} className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-zinc-50">
-                <input type="checkbox" checked={present.has(p.id)} onChange={() => toggle(p.id)} className="h-4 w-4 accent-zinc-900" />
                 <Avatar name={p.name} size="sm" />
-                <span className="text-sm text-zinc-800">{p.name}</span>
+                <span className="flex-1 text-sm text-zinc-800">{p.name}</span>
+                <Switch checked={present.has(p.id)} onChange={() => toggle(p.id)} />
               </label>
             ))}
           </div>

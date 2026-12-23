@@ -5,7 +5,7 @@ import { trpc } from "../trpc";
 import { useAction } from "../app-state";
 import { fmtDate, fmtValue } from "../format";
 import { HelpButton } from "../help/tour";
-import { ask, Button, cn, ErrorNote, Field, Input, Menu, MenuItem, Modal, Select, Textarea } from "../ui";
+import { ask, Button, cn, ErrorNote, Field, Input, Menu, MenuItem, Modal, Select, Switch, Textarea } from "../ui";
 
 type WigLike = {
   id: string;
@@ -179,8 +179,8 @@ export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose
               parent?.source === "TEAM_GOALS" &&
               unit.trim() !== "" &&
               (same(parent.unit, unit) ? (
-                <label className="mt-3 flex items-start gap-2.5 text-[13px] text-zinc-700">
-                  <input type="checkbox" checked={addsToParent} onChange={(e) => setAddsToParent(e.target.checked)} className="mt-0.5 h-4 w-4 accent-zinc-900" />
+                <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-[13px] text-zinc-700">
+                  <Switch checked={addsToParent} onChange={(e) => setAddsToParent(e.target.checked)} />
                   Also move the company goal “{parent.title}”
                 </label>
               ) : (
@@ -254,7 +254,8 @@ export function GoalMenu({ wigId, onEdit, onAddTarget, onCorrect }: { wigId: str
   const close = trpc.goals.closeWig.useMutation({ onSuccess: () => action.onSuccess("Goal closed"), onError: action.onError });
   const pick = async (status: "ACHIEVED" | "MISSED" | "ABANDONED") => {
     const label = { ACHIEVED: "achieved", MISSED: "missed", ABANDONED: "abandoned" }[status];
-    if (await ask({ title: `Close this goal as ${label}?`, body: "It leaves the Progress page, and its number stops moving.", yes: "Close goal" })) close.mutate({ id: wigId, status });
+    const drop = status === "ABANDONED";
+    if (await ask({ title: drop ? "Drop this goal?" : `Close this goal as ${label}?`, body: "It leaves the Progress page, and its number stops moving.", yes: drop ? "Drop goal" : "Close goal", danger: drop, hold: drop })) close.mutate({ id: wigId, status });
   };
   return (
     <Menu trigger={(toggle) => <Button size="sm" variant="ghost" icon="more_horiz" onClick={toggle} aria-label="More for this goal" />}>
@@ -351,7 +352,7 @@ export function LeadMeasureForm({
       footer={
         <>
           {lm && (
-            <Button variant="danger" className="mr-auto" loading={archive.isPending} onClick={async () => (await ask({ title: "Remove this weekly target?", body: "It leaves the Progress page. Tasks already done stay.", yes: "Remove", danger: true })) && archive.mutate({ id: lm.id })}>
+            <Button variant="danger" className="mr-auto" loading={archive.isPending} onClick={async () => (await ask({ title: "Remove this weekly target?", body: "It leaves the Progress page. Tasks already done stay.", yes: "Remove", hold: true, danger: true })) && archive.mutate({ id: lm.id })}>
               Remove
             </Button>
           )}

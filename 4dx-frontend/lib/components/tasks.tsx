@@ -30,6 +30,7 @@ import {
   Textarea,
   toast,
 } from "../ui";
+import { calm, Glide, pourLeft, PouredTick } from "../motion";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -66,10 +67,20 @@ export function TaskRow({
   const { data: me } = useMe();
   const openTask = useTaskUi((s) => s.openTask);
   const action = useAction();
-  const setStatus = trpc.tasks.setStatus.useMutation({ onSuccess: () => action.onSuccess(), onError: action.onError });
+  const setStatus = trpc.tasks.setStatus.useMutation({
+    onSuccess: () => {
+      setTimeout(() => action.onSuccess(), pourLeft(pouredAt));
+    },
+    onError: (e) => {
+      setPouredAt(null);
+      action.onError(e);
+    },
+  });
   const approve = trpc.tasks.approve.useMutation({ onSuccess: () => action.onSuccess("Approved — it's on their list now"), onError: action.onError });
   const [declining, setDeclining] = useState(false);
   const [closing, setClosing] = useState(false);
+  /** When the circle was pressed. The row stays until it has filled up. */
+  const [pouredAt, setPouredAt] = useState<number | null>(null);
 
   const mine = task.assigneeId === me?.id;
   const subTotal = task.subTasks.length;
@@ -77,16 +88,22 @@ export function TaskRow({
   const live = !["AWAITING_APPROVAL", "DECLINED"].includes(task.status);
   // A result with steps can be closed once they're done; other parents finish by themselves.
   const canTick = mine && live && (task.wig ? subDone === subTotal || task.status === "DONE" : subTotal === 0);
-  const done = task.status === "DONE";
-  const due = dueLabel(task.deadline, done);
+  if (pouredAt !== null && task.status === "DONE") setPouredAt(null);
+  const pouring = pouredAt !== null && task.status !== "DONE";
+  const done = task.status === "DONE" || pouring;
+  const due = dueLabel(task.deadline, task.status === "DONE");
   const meta = STATUS_META[task.status];
-  const trouble = isStuck(task) || isLate(task);
+  const trouble = !pouring && (isStuck(task) || isLate(task));
 
   return (
     <div id={`task-${task.id}`} className={cn("group flex items-start gap-3 px-4 py-3", trouble ? "bg-red-50 shadow-[inset_3px_0_0_var(--color-red-500)] hover:bg-red-100/70" : "hover:bg-zinc-50/80")}>
       <button
-        disabled={!canTick || setStatus.isPending}
-        onClick={() => (task.wig && !done ? setClosing(true) : setStatus.mutate({ id: task.id, status: done ? "TODO" : "DONE" }))}
+        disabled={!canTick || setStatus.isPending || pouring}
+        onClick={() => {
+          if (task.wig && !done) return setClosing(true);
+          setPouredAt(done ? null : Date.now());
+          setStatus.mutate({ id: task.id, status: done ? "TODO" : "DONE" });
+        }}
         aria-label={done ? "Mark as not done" : "Mark as done"}
         title={canTick ? (done ? "Mark as not done" : "Mark as done") : mine && live && subTotal > 0 ? "Finishes by itself when all its smaller tasks are done" : meta.label}
         className={cn(
@@ -99,7 +116,7 @@ export function TaskRow({
           task.status === "AWAITING_APPROVAL" && "text-amber-600",
         )}
       >
-        {setStatus.isPending ? <Spinner /> : <Icon name={canTick && !done && task.status === "TODO" ? "radio_button_unchecked" : meta.icon} filled={done} className="text-[22px]" />}
+        {pouring ? <PouredTick /> : setStatus.isPending ? <Spinner /> : <Icon name={canTick && !done && task.status === "TODO" ? "radio_button_unchecked" : meta.icon} filled={done} className="text-[22px]" />}
       </button>
 
       <button className="min-w-0 flex-1 text-left" onClick={() => openTask(task.id)}>
@@ -246,12 +263,13 @@ function ResultDialog({ task, open, onClose, won: startWon = true }: { task: Res
     >
       <div className="space-y-4">
         <p className="text-sm font-medium text-zinc-900">{task.title}</p>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="relative isolate grid grid-cols-2 gap-2">
+          <Glide on={String(won)} className="-z-10 rounded-lg border border-zinc-900 bg-zinc-50" />
           {[
             { v: true, label: "Yes, we got it" },
             { v: false, label: "No, it didn't happen" },
           ].map((o) => (
-            <button key={o.label} type="button" aria-pressed={won === o.v} onClick={() => setWon(o.v)} className={cn("rounded-lg border px-3 py-2.5 text-sm font-medium", won === o.v ? "border-zinc-900 text-zinc-900" : "border-zinc-200 text-zinc-600 hover:border-zinc-400")}>
+            <button key={o.label} type="button" aria-pressed={won === o.v} data-on={won === o.v || undefined} onClick={() => setWon(o.v)} className={cn("rounded-lg border px-3 py-2.5 text-sm font-medium", won === o.v ? "border-transparent text-zinc-900" : "border-zinc-200 text-zinc-600 hover:border-zinc-400")}>
               {o.label}
             </button>
           ))}
@@ -385,7 +403,7 @@ export function PersonPicker({
     return [...filtered].sort((a, b) => (a.assign === "SELF" ? -1 : b.assign === "SELF" ? 1 : 0));
   }, [data, mode, me, query, exclude]);
 
-  if (isLoading) return <div className="py-4 text-center text-zinc-400"><Spinner /></div>;
+  if (isLoading) return <PageLoading kind="rows" />;
 
   return (
     <div className="rounded-lg border border-zinc-300">
@@ -431,14 +449,16 @@ function DeadlinePicker({ value, onChange }: { value: string; onChange: (v: stri
     ...(toFriday > 1 ? [{ label: "Friday", v: toInput(plus(toFriday)) }] : [{ label: "In a week", v: toInput(plus(7)) }]),
   ];
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="relative isolate flex flex-wrap items-center gap-2">
+      <Glide on={value} className="-z-10 rounded-lg bg-zinc-900" />
       {choices.map((c) => (
         <button
           key={c.label}
           type="button"
           aria-pressed={value === c.v}
+          data-on={value === c.v || undefined}
           onClick={() => onChange(c.v)}
-          className={cn("h-10 rounded-lg border px-2.5 text-sm", value === c.v ? "border-zinc-900 bg-zinc-900 text-white" : "border-zinc-300 text-zinc-700 hover:border-zinc-500")}
+          className={cn("h-10 rounded-lg border px-2.5 text-sm transition-colors", value === c.v ? "border-transparent text-white" : "border-zinc-300 text-zinc-700 hover:border-zinc-500")}
         >
           {c.label}
         </button>
@@ -685,6 +705,7 @@ export function TaskDrawer() {
 
   const [helpOpen, setHelpOpen] = useState(false);
   const [closing, setClosing] = useState<"won" | "lost" | null>(null);
+  const [justDone, setJustDone] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [declining, setDeclining] = useState(false);
   // A half-written comment is still there when the task is opened again.
@@ -779,7 +800,7 @@ export function TaskDrawer() {
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        {!task && !error && <PageLoading />}
+        {!task && !error && <PageLoading kind="rows" />}
         {!task && error && <div className="p-5"><ErrorNote error={error} /></div>}
         {task && (
           <div className="space-y-6 px-5 py-5">
@@ -849,7 +870,8 @@ export function TaskDrawer() {
                 {task.status === "BLOCKED" && <p className="text-sm font-medium text-red-700">You&apos;re stuck on this{openHelp.length > 0 ? `. Asked ${openHelp.map((h) => h.helper.name.split(" ")[0]).join(", ")} for help.` : "."}</p>}
                 {task.status === "DONE" ? (
                   <div className="flex items-center gap-3">
-                    <Badge tone="green" icon="check_circle" className="px-2.5 py-1.5 text-sm">
+                    <Badge tone="green" icon={justDone === task.id ? undefined : "check_circle"} className="px-2.5 py-1.5 text-sm">
+                      {justDone === task.id && <PouredTick />}
                       Done
                     </Badge>
                     {(p.canMarkDone || task.wig) && (
@@ -861,7 +883,11 @@ export function TaskDrawer() {
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     {p.canMarkDone && (
-                      <Button variant="success" icon="check" disabled={setStatus.isPending} onClick={() => (task.wig ? setClosing("won") : setStatus.mutate({ id: task.id, status: "DONE" }))}>
+                      <Button variant="success" icon="check" disabled={setStatus.isPending} onClick={() => {
+                        if (task.wig) return setClosing("won");
+                        setJustDone(task.id);
+                        setStatus.mutate({ id: task.id, status: "DONE" });
+                      }}>
                         {task.wig ? "We got it" : "Done"}
                       </Button>
                     )}

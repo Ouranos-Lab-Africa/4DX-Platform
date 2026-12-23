@@ -20,7 +20,7 @@ export function OfflineGate({ children }: { children: React.ReactNode }) {
   if (!ready)
     return (
       <div className="flex min-h-screen items-center justify-center bg-zinc-50">
-        <PageLoading />
+        <PageLoading kind="app" />
       </div>
     );
   return children;

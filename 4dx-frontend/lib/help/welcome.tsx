@@ -40,7 +40,7 @@ export function WelcomeCard({ me, className }: { me: Me; className?: string }) {
         <p className="text-[13px] text-zinc-600">See how 4DX works. Then try it on a pretend screen, where you can't break anything.</p>
       </div>
       <div className="flex items-center gap-2">
-        <Button size="sm" variant="primary" icon="play_arrow" onClick={openIntro}>
+        <Button size="sm" variant="primary" icon="play_arrow" lean onClick={openIntro}>
           Start here
         </Button>
         <IconButton icon="close" label="Don't show this again" onClick={dismiss} />

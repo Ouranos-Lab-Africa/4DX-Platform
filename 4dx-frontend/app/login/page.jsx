@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
-import { LoadingSpinner } from "@/lib/components/loading-spinner";
+import { PlainButton } from "@/lib/ui";
 import { forget } from "@/lib/offline/sync";
 
 const WHY = {
@@ -278,27 +278,14 @@ export default function LoginPage() {
             <Link href="/forgot-password">Forgot password?</Link>
           </div>
 
-          <button
-            className="btn-signin"
-            type="button"
-            onClick={handleSignIn}
-            disabled={loading}
-            style={{ opacity: loading ? 0.7 : 1 }}
-          >
-            {loading ? (
-              <div className="flex items-center justify-center gap-2">
-                <LoadingSpinner size="small" text="" />
-                <span>Signing in...</span>
-              </div>
-            ) : (
-              "Sign In"
-            )}
-          </button>
+          <PlainButton className="btn-signin" type="button" onClick={handleSignIn} loading={loading}>
+            Sign In
+          </PlainButton>
 
           {outlookEnabled && (
-            <button className="btn-signin" type="button" onClick={handleMicrosoftSignIn} style={{ marginTop: "12px", backgroundColor: "#ffffff", color: "#111827", border: "1px solid #d4d4d8" }}>
+            <PlainButton className="btn-signin" type="button" onClick={handleMicrosoftSignIn} style={{ marginTop: "12px", backgroundColor: "#ffffff", color: "#111827", border: "1px solid #d4d4d8" }}>
               Sign in with Outlook
-            </button>
+            </PlainButton>
           )}
 
           <p className="signup-prompt">

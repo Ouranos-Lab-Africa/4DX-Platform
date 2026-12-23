@@ -70,7 +70,7 @@ export function MeasureDetailDialog() {
   );
   return (
     <Modal open={Boolean(detail)} onClose={closeMeasure} title={data?.name ?? "Weekly target"}>
-      {isLoading && <PageLoading />}
+      {isLoading && <PageLoading kind="rows" />}
       <ErrorNote error={error} />
       {data && (
         <div>
@@ -147,7 +147,7 @@ export function GoalHistoryDialog() {
   const before = data ? Math.round((data.currentValue - recorded) * 1e6) / 1e6 : 0;
   return (
     <Modal open={Boolean(goalId)} onClose={closeGoal} title={data?.title ?? "Goal"}>
-      {isLoading && <PageLoading />}
+      {isLoading && <PageLoading kind="rows" />}
       <ErrorNote error={error} />
       {data && (
         <div>

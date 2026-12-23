@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRequestPasswordReset } from "@/lib/hooks";
-import { LoadingSpinner } from "@/lib/components/loading-spinner";
+import { PlainButton } from "@/lib/ui";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -76,14 +76,9 @@ export default function ForgotPasswordPage() {
           </div>
         )}
 
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="mt-6 flex w-full items-center justify-center bg-gray-950 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60"
-          style={{ borderRadius: "6px" }}
-        >
-          {isLoading ? <LoadingSpinner size="small" text="" /> : "Send reset link"}
-        </button>
+        <PlainButton type="submit" loading={isLoading} className="mt-6 flex w-full items-center justify-center bg-gray-950 px-4 py-3 text-sm font-semibold text-white" style={{ borderRadius: "6px" }}>
+          Send reset link
+        </PlainButton>
 
         <Link href="/login" className="mt-5 block text-center text-sm font-semibold text-gray-700">
           Back to sign in

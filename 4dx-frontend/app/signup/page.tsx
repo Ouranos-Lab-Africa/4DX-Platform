@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { trpc } from "@/lib/trpc";
-import { LoadingSpinner } from "@/lib/components/loading-spinner";
+import { PlainButton } from "@/lib/ui";
 
 export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -273,22 +273,9 @@ export default function SignupPage() {
             </div>
           </div>
 
-          <button
-            className="btn-signin"
-            type="button"
-            onClick={handleSignup}
-            disabled={loading}
-            style={{ opacity: loading ? 0.7 : 1, marginTop: "28px" }}
-          >
-            {loading ? (
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
-                <LoadingSpinner size="small" />
-                Creating Account...
-              </div>
-            ) : (
-              "Create Account"
-            )}
-          </button>
+          <PlainButton className="btn-signin" type="button" onClick={handleSignup} loading={loading} style={{ marginTop: "28px" }}>
+            Create Account
+          </PlainButton>
 
           <p className="signup-prompt">
             Already have an account? <a href="/login">Sign in</a>

@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useResetPassword } from "@/lib/hooks";
 import { LoadingSpinner } from "@/lib/components/loading-spinner";
+import { PlainButton } from "@/lib/ui";
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -79,13 +80,9 @@ function ResetPasswordForm() {
         {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
         {done && <p className="mt-3 text-sm text-green-700">Password updated. Sending you back to sign in.</p>}
 
-        <button
-          type="submit"
-          disabled={isLoading || done}
-          className="mt-6 flex w-full items-center justify-center rounded-md bg-gray-950 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60"
-        >
-          {isLoading ? <LoadingSpinner size="small" text="" /> : "Update password"}
-        </button>
+        <PlainButton type="submit" loading={isLoading} disabled={done} className="mt-6 flex w-full items-center justify-center rounded-md bg-gray-950 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">
+          Update password
+        </PlainButton>
 
         <Link href="/login" className="mt-5 block text-center text-sm font-medium text-gray-700">
           Back to sign in

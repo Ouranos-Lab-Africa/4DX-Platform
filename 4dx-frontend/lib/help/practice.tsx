@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { useMe } from "../app-state";
 import type { Me } from "../types";
-import { Avatar, Badge, Button, cn, CountPill, Icon, IconButton, Progress } from "../ui";
+import { PouredTick } from "../motion";
+import { Avatar, Badge, Button, cn, CountPill, Icon, IconButton, Progress, Switch } from "../ui";
 import { LESSONS, PATHS, roleOf, type Btn, type Item, type Lesson, type LessonKey, type Scene } from "./lessons";
 
 /** Learn by doing: a pretend 4DX where every step asks for one press. It never touches real data. */
@@ -217,6 +218,7 @@ function Line({ i }: { i: Item }) {
               {i.note && <span className="block text-xs text-zinc-500">{i.note}</span>}
             </span>
             {i.tag && <Badge tone={i.tag[1]}>{i.tag[0]}</Badge>}
+            {i.came && <Switch checked readOnly tabIndex={-1} aria-label="Came" className="pointer-events-none" />}
           </Spot>
           {i.dots && (
             <Spot on={i.pressDots} label="More" className="flex h-8 w-8 items-center justify-center">
@@ -368,8 +370,8 @@ function Playing({ name, me }: { name: LessonKey; me: Me }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[72] flex items-end justify-center bg-zinc-900/60 sm:items-center sm:p-5" role="dialog" aria-modal aria-label={`Practice: ${lesson.title}`}>
-      <div ref={box} tabIndex={-1} className="flex max-h-[96dvh] w-full max-w-2xl flex-col rounded-t-2xl bg-white shadow-2xl outline-none sm:rounded-2xl">
+    <div className="fade-in fixed inset-0 z-[72] flex items-end justify-center bg-zinc-900/60 sm:items-center sm:p-5" role="dialog" aria-modal aria-label={`Practice: ${lesson.title}`}>
+      <div ref={box} tabIndex={-1} className="pop-sheet flex max-h-[96dvh] w-full max-w-2xl flex-col rounded-t-2xl bg-white shadow-2xl outline-none sm:rounded-2xl">
         <div className="flex items-center justify-between gap-3 px-5 pt-3.5">
           <p className="text-[13px] text-zinc-600">
             <span className="font-semibold text-zinc-900">{lesson.title}</span>
@@ -383,7 +385,7 @@ function Playing({ name, me }: { name: LessonKey; me: Me }) {
 
         {over ? (
           <div className="flex flex-col items-center px-6 py-10 text-center">
-            <Icon name="check_circle" filled className="text-[56px] text-emerald-600" />
+            <PouredTick className="h-14 w-14" />
             <h2 className="mt-3 text-xl font-semibold text-zinc-900">You did it!</h2>
             <p className="mt-2 max-w-md text-[15px] leading-relaxed text-zinc-700">{lesson.learned}</p>
             {!next && <p className="mt-3 text-sm text-zinc-600">That was the last lesson on your list. You&apos;re ready.</p>}

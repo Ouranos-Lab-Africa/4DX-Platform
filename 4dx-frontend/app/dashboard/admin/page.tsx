@@ -149,7 +149,7 @@ function People({ data, meId }: { data: Overview; meId: string }) {
                           </MenuItem>
                         )}
                         {u.id !== meId && (
-                          <MenuItem icon="delete" danger onClick={async () => { close(); if (await ask({ title: `Delete ${u.name}?`, body: "Only works for someone who hasn't used 4DX yet. For a person who has left, switch their account off instead.", yes: "Delete", danger: true })) del.mutate({ userId: u.id }); }}>
+                          <MenuItem icon="delete" danger onClick={async () => { close(); if (await ask({ title: `Delete ${u.name}?`, body: "Only works for someone who hasn't used 4DX yet. For a person who has left, switch their account off instead.", yes: "Delete", hold: true, danger: true })) del.mutate({ userId: u.id }); }}>
                             Delete
                           </MenuItem>
                         )}
@@ -516,7 +516,7 @@ function ManageTeam({ team, data, onClose }: { team: Overview["teams"][number]; 
       wide
       footer={
         <>
-          <Button variant="danger" className="mr-auto" loading={archive.isPending} onClick={async () => (await ask({ title: `Put ${team.name} away?`, body: "It leaves every list. Its people stay in the company.", yes: "Put away", danger: true })) && archive.mutate({ teamId: team.id })}>
+          <Button variant="danger" className="mr-auto" loading={archive.isPending} onClick={async () => (await ask({ title: `Put ${team.name} away?`, body: "It leaves every list. Its people stay in the company.", yes: "Put away", hold: true, danger: true })) && archive.mutate({ teamId: team.id })}>
             Put team away
           </Button>
           <Button variant="primary" onClick={onClose}>

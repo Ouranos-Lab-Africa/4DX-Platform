@@ -30,7 +30,7 @@ export type Item =
   | { is: "buttons"; list: Btn[] }
   | (Press & { is: "field"; label: string; value?: string; hint?: string; long?: true })
   | { is: "choices"; label?: string; list: (Press & { label: string; on?: true; count?: number })[] }
-  | (Press & { is: "person"; name: string; note?: string; tag?: [string, Tone]; dots?: true; pressDots?: true })
+  | (Press & { is: "person"; name: string; note?: string; tag?: [string, Tone]; dots?: true; pressDots?: true; came?: true })
   | { is: "yellow"; text: string; more?: string; buttons: Btn[] }
   | { is: "says"; who: string; text: string }
   | { is: "pill"; label: string; tone: "red" | "amber"; press?: true }
@@ -275,7 +275,7 @@ export const LESSONS = {
       { say: "Two: who is stuck? Bola needs a price list. Help him now, while you're all here. Then go to the last question.", scene: { page: "Team", title: "Sales weekly meeting", body: [{ is: "choices", list: [{ label: "1. How are we doing?" }, { label: "2. Who's stuck?", on: true }, { label: "3. What will we each do?", press: true }] }, { is: "task", name: "Send the offer", who: "Bola Ade", state: "stuck", tags: [["Stuck, asked Ngozi", "red"]] }] } },
       { say: "Three: what will we each do? Ask each person. Add their answer with “Give a task”.", scene: { page: "Team", title: "Sales weekly meeting", body: [{ is: "choices", list: [{ label: "1. How are we doing?" }, { label: "2. Who's stuck?" }, { label: "3. What will we each do?", on: true }] }, { is: "heading", text: "Bola Ade" }, { is: "buttons", list: [{ label: "Give a task", icon: "add", press: true }] }, { is: "task", name: "Send the offer" }] } },
       { say: "All done. Press “End meeting”.", scene: { page: "Team", title: "Sales weekly meeting", body: [{ is: "buttons", list: [{ label: "Cancel meeting", look: "ghost" }, { label: "End meeting", look: "primary", press: true }] }, { is: "heading", text: "Bola Ade" }, { is: "task", name: "Send the offer" }, { is: "task", name: "Call 10 shops", tags: [["Due Friday", "neutral"]] }] } },
-      { say: "Tick who came. Write notes if you like. Then press “Save & end”.", scene: { page: "Team", title: "Sales weekly meeting", body: [], over: { is: "window", title: "End meeting", body: [{ is: "person", name: "Amaka Obi", tag: ["Came", "green"] }, { is: "person", name: "Bola Ade", tag: ["Came", "green"] }, { is: "field", label: "Notes (optional)", value: "Ngozi sends the price list today." }], buttons: [{ label: "Back" }, { label: "Save & end", look: "primary", press: true }] } } },
+      { say: "Switch on who came. Write notes if you like. Then press “Save & end”.", scene: { page: "Team", title: "Sales weekly meeting", body: [], over: { is: "window", title: "End meeting", body: [{ is: "person", name: "Amaka Obi", came: true }, { is: "person", name: "Bola Ade", came: true }, { is: "field", label: "Notes (optional)", value: "Ngozi sends the price list today." }], buttons: [{ label: "Back" }, { label: "Save & end", look: "primary", press: true }] } } },
       { say: "It's saved. You can read it again on the Team page, under “Past meetings”.", scene: { page: "Team", title: "Sales", toast: "Meeting saved", body: [{ is: "heading", text: "Weekly meeting" }, { is: "text", text: "Every Monday at 10:00" }, { is: "text", text: "Past meetings (1)" }] } },
     ],
     learned: "Start, ask the three questions, give out jobs, and end. Do it on the same day each week.",

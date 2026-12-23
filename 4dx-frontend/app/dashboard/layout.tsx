@@ -16,6 +16,7 @@ import { GoalHistoryDialog, MeasureDetailDialog } from "@/lib/components/measure
 import { ORG_ROLE_LABEL, TEAM_ROLE_LABEL, fmtTime, timeAgo } from "@/lib/format";
 import type { Me } from "@/lib/types";
 import { Asker, Avatar, Button, cn, Icon, Menu, MenuItem, Modal, PageLoading, Toaster } from "@/lib/ui";
+import { Glide } from "@/lib/motion";
 
 type NavItem = { href: string; label: string; icon: string; show: (me: Me) => boolean; also?: string };
 
@@ -41,7 +42,7 @@ function roleSummary(me: Me) {
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<PageLoading kind="app" />}>
       <OfflineGate>
         <Shell>{children}</Shell>
       </OfflineGate>
@@ -101,7 +102,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   if (isLoading || signedOutError(error)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-zinc-50">
-        <PageLoading />
+        <PageLoading kind="app" />
       </div>
     );
   }
@@ -133,14 +134,16 @@ function Shell({ children }: { children: React.ReactNode }) {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-[13px] font-bold text-white">4DX</span>
           <span className="truncate text-sm font-semibold">{me.org.name}</span>
         </div>
-        <nav data-tour="nav" className="space-y-0.5 px-3 py-2">
+        <nav data-tour="nav" className="relative isolate space-y-0.5 px-3 py-2">
+          <Glide on={pathname} className="-z-10 rounded-lg bg-zinc-100" />
           {nav.map((n) => (
             <Link
               key={n.href}
               href={n.href}
+              data-on={isActive(n) || undefined}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                isActive(n) ? "bg-zinc-100 text-zinc-900" : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900",
+                isActive(n) ? "text-zinc-900" : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900",
               )}
             >
               <Icon name={n.icon} filled={isActive(n)} className="text-[20px]" />
@@ -187,13 +190,16 @@ function Shell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Bottom nav (mobile) */}
-      <nav data-tour="nav" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-zinc-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav data-tour="nav" className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+        <div className="relative isolate flex p-1">
+        <Glide on={pathname} className="-z-10 rounded-xl bg-zinc-100" />
         {nav.map((n) => (
-          <Link key={n.href} href={n.href} className={cn("flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium", isActive(n) ? "text-zinc-900" : "text-zinc-500")}>
+          <Link key={n.href} href={n.href} data-on={isActive(n) || undefined} className={cn("flex flex-1 flex-col items-center gap-0.5 py-1 text-[11px] font-medium", isActive(n) ? "text-zinc-900" : "text-zinc-500")}>
             <Icon name={n.icon} filled={isActive(n)} className="text-[22px]" />
             {n.label}
           </Link>
         ))}
+        </div>
       </nav>
       {doesTasks(me) && (
         <button

@@ -94,7 +94,7 @@ export const HOWTO: { group: string; items: HowTo[] }[] = [
       { q: "Set a goal", for: GIVE, steps: ["Open Progress.", "Press “Set team goal”. The MD presses “Set a company goal”.", "Say what you want. Then the number today, the number you want, and the last day.", "Press “Set goal”."], then: "Everyone can see it on Progress. The company goal has to come first. Then teams can set theirs.", lesson: "goal", href: "/dashboard/scoreboard" },
       { q: "Add a weekly target", for: GIVE, steps: ["Open Progress.", "Press “Add weekly target”. Don't see it? Press the three dots on the goal.", "Say what people will do, how many a week, and if it's per person."], then: "It shows on each person's Tasks page. It starts from zero every Monday.", lesson: "target", href: "/dashboard/scoreboard" },
       { q: "Change or close a goal", for: GIVE, steps: ["Open Progress.", "Press the three dots on the goal.", "Press “Edit goal” to change it.", "Is it over? Press “We reached it”, “We missed it” or “Drop this goal”."], then: "A closed goal leaves the page, and its number stops moving.", href: "/dashboard/scoreboard" },
-      { q: "Change or remove a weekly target", for: GIVE, steps: ["Open Progress.", "Press the target. Then press “Edit target”.", "Change it and press “Save”. Or press “Remove”."], then: "Tasks that are done stay.", href: "/dashboard/scoreboard" },
+      { q: "Change or remove a weekly target", for: GIVE, steps: ["Open Progress.", "Press the target. Then press “Edit target”.", "Change it and press “Save”.", "Want it gone? Press “Remove”. Then hold the red button until it fills up."], then: "Tasks that are done stay.", href: "/dashboard/scoreboard" },
     ],
   },
   {
@@ -242,7 +242,7 @@ export const PROBLEMS: { q: string; for: Role[]; a: string }[] = [
   { q: "My page is empty", for: DO, a: "You may not be in a team yet. Ask your Admin to add you. If you are in a team, you just have no tasks right now." },
   { q: "I have no internet", for: ALL, a: "Keep working. You can read, and you can add, finish or comment on tasks. 4DX keeps it on your device, and sends it when you're back. To delete, to answer “Is that right?” or to sign in, you need internet." },
   { q: "It says some changes couldn't be saved", for: ALL, a: "Something changed while you had no internet. Maybe someone deleted the task. Press “See why”. Then press “Try again” or “Forget it”." },
-  { q: "I pressed the wrong thing", for: ALL, a: "Don't worry. 4DX asks you before anything big. You can open a done task again. You can press “Undo” right after you delete one." },
+  { q: "I pressed the wrong thing", for: ALL, a: "Don't worry. 4DX asks you before anything big. For the biggest ones, you hold the button down. You can open a done task again. You can press “Undo” right after you delete one." },
 ];
 
 export const WORDS: [string, string][] = [

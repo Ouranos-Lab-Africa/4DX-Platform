@@ -91,15 +91,15 @@ function Search({ onDone }: { onDone: () => void }) {
 
   return (
     <div>
-      <div className="flex items-center gap-2 rounded-lg border border-zinc-300 px-3 focus-within:border-zinc-900">
-        <Icon name="search" className="text-[20px] text-zinc-400" />
+      <div className="unroll flex items-center gap-2 rounded-lg border border-zinc-300 px-3 focus-within:border-zinc-900">
+        <Icon name="search" className="unroll-icon text-[20px] text-zinc-400" />
         <input
           autoFocus
           type="search"
           aria-label="Search tasks"
           value={text}
           placeholder="A word, or someone's name"
-          className="h-11 min-w-0 flex-1 bg-transparent text-sm focus:outline-none"
+          className="unroll-text h-11 min-w-0 flex-1 bg-transparent text-sm focus:outline-none"
           onChange={(e) => {
             setText(e.target.value);
             setAt(0);
