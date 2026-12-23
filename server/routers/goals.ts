@@ -3,7 +3,7 @@ import { TRPCError } from "@trpc/server";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { router, actorProcedure } from "../trpc";
 import { type Actor, canViewTeam, isOrgLeader, managesTeam, visibleTaskWhere } from "../access";
-import { askAboutNumber, companyConfirmers, confirmChanges, fromAndTo, mayCheckResult, passesUp, readyToCheck, setGoalValue, teamConfirmer } from "../goalNumbers";
+import { settleQuestions, askAboutNumber, companyConfirmers, confirmChanges, fromAndTo, mayCheckResult, passesUp, readyToCheck, setGoalValue, teamConfirmer } from "../goalNumbers";
 import { auditLog } from "../audit";
 import { notify } from "../notify";
 
@@ -224,6 +224,7 @@ export const goalsRouter = router({
       if (wig.status !== "ACTIVE") throw new TRPCError({ code: "BAD_REQUEST", message: "This goal is closed." });
       if (wig.source !== "CONFIRM" || !(await isConfirmer(ctx.db, ctx.actor, wig))) assertCanManageWig(ctx.actor, wig);
       await setGoalValue(ctx.db, wig.id, input.currentValue, ctx.actor);
+      await settleQuestions(ctx.db, ctx.actor, wig.id);
       if (wig.parentWigId && !isOrgLeader(ctx.actor)) await askAboutNumber(ctx.db, ctx.actor, wig.parentWigId);
       return { ok: true };
     }),
@@ -239,6 +240,7 @@ export const goalsRouter = router({
       const ready = shown.filter(readyToCheck);
       if (ready.length === 0) throw new TRPCError({ code: "BAD_REQUEST", message: "Someone has already dealt with this." });
       const settled = await confirmChanges(db, wig.id, ready.map((e) => e.id), actor);
+      await settleQuestions(db, actor, wig.id);
       for (const task of settled) {
         await notify(db, { userIds: [task.assigneeId], type: "TASK_APPROVED", excludeUserId: actor.userId, payload: { title: `Confirmed: ${task.title}`, body: `It counts toward “${wig.title}”.`, link: `/dashboard?task=${task.id}` } });
       }

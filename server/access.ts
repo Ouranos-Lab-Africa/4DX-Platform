@@ -83,6 +83,7 @@ export async function loadProfile(db: PrismaClient, orgId: string, userId: strin
       role: true,
       user: {
         select: {
+          deactivatedAt: true,
           teamMemberships: {
             where: { team: { orgId, archivedAt: null } },
             select: { teamId: true, role: true },
@@ -91,7 +92,7 @@ export async function loadProfile(db: PrismaClient, orgId: string, userId: strin
       },
     },
   });
-  if (!membership) return null;
+  if (!membership || membership.user.deactivatedAt) return null;
   return { userId, orgRole: membership.role, teams: membership.user.teamMemberships };
 }
 

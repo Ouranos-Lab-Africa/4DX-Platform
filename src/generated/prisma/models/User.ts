@@ -31,6 +31,8 @@ export type UserMinAggregateOutputType = {
   passwordHash: string | null
   createdAt: Date | null
   defaultTeamId: string | null
+  deactivatedAt: Date | null
+  lastSummaryFor: string | null
 }
 
 export type UserMaxAggregateOutputType = {
@@ -40,6 +42,8 @@ export type UserMaxAggregateOutputType = {
   passwordHash: string | null
   createdAt: Date | null
   defaultTeamId: string | null
+  deactivatedAt: Date | null
+  lastSummaryFor: string | null
 }
 
 export type UserCountAggregateOutputType = {
@@ -49,6 +53,8 @@ export type UserCountAggregateOutputType = {
   passwordHash: number
   createdAt: number
   defaultTeamId: number
+  deactivatedAt: number
+  lastSummaryFor: number
   _all: number
 }
 
@@ -60,6 +66,8 @@ export type UserMinAggregateInputType = {
   passwordHash?: true
   createdAt?: true
   defaultTeamId?: true
+  deactivatedAt?: true
+  lastSummaryFor?: true
 }
 
 export type UserMaxAggregateInputType = {
@@ -69,6 +77,8 @@ export type UserMaxAggregateInputType = {
   passwordHash?: true
   createdAt?: true
   defaultTeamId?: true
+  deactivatedAt?: true
+  lastSummaryFor?: true
 }
 
 export type UserCountAggregateInputType = {
@@ -78,6 +88,8 @@ export type UserCountAggregateInputType = {
   passwordHash?: true
   createdAt?: true
   defaultTeamId?: true
+  deactivatedAt?: true
+  lastSummaryFor?: true
   _all?: true
 }
 
@@ -160,6 +172,8 @@ export type UserGroupByOutputType = {
   passwordHash: string
   createdAt: Date
   defaultTeamId: string | null
+  deactivatedAt: Date | null
+  lastSummaryFor: string | null
   _count: UserCountAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
@@ -190,6 +204,8 @@ export type UserWhereInput = {
   passwordHash?: Prisma.StringFilter<"User"> | string
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   defaultTeamId?: Prisma.StringNullableFilter<"User"> | string | null
+  deactivatedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  lastSummaryFor?: Prisma.StringNullableFilter<"User"> | string | null
   orgMemberships?: Prisma.OrgMembershipListRelationFilter
   teamMemberships?: Prisma.TeamMembershipListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
@@ -219,6 +235,8 @@ export type UserOrderByWithRelationInput = {
   passwordHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   defaultTeamId?: Prisma.SortOrderInput | Prisma.SortOrder
+  deactivatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSummaryFor?: Prisma.SortOrderInput | Prisma.SortOrder
   orgMemberships?: Prisma.OrgMembershipOrderByRelationAggregateInput
   teamMemberships?: Prisma.TeamMembershipOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
@@ -251,6 +269,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   passwordHash?: Prisma.StringFilter<"User"> | string
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   defaultTeamId?: Prisma.StringNullableFilter<"User"> | string | null
+  deactivatedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  lastSummaryFor?: Prisma.StringNullableFilter<"User"> | string | null
   orgMemberships?: Prisma.OrgMembershipListRelationFilter
   teamMemberships?: Prisma.TeamMembershipListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
@@ -280,6 +300,8 @@ export type UserOrderByWithAggregationInput = {
   passwordHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   defaultTeamId?: Prisma.SortOrderInput | Prisma.SortOrder
+  deactivatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSummaryFor?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
   _min?: Prisma.UserMinOrderByAggregateInput
@@ -295,6 +317,8 @@ export type UserScalarWhereWithAggregatesInput = {
   passwordHash?: Prisma.StringWithAggregatesFilter<"User"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   defaultTeamId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  deactivatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  lastSummaryFor?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
 }
 
 export type UserCreateInput = {
@@ -304,6 +328,8 @@ export type UserCreateInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -333,6 +359,8 @@ export type UserUncheckedCreateInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -362,6 +390,8 @@ export type UserUpdateInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -391,6 +421,8 @@ export type UserUncheckedUpdateInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -420,6 +452,8 @@ export type UserCreateManyInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
 }
 
 export type UserUpdateManyMutationInput = {
@@ -429,6 +463,8 @@ export type UserUpdateManyMutationInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserUncheckedUpdateManyInput = {
@@ -438,6 +474,8 @@ export type UserUncheckedUpdateManyInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserCountOrderByAggregateInput = {
@@ -447,6 +485,8 @@ export type UserCountOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   defaultTeamId?: Prisma.SortOrder
+  deactivatedAt?: Prisma.SortOrder
+  lastSummaryFor?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -456,6 +496,8 @@ export type UserMaxOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   defaultTeamId?: Prisma.SortOrder
+  deactivatedAt?: Prisma.SortOrder
+  lastSummaryFor?: Prisma.SortOrder
 }
 
 export type UserMinOrderByAggregateInput = {
@@ -465,6 +507,8 @@ export type UserMinOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   defaultTeamId?: Prisma.SortOrder
+  deactivatedAt?: Prisma.SortOrder
+  lastSummaryFor?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
@@ -770,6 +814,8 @@ export type UserCreateWithoutOrgMembershipsInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
@@ -798,6 +844,8 @@ export type UserUncheckedCreateWithoutOrgMembershipsInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
@@ -842,6 +890,8 @@ export type UserUpdateWithoutOrgMembershipsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
@@ -870,6 +920,8 @@ export type UserUncheckedUpdateWithoutOrgMembershipsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
@@ -898,6 +950,8 @@ export type UserCreateWithoutInvitesInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -926,6 +980,8 @@ export type UserUncheckedCreateWithoutInvitesInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -970,6 +1026,8 @@ export type UserUpdateWithoutInvitesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -998,6 +1056,8 @@ export type UserUncheckedUpdateWithoutInvitesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1026,6 +1086,8 @@ export type UserCreateWithoutTeamMembershipsInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
@@ -1054,6 +1116,8 @@ export type UserUncheckedCreateWithoutTeamMembershipsInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
@@ -1098,6 +1162,8 @@ export type UserUpdateWithoutTeamMembershipsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
@@ -1126,6 +1192,8 @@ export type UserUncheckedUpdateWithoutTeamMembershipsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
@@ -1154,6 +1222,8 @@ export type UserCreateWithoutCreatedWigsInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -1182,6 +1252,8 @@ export type UserUncheckedCreateWithoutCreatedWigsInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -1215,6 +1287,8 @@ export type UserCreateWithoutGoalsToConfirmInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -1243,6 +1317,8 @@ export type UserUncheckedCreateWithoutGoalsToConfirmInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -1287,6 +1363,8 @@ export type UserUpdateWithoutCreatedWigsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -1315,6 +1393,8 @@ export type UserUncheckedUpdateWithoutCreatedWigsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1354,6 +1434,8 @@ export type UserUpdateWithoutGoalsToConfirmInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -1382,6 +1464,8 @@ export type UserUncheckedUpdateWithoutGoalsToConfirmInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1410,6 +1494,8 @@ export type UserCreateWithoutGoalEntriesInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -1438,6 +1524,8 @@ export type UserUncheckedCreateWithoutGoalEntriesInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -1482,6 +1570,8 @@ export type UserUpdateWithoutGoalEntriesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -1510,6 +1600,8 @@ export type UserUncheckedUpdateWithoutGoalEntriesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1538,6 +1630,8 @@ export type UserCreateWithoutAssignedTasksInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -1566,6 +1660,8 @@ export type UserUncheckedCreateWithoutAssignedTasksInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -1599,6 +1695,8 @@ export type UserCreateWithoutCreatedTasksInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -1627,6 +1725,8 @@ export type UserUncheckedCreateWithoutCreatedTasksInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -1660,6 +1760,8 @@ export type UserCreateWithoutApprovedTasksInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -1688,6 +1790,8 @@ export type UserUncheckedCreateWithoutApprovedTasksInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -1732,6 +1836,8 @@ export type UserUpdateWithoutAssignedTasksInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -1760,6 +1866,8 @@ export type UserUncheckedUpdateWithoutAssignedTasksInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1799,6 +1907,8 @@ export type UserUpdateWithoutCreatedTasksInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -1827,6 +1937,8 @@ export type UserUncheckedUpdateWithoutCreatedTasksInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1866,6 +1978,8 @@ export type UserUpdateWithoutApprovedTasksInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -1894,6 +2008,8 @@ export type UserUncheckedUpdateWithoutApprovedTasksInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1922,6 +2038,8 @@ export type UserCreateWithoutTaskCommentsInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -1950,6 +2068,8 @@ export type UserUncheckedCreateWithoutTaskCommentsInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -1994,6 +2114,8 @@ export type UserUpdateWithoutTaskCommentsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -2022,6 +2144,8 @@ export type UserUncheckedUpdateWithoutTaskCommentsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -2050,6 +2174,8 @@ export type UserCreateWithoutHelpRequestsSentInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -2078,6 +2204,8 @@ export type UserUncheckedCreateWithoutHelpRequestsSentInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -2111,6 +2239,8 @@ export type UserCreateWithoutHelpRequestsToMeInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -2139,6 +2269,8 @@ export type UserUncheckedCreateWithoutHelpRequestsToMeInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -2183,6 +2315,8 @@ export type UserUpdateWithoutHelpRequestsSentInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -2211,6 +2345,8 @@ export type UserUncheckedUpdateWithoutHelpRequestsSentInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -2250,6 +2386,8 @@ export type UserUpdateWithoutHelpRequestsToMeInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -2278,6 +2416,8 @@ export type UserUncheckedUpdateWithoutHelpRequestsToMeInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -2306,6 +2446,8 @@ export type UserCreateWithoutMeetingsStartedInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -2334,6 +2476,8 @@ export type UserUncheckedCreateWithoutMeetingsStartedInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -2378,6 +2522,8 @@ export type UserUpdateWithoutMeetingsStartedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -2406,6 +2552,8 @@ export type UserUncheckedUpdateWithoutMeetingsStartedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -2434,6 +2582,8 @@ export type UserCreateWithoutMeetingsAttendedInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -2462,6 +2612,8 @@ export type UserUncheckedCreateWithoutMeetingsAttendedInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -2506,6 +2658,8 @@ export type UserUpdateWithoutMeetingsAttendedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -2534,6 +2688,8 @@ export type UserUncheckedUpdateWithoutMeetingsAttendedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -2562,6 +2718,8 @@ export type UserCreateWithoutMeetingGuestAtInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -2590,6 +2748,8 @@ export type UserUncheckedCreateWithoutMeetingGuestAtInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -2623,6 +2783,8 @@ export type UserCreateWithoutMeetingGuestsAddedInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -2651,6 +2813,8 @@ export type UserUncheckedCreateWithoutMeetingGuestsAddedInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -2695,6 +2859,8 @@ export type UserUpdateWithoutMeetingGuestAtInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -2723,6 +2889,8 @@ export type UserUncheckedUpdateWithoutMeetingGuestAtInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -2762,6 +2930,8 @@ export type UserUpdateWithoutMeetingGuestsAddedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -2790,6 +2960,8 @@ export type UserUncheckedUpdateWithoutMeetingGuestsAddedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -2818,6 +2990,8 @@ export type UserCreateWithoutNotificationsInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
@@ -2846,6 +3020,8 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
@@ -2890,6 +3066,8 @@ export type UserUpdateWithoutNotificationsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
@@ -2918,6 +3096,8 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
@@ -2946,6 +3126,8 @@ export type UserCreateWithoutAuditLogsInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -2974,6 +3156,8 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -3018,6 +3202,8 @@ export type UserUpdateWithoutAuditLogsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -3046,6 +3232,8 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -3074,6 +3262,8 @@ export type UserCreateWithoutCreatedInvitesInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -3102,6 +3292,8 @@ export type UserUncheckedCreateWithoutCreatedInvitesInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -3146,6 +3338,8 @@ export type UserUpdateWithoutCreatedInvitesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -3174,6 +3368,8 @@ export type UserUncheckedUpdateWithoutCreatedInvitesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -3202,6 +3398,8 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -3230,6 +3428,8 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   passwordHash: string
   createdAt?: Date | string
   defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -3274,6 +3474,8 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -3302,6 +3504,8 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -3532,6 +3736,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   passwordHash?: boolean
   createdAt?: boolean
   defaultTeamId?: boolean
+  deactivatedAt?: boolean
+  lastSummaryFor?: boolean
   orgMemberships?: boolean | Prisma.User$orgMembershipsArgs<ExtArgs>
   teamMemberships?: boolean | Prisma.User$teamMembershipsArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
@@ -3562,6 +3768,8 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   passwordHash?: boolean
   createdAt?: boolean
   defaultTeamId?: boolean
+  deactivatedAt?: boolean
+  lastSummaryFor?: boolean
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -3571,6 +3779,8 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   passwordHash?: boolean
   createdAt?: boolean
   defaultTeamId?: boolean
+  deactivatedAt?: boolean
+  lastSummaryFor?: boolean
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectScalar = {
@@ -3580,9 +3790,11 @@ export type UserSelectScalar = {
   passwordHash?: boolean
   createdAt?: boolean
   defaultTeamId?: boolean
+  deactivatedAt?: boolean
+  lastSummaryFor?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "passwordHash" | "createdAt" | "defaultTeamId", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "passwordHash" | "createdAt" | "defaultTeamId" | "deactivatedAt" | "lastSummaryFor", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   orgMemberships?: boolean | Prisma.User$orgMembershipsArgs<ExtArgs>
   teamMemberships?: boolean | Prisma.User$teamMembershipsArgs<ExtArgs>
@@ -3640,6 +3852,14 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     passwordHash: string
     createdAt: Date
     defaultTeamId: string | null
+    /**
+     * Set when someone leaves: they can't sign in, but what they did stays.
+     */
+    deactivatedAt: Date | null
+    /**
+     * The day ("2026-12-23", in the organization's timezone) their last morning summary was for.
+     */
+    lastSummaryFor: string | null
   }, ExtArgs["result"]["user"]>
   composites: {}
 }
@@ -4089,6 +4309,8 @@ export interface UserFieldRefs {
   readonly passwordHash: Prisma.FieldRef<"User", 'String'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly defaultTeamId: Prisma.FieldRef<"User", 'String'>
+  readonly deactivatedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly lastSummaryFor: Prisma.FieldRef<"User", 'String'>
 }
     
 

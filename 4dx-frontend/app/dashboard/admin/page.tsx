@@ -7,9 +7,9 @@ import { trpc } from "@/lib/trpc";
 import { useAction, useMe } from "@/lib/app-state";
 import { useHelpPage } from "@/lib/help/tour";
 import { WelcomeCard } from "@/lib/help/welcome";
-import { ORG_ROLE_LABEL, TEAM_ROLE_LABEL } from "@/lib/format";
+import { fmtDate, ORG_ROLE_LABEL, TEAM_ROLE_LABEL } from "@/lib/format";
 import type { RouterOutputs } from "@/lib/types";
-import { Avatar, Badge, Button, Card, EmptyState, ErrorNote, Field, Icon, IconButton, Input, Menu, MenuItem, Modal, PageHeader, PageLoading, Segmented, Select } from "@/lib/ui";
+import { ask, Avatar, Badge, Button, Card, EmptyState, ErrorNote, Field, Icon, IconButton, Input, Menu, MenuItem, Modal, PageHeader, PageLoading, Segmented, Select } from "@/lib/ui";
 
 type Overview = RouterOutputs["admin"]["overview"];
 type Tab = "people" | "teams" | "org";
@@ -40,7 +40,7 @@ function Admin() {
     <div>
       <PageHeader
         title="Admin"
-        subtitle={`${data.org.name} · ${data.users.length} people · ${data.teams.length} teams`}
+        subtitle={`${data.org.name} · ${data.users.filter((u) => !u.deactivatedAt).length} people · ${data.teams.length} teams`}
         actions={
           <Segmented
             tour="admin-tabs"
@@ -70,7 +70,11 @@ function People({ data, meId }: { data: Overview; meId: string }) {
   const action = useAction();
   const setRole = trpc.admin.setOrgRole.useMutation({ onSuccess: () => action.onSuccess("Role updated"), onError: action.onError });
   const del = trpc.admin.deleteUser.useMutation({ onSuccess: () => action.onSuccess("Person removed"), onError: action.onError });
-  const hasMd = data.users.some((u) => u.orgRole === "MD");
+  const [leaving, setLeaving] = useState<Overview["users"][number] | null>(null);
+  const switchOn = trpc.admin.switchOn.useMutation({ onSuccess: () => action.onSuccess("They can sign in again. Put them back on a team if you need to"), onError: action.onError });
+  const here = data.users.filter((u) => !u.deactivatedAt);
+  const gone = data.users.filter((u) => u.deactivatedAt);
+  const hasMd = here.some((u) => u.orgRole === "MD");
 
   return (
     <div className="space-y-4">
@@ -94,7 +98,7 @@ function People({ data, meId }: { data: Overview; meId: string }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-50">
-            {data.users.map((u) => (
+            {here.map((u) => (
               <tr key={u.id}>
                 <td className="px-5 py-3">
                   <div className="flex items-center gap-2.5">
@@ -109,10 +113,10 @@ function People({ data, meId }: { data: Overview; meId: string }) {
                   </div>
                 </td>
                 <td className="px-3 py-3">
-                  <Select value={u.orgRole} onChange={(e) => {
+                  <Select value={u.orgRole} onChange={async (e) => {
                       const role = e.target.value as (typeof ORG_ROLES)[number];
                       const who = u.id === meId ? "yourself" : u.name;
-                      if (confirm(`Make ${who} ${ORG_ROLE_LABEL[role]}? What they can see and do changes straight away.`)) setRole.mutate({ userId: u.id, role });
+                      if (await ask({ title: `Make ${who} ${ORG_ROLE_LABEL[role]}?`, body: `What ${u.id === meId ? "you" : "they"} can see and do changes straight away.`, yes: "Change role" })) setRole.mutate({ userId: u.id, role });
                     }} className="h-9 w-40">
                     {ORG_ROLES.map((r) => (
                       <option key={r} value={r}>
@@ -140,7 +144,12 @@ function People({ data, meId }: { data: Overview; meId: string }) {
                           Set a new password
                         </MenuItem>
                         {u.id !== meId && (
-                          <MenuItem icon="delete" danger onClick={() => { close(); if (confirm(`Delete ${u.name}?`)) del.mutate({ userId: u.id }); }}>
+                          <MenuItem icon="person_off" danger onClick={() => { close(); setLeaving(u); }}>
+                            Switch account off
+                          </MenuItem>
+                        )}
+                        {u.id !== meId && (
+                          <MenuItem icon="delete" danger onClick={async () => { close(); if (await ask({ title: `Delete ${u.name}?`, body: "Only works for someone who hasn't used 4DX yet. For a person who has left, switch their account off instead.", yes: "Delete", danger: true })) del.mutate({ userId: u.id }); }}>
                             Delete
                           </MenuItem>
                         )}
@@ -153,9 +162,86 @@ function People({ data, meId }: { data: Overview; meId: string }) {
           </tbody>
         </table>
       </Card>
+      {gone.length > 0 && (
+        <details className="group">
+          <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-zinc-600 hover:text-zinc-900 [&::-webkit-details-marker]:hidden">
+            <Icon name="chevron_right" className="text-[18px] group-open:rotate-90" />
+            Switched off ({gone.length})
+          </summary>
+          <Card className="mt-2 divide-y divide-zinc-100">
+            {gone.map((u) => (
+              <div key={u.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
+                <Avatar name={u.name} />
+                <div className="min-w-40 flex-1">
+                  <p className="text-sm font-medium text-zinc-700">{u.name}</p>
+                  <p className="text-xs text-zinc-500">
+                    {u.email} · off since {fmtDate(u.deactivatedAt)}
+                    {u.openTasks > 0 && ` · ${u.openTasks} unfinished ${u.openTasks === 1 ? "task" : "tasks"}`}
+                  </p>
+                </div>
+                <Button size="sm" loading={switchOn.isPending && switchOn.variables.userId === u.id} onClick={() => switchOn.mutate({ userId: u.id })}>
+                  Switch back on
+                </Button>
+              </div>
+            ))}
+          </Card>
+        </details>
+      )}
+      {leaving && <SwitchOff person={leaving} people={here} onClose={() => setLeaving(null)} />}
       <AddPerson open={adding} onClose={() => setAdding(false)} data={data} />
       {resetting && <ResetPassword person={resetting} onClose={() => setResetting(null)} />}
     </div>
+  );
+}
+
+/** For someone who has left the company. */
+function SwitchOff({ person, people, onClose }: { person: Overview["users"][number]; people: Overview["users"]; onClose: () => void }) {
+  const first = person.name.split(" ")[0];
+  const theirTeams = new Set(person.teams.map((t) => t.team.id));
+  const lead = people.find((p) => p.id !== person.id && p.teams.some((t) => theirTeams.has(t.team.id) && t.role === "LEAD"));
+  const [heir, setHeir] = useState(lead?.id ?? "");
+  const action = useAction();
+  const off = trpc.admin.switchOff.useMutation({
+    onSuccess: ({ moved }) => {
+      action.onSuccess(moved ? `${person.name} is switched off. ${moved} ${moved === 1 ? "task" : "tasks"} handed over` : `${person.name} is switched off`);
+      onClose();
+    },
+    onError: action.onError,
+  });
+  const n = person.openTasks;
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={`Switch off ${person.name}'s account?`}
+      savesAsYouGo
+      footer={
+        <>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button variant="primary" className="bg-red-700! hover:bg-red-800!" loading={off.isPending} onClick={() => off.mutate({ userId: person.id, handOverTo: heir || null })}>
+            Switch off
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <p className="text-sm text-zinc-700">
+          {`Use this when someone has left. ${first} can't sign in any more${person.teams.length ? ` and leaves ${person.teams.map((t) => t.team.name).join(" and ")}` : ""}. The work ${first} did stays. You can switch the account back on later.`}
+        </p>
+        <Field label={n > 0 ? `Who takes over ${first}'s ${n} unfinished ${n === 1 ? "task" : "tasks"}?` : `Who looks after the tasks ${first} gave to others?`} hint={heir ? "They're told, and the tasks move to their list." : n > 0 ? "The tasks stay in 4DX, but nobody will be doing them." : undefined}>
+          <Select value={heir} onChange={(e) => setHeir(e.target.value)}>
+            <option value="">Nobody for now</option>
+            {people
+              .filter((p) => p.id !== person.id && p.orgRole !== "ADMIN")
+              .map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+          </Select>
+        </Field>
+      </div>
+    </Modal>
   );
 }
 
@@ -337,7 +423,7 @@ function Teams({ data }: { data: Overview }) {
 }
 
 function eligible(data: Overview) {
-  return data.users.filter((u) => u.orgRole === "MEMBER" || u.orgRole === "ADMIN");
+  return data.users.filter((u) => !u.deactivatedAt && (u.orgRole === "MEMBER" || u.orgRole === "ADMIN"));
 }
 
 function CreateTeam({ open, onClose, data }: { open: boolean; onClose: () => void; data: Overview }) {
@@ -417,7 +503,7 @@ function ManageTeam({ team, data, onClose }: { team: Overview["teams"][number]; 
   const add = trpc.teams.addMember.useMutation({ onSuccess: () => { setAddId(""); action.onSuccess("Added"); }, onError: action.onError });
   const setRole = trpc.teams.setRole.useMutation({ onSuccess: () => action.onSuccess("Role updated"), onError: action.onError });
   const remove = trpc.teams.removeMember.useMutation({ onSuccess: () => action.onSuccess("Removed"), onError: action.onError });
-  const archive = trpc.admin.archiveTeam.useMutation({ onSuccess: () => { action.onSuccess("Team archived"); onClose(); }, onError: action.onError });
+  const archive = trpc.admin.archiveTeam.useMutation({ onSuccess: () => { action.onSuccess("Team put away"); onClose(); }, onError: action.onError });
   const ids = new Set(team.members.map((m) => m.id));
   const candidates = eligible(data).filter((u) => !ids.has(u.id));
 
@@ -426,11 +512,12 @@ function ManageTeam({ team, data, onClose }: { team: Overview["teams"][number]; 
       open
       onClose={onClose}
       title={team.name}
+      savesAsYouGo
       wide
       footer={
         <>
-          <Button variant="danger" className="mr-auto" loading={archive.isPending} onClick={() => confirm(`Archive ${team.name}? Its people stay in the company.`) && archive.mutate({ teamId: team.id })}>
-            Archive team
+          <Button variant="danger" className="mr-auto" loading={archive.isPending} onClick={async () => (await ask({ title: `Put ${team.name} away?`, body: "It leaves every list. Its people stay in the company.", yes: "Put away", danger: true })) && archive.mutate({ teamId: team.id })}>
+            Put team away
           </Button>
           <Button variant="primary" onClick={onClose}>
             Done
@@ -452,7 +539,7 @@ function ManageTeam({ team, data, onClose }: { team: Overview["teams"][number]; 
                   </option>
                 ))}
               </Select>
-              <IconButton icon="close" label="Remove" onClick={() => confirm(`Remove ${m.name} from ${team.name}?`) && remove.mutate({ teamId: team.id, userId: m.id })} />
+              <IconButton icon="close" label="Remove" onClick={async () => (await ask({ title: `Remove ${m.name} from ${team.name}?`, body: "They keep their account and their tasks.", yes: "Remove", danger: true })) && remove.mutate({ teamId: team.id, userId: m.id })} />
             </div>
           ))}
         </div>

@@ -2,11 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { trpc } from "../trpc";
+import { WaitingMark } from "../offline/ui";
 import { useAction, useMe, useTaskUi } from "../app-state";
 import { HelpButton } from "../help/tour";
 import { dueLabel, fmtDate, fmtDateTime, fmtNumber, fmtUnit, ORG_ROLE_LABEL, STATUS_META, TEAM_ROLE_LABEL, timeAgo, isLate, isStuck } from "../format";
 import type { Person, TaskDetail, TaskItem } from "../types";
 import {
+  ask,
+  askToLeave,
   Avatar,
   Badge,
   Button,
@@ -139,6 +142,7 @@ export function TaskRow({
               {task._count.comments}
             </span>
           )}
+          <WaitingMark taskId={task.id} />
           {task.parentTask && <span className="truncate">part of {task.parentTask.title}</span>}
         </div>
         {task.status === "DECLINED" && task.declineReason && <p className="mt-1 text-xs text-zinc-500">Declined: “{task.declineReason}”</p>}
@@ -266,7 +270,6 @@ function ResultDialog({ task, open, onClose, won: startWon = true }: { task: Res
   );
 }
 
-/** For whoever runs the goal: is it true? */
 /** Takes one result off a goal's number and puts the task back on that person's list. */
 export function SendBack({ taskId, onDone }: { taskId: string; onDone?: () => void }) {
   const [asking, setAsking] = useState(false);
@@ -348,7 +351,7 @@ export function QuickAdd({ placeholder = "Add a task and press Enter" }: { place
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder={placeholder}
-        className="h-8 flex-1 bg-transparent text-sm placeholder:text-zinc-400 focus:outline-none"
+        className="h-8 min-w-0 flex-1 bg-transparent text-sm placeholder:text-zinc-400 focus:outline-none"
       />
       {create.isPending ? <Spinner /> : null}
       <button type="button" onClick={() => openNewTask({})} className="whitespace-nowrap text-xs font-medium text-zinc-500 hover:text-zinc-900">
@@ -677,19 +680,29 @@ export function TaskDrawer() {
   const { taskId, closeTask, openTask, openNewTask } = useTaskUi();
   const { data: me } = useMe();
   const action = useAction();
-  const { data: task, isLoading, error } = trpc.tasks.get.useQuery({ id: taskId ?? "" }, { enabled: Boolean(taskId), refetchInterval: 15_000 });
+  const { data: task, error } = trpc.tasks.get.useQuery({ id: taskId ?? "" }, { enabled: Boolean(taskId), refetchInterval: 15_000 });
 
   const [helpOpen, setHelpOpen] = useState(false);
   const [closing, setClosing] = useState<"won" | "lost" | null>(null);
   const [editing, setEditing] = useState(false);
   const [declining, setDeclining] = useState(false);
-  const [comment, setComment] = useState("");
+  // A half-written comment is still there when the task is opened again.
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const comment = drafts[taskId ?? ""] ?? "";
+  const setComment = (text: string) => setDrafts((d) => ({ ...d, [taskId ?? ""]: text }));
+  const [typed, setTyped] = useState(false);
+  const formOpen = helpOpen || editing;
 
   useEffect(() => {
     setHelpOpen(false);
     setEditing(false);
-    setComment("");
   }, [taskId]);
+  useEffect(() => {
+    if (!formOpen) setTyped(false);
+  }, [formOpen]);
+  const leave = async () => {
+    if (!formOpen || !typed || (await askToLeave())) closeTask();
+  };
 
   const setStatus = trpc.tasks.setStatus.useMutation({ onSuccess: () => action.onSuccess(), onError: action.onError });
   const approve = trpc.tasks.approve.useMutation({ onSuccess: () => action.onSuccess("Approved"), onError: action.onError });
@@ -701,9 +714,11 @@ export function TaskDrawer() {
     onError: action.onError,
   });
   const resolveHelp = trpc.tasks.resolveHelp.useMutation({ onSuccess: () => action.onSuccess("Marked as sorted"), onError: action.onError });
+  const undelete = trpc.tasks.undelete.useMutation({ onSuccess: () => action.onSuccess("It's back"), onError: action.onError });
   const remove = trpc.tasks.delete.useMutation({
-    onSuccess: () => {
-      action.onSuccess("Task deleted");
+    onSuccess: (_, { id }) => {
+      action.onSuccess();
+      toast("Task deleted", "ok", { label: "Undo", run: () => undelete.mutate({ id }) });
       closeTask();
     },
     onError: action.onError,
@@ -713,7 +728,7 @@ export function TaskDrawer() {
   const openHelp = task?.helpRequests.filter((h) => h.status === "OPEN") ?? [];
 
   return (
-    <Drawer open={Boolean(taskId)} onClose={closeTask}>
+    <Drawer open={Boolean(taskId)} onClose={leave}>
       <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-3">
         <div className="flex items-center gap-2 text-[13px] text-zinc-500">
           {task?.parentTask ? (
@@ -745,9 +760,10 @@ export function TaskDrawer() {
                     <MenuItem
                       icon="delete"
                       danger
-                      onClick={() => {
+                      onClick={async () => {
                         close();
-                        if (confirm("Delete this task? Its smaller tasks and comments go too.")) remove.mutate({ id: task.id });
+                        const more = [task.subTasks.length > 0 && "smaller tasks", task.comments.length > 0 && "comments"].filter(Boolean).join(" and ");
+                        if (await ask({ title: "Delete this task?", body: `“${task.title}”${more ? `, with its ${more},` : ""} will be gone${task.assignee.id === me?.id ? "" : ` from ${task.assignee.name}'s list too`}.`, yes: "Delete", danger: true })) remove.mutate({ id: task.id });
                       }}
                     >
                       Delete
@@ -757,13 +773,13 @@ export function TaskDrawer() {
               )}
             </Menu>
           )}
-          <IconButton icon="close" label="Close" onClick={closeTask} />
+          <IconButton icon="close" label="Close" onClick={leave} />
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        {isLoading && <PageLoading />}
-        {error && <div className="p-5"><ErrorNote error={error} /></div>}
+        {!task && !error && <PageLoading />}
+        {!task && error && <div className="p-5"><ErrorNote error={error} /></div>}
         {task && (
           <div className="space-y-6 px-5 py-5">
             {task.status === "AWAITING_APPROVAL" && (
@@ -792,7 +808,9 @@ export function TaskDrawer() {
             )}
 
             {editing ? (
-              <EditTask task={task} onDone={() => setEditing(false)} />
+              <div onInput={() => setTyped(true)}>
+                <EditTask task={task} onDone={() => setEditing(false)} />
+              </div>
             ) : (
               <div data-tour="td-title">
                 <h2 className="text-xl font-semibold leading-snug text-zinc-900">{task.title}</h2>
@@ -875,6 +893,7 @@ export function TaskDrawer() {
                   </div>
                 )}
                 {task.status === "IN_PROGRESS" && <p className="text-[13px] text-zinc-500">You&apos;ve started this.</p>}
+                <p className="text-xs empty:hidden"><WaitingMark taskId={task.id} /></p>
                 {!p.canMarkDone && task.status !== "DONE" && <p className="text-xs text-zinc-500">{task.wig ? "Finish its parts, then say if you got it." : "This finishes by itself when all its parts are done."}</p>}
               </div>
             ) : (
@@ -941,6 +960,7 @@ export function TaskDrawer() {
             </dl>
 
             {helpOpen && (
+              <div onInput={() => setTyped(true)}>
               <HelpForm
                 taskId={task.id}
                 alreadyBlocked={task.status === "BLOCKED"}
@@ -950,6 +970,7 @@ export function TaskDrawer() {
                   setHelpOpen(false);
                 }}
               />
+              </div>
             )}
 
             {task.helpRequests.length > 0 && (

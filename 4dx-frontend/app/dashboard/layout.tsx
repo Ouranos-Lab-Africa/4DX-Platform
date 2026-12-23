@@ -3,16 +3,18 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { signOut, useSession } from "next-auth/react";
 import { replaceQuery } from "@/lib/url";
 import { trpc } from "@/lib/trpc";
 import { useGoalUi, useMe, useTaskUi } from "@/lib/app-state";
 import { NewTaskDialog, TaskDrawer } from "@/lib/components/tasks";
+import { SearchButton, SearchDialog } from "@/lib/components/search";
+import { InstallDialog, KeepReady, leave4dx, OfflineGate, SyncBar, useInstall } from "@/lib/offline/ui";
+import { Intro } from "@/lib/help/intro";
 import { HelpButton, TourOverlay, useTour } from "@/lib/help/tour";
 import { GoalHistoryDialog, MeasureDetailDialog } from "@/lib/components/measures";
 import { ORG_ROLE_LABEL, TEAM_ROLE_LABEL, fmtTime, timeAgo } from "@/lib/format";
 import type { Me } from "@/lib/types";
-import { Avatar, Button, cn, Icon, Menu, MenuItem, Modal, PageLoading, Toaster } from "@/lib/ui";
+import { Asker, Avatar, Button, cn, Icon, Menu, MenuItem, Modal, PageLoading, Toaster } from "@/lib/ui";
 
 type NavItem = { href: string; label: string; icon: string; show: (me: Me) => boolean; also?: string };
 
@@ -25,6 +27,11 @@ const NAV: NavItem[] = [
   { href: "/dashboard/admin", label: "Admin", icon: "admin_panel_settings", show: (me) => me.isAdmin },
 ];
 
+const OTHER_TITLES: Record<string, string> = { "/dashboard/meeting": "Weekly meeting", "/dashboard/guide": "How 4DX works", "/dashboard/settings": "Account settings" };
+
+/** On the way to the sign-in page (lib/offline/sync.ts), so there's nothing to show. */
+const signedOutError = (error: { data?: { code?: string } | null } | null) => error?.data?.code === "UNAUTHORIZED";
+
 function roleSummary(me: Me) {
   if (me.orgRole && me.orgRole !== "MEMBER") return ORG_ROLE_LABEL[me.orgRole];
   const top = me.teams.find((t) => t.role === "LEAD") ?? me.teams.find((t) => t.role === "DEPUTY") ?? me.teams[0];
@@ -34,14 +41,14 @@ function roleSummary(me: Me) {
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={<PageLoading />}>
-      <Shell>{children}</Shell>
+      <OfflineGate>
+        <Shell>{children}</Shell>
+      </OfflineGate>
     </Suspense>
   );
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  const { status } = useSession();
-  const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const { data: me, isLoading, error } = useMe();
@@ -50,8 +57,9 @@ function Shell({ children }: { children: React.ReactNode }) {
   const openGoal = useGoalUi((s) => s.openGoal);
 
   useEffect(() => {
-    if (status === "unauthenticated") router.replace("/login");
-  }, [status, router]);
+    const here = NAV.find((n) => n.href === pathname)?.label ?? OTHER_TITLES[pathname];
+    document.title = here ? `${here} · 4DX` : "4DX";
+  }, [pathname]);
 
   // Deep links from emails and other pages: ?task=<id>, ?goal=<id>, ?new=1
   const taskParam = params.get("task");
@@ -89,17 +97,17 @@ function Shell({ children }: { children: React.ReactNode }) {
     return () => clearInterval(id);
   }, [helpParam, me, pageKey, pathname, startTour]);
 
-  if (status === "loading" || isLoading) {
+  if (isLoading || signedOutError(error)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-zinc-50">
         <PageLoading />
       </div>
     );
   }
-  if (error || !me) {
+  if (!me) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-zinc-50 p-6 text-center text-sm text-zinc-600">
-        Couldn't load your account. <button className="ml-1 underline" onClick={() => location.reload()}>Try again</button>
+        Couldn&apos;t load your account. <button className="ml-1 underline" onClick={() => location.reload()}>Try again</button>
       </div>
     );
   }
@@ -108,7 +116,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-zinc-50 p-6 text-center">
         <p className="text-base font-medium text-zinc-900">You're not part of an organization yet.</p>
         <p className="text-sm text-zinc-500">Ask your Admin to add you.</p>
-        <Button onClick={() => signOut({ callbackUrl: "/login" })}>Sign out</Button>
+        <Button onClick={leave4dx}>Sign out</Button>
       </div>
     );
   }
@@ -159,6 +167,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           <span className="text-sm font-semibold">{me.org.name}</span>
         </span>
         <div className="flex items-center gap-1">
+          {doesTasks(me) && <SearchButton compact />}
           <HelpButton compact />
           <Notifications />
           <UserMenu me={me} compact />
@@ -167,17 +176,19 @@ function Shell({ children }: { children: React.ReactNode }) {
 
       <div className="md:pl-60">
         <div className="sticky top-0 z-20 hidden h-12 bg-zinc-50 items-center justify-end gap-2 px-8 md:flex">
+          {doesTasks(me) && <SearchButton />}
           <HelpButton />
           <Notifications />
         </div>
+        <SyncBar />
         <MeetingBanner />
         <main className="mx-auto max-w-6xl px-4 pb-28 pt-4 md:px-8 md:pb-12 md:pt-0">{children}</main>
       </div>
 
       {/* Bottom nav (mobile) */}
-      <nav data-tour="nav" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-zinc-200 bg-white md:hidden">
+      <nav data-tour="nav" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-zinc-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
         {nav.map((n) => (
-          <Link key={n.href} href={n.href} className={cn("flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium", isActive(n) ? "text-zinc-900" : "text-zinc-400")}>
+          <Link key={n.href} href={n.href} className={cn("flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium", isActive(n) ? "text-zinc-900" : "text-zinc-500")}>
             <Icon name={n.icon} filled={isActive(n)} className="text-[22px]" />
             {n.label}
           </Link>
@@ -188,23 +199,29 @@ function Shell({ children }: { children: React.ReactNode }) {
           onClick={() => openNewTask({})}
           aria-label="New task"
           data-tour="new-task"
-          className="fixed bottom-20 right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-zinc-900 text-white shadow-lg md:hidden"
+          className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-zinc-900 text-white shadow-lg md:hidden"
         >
           <Icon name="add" className="text-[28px]" />
         </button>
       )}
 
+      <KeepReady me={me} />
+      <SearchDialog />
+      <InstallDialog />
       <TaskDrawer />
       <NewTaskDialog />
       <MeasureDetailDialog />
       <GoalHistoryDialog />
+      <Intro />
       <TourOverlay />
+      <Asker />
       <Toaster />
     </div>
   );
 }
 
 function UserMenu({ me, compact }: { me: Me; compact?: boolean }) {
+  const installed = useInstall((s) => s.installed);
   const router = useRouter();
   return (
     <Menu
@@ -239,7 +256,12 @@ function UserMenu({ me, compact }: { me: Me; compact?: boolean }) {
           <MenuItem icon="settings" onClick={() => { close(); router.push("/dashboard/settings"); }}>
             Account settings
           </MenuItem>
-          <MenuItem icon="logout" onClick={() => signOut({ callbackUrl: "/login" })}>
+          {!installed && (
+            <MenuItem icon="install_mobile" onClick={() => { close(); useInstall.setState({ open: true }); }}>
+              Get the app
+            </MenuItem>
+          )}
+          <MenuItem icon="logout" onClick={() => { close(); void leave4dx(); }}>
             Sign out
           </MenuItem>
         </div>
@@ -248,7 +270,7 @@ function UserMenu({ me, compact }: { me: Me; compact?: boolean }) {
   );
 }
 
-type Notice = { title: string; body?: string; link?: string; createdAt: Date | string };
+type Notice = { title: string; body?: string; link?: string; answered?: boolean; createdAt: Date | string };
 
 /** Text with any web address in it made clickable, such as a meeting's call link. */
 function WithLinks({ text }: { text: string }) {
@@ -312,7 +334,7 @@ function Notifications() {
             <div className="max-h-96 overflow-y-auto">
               {!items?.length && <p className="px-3 py-6 text-center text-[13px] text-zinc-500">You're all caught up.</p>}
               {items?.map((n) => {
-                const payload = (n.payloadJson ?? {}) as { title?: string; body?: string; link?: string };
+                const payload = (n.payloadJson ?? {}) as { title?: string; body?: string; link?: string; answered?: boolean };
                 const notice: Notice = { ...payload, title: payload.title ?? (n.type === "PASSWORD_CHANGED" ? "Your password was changed" : "Notification"), createdAt: n.createdAt };
                 return (
                   <button
@@ -326,7 +348,7 @@ function Notifications() {
                   >
                     <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-sky-500")} />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[13px] text-zinc-900">{notice.title}</span>
+                      <span className={cn("block text-[13px]", notice.answered ? "text-zinc-500" : "text-zinc-900")}>{notice.title}</span>
                       {notice.body && <span className="line-clamp-2 block whitespace-pre-line text-xs text-zinc-500">{notice.body}</span>}
                       <span className="block text-[11px] text-zinc-400">{timeAgo(n.createdAt)}</span>
                     </span>
@@ -337,7 +359,15 @@ function Notifications() {
           </div>
         )}
       </Menu>
-      <Modal open={Boolean(reading)} onClose={() => setReading(null)} title={reading?.title ?? ""} footer={<Button onClick={() => setReading(null)}>Close</Button>}>
+      <Modal open={Boolean(reading)} onClose={() => setReading(null)} title={reading?.title ?? ""} footer={
+          <>
+            <Button onClick={() => setReading(null)}>Close</Button>
+            <Button variant="primary" onClick={() => { setReading(null); router.push("/dashboard"); }}>
+              See my tasks
+            </Button>
+          </>
+        }
+      >
         {reading?.body && (
           <p className="whitespace-pre-line text-sm text-zinc-700">
             <WithLinks text={reading.body} />

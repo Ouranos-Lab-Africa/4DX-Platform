@@ -14,7 +14,8 @@ export type NotificationType =
   | "MEETING_STARTED"
   | "MEETING_INVITE"
   | "TEAM_MEMBER_ADDED"
-  | "PASSWORD_CHANGED";
+  | "PASSWORD_CHANGED"
+  | "MORNING_SUMMARY";
 
 export type NotificationPayload = {
   title: string;
@@ -53,7 +54,9 @@ export async function notify(
     excludeUserId?: string;
   },
 ) {
-  const recipients = [...new Set(userIds)].filter((id) => id && id !== excludeUserId);
+  const wanted = [...new Set(userIds)].filter((id) => id && id !== excludeUserId);
+  if (wanted.length === 0) return;
+  const recipients = (await db.user.findMany({ where: { id: { in: wanted }, deactivatedAt: null }, select: { id: true } })).map((u) => u.id);
   if (recipients.length === 0) return;
 
   try {
@@ -87,5 +90,25 @@ export async function notify(
     );
   } catch (error) {
     console.error("[notify] email lookup failed", error);
+  }
+}
+
+/**
+ * A question several people were asked has been answered by one of them. Everyone
+ * else's copy now says so, and stops counting as unread.
+ */
+export async function settleNotifications(db: PrismaClient, { type, link, title, body, orgId }: { type: NotificationType; link: string; title: string; body?: string; orgId: string }) {
+  try {
+    const open = await db.notification.findMany({
+      where: { type, payloadJson: { path: ["link"], equals: link }, user: { orgMemberships: { some: { orgId } } } },
+      select: { id: true, payloadJson: true },
+    });
+    for (const n of open) {
+      const payload = n.payloadJson as NotificationPayload & { answered?: boolean };
+      if (payload.answered) continue;
+      await db.notification.update({ where: { id: n.id }, data: { readAt: new Date(), payloadJson: { ...payload, title, body: body ?? payload.body ?? "", answered: true } } });
+    }
+  } catch (error) {
+    console.error("[notify] failed to settle notifications", error);
   }
 }

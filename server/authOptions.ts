@@ -61,6 +61,7 @@ const providers: NextAuthOptions["providers"] = [
           email: true,
           name: true,
           passwordHash: true,
+          deactivatedAt: true,
         },
       });
 
@@ -79,6 +80,9 @@ const providers: NextAuthOptions["providers"] = [
 
       // Only failed sign-ins count toward the limit.
       clearRateLimit(attemptsKey);
+
+      // Said only to someone who knows the password.
+      if (user.deactivatedAt) throw new Error("SwitchedOff");
 
       return {
         id: user.id,
@@ -108,7 +112,7 @@ export const authOptions: NextAuthOptions = {
       if (!email) return false;
 
       const existingUser = await db.user.findUnique({ where: { email } });
-      return Boolean(existingUser);
+      return Boolean(existingUser && !existingUser.deactivatedAt);
     },
     async jwt({ token, user }) {
       if (user?.id) token.id = user.id;

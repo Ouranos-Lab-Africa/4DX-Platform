@@ -10,7 +10,7 @@ export const peopleRouter = router({
   list: actorProcedure.query(async ({ ctx }) => {
     const { actor, db } = ctx;
     const members = await db.orgMembership.findMany({
-      where: { orgId: actor.orgId },
+      where: { orgId: actor.orgId, user: { deactivatedAt: null } },
       select: {
         role: true,
         user: {

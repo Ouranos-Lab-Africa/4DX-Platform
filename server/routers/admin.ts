@@ -5,6 +5,7 @@ import { router, actorProcedure } from "../trpc";
 import { requireAdmin } from "../access";
 import { auditLog } from "../audit";
 import { safeTimeZone } from "../time";
+import { notify } from "../notify";
 import { placeOnTeam } from "./teams";
 
 const orgRole = z.enum(["ADMIN", "MD", "MD_ASSISTANT", "MEMBER"]);
@@ -20,6 +21,8 @@ function slugify(name: string) {
       .slice(0, 40) || "team"
   );
 }
+
+const UNFINISHED = ["TODO", "IN_PROGRESS", "BLOCKED", "AWAITING_APPROVAL"] as const;
 
 export const adminRouter = router({
   overview: actorProcedure.query(async ({ ctx }) => {
@@ -41,6 +44,8 @@ export const adminRouter = router({
               name: true,
               email: true,
               createdAt: true,
+              deactivatedAt: true,
+              _count: { select: { assignedTasks: { where: { status: { in: [...UNFINISHED] } } } } },
               teamMemberships: {
                 where: { team: { archivedAt: null } },
                 select: { role: true, team: { select: { id: true, name: true } } },
@@ -62,7 +67,7 @@ export const adminRouter = router({
     ]);
     return {
       org,
-      users: users.map((u) => ({ ...u.user, orgRole: u.role, teams: u.user.teamMemberships })),
+      users: users.map(({ user: { _count, ...user }, role }) => ({ ...user, openTasks: _count.assignedTasks, orgRole: role, teams: user.teamMemberships })),
       teams: teams.map((t) => ({
         id: t.id,
         name: t.name,
@@ -192,7 +197,7 @@ export const adminRouter = router({
     if (Object.values(history._count).some((n) => n > 0)) {
       throw new TRPCError({
         code: "BAD_REQUEST",
-        message: "This person has work history, so they can't be deleted. Remove them from their teams instead.",
+        message: "This person has work in 4DX, so they can't be deleted. Switch their account off instead: they can't sign in, and their work stays.",
       });
     }
     await db.$transaction([
@@ -204,6 +209,63 @@ export const adminRouter = router({
       db.orgMembership.deleteMany({ where: { userId: input.userId } }),
       db.user.delete({ where: { id: input.userId } }),
     ]);
+    return { ok: true };
+  }),
+
+  /**
+   * For someone who has left: they can't sign in from this moment, they leave their
+   * teams, and somebody else can take over what they hadn't finished. What they did stays.
+   */
+  switchOff: actorProcedure
+    .input(z.object({ userId: z.string(), handOverTo: z.string().nullable() }))
+    .mutation(async ({ ctx, input }) => {
+      const { actor, db } = ctx;
+      requireAdmin(actor);
+      if (input.userId === actor.userId) throw new TRPCError({ code: "BAD_REQUEST", message: "You can't switch yourself off." });
+      const person = await findPerson(db, actor.orgId, input.userId);
+      if (person.user.deactivatedAt) throw new TRPCError({ code: "BAD_REQUEST", message: `${person.user.name} is already switched off.` });
+      const heir = input.handOverTo ? await findPerson(db, actor.orgId, input.handOverTo) : null;
+      if (heir && (heir.user.deactivatedAt || heir.role === "ADMIN" || heir.userId === input.userId)) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Pick someone who does tasks." });
+      }
+
+      const unfinished = { orgId: actor.orgId, status: { in: [...UNFINISHED] } };
+      const moved = await db.$transaction(async (tx) => {
+        await tx.user.update({ where: { id: input.userId }, data: { deactivatedAt: new Date() } });
+        await tx.teamMembership.deleteMany({ where: { userId: input.userId } });
+        await tx.meetingGuest.deleteMany({ where: { userId: input.userId } });
+        await tx.passwordResetToken.deleteMany({ where: { userId: input.userId } });
+        // Frees the MD and Assistant seats, and lets goals fall back to whoever is usually asked.
+        await tx.orgMembership.update({ where: { id: person.id }, data: { role: "MEMBER" } });
+        await tx.wIG.updateMany({ where: { confirmerId: input.userId }, data: { confirmerId: null } });
+        // Nobody should be waiting for an answer that can't come.
+        await tx.helpRequest.updateMany({ where: { helperId: input.userId, status: "OPEN" }, data: { status: "RESOLVED", resolvedAt: new Date() } });
+        if (!heir) return 0;
+        await tx.task.updateMany({ where: { ...unfinished, createdById: input.userId }, data: { createdById: heir.userId } });
+        const { count } = await tx.task.updateMany({ where: { ...unfinished, assigneeId: input.userId, status: { not: "AWAITING_APPROVAL", in: [...UNFINISHED] } }, data: { assigneeId: heir.userId } });
+        const waiting = await tx.task.updateMany({ where: { ...unfinished, assigneeId: input.userId }, data: { assigneeId: heir.userId, status: "TODO" } });
+        return count + waiting.count;
+      });
+      if (heir && moved > 0) {
+        await notify(db, {
+          userIds: [heir.userId],
+          type: "TASK_ASSIGNED",
+          email: true,
+          excludeUserId: actor.userId,
+          payload: { title: `You've taken over ${moved} ${moved === 1 ? "task" : "tasks"} from ${person.user.name}`, body: `${person.user.name} has left. The tasks are on your list now.`, link: "/dashboard" },
+        });
+      }
+      await auditLog({ db, actorUserId: actor.userId, entityType: "USER", entityId: input.userId, action: "USER_SWITCHED_OFF", before: { role: person.role }, after: { handedOverTo: heir?.userId ?? null, tasks: moved } });
+      return { moved };
+    }),
+
+  /** They can sign in again. Their role and teams are chosen afresh. */
+  switchOn: actorProcedure.input(z.object({ userId: z.string() })).mutation(async ({ ctx, input }) => {
+    const { actor, db } = ctx;
+    requireAdmin(actor);
+    await findPerson(db, actor.orgId, input.userId);
+    await db.user.update({ where: { id: input.userId }, data: { deactivatedAt: null } });
+    await auditLog({ db, actorUserId: actor.userId, entityType: "USER", entityId: input.userId, action: "USER_SWITCHED_ON" });
     return { ok: true };
   }),
 
@@ -241,6 +303,12 @@ export const adminRouter = router({
     return db.team.update({ where: { id: team.id }, data: { archivedAt: new Date() } });
   }),
 });
+
+async function findPerson(db: import("@/generated/prisma/client").PrismaClient, orgId: string, userId: string) {
+  const person = await db.orgMembership.findUnique({ where: { userId_orgId: { userId, orgId } }, include: { user: { select: { name: true, deactivatedAt: true } } } });
+  if (!person) throw new TRPCError({ code: "NOT_FOUND", message: "That person isn't in this organization." });
+  return person;
+}
 
 /** One MD and one MD Assistant per organization. */
 async function assertRoleFree(

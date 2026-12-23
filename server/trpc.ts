@@ -2,6 +2,9 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { type Context } from "./context";
 import { loadActor } from "./access";
+import { once } from "./deviceChanges";
+
+export const SWITCHED_OFF = "Your account has been switched off. Ask your Admin if that's a mistake.";
 
 const t = initTRPC.context<Context>().create({
   transformer: superjson,
@@ -10,18 +13,18 @@ const t = initTRPC.context<Context>().create({
 export const router = t.router;
 export const publicProcedure = t.procedure;
 
-export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
+export const protectedProcedure = t.procedure.use(async ({ ctx, next, type }) => {
   const userId = (ctx.session?.user as { id?: string } | undefined)?.id;
   if (!ctx.session || !userId) {
     throw new TRPCError({ code: "UNAUTHORIZED" });
   }
-  return next({
-    ctx: {
-      ...ctx,
-      session: ctx.session,
-      userId,
-    },
-  });
+  // Checked every time, so switching someone off works straight away and not when their session ends.
+  const user = await ctx.db.user.findUnique({ where: { id: userId }, select: { deactivatedAt: true } });
+  if (!user || user.deactivatedAt) throw new TRPCError({ code: "UNAUTHORIZED", message: SWITCHED_OFF });
+
+  const run = () => next({ ctx: { ...ctx, session: ctx.session!, userId } });
+  const changeId = type === "mutation" ? ctx.req?.headers?.get?.("x-change-id") : null;
+  return changeId ? once(ctx.db, changeId, userId, run) : run();
 });
 
 /** Signed-in user who belongs to an organization; ctx.actor carries their roles. */

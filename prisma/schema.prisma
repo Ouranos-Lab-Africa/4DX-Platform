@@ -43,6 +43,11 @@ model User {
   createdAt     DateTime @default(now())
   defaultTeamId String?
 
+  /// Set when someone leaves: they can't sign in, but what they did stays.
+  deactivatedAt  DateTime?
+  /// The day ("2026-12-23", in the organization's timezone) their last morning summary was for.
+  lastSummaryFor String?
+
   orgMemberships      OrgMembership[]
   teamMemberships     TeamMembership[]
   notifications       Notification[]
@@ -362,6 +367,28 @@ enum TaskStatus {
   IN_PROGRESS
   BLOCKED
   DONE
+}
+
+/// What a deleted task held, so "Undo" can put it back.
+model DeletedTask {
+  id          String   @id // the task's own id
+  orgId       String
+  deletedById String
+  deletedAt   DateTime @default(now())
+  snapshot    Json
+
+  @@index([deletedAt])
+}
+
+/// Changes a device made while it was offline. The device sends each one with its
+/// own id, and may send it twice; it is only ever carried out once.
+model DeviceChange {
+  id        String    @id
+  userId    String
+  createdAt DateTime  @default(now())
+  doneAt    DateTime?
+
+  @@index([createdAt])
 }
 
 model TaskComment {

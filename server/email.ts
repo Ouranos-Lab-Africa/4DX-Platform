@@ -5,6 +5,9 @@ const hasResendApiKey = Boolean(resendApiKey && resendApiKey !== "undefined");
 const resend = hasResendApiKey ? new Resend(resendApiKey as string) : null;
 const emailFrom = process.env.EMAIL_FROM || "4DX Platform <onboarding@resend.dev>";
 
+/** Without a key nothing can be sent, and people should be told so. */
+export const emailWorks = () => hasResendApiKey;
+
 function getEmailClient() {
   if (!resend) {
     console.warn("Resend API key not configured. Email sends are disabled.");

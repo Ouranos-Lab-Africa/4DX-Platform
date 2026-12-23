@@ -8,7 +8,7 @@
  * Each change therefore waits for a person to say it's right: first whoever runs
  * the team goal, then the MD or Assistant for the company goal it adds to.
  */
-import { notify } from "./notify";
+import { notify, settleNotifications } from "./notify";
 import type { GoalSource, Prisma, PrismaClient, TeamRole } from "@/generated/prisma/client";
 
 type Tx = Prisma.TransactionClient;
@@ -242,6 +242,9 @@ export async function askAboutNumber(db: PrismaClient, actor: { userId: string }
   const ready = wig?.entries.filter(readyToCheck) ?? [];
   if (!wig || ready.length === 0) return;
   const { from, to } = fromAndTo(wig.currentValue, wig.entries);
+  // Only the newest question about a goal stays in the bell.
+  const asked = await db.notification.findMany({ where: { type: "TASK_APPROVAL_NEEDED", payloadJson: { path: ["link"], equals: goalLink(wig.id) } }, select: { id: true, payloadJson: true } });
+  await db.notification.deleteMany({ where: { id: { in: asked.filter((n) => !(n.payloadJson as { answered?: boolean }).answered).map((n) => n.id) } } });
   const why = ready.slice(-5).map((e) => `${e.delta > 0 ? "+" : "−"}${num(Math.abs(e.delta))} ${[e.user?.name, e.task?.title ?? "updated by hand"].filter(Boolean).join(": ")}`);
   await notify(db, {
     userIds: await resultCheckers(db, wig),
@@ -250,6 +253,17 @@ export async function askAboutNumber(db: PrismaClient, actor: { userId: string }
     excludeUserId: actor.userId,
     payload: { title: `Is this right? ${wig.title}: ${from === to ? "" : `${num(from)} to `}${num(to)} ${wig.unit}`, body: why.join("\n"), link: goalLink(wig.id) },
   });
+}
+
+/** Once nothing on a goal is waiting for a yes any more, the question in everyone's bell says who answered it. */
+export async function settleQuestions(db: PrismaClient, actor: { name: string }, wigId: string | null | undefined, answered = true) {
+  if (!wigId) return;
+  const wig = await db.wIG.findUnique({ where: { id: wigId }, include: { entries: { where: { needsCheck: true }, include: { task: { select: { outcome: true } } } } } });
+  if (!wig) return;
+  if (!wig.entries.some(readyToCheck)) {
+    await settleNotifications(db, { type: "TASK_APPROVAL_NEEDED", orgId: wig.orgId, link: goalLink(wig.id), title: `${answered ? `${actor.name} answered this` : "Nothing left to check"}: ${wig.title} is at ${num(wig.currentValue)} ${wig.unit}` });
+  }
+  if (wig.parentWigId) await settleQuestions(db, actor, wig.parentWigId, answered);
 }
 
 /** A confirmed result was undone, so the people who vouched for the number should know it dropped. */

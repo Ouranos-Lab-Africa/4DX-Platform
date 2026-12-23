@@ -394,6 +394,8 @@ export const ModelName = {
   GoalEntry: 'GoalEntry',
   LeadMeasure: 'LeadMeasure',
   Task: 'Task',
+  DeletedTask: 'DeletedTask',
+  DeviceChange: 'DeviceChange',
   TaskComment: 'TaskComment',
   HelpRequest: 'HelpRequest',
   Meeting: 'Meeting',
@@ -419,7 +421,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "orgMembership" | "invite" | "team" | "teamMembership" | "wIG" | "goalEntry" | "leadMeasure" | "task" | "taskComment" | "helpRequest" | "meeting" | "meetingAttendee" | "meetingGuest" | "notification" | "auditLog" | "apiKey" | "inviteToken" | "passwordResetToken"
+    modelProps: "organization" | "user" | "orgMembership" | "invite" | "team" | "teamMembership" | "wIG" | "goalEntry" | "leadMeasure" | "task" | "deletedTask" | "deviceChange" | "taskComment" | "helpRequest" | "meeting" | "meetingAttendee" | "meetingGuest" | "notification" | "auditLog" | "apiKey" | "inviteToken" | "passwordResetToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1160,6 +1162,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.TaskCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.TaskCountAggregateOutputType> | number
+        }
+      }
+    }
+    DeletedTask: {
+      payload: Prisma.$DeletedTaskPayload<ExtArgs>
+      fields: Prisma.DeletedTaskFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DeletedTaskFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeletedTaskPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DeletedTaskFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeletedTaskPayload>
+        }
+        findFirst: {
+          args: Prisma.DeletedTaskFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeletedTaskPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DeletedTaskFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeletedTaskPayload>
+        }
+        findMany: {
+          args: Prisma.DeletedTaskFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeletedTaskPayload>[]
+        }
+        create: {
+          args: Prisma.DeletedTaskCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeletedTaskPayload>
+        }
+        createMany: {
+          args: Prisma.DeletedTaskCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DeletedTaskCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeletedTaskPayload>[]
+        }
+        delete: {
+          args: Prisma.DeletedTaskDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeletedTaskPayload>
+        }
+        update: {
+          args: Prisma.DeletedTaskUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeletedTaskPayload>
+        }
+        deleteMany: {
+          args: Prisma.DeletedTaskDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DeletedTaskUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DeletedTaskUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeletedTaskPayload>[]
+        }
+        upsert: {
+          args: Prisma.DeletedTaskUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeletedTaskPayload>
+        }
+        aggregate: {
+          args: Prisma.DeletedTaskAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDeletedTask>
+        }
+        groupBy: {
+          args: Prisma.DeletedTaskGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DeletedTaskGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DeletedTaskCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DeletedTaskCountAggregateOutputType> | number
+        }
+      }
+    }
+    DeviceChange: {
+      payload: Prisma.$DeviceChangePayload<ExtArgs>
+      fields: Prisma.DeviceChangeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DeviceChangeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceChangePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DeviceChangeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceChangePayload>
+        }
+        findFirst: {
+          args: Prisma.DeviceChangeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceChangePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DeviceChangeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceChangePayload>
+        }
+        findMany: {
+          args: Prisma.DeviceChangeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceChangePayload>[]
+        }
+        create: {
+          args: Prisma.DeviceChangeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceChangePayload>
+        }
+        createMany: {
+          args: Prisma.DeviceChangeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DeviceChangeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceChangePayload>[]
+        }
+        delete: {
+          args: Prisma.DeviceChangeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceChangePayload>
+        }
+        update: {
+          args: Prisma.DeviceChangeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceChangePayload>
+        }
+        deleteMany: {
+          args: Prisma.DeviceChangeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DeviceChangeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DeviceChangeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceChangePayload>[]
+        }
+        upsert: {
+          args: Prisma.DeviceChangeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceChangePayload>
+        }
+        aggregate: {
+          args: Prisma.DeviceChangeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDeviceChange>
+        }
+        groupBy: {
+          args: Prisma.DeviceChangeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DeviceChangeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DeviceChangeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DeviceChangeCountAggregateOutputType> | number
         }
       }
     }
@@ -1963,7 +2113,9 @@ export const UserScalarFieldEnum = {
   name: 'name',
   passwordHash: 'passwordHash',
   createdAt: 'createdAt',
-  defaultTeamId: 'defaultTeamId'
+  defaultTeamId: 'defaultTeamId',
+  deactivatedAt: 'deactivatedAt',
+  lastSummaryFor: 'lastSummaryFor'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -2103,6 +2255,27 @@ export const TaskScalarFieldEnum = {
 } as const
 
 export type TaskScalarFieldEnum = (typeof TaskScalarFieldEnum)[keyof typeof TaskScalarFieldEnum]
+
+
+export const DeletedTaskScalarFieldEnum = {
+  id: 'id',
+  orgId: 'orgId',
+  deletedById: 'deletedById',
+  deletedAt: 'deletedAt',
+  snapshot: 'snapshot'
+} as const
+
+export type DeletedTaskScalarFieldEnum = (typeof DeletedTaskScalarFieldEnum)[keyof typeof DeletedTaskScalarFieldEnum]
+
+
+export const DeviceChangeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  createdAt: 'createdAt',
+  doneAt: 'doneAt'
+} as const
+
+export type DeviceChangeScalarFieldEnum = (typeof DeviceChangeScalarFieldEnum)[keyof typeof DeviceChangeScalarFieldEnum]
 
 
 export const TaskCommentScalarFieldEnum = {
@@ -2448,20 +2621,6 @@ export type ListEnumResultOutcomeFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
- * Reference to a field of type 'HelpRequestStatus'
- */
-export type EnumHelpRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HelpRequestStatus'>
-    
-
-
-/**
- * Reference to a field of type 'HelpRequestStatus[]'
- */
-export type ListEnumHelpRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HelpRequestStatus[]'>
-    
-
-
-/**
  * Reference to a field of type 'Json'
  */
 export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
@@ -2472,6 +2631,20 @@ export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'J
  * Reference to a field of type 'QueryMode'
  */
 export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
+ * Reference to a field of type 'HelpRequestStatus'
+ */
+export type EnumHelpRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HelpRequestStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'HelpRequestStatus[]'
+ */
+export type ListEnumHelpRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HelpRequestStatus[]'>
     
 
 /**
@@ -2594,6 +2767,8 @@ export type GlobalOmitConfig = {
   goalEntry?: Prisma.GoalEntryOmit
   leadMeasure?: Prisma.LeadMeasureOmit
   task?: Prisma.TaskOmit
+  deletedTask?: Prisma.DeletedTaskOmit
+  deviceChange?: Prisma.DeviceChangeOmit
   taskComment?: Prisma.TaskCommentOmit
   helpRequest?: Prisma.HelpRequestOmit
   meeting?: Prisma.MeetingOmit

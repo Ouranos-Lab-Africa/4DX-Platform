@@ -61,6 +61,8 @@ export const ModelName = {
   GoalEntry: 'GoalEntry',
   LeadMeasure: 'LeadMeasure',
   Task: 'Task',
+  DeletedTask: 'DeletedTask',
+  DeviceChange: 'DeviceChange',
   TaskComment: 'TaskComment',
   HelpRequest: 'HelpRequest',
   Meeting: 'Meeting',
@@ -110,7 +112,9 @@ export const UserScalarFieldEnum = {
   name: 'name',
   passwordHash: 'passwordHash',
   createdAt: 'createdAt',
-  defaultTeamId: 'defaultTeamId'
+  defaultTeamId: 'defaultTeamId',
+  deactivatedAt: 'deactivatedAt',
+  lastSummaryFor: 'lastSummaryFor'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -250,6 +254,27 @@ export const TaskScalarFieldEnum = {
 } as const
 
 export type TaskScalarFieldEnum = (typeof TaskScalarFieldEnum)[keyof typeof TaskScalarFieldEnum]
+
+
+export const DeletedTaskScalarFieldEnum = {
+  id: 'id',
+  orgId: 'orgId',
+  deletedById: 'deletedById',
+  deletedAt: 'deletedAt',
+  snapshot: 'snapshot'
+} as const
+
+export type DeletedTaskScalarFieldEnum = (typeof DeletedTaskScalarFieldEnum)[keyof typeof DeletedTaskScalarFieldEnum]
+
+
+export const DeviceChangeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  createdAt: 'createdAt',
+  doneAt: 'doneAt'
+} as const
+
+export type DeviceChangeScalarFieldEnum = (typeof DeviceChangeScalarFieldEnum)[keyof typeof DeviceChangeScalarFieldEnum]
 
 
 export const TaskCommentScalarFieldEnum = {

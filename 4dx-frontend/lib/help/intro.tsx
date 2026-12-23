@@ -1,0 +1,199 @@
+"use client";
+
+import { useState } from "react";
+import { create } from "zustand";
+import { usePathname, useRouter } from "next/navigation";
+import type { Me } from "../types";
+import { Button, cn, Icon, Modal, Progress } from "../ui";
+import { useMe } from "../app-state";
+import { useTour } from "./tour";
+
+/** The whole idea in a minute, as one small story, for someone nobody has told anything. */
+export const useIntro = create<{ open: boolean }>(() => ({ open: false }));
+export const openIntro = () => useIntro.setState({ open: true });
+
+function Picture({ children }: { children: React.ReactNode }) {
+  return (
+    <div aria-hidden className="flex h-44 flex-col items-center justify-center gap-2 rounded-xl bg-zinc-100 px-6">
+      {children}
+    </div>
+  );
+}
+
+function Box({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={cn("w-full max-w-72 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-left", className)}>{children}</div>;
+}
+
+function Bar({ name, value, of, text }: { name: string; value: number; of: number; text: string }) {
+  return (
+    <>
+      <p className="mb-2 flex justify-between text-sm">
+        <span className="font-medium text-zinc-900">{name}</span>
+        <span className="text-zinc-600">{text}</span>
+      </p>
+      <Progress value={value / of} health="green" />
+    </>
+  );
+}
+
+function Job({ done, children }: { done?: boolean; children: string }) {
+  return (
+    <p className={cn("flex items-center gap-2.5 py-1 text-sm", done ? "text-zinc-500" : "text-zinc-900")}>
+      <Icon name={done ? "check_circle" : "radio_button_unchecked"} filled={done} className={cn("text-[22px]", done ? "text-emerald-600" : "text-zinc-400")} />
+      <span className={done ? "line-through" : undefined}>{children}</span>
+    </p>
+  );
+}
+
+const Up = () => <Icon name="arrow_upward" className="text-[20px] text-emerald-600" />;
+
+function yourPart(me: Me): { title: string; lines: string[] } {
+  if (me.isAdmin && me.teams.length === 0) return { title: "Your part: you set it up", lines: ["Add the people.", "Choose who is the MD.", "Make the teams, and choose who leads each one."] };
+  if (me.isOrgLeader) return { title: "Your part: you lead the company", lines: ["Set the company goal.", "Look at Progress to see which team needs help.", "When a number goes up, you're asked if it's right. Say Yes or No."] };
+  if (me.managesATeam) return { title: `Your part: you ${me.leadsATeam ? "lead" : "help lead"} the team`, lines: ["Set the team's goal and weekly targets.", "Give people tasks, and help whoever is stuck.", "When a number goes up, you're asked if it's right. Say Yes or No."] };
+  return { title: "Your part", lines: ["Open 4DX every morning.", "Do the task at the top. Press the circle when it's done.", "Can't go on? Open the task and press “I'm stuck”."] };
+}
+
+function slides(me: Me): { title: string; body: string; picture: React.ReactNode }[] {
+  const part = yourPart(me);
+  return [
+    {
+      title: "Welcome to 4DX",
+      body: "4DX helps a team reach a big goal. Everyone does small jobs. The app keeps count, so you can all see if you're winning.",
+      picture: (
+        <Picture>
+          <span className="flex h-20 w-20 items-center justify-center rounded-2xl bg-zinc-900 text-3xl font-black text-white">4DX</span>
+        </Picture>
+      ),
+    },
+    {
+      title: "1. The goal",
+      body: "A goal is the big thing you want. It has a number, so you know how close you are. This team wants 20 new customers by July. They have 5.",
+      picture: (
+        <Picture>
+          <Box>
+            <Bar name="Get new customers" value={5} of={20} text="5 of 20" />
+          </Box>
+        </Picture>
+      ),
+    },
+    {
+      title: "2. The weekly target",
+      body: "A big goal takes months. So ask: what can we do this week? This team wants to call 15 people every week. More calls bring more customers.",
+      picture: (
+        <Picture>
+          <Box>
+            <Bar name="Call people" value={6} of={15} text="6 of 15 this week" />
+          </Box>
+        </Picture>
+      ),
+    },
+    {
+      title: "3. The task",
+      body: "A task is one job. When you finish it, press the circle. The weekly target goes up by itself. You don't have to count anything.",
+      picture: (
+        <Picture>
+          <Box>
+            <Bar name="Call people" value={7} of={15} text="7 of 15 this week" />
+          </Box>
+          <Up />
+          <Box className="py-1.5">
+            <Job done>Call Mrs Ade</Job>
+          </Box>
+        </Picture>
+      ),
+    },
+    {
+      title: "4. The weekly meeting",
+      body: "Once a week the team has a short call. You ask three things. How are we doing? Who is stuck? What will we each do next?",
+      picture: (
+        <Picture>
+          <Box className="space-y-1.5 text-sm text-zinc-800">
+            {[
+              ["trending_up", "How are we doing?"],
+              ["front_hand", "Who is stuck?"],
+              ["checklist", "What will we each do?"],
+            ].map(([icon, text]) => (
+              <p key={text} className="flex items-center gap-2.5">
+                <Icon name={icon} className="text-[20px] text-zinc-500" />
+                {text}
+              </p>
+            ))}
+          </Box>
+        </Picture>
+      ),
+    },
+    {
+      title: part.title,
+      body: "That's all there is to it. Next, we can show you your own page.",
+      picture: (
+        <Picture>
+          <Box className="space-y-2 text-sm text-zinc-800">
+            {part.lines.map((l, i) => (
+              <p key={l} className="flex gap-2.5">
+                <span className="font-semibold text-zinc-400">{i + 1}</span>
+                {l}
+              </p>
+            ))}
+          </Box>
+        </Picture>
+      ),
+    },
+  ];
+}
+
+export function Intro() {
+  const open = useIntro((s) => s.open);
+  const { data: me } = useMe();
+  if (!open || !me) return null;
+  return <Slides me={me} />;
+}
+
+function Slides({ me }: { me: Me }) {
+  const [at, setAt] = useState(0);
+  const router = useRouter();
+  const pathname = usePathname();
+  const { pageKey, start } = useTour();
+  const all = slides(me);
+  const slide = all[at];
+  const last = at === all.length - 1;
+  const close = () => useIntro.setState({ open: false });
+  const home = me.isAdmin && me.teams.length === 0 ? "/dashboard/admin" : "/dashboard";
+  const showPage = () => {
+    close();
+    if (pathname === home && pageKey) start(pageKey, me);
+    else router.push(`${home}?help=1`);
+  };
+  return (
+    <Modal
+      open
+      onClose={close}
+      title="How 4DX works"
+      savesAsYouGo
+      footer={
+        <>
+          {at > 0 && (
+            <Button className="mr-auto" onClick={() => setAt(at - 1)}>
+              Back
+            </Button>
+          )}
+          {last && <Button onClick={close}>I&apos;ll look around myself</Button>}
+          <Button variant="primary" onClick={() => (last ? showPage() : setAt(at + 1))}>
+            {last ? "Show me my page" : "Next"}
+          </Button>
+        </>
+      }
+    >
+      {slide.picture}
+      <div aria-live="polite" className="min-h-32 pt-5">
+        <h3 className="text-lg font-semibold text-zinc-900">{slide.title}</h3>
+        <p className="mt-1.5 text-[15px] leading-relaxed text-zinc-700">{slide.body}</p>
+      </div>
+      <div className="flex justify-center gap-1.5" aria-label={`Page ${at + 1} of ${all.length}`} role="img">
+        {all.map((s, i) => (
+          <span key={s.title} className={cn("h-1.5 rounded-full", i === at ? "w-5 bg-zinc-900" : "w-1.5 bg-zinc-300")} />
+        ))}
+      </div>
+    </Modal>
+  );
+}

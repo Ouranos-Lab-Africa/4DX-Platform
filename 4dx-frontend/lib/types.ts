@@ -1,6 +1,7 @@
-import type { inferRouterOutputs } from "@trpc/server";
+import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "../../server/routers/_app";
 
+export type RouterInputs = inferRouterInputs<AppRouter>;
 export type RouterOutputs = inferRouterOutputs<AppRouter>;
 export type Me = RouterOutputs["auth"]["me"];
 export type TaskItem = RouterOutputs["tasks"]["list"][number];

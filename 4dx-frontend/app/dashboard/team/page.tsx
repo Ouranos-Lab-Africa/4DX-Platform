@@ -11,7 +11,7 @@ import { MeetingGuests } from "@/lib/components/meeting-guests";
 import { ScheduleForm } from "@/lib/components/schedule-form";
 import { fmtDate, fmtDateTime, TEAM_ROLE_LABEL, WEEKDAYS } from "@/lib/format";
 import type { RouterOutputs } from "@/lib/types";
-import { Avatar, Badge, Button, Card, cn, EmptyState, Icon, IconButton, PageHeader, PageLoading, SectionTitle, Select } from "@/lib/ui";
+import { ask, Avatar, Badge, Button, Card, cn, EmptyState, Icon, IconButton, PageHeader, PageLoading, SectionTitle, Select } from "@/lib/ui";
 
 export default function TeamPage() {
   return (
@@ -121,7 +121,7 @@ function OneTeam({ teamId, picker, attends }: { teamId: string; picker: React.Re
               </div>
               {m.role !== "MEMBER" && <Badge tone={m.role === "LEAD" ? "dark" : "neutral"}>{TEAM_ROLE_LABEL[m.role]}</Badge>}
               {team.canManage && m.role === "MEMBER" && m.userId !== me.id && (
-                <IconButton icon="person_remove" label="Remove from team" onClick={() => confirm(`Remove ${m.user.name} from ${team.name}?`) && remove.mutate({ teamId: team.id, userId: m.userId })} />
+                <IconButton icon="person_remove" label="Remove from team" onClick={async () => (await ask({ title: `Remove ${m.user.name} from ${team.name}?`, body: "They keep their account and their tasks.", yes: "Remove", danger: true })) && remove.mutate({ teamId: team.id, userId: m.userId })} />
               )}
             </div>
           ))}

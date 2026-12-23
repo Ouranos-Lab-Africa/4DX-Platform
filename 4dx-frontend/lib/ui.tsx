@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { create } from "zustand";
 import { initials, type Tone } from "./format";
+import { useSync } from "./offline/sync";
 import type { Health } from "./types";
 
 export function cn(...classes: (string | false | null | undefined)[]) {
@@ -191,6 +192,8 @@ export function EmptyState({ icon, title, body, action, compact }: { icon: strin
 }
 
 export function PageLoading() {
+  const online = useSync((s) => s.online);
+  if (!online) return <EmptyState icon="cloud_off" title="Not on this device yet" body="Open this page once with internet. After that it works offline too." />;
   return (
     <div className="flex min-h-[40vh] items-center justify-center text-zinc-400">
       <Spinner className="h-6 w-6" />
@@ -264,6 +267,9 @@ export function Select({ children, ...props }: React.SelectHTMLAttributes<HTMLSe
 
 // ─── Overlays ───────────────────────────────────────────────────────────────
 
+/** What is open right now, the one on top last. Escape closes only that one. */
+const layers: object[] = [];
+
 function useEscape(open: boolean, onClose: () => void) {
   const ref = useRef(onClose);
   useEffect(() => {
@@ -271,27 +277,114 @@ function useEscape(open: boolean, onClose: () => void) {
   });
   useEffect(() => {
     if (!open) return;
-    const handler = (e: KeyboardEvent) => e.key === "Escape" && ref.current();
+    const layer = {};
+    layers.push(layer);
+    const handler = (e: KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && layers.at(-1) === layer && ref.current();
     window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    return () => {
+      window.removeEventListener("keydown", handler);
+      layers.splice(layers.indexOf(layer), 1);
+    };
   }, [open]);
 }
 
-export function Modal({ open, onClose, title, children, footer, wide, help }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean; help?: ReactNode }) {
-  useEscape(open, onClose);
+/** The page behind stays put, and typing goes to what just opened. */
+function useOpened(open: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const before = document.activeElement as HTMLElement | null;
+    if (!ref.current?.contains(before)) ref.current?.focus({ preventScroll: true });
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = overflow;
+      if (before?.isConnected) before.focus({ preventScroll: true });
+    };
+  }, [open]);
+  return ref;
+}
+
+type Question = { title: string; body?: string; yes?: string; no?: string; danger?: boolean };
+const useQuestion = create<{ asking: (Question & { answer: (yes: boolean) => void }) | null }>(() => ({ asking: null }));
+
+/** Asks before something that matters: `if (await ask({ title: "Delete this task?" })) …` */
+export function ask(question: Question): Promise<boolean> {
+  return new Promise((resolve) => {
+    useQuestion.getState().asking?.answer(false);
+    useQuestion.setState({
+      asking: {
+        ...question,
+        answer: (yes) => {
+          useQuestion.setState({ asking: null });
+          resolve(yes);
+        },
+      },
+    });
+  });
+}
+
+export const askToLeave = () => ask({ title: "Leave without saving?", body: "What you typed will be lost.", yes: "Leave", no: "Keep editing", danger: true });
+
+/** Shows whatever `ask` is asking. Once per app. */
+export function Asker() {
+  const asking = useQuestion((s) => s.asking);
+  const no = () => asking?.answer(false);
+  useEscape(Boolean(asking), no);
+  const box = useOpened(Boolean(asking));
+  if (!asking) return null;
+  return (
+    <div className="fixed inset-0 z-[65] flex items-center justify-center bg-zinc-900/40 p-5" onMouseDown={(e) => e.target === e.currentTarget && no()}>
+      <div ref={box} tabIndex={-1} role="alertdialog" aria-modal aria-label={asking.title} className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl outline-none">
+        <h2 className="text-base font-semibold text-zinc-900">{asking.title}</h2>
+        {asking.body && <p className="mt-1.5 text-sm text-zinc-600">{asking.body}</p>}
+        <div className="mt-5 flex justify-end gap-2">
+          <Button autoFocus={asking.danger} onClick={no}>{asking.no ?? "Cancel"}</Button>
+          <Button autoFocus={!asking.danger} variant="primary" className={asking.danger ? "bg-red-700! hover:bg-red-800!" : undefined} onClick={() => asking.answer(true)}>
+            {asking.yes ?? "Yes"}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Modal({ open, onClose, title, children, footer, wide, help, savesAsYouGo }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean; help?: ReactNode; /** Nothing to lose by closing it. */ savesAsYouGo?: boolean }) {
+  // Closing by accident (Escape, a click outside, the cross) shouldn't throw away what was typed.
+  const typed = useRef(false);
+  useEffect(() => {
+    typed.current = false;
+  }, [open]);
+  const leave = async () => {
+    if (savesAsYouGo || !typed.current || (await askToLeave())) onClose();
+  };
+  useEscape(open, leave);
+  const box = useOpened(open);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-900/40 sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal className={cn("flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-xl sm:rounded-2xl", wide ? "sm:max-w-2xl" : "sm:max-w-lg")}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-900/40 sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && leave()}>
+      <div
+        ref={box}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal
+        aria-label={typeof title === "string" ? title : undefined}
+        // Not passed on: a dialog inside this one looks after itself.
+        onInput={(e) => {
+          typed.current = true;
+          e.stopPropagation();
+        }}
+        className={cn("flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-xl outline-none sm:rounded-2xl", wide ? "sm:max-w-2xl" : "sm:max-w-lg")}
+      >
         <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
           <h2 className="text-base font-semibold text-zinc-900">{title}</h2>
           <div className="flex items-center gap-1">
             {help}
-            <IconButton icon="close" label="Close" onClick={onClose} />
+            <IconButton icon="close" label="Close" onClick={leave} />
           </div>
         </div>
         <div className="overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="flex justify-end gap-2 border-t border-zinc-100 px-5 py-3">{footer}</div>}
+        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-zinc-100 px-5 py-3">{footer}</div>}
       </div>
     </div>
   );
@@ -299,10 +392,13 @@ export function Modal({ open, onClose, title, children, footer, wide, help }: { 
 
 export function Drawer({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
   useEscape(open, onClose);
+  const box = useOpened(open);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-40 flex justify-end bg-zinc-900/30" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl">{children}</aside>
+      <aside ref={box} tabIndex={-1} aria-label="Task" className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl outline-none">
+        {children}
+      </aside>
     </div>
   );
 }
@@ -340,19 +436,21 @@ export function MenuItem({ icon, children, onClick, danger }: { icon?: string; c
 
 // ─── Toasts ─────────────────────────────────────────────────────────────────
 
-type Toast = { id: number; text: string; tone: "ok" | "error" };
+type ToastAction = { label: string; run: () => void };
+type Toast = { id: number; text: string; tone: "ok" | "error"; action?: ToastAction };
 const useToasts = create<{ toasts: Toast[]; push: (t: Omit<Toast, "id">) => void; drop: (id: number) => void }>((set) => ({
   toasts: [],
   push: (t) => {
     const id = Date.now() + Math.random();
-    set((s) => ({ toasts: [...s.toasts, { ...t, id }] }));
-    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })), 3500);
+    // Saying the same thing again replaces it, rather than piling up.
+    set((s) => ({ toasts: [...s.toasts.filter((x) => x.text !== t.text), { ...t, id }].slice(-3) }));
+    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })), t.action ? 9000 : t.tone === "error" ? 6000 : 3500);
   },
   drop: (id) => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })),
 }));
 
-export function toast(text: string, tone: "ok" | "error" = "ok") {
-  useToasts.getState().push({ text, tone });
+export function toast(text: string, tone: "ok" | "error" = "ok", action?: ToastAction) {
+  useToasts.getState().push({ text, tone, action });
 }
 
 export function Toaster() {
@@ -360,14 +458,21 @@ export function Toaster() {
   return (
     <div className="pointer-events-none fixed bottom-20 left-1/2 z-[60] flex -translate-x-1/2 flex-col items-center gap-2 md:bottom-6">
       {toasts.map((t) => (
-        <button
+        <div
           key={t.id}
+          role={t.tone === "error" ? "alert" : "status"}
+          aria-label={t.text}
           onClick={() => drop(t.id)}
-          className={cn("pointer-events-auto flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm text-white shadow-lg", t.tone === "ok" ? "bg-zinc-900" : "bg-red-700")}
+          className={cn("pointer-events-auto flex max-w-[calc(100vw-2rem)] cursor-pointer items-center gap-2 rounded-lg px-4 py-2.5 text-sm text-white shadow-lg", t.tone === "ok" ? "bg-zinc-900" : "bg-red-700")}
         >
           <Icon name={t.tone === "ok" ? "check" : "error"} className="text-[18px]" />
           {t.text}
-        </button>
+          {t.action && (
+            <button className="-my-1 ml-2 rounded-md px-2 py-1 font-semibold underline underline-offset-2 hover:bg-white/10" onClick={t.action.run}>
+              {t.action.label}
+            </button>
+          )}
+        </div>
       ))}
     </div>
   );

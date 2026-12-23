@@ -3,7 +3,7 @@ import { router, publicProcedure, protectedProcedure } from "../trpc";
 import { TRPCError } from "@trpc/server";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
-import { sendPasswordResetEmail } from "../email";
+import { emailWorks, sendPasswordResetEmail } from "../email";
 import { checkRateLimit, getRequestIp } from "../rateLimit";
 
 const emailSchema = z.string().trim().toLowerCase().email();
@@ -77,9 +77,14 @@ export const authRouter = router({
         windowMs: 60 * 60 * 1000,
       });
 
+      // Said before looking anyone up, so it gives nothing away about who has an account.
+      if (!emailWorks() && process.env.NODE_ENV === "production") {
+        return { success: false, emailSent: false, message: "We can't send emails yet. Ask your Admin to set a new password for you. It takes them a few seconds." };
+      }
+
       const user = await ctx.db.user.findUnique({ where: { email: input.email } });
 
-      if (user) {
+      if (user && !user.deactivatedAt) {
         const token = crypto.randomBytes(32).toString("base64url");
         const tokenHash = hashToken(token);
         await ctx.db.passwordResetToken.create({

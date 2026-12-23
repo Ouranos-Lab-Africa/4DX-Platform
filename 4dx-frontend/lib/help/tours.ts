@@ -2,6 +2,10 @@
  * Walkthroughs behind the Help button, one per page and one per main dialog.
  * Keep them short: if a screen needs a long tour, fix the screen.
  *
+ * Written for someone who has never heard of 4DX. Short sentences, everyday
+ * words, one idea at a time. Say what a thing is before what to do with it, and
+ * use the names that are on the buttons. tests/words.test.ts checks how hard it is to read.
+ *
  * `target` is the data-tour name of the thing being explained. If it isn't on
  * screen the step is skipped, unless there is `absent` text to show instead.
  * `show` hides a step from people it doesn't concern.
@@ -28,108 +32,115 @@ export const TOURS = {
   home: {
     title: "Tasks",
     steps: [
-      { target: "checklist", title: "Setting up", body: "The next thing to do to get going. Press “Do this now” and it takes you there. This box disappears once everything is set up." },
+      { title: "This is your Tasks page", body: "A task is one job to do. This page shows your jobs.\nStart here every morning." },
+      { target: "checklist", title: "First things first", body: "4DX needs a few things before it can work. Do them one at a time.\nPress “Do this now”. It takes you to the right place." },
       {
         target: "needs-you",
-        title: "Waiting for you",
-        body: (me) => `Someone needs you before they can carry on.${me.managesATeam ? "\nApprove or decline a task another team wants to give your people." : ""}\nReply to someone who's stuck, and press “Sorted” when you've helped.\nOnce a week you may be asked if a goal's number is still right.`,
+        title: "Someone is waiting for you",
+        body: (me) =>
+          `A yellow box means someone can't go on until you answer.${me.managesATeam || me.isOrgLeader ? "\nSome boxes ask, “Is that right?” A number went up. Press Yes if it's true. Press No if it isn't." : ""}\nSome boxes ask for help. Help them, then press “Sorted”.`,
       },
       {
         target: "numbers",
         title: "This week's targets",
-        body: (me) =>
-          `${me.isOrgLeader ? "What the whole company" : me.leadsATeam ? "What your team" : "What you"} should get done by Friday. They fill up by themselves as tasks are finished, and start again every Monday.\nClick one to see the tasks behind it.${me.isOrgLeader ? "" : "\nThe + is for work you did that was never on your list."}`,
-        example: "“1 of 9 demos”: one is done, and nine is the target.",
+        body: (me) => `A target is how much ${me.isOrgLeader ? "the company" : me.leadsATeam ? "your team" : "you"} should do this week.\nWhen a task is done, the bar fills up by itself.\nGreen is good. Yellow is a bit behind. Red is far behind.\nEvery Monday it starts again from zero.`,
+        example: "“4 of 15 calls” means 4 calls are done. The target is 15.",
       },
-      { target: "my-tasks", title: "Your tasks", body: "The most urgent are at the top. Click the circle when you've finished one.\nClick its name to read it, comment, or say you're stuck." },
-      { target: "quick-add", title: "Add a task", body: "Type it and press Enter. “More options” lets you add a date or instructions." },
+      { target: "my-tasks", title: "Your list", body: "Do the one at the top first. It's the most urgent.\nDone? Press the circle next to it.\nWant to read more? Press its name." },
+      { target: "quick-add", title: "Add your own task", body: "Type what you need to do. Then press Enter. That's it." },
       {
         target: "task-views",
-        title: "Other people's tasks",
-        body: (me) => `Mine: your own tasks.\n${me.isOrgLeader ? "Everyone: the whole company, a team or one person." : "My team: everyone on your team, or one person."}\nI gave out: tasks you gave to others, so you can follow up.`,
+        title: "See other people's tasks",
+        body: (me) => `Mine: your own tasks.\n${me.isOrgLeader ? "Everyone: all the tasks in the company." : "My team: all the tasks in your team."} A red number means some are late or stuck.\nI gave out: tasks you gave to other people.`,
         show: givesTasks,
       },
-      { target: "task-filter", title: "Narrow it down", body: "Pick a team or a person. “Stuck” shows only the tasks that need unblocking.", show: givesTasks },
-      { target: "new-task", title: "New task", body: (me) => (givesTasks(me) ? "Give someone a task, or add one for yourself. It's on every page." : "Add a task for yourself. It's on every page.") },
+      { target: "task-filter", title: "Pick who to look at", body: "Choose a team or one person.\nPress “Stuck” to see who can't go on without help.", show: givesTasks },
+      { target: "new-task", title: "Make a new task", body: (me) => (givesTasks(me) ? "Press this to give someone a job. You can give one to yourself too." : "Press this to add a job for yourself.") },
+      { target: "bell", title: "The bell", body: "The bell tells you when something happens. Press a message to see what it's about.\nOn work days you also get one short message in the morning. It lists what to do that day." },
     ],
   },
 
   scoreboardTeam: {
-    title: "Team progress",
+    title: "Progress",
     steps: [
-      { target: "goal", title: "The goal", body: "The one result the team is working toward. The bar shows how far you've got.\nOn track: where you should be by today.\nBehind: not quite. Amber is a little behind, red is a lot.", absent: "The team has no goal yet. Your Team Lead or Deputy sets one, once the MD has set a company goal." },
-      { target: "goal", title: "How the number moves", body: "When someone gets a real result it moves by itself, then you're asked if that's right. Some numbers, like retention, are confirmed by one person each week.\nClick the number to see what moved it and what's in the works. The three dots let you change how it moves, correct it, add a weekly target or close the goal.", show: manager },
-      { target: "lead-measures", title: "This week's targets", body: "What the team does every week to reach the goal. Finished tasks fill these up.\nClick one to see who did what.", example: "You can't make a client sign, but you can do nine demos a week." },
-      { target: "people-table", title: "People", body: (me) => `Whoever is furthest behind is at the top. Click a name to see their week${givesTasks(me) ? " and open their tasks" : ""}.` },
-      { target: "board-scope", title: "Look back, or elsewhere", body: (me) => (me.leadsATeam || me.isOrgLeader || me.isAdmin || me.teams.length > 1 ? "See last week, another team or the whole company." : "See how last week finished.") },
+      { title: "This is the Progress page", body: "It answers one question: are we winning?" },
+      { target: "goal", title: "The goal", body: "This is the big thing your team wants. The bar shows how close you are.\nOn track: you're where you should be today.\nBehind: you're not there yet.", example: "“5 of 20 customers” means you have 5. You want 20.", absent: "Your team has no goal yet. Your Team Lead will set one." },
+      { target: "goal", title: "How the number goes up", body: "Someone gets a result, like a new customer. The number goes up by itself.\nThen 4DX asks you, “Is that right?” You say Yes or No.\nPress the number to see who moved it.", show: manager },
+      { target: "lead-measures", title: "This week's targets", body: "These are the small things you do every week. They help you reach the goal.\nPress one to see who did what.", example: "You can't make people buy. But you can call 15 people a week." },
+      { target: "people-table", title: "Who needs help", body: (me) => `The person furthest behind is at the top.${givesTasks(me) ? " Press a name to see their week and their tasks." : " Press a name to see their week."}` },
+      { target: "board-scope", title: "Look somewhere else", body: (me) => (me.leadsATeam || me.isOrgLeader || me.isAdmin || me.teams.length > 1 ? "Here you can pick another team, or see last week." : "Press “Last week” to see how last week ended.") },
     ],
   },
 
   scoreboardCompany: {
     title: "Company progress",
     steps: [
-      { target: "goal", title: "The company goal", body: "The bar shows how far the company has got.\nOn track: where you should be by today.\nBehind: not quite. Amber is a little behind, red is a lot.", absent: "There's no company goal yet. The MD or MD Assistant sets one to three, and each team's goal then helps one of them." },
-      { target: "goal", title: "How the number moves", body: "When a team gets a real result it moves by itself. The Team Lead is asked if that's right, then the MD. Some numbers, like retention, are confirmed by one person each week.\nClick the number to see what moved it and what's in the works. The three dots let you change how it moves, correct it, add a weekly target or close the goal.", show: leader },
-      { target: "lead-measures", title: "This week's targets", body: "What the whole company does every week to reach the goal. Teams' finished tasks fill these up. Click one to see how much each team did." },
-      { target: "teams-table", title: "Teams", body: (me) => `Whichever team is furthest behind is at the top. Click one to see why${me.isOrgLeader || me.isAdmin ? ", and to open it" : ""}.` },
-      { target: "board-scope", title: "One team, or last week", body: "Pick a team here, or see how last week finished." },
+      { title: "This is the Progress page", body: "It answers one question: is the company winning?" },
+      { target: "goal", title: "The company goal", body: "This is the big thing the whole company wants. The bar shows how close you are.\nOn track: you're where you should be today.\nBehind: you're not there yet.", absent: "There is no company goal yet. The MD sets it. After that, each team sets its own goal to help." },
+      { target: "goal", title: "How the number goes up", body: "A team gets a result, like a new customer. The number goes up by itself.\nThe Team Lead is asked, “Is that right?” After that, the MD is asked too.\nPress the number to see who moved it.", show: leader },
+      { target: "lead-measures", title: "This week's targets", body: "These are the small things everyone does each week to reach the goal.\nPress one to see how much each team did." },
+      { target: "teams-table", title: "Which team needs help", body: (me) => `The team furthest behind is at the top.${me.isOrgLeader || me.isAdmin ? " Press it to see why, and to open it." : " Press it to see why."}` },
+      { target: "board-scope", title: "Look somewhere else", body: "Here you can pick one team, or see last week." },
     ],
   },
 
   team: {
     title: "Team",
     steps: [
-      { target: "team-meeting", title: "Your weekly meeting", body: (me) => `“Join call” opens the video call. “Open meeting” shows what to go through together.${givesTasks(me) ? "\nWhoever runs it chooses the day, time and call link." : ""}\nFrom 15 minutes before, a Join button appears on every page.` },
-      { target: "team-people", title: "People", body: "Team Lead: sets the goal, gives out work and runs the meeting.\nDeputy: helps the Lead do all of that.\nAn Admin chooses both." },
-      { target: "team-add", title: "Add someone", body: "Pick a person and press Add. If they aren't listed, ask an Admin to create their account.", show: (me) => me.managesATeam || me.isAdmin },
+      { title: "This is the Team page", body: "Here you see who is in your team, and when you meet." },
+      { target: "team-meeting", title: "Your weekly meeting", body: (me) => `Once a week the team has a short call.\nPress “Join call” to go to the video call.\nPress “Open meeting” to see what to talk about.${givesTasks(me) ? "\nYou can also change the day and the time here." : ""}` },
+      { target: "team-people", title: "Who does what", body: "Team Lead: runs the team, sets the goal and gives out tasks.\nDeputy: helps the Team Lead do that.\nEveryone else is a Member." },
+      { target: "team-add", title: "Add someone", body: "Pick a name, then press Add.\nCan't find the name? Ask an Admin to add that person to 4DX first.", show: (me) => me.managesATeam || me.isAdmin },
     ],
   },
 
   meeting: {
     title: "Weekly meeting",
     steps: [
-      { target: "meeting-start", title: "Start and end", body: "Get on the call, press “Start meeting” and share your screen. Everyone is told to join.\n“End meeting” saves who came and your notes.", show: givesTasks },
-      { target: "meeting-guests", title: "Add someone", body: "Bring in anyone from the company for this one meeting. They're told straight away, and you can give them a task under question 3.", show: givesTasks },
-      { target: "meeting-steps", title: "Three questions", body: "How are we doing? Look at the goal and targets.\nWho's stuck? Sort it out while everyone is there.\nWhat will we each do? Add each person's one or two tasks for the week." },
+      { title: "This is your meeting page", body: "It helps the team have a short, useful talk. Follow it from top to bottom." },
+      { target: "meeting-start", title: "Start and end", body: "First, get on the call. Then press “Start meeting”. Everyone gets a message to join.\nWhen you finish, press “End meeting”. It saves who came, and your notes.", show: givesTasks },
+      { target: "meeting-guests", title: "Bring someone in", body: "You can add anyone in the company, just for this meeting. They get a message right away.", show: givesTasks },
+      { target: "meeting-steps", title: "Three questions", body: "Ask them in this order.\nOne: how are we doing? Look at the goal.\nTwo: who is stuck? Help them now.\nThree: what will we each do? Add one or two tasks for each person." },
     ],
   },
 
   adminPeople: {
     title: "Admin: People",
     steps: [
-      { title: "You set up the company", body: "Starting from nothing? Add people, choose the MD, create teams, then give each team a Lead." },
-      { target: "admin-add-person", title: "Add a person", body: "No email is sent, so give them the email and temporary password yourself. They can change the password later." },
-      { target: "admin-people", title: "Roles", body: "Member: the normal role, including for Team Leads and Deputies.\nMD: sets company goals and can give anyone a task.\nMD Assistant: the same, except giving the MD tasks.\nAdmin: sets things up, like you.\nThe three dots set a new password or delete an account." },
-      { target: "admin-tabs", title: "Teams and Organization", body: "Teams: who leads and who belongs where.\nOrganization: the company's name and timezone." },
+      { title: "You set up 4DX", body: "Do it in this order.\nOne: add the people.\nTwo: choose who is the MD.\nThree: make the teams.\nFour: give each team a Team Lead." },
+      { target: "admin-add-person", title: "Add a person", body: "Type their name and email. Make up a first password.\n4DX does not email them. Tell them the email and password yourself." },
+      { target: "admin-people", title: "What each person can do", body: "Member: does tasks. Team Leads and Deputies are Members too.\nMD: the boss. Sets the company goal and can give anyone a task.\nMD Assistant: helps the MD.\nAdmin: sets things up, like you." },
+      { target: "admin-people", title: "When someone leaves", body: "Press the three dots by their name. Then press “Switch account off”.\nThey can't sign in any more. You pick who takes over their tasks." },
+      { target: "admin-tabs", title: "More to set up", body: "Teams: make teams and choose who leads them.\nOrganization: the company name and time zone." },
     ],
   },
 
   adminTeams: {
     title: "Admin: Teams",
     steps: [
-      { target: "admin-new-team", title: "Create a team", body: "Give it a name and choose a Team Lead. The Deputy is optional." },
-      { target: "admin-team-cards", title: "Manage a team", body: "Add or remove people, change the Lead or Deputy, or put the team away. A new Lead replaces the old one, who becomes a Member." },
+      { target: "admin-new-team", title: "Make a team", body: "Give it a name. Choose a Team Lead. You can add a Deputy later." },
+      { target: "admin-team-cards", title: "Change a team", body: "Press a team to add people, or to change who leads it.\nEach team has one Team Lead. If you choose a new one, the old one becomes a Member." },
     ],
   },
 
   adminOrg: {
     title: "Admin: Organization",
-    steps: [{ target: "admin-org", title: "Name and timezone", body: "Weekly targets start again at midnight on Monday in this timezone, and meeting times use it." }],
+    steps: [{ target: "admin-org", title: "Name and time zone", body: "The time zone matters. It decides when a new week starts, and when meetings begin." }],
   },
 
   settings: {
     title: "Account settings",
     steps: [
-      { target: "settings-you", title: "Your details", body: "If anything is wrong, ask an Admin to change it." },
-      { target: "settings-password", title: "Change your password", body: "Do this if you were given a temporary one. It needs at least 8 characters." },
+      { target: "settings-you", title: "About you", body: "Is something wrong here? Ask an Admin to fix it." },
+      { target: "settings-password", title: "Change your password", body: "Did someone give you a password? Change it to one only you know. It needs 8 letters or more." },
     ],
   },
 
   guide: {
     title: "How 4DX works",
     steps: [
-      { target: "guide-idea", title: "Start here", body: "The whole idea in four lines." },
-      { target: "guide-howto", title: "How do I…?", body: "Click a question for the steps. “Show me” takes you there." },
+      { target: "guide-idea", title: "Start here", body: "This shows how 4DX works, with one simple story." },
+      { target: "guide-howto", title: "How do I…?", body: "Press a question to see the steps. “Show me” takes you there." },
     ],
   },
 
@@ -138,43 +149,48 @@ export const TOURS = {
   newTask: {
     title: "New task",
     steps: [
-      { target: "nt-title", title: "What", body: "The only thing you have to fill in. Say what has to happen.", example: "“Call the 5 trade fair leads”, not “Leads”." },
+      { target: "nt-title", title: "What needs to be done?", body: "Say it so anyone can understand. This is the only box you must fill in.", example: "“Call Mrs Ade about the price” is clear. “Mrs Ade” is not." },
       {
         target: "nt-assign",
-        title: "Who",
-        body: (me) => (me.isOrgLeader ? "Anyone in the company. To hand something to a whole team, give it to the Team Lead." : me.leadsATeam ? "Your own team gets it straight away. For someone on another team, their Lead or Deputy approves it first." : "Anyone on your team except the Team Lead."),
+        title: "Who will do it?",
+        body: (me) =>
+          me.isOrgLeader
+            ? "Pick anyone. Is it a job for a whole team? Give it to the Team Lead."
+            : me.leadsATeam
+              ? "Pick someone in your team, and they get it right away.\nYou can pick someone in another team too. Their Team Lead has to say yes first."
+              : "Pick anyone in your team, but not the Team Lead.",
         show: givesTasks,
       },
-      { target: "nt-deadline", title: "When", body: "Optional. It shows as late from the day after." },
-      { target: "nt-more", title: "Extras", body: "Instructions: details and links.\nCount toward a weekly target: finishing the task moves it.\nA result for a goal: for wins like a signed client. It can stay open for months, and someone is asked to confirm it." },
+      { target: "nt-deadline", title: "By when?", body: "Pick a day. If it isn't done by then, it turns red.\nNo hurry? Leave it at “No date”." },
+      { target: "nt-more", title: "Two extras", body: "Instructions: write more about the job.\nCount toward a target or goal: when the job is done, that number goes up." },
     ],
   },
 
   taskDrawer: {
     title: "Inside a task",
     steps: [
-      { target: "td-status", title: "Done, or stuck", body: "Press Done when it's finished. For a result, like signing a client, you're asked if it really happened.\nPress “I'm stuck” to ask anyone in the company for help. They're told straight away and can reply here." },
-      { target: "td-split", title: "Too big?", body: (me) => (givesTasks(me) ? "Break it into smaller tasks and give them to different people. This one finishes by itself when they're all done." : "Break it into smaller steps. This one finishes by itself when they're all done.") },
-      { target: "td-comments", title: "Comments", body: "Ask or answer here, so it stays with the task." },
+      { target: "td-status", title: "Tell people how it's going", body: "Start: you're working on it.\nDone: you finished it.\nI'm stuck: you can't go on. Pick someone who can help. They get a message right away." },
+      { target: "td-split", title: "Is it too big?", body: (me) => `Break it into smaller tasks.${givesTasks(me) ? " You can give them to different people." : ""}\nWhen all the small ones are done, the big one is done too.` },
+      { target: "td-comments", title: "Talk about it here", body: "Ask a question or give an answer. Everyone on this task can see it." },
     ],
   },
 
   goalForm: {
     title: "Setting a goal",
     steps: [
-      { target: "gf-title", title: "The result you want", body: "Name the result, not the work.", example: "“Sign new corporate clients”, not “Do more sales calls”." },
-      { target: "gf-numbers", title: "From, to", body: "Where you are today, where you want to be, and what you're counting. It works going down too, such as complaints from 30 to 5." },
-      { target: "gf-source", title: "How it moves", body: "Let it move by itself whenever you can. Choose “Someone confirms it” for numbers tasks can't tell you, like a percentage." },
-      { target: "gf-sentence", title: "Check it", body: "It should read like something you could clearly win or lose." },
+      { target: "gf-title", title: "What do you want?", body: "Write what you want to get, not the work you'll do.", example: "“Get new customers” is a goal. “Make more calls” is work." },
+      { target: "gf-numbers", title: "From where to where?", body: "Write the number today. Then write the number you want.\nIt can go down too, like complaints from 30 to 5." },
+      { target: "gf-source", title: "How will the number move?", body: "By itself is best. It moves when someone gets a result.\nSome numbers can't do that, like how happy customers are. For those, one person types the number each week." },
+      { target: "gf-sentence", title: "Read it out loud", body: "Would everyone know if you won or lost? Then it's a good goal." },
     ],
   },
 
   lmForm: {
     title: "Adding a weekly target",
     steps: [
-      { target: "lf-name", title: "What will people do?", body: "Something they can simply decide to do.", example: "Good: “15 prospect calls”. Not good: “close 3 deals”, because the client decides that." },
-      { target: "lf-target", title: "How many", body: "Per person gives everyone their own target. For the whole team means they share one." },
-      { target: "lf-feeds", title: "Count it for the company too", body: "If the company has a matching target, pick it. Your team's work is then added there by itself." },
+      { target: "lf-name", title: "What will people do each week?", body: "Pick something people can just decide to do.", example: "“Call 15 people” is good. “Get 3 customers” is not, because the customer decides that." },
+      { target: "lf-target", title: "How many?", body: "Per person: each person has their own number.\nWhole team: everyone shares one number." },
+      { target: "lf-feeds", title: "Count it for the company too", body: "Does the company have the same target? Pick it here. Your team's work then counts for both." },
     ],
   },
 } satisfies Record<string, Tour>;

@@ -71,6 +71,17 @@ export type LeadMeasure = Prisma.LeadMeasureModel
  */
 export type Task = Prisma.TaskModel
 /**
+ * Model DeletedTask
+ * What a deleted task held, so "Undo" can put it back.
+ */
+export type DeletedTask = Prisma.DeletedTaskModel
+/**
+ * Model DeviceChange
+ * Changes a device made while it was offline. The device sends each one with its
+ * own id, and may send it twice; it is only ever carried out once.
+ */
+export type DeviceChange = Prisma.DeviceChangeModel
+/**
  * Model TaskComment
  * 
  */

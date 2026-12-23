@@ -3,9 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useMe } from "@/lib/app-state";
+import { openIntro } from "@/lib/help/intro";
 import { useHelpPage } from "@/lib/help/tour";
+import { InstallSteps } from "@/lib/offline/ui";
 import type { Me } from "@/lib/types";
-import { Card, Icon, PageHeader, PageLoading, SectionTitle, Segmented } from "@/lib/ui";
+import { Button, Card, Icon, PageHeader, PageLoading, SectionTitle, Segmented } from "@/lib/ui";
 
 type Role = "member" | "deputy" | "lead" | "md" | "admin";
 
@@ -26,47 +28,50 @@ function roleOf(me: Me): Role {
 }
 
 const IDEA = [
-  { icon: "flag", title: "Goal", body: "The one result you're working toward. It moves only when you get a real result.", example: "Sign 20 new clients by July" },
-  { icon: "speed", title: "Weekly targets", body: "What you do every week to get there.", example: "3 demos and 15 calls each" },
-  { icon: "check_circle", title: "Tasks", body: "The work itself. Finishing one moves the weekly targets.", example: "Demo for MTN: done, +1 demo" },
-  { icon: "groups", title: "Weekly meeting", body: "A short call: how are we doing, who's stuck, what's next.", example: "Mondays at 10:00" },
+  { icon: "flag", title: "Goal", body: "The big thing you want. It has a number.", example: "Get 20 new customers by July" },
+  { icon: "speed", title: "Weekly target", body: "What you do every week to get there.", example: "Call 15 people" },
+  { icon: "check_circle", title: "Task", body: "One job. When it's done, the weekly target goes up.", example: "Call Mrs Ade" },
+  { icon: "groups", title: "Weekly meeting", body: "A short call to see how it's going.", example: "Every Monday at 10:00" },
 ];
 
-const DOES: Record<Role, string> = {
-  member: "Open Tasks each morning. Tick things off as you finish them. If you're stuck, say so and pick who can help.",
-  deputy: "Do your own tasks, and help run the team: give out work, approve tasks from other teams, and run the meeting if the Lead is away.",
-  lead: "Set the team's goal and weekly targets, give out the work, help whoever is stuck, and run the weekly meeting.",
-  md: "Set one to three company goals, give your leads work, and check Progress to see which team needs you.",
-  admin: "Add people, choose the MD, create teams and pick who leads them. You don't set goals or hold tasks.",
+const DOES: Record<Role, string[]> = {
+  member: ["Open Tasks every morning.", "Do the one at the top first.", "Press the circle when it's done.", "If you can't go on, say you're stuck and pick someone to help."],
+  deputy: ["Do your own tasks.", "Help the Team Lead give out work.", "Answer when 4DX asks if a number is right.", "Run the meeting when the Team Lead is away."],
+  lead: ["Set the team's goal and weekly targets.", "Give people tasks.", "Help whoever is stuck.", "Answer when 4DX asks if a number is right.", "Run the weekly meeting."],
+  md: ["Set the company goal. One is enough. Three is the most.", "Give your Team Leads work.", "Look at Progress to see which team needs you.", "Answer when 4DX asks if a number is right."],
+  admin: ["Add people.", "Choose who is the MD.", "Make teams and choose who leads them.", "Switch off the account of anyone who leaves."],
 };
 
 const HOWTO: { q: string; for: Role[]; steps: string[]; href: string }[] = [
-  { q: "Finish a task", for: ["member", "deputy", "lead", "md"], steps: ["Open Tasks.", "Click the circle beside it. If that was a mistake, find it under Done and click the circle again."], href: "/dashboard?help=1" },
-  { q: "Say I'm stuck", for: ["member", "deputy", "lead", "md"], steps: ["Click the task's name.", "Press “I'm stuck”, pick who can help and say what you need.", "When you can carry on, press “I'm moving again”."], href: "/dashboard?help=1" },
-  { q: "Give someone a task", for: ["deputy", "lead", "md"], steps: ["Press New task.", "Say what, who and by when.", "To make it move a weekly target, press “Count toward a target or goal”."], href: "/dashboard?new=1" },
-  { q: "See who's stuck", for: ["deputy", "lead", "md"], steps: ["Open Tasks and choose My team or Everyone.", "Press Stuck."], href: "/dashboard/tasks?view=blocked" },
-  { q: "Follow up on tasks I gave out", for: ["deputy", "lead", "md"], steps: ["Open Tasks and choose “I gave out”."], href: "/dashboard?who=given" },
-  { q: "Break up a big task", for: ["member", "deputy", "lead", "md"], steps: ["Click a task that's yours.", "Press “Break into smaller tasks”. The big one finishes by itself when they're all done."], href: "/dashboard?help=1" },
-  { q: "Count work that wasn't a task", for: ["member", "deputy", "lead"], steps: ["Open Tasks.", "Press + beside the weekly target and enter how many."], href: "/dashboard?help=1" },
-  { q: "Record a result, like a new client", for: ["member", "deputy", "lead", "md"], steps: ["If there's a task for it, open it and press “We got it”.", "If there isn't, open Progress and press Add on the goal.", "The goal moves right away. Your Team Lead is asked if that's right, then the MD is asked about the company goal."], href: "/dashboard/scoreboard" },
-  { q: "Confirm a number", for: ["deputy", "lead", "md"], steps: ["When a goal moves, it shows under “Waiting for you” with what moved it.", "Press Yes if it's right.", "If it isn't, press No. Send back the result that isn't true, or type the right number."], href: "/dashboard" },
-  { q: "Track something that takes months", for: ["member", "deputy", "lead", "md"], steps: ["Make one task for the result, such as “Sign Zenith Bank”, and count it toward the goal. Leave it open.", "Press “Break into smaller tasks” for each step, like a demo or a proposal. Those can count toward weekly targets.", "When the client decides, press “We got it” or “It didn't happen”."], href: "/dashboard" },
-  { q: "Set a goal and weekly targets", for: ["deputy", "lead", "md"], steps: ["Open Progress and set a goal. You can have up to three.", "Press “Add weekly target” under it."], href: "/dashboard/scoreboard?help=1" },
-  { q: "Edit, correct or close a goal", for: ["deputy", "lead", "md"], steps: ["Open Progress.", "Press the three dots on the goal. “Edit goal” is also where you choose how its number moves."], href: "/dashboard/scoreboard?help=1" },
-  { q: "Run the weekly meeting", for: ["deputy", "lead", "md"], steps: ["Open Team and choose a time and call link. You only do this once.", "On the day, press Open meeting, then Start meeting, and share your screen.", "Go through the three questions, then press End meeting."], href: "/dashboard/team?help=1" },
-  { q: "Bring someone into a meeting", for: ["deputy", "lead", "md"], steps: ["Open Team and press “Add someone to the next meeting”, or do it during the meeting.", "Pick the person. They're told, and get a Join call button for that meeting only.", "To give them a task, go to “What will we each do?”."], href: "/dashboard/team" },
-  { q: "Add someone to my team", for: ["deputy", "lead"], steps: ["Open Team.", "Pick the person and press Add."], href: "/dashboard/team?help=1" },
-  { q: "Add a new person", for: ["admin"], steps: ["Open Admin and press Add person.", "Give them the email and temporary password yourself."], href: "/dashboard/admin?help=1" },
-  { q: "Create a team or change its Lead", for: ["admin"], steps: ["Open Admin, then Teams."], href: "/dashboard/admin?tab=teams&help=1" },
-  { q: "Change my password", for: ["member", "deputy", "lead", "md", "admin"], steps: ["Click your name, then Account settings."], href: "/dashboard/settings?help=1" },
+  { q: "Finish a task", for: ["member", "deputy", "lead", "md"], steps: ["Open Tasks.", "Press the circle next to the task.", "Pressed it by mistake? Press Done at the top of the list, then press the circle again."], href: "/dashboard?help=1" },
+  { q: "Say I'm stuck", for: ["member", "deputy", "lead", "md"], steps: ["Press the task's name.", "Press “I'm stuck”.", "Pick who can help. Say what you need.", "When you can go on, press “I'm moving again”."], href: "/dashboard?help=1" },
+  { q: "Find a task", for: ["member", "deputy", "lead", "md"], steps: ["Press Search at the top.", "Type a word from the task, or a person's name.", "Finished tasks show up too."], href: "/dashboard" },
+  { q: "Give someone a task", for: ["deputy", "lead", "md"], steps: ["Press New task.", "Say what to do, who will do it, and by when."], href: "/dashboard?new=1" },
+  { q: "See who is late or stuck", for: ["deputy", "lead", "md"], steps: ["Open Tasks.", "Look for the red number at the top. Press it.", "Late and stuck tasks are red."], href: "/dashboard/tasks?view=blocked" },
+  { q: "Check on tasks I gave out", for: ["deputy", "lead", "md"], steps: ["Open Tasks.", "Press “I gave out”."], href: "/dashboard?who=given" },
+  { q: "Bring back a task I deleted", for: ["member", "deputy", "lead", "md"], steps: ["Press Undo right after you delete it. It's at the bottom of the screen for a few seconds."], href: "/dashboard" },
+  { q: "Break a big task into small ones", for: ["member", "deputy", "lead", "md"], steps: ["Press one of your own tasks.", "Press “Break into smaller tasks”.", "When all the small ones are done, the big one is done too."], href: "/dashboard?help=1" },
+  { q: "Count work that wasn't on my list", for: ["member", "deputy", "lead"], steps: ["Open Tasks.", "Press + next to the weekly target.", "Type how many you did."], href: "/dashboard?help=1" },
+  { q: "Say we got a new customer", for: ["member", "deputy", "lead", "md"], steps: ["Is there a task for it? Open it and press “We got it”.", "No task? Open Progress and press Add on the goal.", "The number goes up. Then someone is asked if it's right."], href: "/dashboard/scoreboard" },
+  { q: "Answer “Is that right?”", for: ["deputy", "lead", "md"], steps: ["A number went up. 4DX wants a person to check it.", "Is it true? Press Yes.", "Is it wrong? Press No. Then send back what isn't true, or type the right number."], href: "/dashboard" },
+  { q: "Follow something that takes months", for: ["member", "deputy", "lead", "md"], steps: ["Make one task for the big result, like “Get Zenith Bank as a customer”. Press “Count toward a target or goal” and pick the goal.", "Break it into smaller tasks, like a call, a visit and a price.", "Leave the big one open. When you know the answer, press “We got it” or “It didn't happen”."], href: "/dashboard" },
+  { q: "Set a goal", for: ["deputy", "lead", "md"], steps: ["Open Progress and press the button to set a goal.", "Then press “Add weekly target” under it."], href: "/dashboard/scoreboard?help=1" },
+  { q: "Change or close a goal", for: ["deputy", "lead", "md"], steps: ["Open Progress.", "Press the three dots on the goal."], href: "/dashboard/scoreboard?help=1" },
+  { q: "Run the weekly meeting", for: ["deputy", "lead", "md"], steps: ["The first time, open Team and pick a day, a time and a call link.", "On the day, press “Open meeting”, then “Start meeting”.", "Go through the three questions.", "Press “End meeting”."], href: "/dashboard/team?help=1" },
+  { q: "Bring someone into a meeting", for: ["deputy", "lead", "md"], steps: ["Open Team.", "Press “Add someone to the next meeting” and pick the person.", "They get a message. It's only for that one meeting."], href: "/dashboard/team" },
+  { q: "Add someone to my team", for: ["deputy", "lead"], steps: ["Open Team.", "Pick a name and press Add."], href: "/dashboard/team?help=1" },
+  { q: "Add a new person", for: ["admin"], steps: ["Open Admin and press “Add person”.", "Tell them their email and first password yourself."], href: "/dashboard/admin?help=1" },
+  { q: "Remove someone who left", for: ["admin"], steps: ["Open Admin.", "Press the three dots by their name, then “Switch account off”.", "Pick who takes over their tasks."], href: "/dashboard/admin" },
+  { q: "Make a team or change who leads it", for: ["admin"], steps: ["Open Admin.", "Press Teams."], href: "/dashboard/admin?tab=teams&help=1" },
+  { q: "Change my password", for: ["member", "deputy", "lead", "md", "admin"], steps: ["Press your name.", "Press “Account settings”."], href: "/dashboard/settings?help=1" },
 ];
 
 const WHO: [string, string][] = [
-  ["MD", "Anyone except Admins"],
-  ["MD Assistant", "Anyone except the MD and Admins"],
-  ["Team Lead", "Their own team. Also members and deputies on other teams, once that team's Lead or Deputy approves"],
-  ["Deputy", "Their own team, except the Team Lead"],
-  ["Member", "Themselves"],
+  ["MD", "Anyone, but not Admins"],
+  ["MD Assistant", "Anyone, but not the MD or Admins"],
+  ["Team Lead", "Anyone in their team. People in other teams too, if that team's Lead or Deputy says yes"],
+  ["Deputy", "Anyone in their team, but not the Team Lead"],
+  ["Member", "Only themselves"],
 ];
 
 export default function GuidePage() {
@@ -96,13 +101,22 @@ export default function GuidePage() {
             </div>
           ))}
         </Card>
-        <p className="mt-3 text-sm text-zinc-600">You mostly just do your tasks. Finished tasks fill the weekly targets. A result, like a signed client, moves the goal, and then someone is asked to confirm the number.</p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <p className="min-w-56 flex-1 text-sm text-zinc-600">So you just do your tasks. The app does the counting. Do that every week, and you reach the goal.</p>
+          <Button size="sm" variant="primary" icon="play_arrow" onClick={openIntro}>
+            See it as a story
+          </Button>
+        </div>
       </section>
 
       <section data-tour="guide-week">
         <SectionTitle>What you do</SectionTitle>
         <Segmented value={role} onChange={setPicked} options={ROLES} className="mb-3" />
-        <p className="text-sm leading-relaxed text-zinc-700">{DOES[role]}</p>
+        <ol className="list-decimal space-y-1 pl-5 text-sm leading-relaxed text-zinc-700">
+          {DOES[role].map((d) => (
+            <li key={d}>{d}</li>
+          ))}
+        </ol>
       </section>
 
       <section data-tour="guide-howto">
@@ -128,6 +142,14 @@ export default function GuidePage() {
               </div>
             </details>
           ))}
+        </Card>
+      </section>
+
+      <section id="app">
+        <SectionTitle>Put 4DX on your phone or computer</SectionTitle>
+        <Card className="space-y-3 p-5">
+          <p className="text-sm text-zinc-700">It gets its own icon, like any other app. It also works with no internet. What you do is kept on your device. It's sent when you're back online.</p>
+          <InstallSteps />
         </Card>
       </section>
 

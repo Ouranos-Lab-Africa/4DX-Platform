@@ -8,6 +8,7 @@ import { LoadingSpinner } from "@/lib/components/loading-spinner";
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [sent, setSent] = useState(true);
   const [resetUrl, setResetUrl] = useState("");
   const [error, setError] = useState("");
   const { requestPasswordReset, isLoading } = useRequestPasswordReset();
@@ -29,6 +30,7 @@ export default function ForgotPasswordPage() {
       const result = await requestPasswordReset({ email: normalizedEmail });
       setMessage(result?.message || "If that account exists, a reset link has been sent.");
       setResetUrl(result?.resetUrl || "");
+      setSent(result?.success !== false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to request a password reset.");
     }
@@ -43,10 +45,10 @@ export default function ForgotPasswordPage() {
       >
         <div className="mb-6">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">4DX Platform</p>
-          <h1 className="mt-2 text-2xl font-semibold text-gray-950">Reset password</h1>
+          <h1 className="mt-2 text-2xl font-semibold text-gray-950">Forgot your password?</h1>
         </div>
         <p className="text-sm leading-6 text-gray-600">
-          Enter your account email and we will send a secure reset link.
+          Type the email you sign in with. We'll send you a link to choose a new password.
         </p>
 
         <label className="mt-6 block text-sm font-semibold text-gray-800">
@@ -64,7 +66,7 @@ export default function ForgotPasswordPage() {
 
         {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
         {message && (
-          <div className="mt-4 border border-green-200 bg-green-50 p-4 text-sm text-green-800" style={{ borderRadius: "6px" }}>
+          <div className={`mt-4 border p-4 text-sm ${sent ? "border-green-200 bg-green-50 text-green-800" : "border-amber-300 bg-amber-50 text-amber-900"}`} style={{ borderRadius: "6px" }}>
             <p className="font-semibold">{message}</p>
             {resetUrl && (
               <Link href={resetUrl} className="mt-3 inline-flex font-semibold text-green-900 underline">

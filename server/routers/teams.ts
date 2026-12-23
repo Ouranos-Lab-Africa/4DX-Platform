@@ -12,8 +12,8 @@ import { auditLog } from "../audit";
  * The MD and MD Assistant sit above teams and can't join one.
  */
 export async function placeOnTeam(db: PrismaClient, orgId: string, teamId: string, userId: string, role: TeamRole) {
-  const membership = await db.orgMembership.findUnique({ where: { userId_orgId: { userId, orgId } } });
-  if (!membership) throw new TRPCError({ code: "NOT_FOUND", message: "That person isn't in this organization." });
+  const membership = await db.orgMembership.findUnique({ where: { userId_orgId: { userId, orgId } }, include: { user: { select: { deactivatedAt: true } } } });
+  if (!membership || membership.user.deactivatedAt) throw new TRPCError({ code: "NOT_FOUND", message: "That person isn't in this organization." });
   if (membership.role === "MD" || membership.role === "MD_ASSISTANT") {
     throw new TRPCError({ code: "BAD_REQUEST", message: "The MD and MD Assistant lead from above and can't be on a team." });
   }

@@ -12,7 +12,7 @@ import { MeetingGuests } from "@/lib/components/meeting-guests";
 import { TaskList } from "@/lib/components/tasks";
 import { fmtTime, isTightUnit, timeAgo } from "@/lib/format";
 import type { RouterOutputs, TaskItem } from "@/lib/types";
-import { Avatar, Button, Card, cn, EmptyState, Icon, Input, Modal, PageHeader, PageLoading, Select, Textarea } from "@/lib/ui";
+import { ask, Avatar, Button, Card, cn, EmptyState, Icon, Input, Modal, PageHeader, PageLoading, Select, Textarea } from "@/lib/ui";
 
 type MeetingData = RouterOutputs["meetings"]["get"];
 
@@ -106,7 +106,7 @@ function RunButtons({ data }: { data: MeetingData }) {
     );
   return (
     <span className="flex gap-2" data-tour="meeting-start">
-      <Button variant="ghost" onClick={() => confirm("Cancel this meeting without saving it?") && cancel.mutate({ meetingId: data.active!.id })}>
+      <Button variant="ghost" onClick={async () => (await ask({ title: "Cancel this meeting?", body: "Who came and your notes won't be saved.", yes: "Cancel meeting", no: "Keep going", danger: true })) && cancel.mutate({ meetingId: data.active!.id })}>
         Cancel meeting
       </Button>
       <Button variant="primary" onClick={() => setEnding(true)}>

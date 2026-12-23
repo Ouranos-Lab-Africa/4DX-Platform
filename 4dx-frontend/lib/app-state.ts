@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { create } from "zustand";
-import { trpc } from "./trpc";
+import { trpc, wasHeld } from "./trpc";
 import type { Me } from "./types";
 import { toast } from "./ui";
 
@@ -22,7 +22,8 @@ export function useAction() {
   return {
     onSuccess: (message?: string) => {
       refresh();
-      if (message) toast(message);
+      if (wasHeld()) toast("Saved on this device. It will be sent when you're back online");
+      else if (message) toast(message);
     },
     onError: (error: { message: string }) => toast(error.message, "error"),
   };

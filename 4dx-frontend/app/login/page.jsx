@@ -1,8 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { LoadingSpinner } from "@/lib/components/loading-spinner";
+import { forget } from "@/lib/offline/sync";
+
+const WHY = {
+  expired: "You were signed out because it's been a while. Sign in to carry on. Nothing is lost.",
+  off: "Your account has been switched off. Ask your Admin if that's a mistake.",
+};
 
 async function fetchCsrfToken() {
   const response = await fetch("/api/auth/csrf", {
@@ -39,6 +46,7 @@ function getLoginFailureMessage(result, status) {
   if (result?.url?.includes("TooManyAttempts")) {
     return "Too many wrong attempts. Wait 15 minutes and try again, or ask an Admin to set a new password.";
   }
+  if (result?.url?.includes("SwitchedOff")) return WHY.off;
   if (status === 401 || result?.url?.includes("error=CredentialsSignin")) {
     return "The email or password you entered is incorrect.";
   }
@@ -59,13 +67,14 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [why, setWhy] = useState("");
   const [loading, setLoading] = useState(false);
   const [outlookEnabled, setOutlookEnabled] = useState(false);
-  const [providersLoaded, setProvidersLoaded] = useState(false);
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   useEffect(() => {
     let cancelled = false;
+    setWhy(WHY[new URLSearchParams(window.location.search).get("why")] ?? "");
 
     async function loadProviders() {
       try {
@@ -79,8 +88,6 @@ export default function LoginPage() {
         }
       } catch {
         if (!cancelled) setOutlookEnabled(false);
-      } finally {
-        if (!cancelled) setProvidersLoaded(true);
       }
     }
 
@@ -141,10 +148,12 @@ export default function LoginPage() {
         return;
       }
 
+      // Whoever used this device before, their pages aren't for this person.
+      await forget();
       window.location.assign("/dashboard");
     } catch (err) {
       console.error("Login error:", err);
-      setError(err instanceof Error ? err.message : "Login failed. Please try again.");
+      setError(err instanceof TypeError ? "We can't reach 4DX. Check your internet and try again." : err instanceof Error ? err.message : "Login failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -152,11 +161,6 @@ export default function LoginPage() {
 
   const handleMicrosoftSignIn = async () => {
     setError("");
-    if (!outlookEnabled) {
-      setError("Outlook sign-in is not configured. Add Microsoft OAuth credentials to enable it.");
-      return;
-    }
-
     await signIn("azure-ad", { callbackUrl: "/dashboard" });
   };
 
@@ -183,6 +187,12 @@ export default function LoginPage() {
         <div className="form-card">
           <h1>Welcome Back</h1>
           <p className="subtitle">Sign in to your account</p>
+
+          {why && !error && (
+            <p role="status" style={{ backgroundColor: "#f4f4f5", borderRadius: "6px", textAlign: "left", marginTop: "16px", padding: "12px 14px", fontSize: "14px", lineHeight: 1.5 }}>
+              {why}
+            </p>
+          )}
 
           {error && (
             <p
@@ -265,7 +275,7 @@ export default function LoginPage() {
           </div>
 
           <div className="forgot">
-            <a href="/forgot-password">Forgot password?</a>
+            <Link href="/forgot-password">Forgot password?</Link>
           </div>
 
           <button
@@ -285,22 +295,11 @@ export default function LoginPage() {
             )}
           </button>
 
-          <button
-            className="btn-signin"
-            type="button"
-            onClick={handleMicrosoftSignIn}
-            disabled={!providersLoaded || !outlookEnabled}
-            style={{
-              marginTop: "12px",
-              backgroundColor: "#ffffff",
-              color: !providersLoaded || !outlookEnabled ? "#71717a" : "#111827",
-              border: "1px solid #d4d4d8",
-              cursor: !providersLoaded || !outlookEnabled ? "not-allowed" : "pointer",
-              opacity: !providersLoaded || !outlookEnabled ? 0.75 : 1,
-            }}
-          >
-            Sign in with Outlook
-          </button>
+          {outlookEnabled && (
+            <button className="btn-signin" type="button" onClick={handleMicrosoftSignIn} style={{ marginTop: "12px", backgroundColor: "#ffffff", color: "#111827", border: "1px solid #d4d4d8" }}>
+              Sign in with Outlook
+            </button>
+          )}
 
           <p className="signup-prompt">
             Access to this platform is invite only. Ask your administrator to create your account or send an invite.
