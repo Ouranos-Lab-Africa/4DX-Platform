@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { replaceQuery } from "@/lib/url";
 import { trpc } from "@/lib/trpc";
-import { useAction, useActiveTeam, useMe, useTaskUi } from "@/lib/app-state";
+import { useAction, useActiveTeam, useMe, useSeen, useTaskUi } from "@/lib/app-state";
 import { useHelpPage } from "@/lib/help/tour";
 import { OrgBoardView, TeamBoardView } from "@/lib/components/boards";
 import { MeetingGuests } from "@/lib/components/meeting-guests";
@@ -127,6 +127,7 @@ function MeetingBody({ data }: { data: MeetingData }) {
   const [step, setStep] = useState(0);
   const router = useRouter();
   const stuck = data.blockedTasks.length;
+  useSeen(data.teamId ? `/dashboard/meeting?team=${data.teamId}` : "/dashboard/meeting?scope=leadership");
 
   return (
     <div>

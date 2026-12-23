@@ -12,7 +12,7 @@ import {
   loadProfile,
   visibleTaskWhere,
 } from "../access";
-import { notify, settleNotifications } from "../notify";
+import { markSeen, notify, settleNotifications } from "../notify";
 import { keepForUndo, putBack } from "../undo";
 import { localParts, zonedTime } from "../time";
 import { settleQuestions, askAboutNumber, confirmTask, mayCheckResult, resultCheckers, syncTaskResult, takeBackBeforeDelete, tellTakenBack } from "../goalNumbers";
@@ -504,7 +504,9 @@ export const tasksRouter = router({
         include: taskListInclude,
       });
 
+      await markSeen(db, actor.userId, taskLink(task.id));
       if (input.status !== "BLOCKED" && task.status === "BLOCKED") {
+        await settleNotifications(db, { type: "HELP_REQUESTED", orgId: actor.orgId, link: taskLink(task.id), title: `No longer stuck: ${task.title}`, body: `${actor.name} is moving again.` });
         await db.helpRequest.updateMany({
           where: { taskId: task.id, status: "OPEN" },
           data: { status: "RESOLVED", resolvedAt: new Date() },
@@ -702,6 +704,7 @@ export const tasksRouter = router({
       where: { id: request.id },
       data: { status: "RESOLVED", resolvedAt: new Date() },
     });
+    await markSeen(db, actor.userId, taskLink(request.task.id));
     await notify(db, {
       userIds: [request.requesterId, request.helperId],
       type: "HELP_RESOLVED",

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { trpc } from "../trpc";
 import { WaitingMark } from "../offline/ui";
-import { useAction, useMe, useTaskUi } from "../app-state";
+import { useAction, useMe, useSeen, useTaskUi } from "../app-state";
 import { HelpButton } from "../help/tour";
 import { dueLabel, fmtDate, fmtDateTime, fmtNumber, fmtUnit, ORG_ROLE_LABEL, STATUS_META, TEAM_ROLE_LABEL, timeAgo, isLate, isStuck } from "../format";
 import type { Person, TaskDetail, TaskItem } from "../types";
@@ -681,6 +681,7 @@ export function TaskDrawer() {
   const { data: me } = useMe();
   const action = useAction();
   const { data: task, error } = trpc.tasks.get.useQuery({ id: taskId ?? "" }, { enabled: Boolean(taskId), refetchInterval: 15_000 });
+  useSeen(taskId && (task || error) ? `/dashboard?task=${taskId}` : null);
 
   const [helpOpen, setHelpOpen] = useState(false);
   const [closing, setClosing] = useState<"won" | "lost" | null>(null);

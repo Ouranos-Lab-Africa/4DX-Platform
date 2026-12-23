@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { markSeen } from "../notify";
 import { router, protectedProcedure } from "../trpc";
 
 export const notificationsRouter = router({
@@ -33,6 +34,11 @@ export const notificationsRouter = router({
       });
       return { ok: true };
     }),
+
+  // The person opened the task, goal, meeting or team itself, without going through the bell
+  seen: protectedProcedure.input(z.object({ link: z.string().max(300) })).mutation(async ({ ctx, input }) => {
+    return { count: await markSeen(ctx.db, (ctx.session.user as any).id, input.link) };
+  }),
 
   // Mark all notifications as read
   markAllRead: protectedProcedure.mutation(async ({ ctx }) => {

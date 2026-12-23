@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { trpc } from "../trpc";
-import { useAction, useGoalUi, useMeasureUi, useTaskUi } from "../app-state";
+import { useAction, useGoalUi, useMeasureUi, useSeen, useTaskUi } from "../app-state";
 import { fmtDateTime, fmtNumber, fmtUnit, fmtValue, HEALTH_META, timeAgo } from "../format";
 import type { Health, RouterOutputs } from "../types";
 import { Avatar, Badge, Button, EmptyState, ErrorNote, Field, Icon, IconButton, Input, Modal, PageLoading, Progress } from "../ui";
@@ -136,6 +136,7 @@ export function GoalHistoryDialog() {
   const { goalId, note, closeGoal } = useGoalUi();
   const openTask = useTaskUi((s) => s.openTask);
   const { data, isLoading, error } = trpc.goals.history.useQuery({ wigId: goalId ?? "" }, { enabled: Boolean(goalId) });
+  useSeen(goalId && (data || error) ? `/dashboard?goal=${goalId}` : null);
   const [correcting, setCorrecting] = useState(false);
   const action = useAction();
   const confirmIt = trpc.goals.confirmNumber.useMutation({ onSuccess: () => action.onSuccess("Thanks. That's confirmed"), onError: action.onError });

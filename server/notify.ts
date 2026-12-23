@@ -112,3 +112,9 @@ export async function settleNotifications(db: PrismaClient, { type, link, title,
     console.error("[notify] failed to settle notifications", error);
   }
 }
+
+/** This person has looked at (or dealt with) what these were about, so they no longer count as unread. */
+export async function markSeen(db: PrismaClient, userId: string, link: string) {
+  const { count } = await db.notification.updateMany({ where: { userId, readAt: null, payloadJson: { path: ["link"], equals: link } }, data: { readAt: new Date() } });
+  return count;
+}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { replaceQuery } from "@/lib/url";
 import { trpc } from "@/lib/trpc";
-import { useAction, useActiveTeam, useMe } from "@/lib/app-state";
+import { useAction, useActiveTeam, useMe, useSeen } from "@/lib/app-state";
 import { useHelpPage } from "@/lib/help/tour";
 import { MeetingGuests } from "@/lib/components/meeting-guests";
 import { ScheduleForm } from "@/lib/components/schedule-form";
@@ -88,6 +88,7 @@ function Leadership({ picker }: { picker: React.ReactNode }) {
 function OneTeam({ teamId, picker, attends }: { teamId: string; picker: React.ReactNode; attends: boolean }) {
   const { data: me } = useMe();
   const { data: team, isLoading, error } = trpc.teams.get.useQuery({ teamId });
+  useSeen(team ? `/dashboard/team?team=${teamId}` : null);
   const { data: meeting } = trpc.meetings.get.useQuery({ teamId }, { enabled: attends });
   const { data: people } = trpc.people.list.useQuery(undefined, { enabled: Boolean(team?.canManage), staleTime: 60_000 });
   const [adding, setAdding] = useState("");

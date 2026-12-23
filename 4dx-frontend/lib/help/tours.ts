@@ -56,7 +56,7 @@ export const TOURS = {
       },
       { target: "task-filter", title: "Pick who to look at", body: "Choose a team or one person.\nPress “Stuck” to see who can't go on without help.", show: givesTasks },
       { target: "new-task", title: "Make a new task", body: (me) => (givesTasks(me) ? "Press this to give someone a job. You can give one to yourself too." : "Press this to add a job for yourself.") },
-      { target: "bell", title: "The bell", body: "The bell tells you when something happens. Press a message to see what it's about.\nOn work days you also get one short message in the morning. It lists what to do that day." },
+      { target: "bell", title: "The bell", body: "The bell tells you when something happens. Press a message to see what it's about. The number is what you haven't seen yet.\nOn work days you also get one short message in the morning. It lists what to do that day." },
     ],
   },
 

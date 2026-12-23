@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { create } from "zustand";
+import { useSync } from "./offline/sync";
 import { trpc, wasHeld } from "./trpc";
 import type { Me } from "./types";
 import { toast } from "./ui";
@@ -14,6 +15,32 @@ export function useMe() {
 export function useRefresh() {
   const utils = trpc.useUtils();
   return () => utils.invalidate();
+}
+
+/**
+ * What's on screen doesn't need to wait in the bell: notifications about it count as read,
+ * however the person got here. Pass null until it has loaded. The link is the one the notification carries.
+ */
+export function useSeen(link: string | null) {
+  const utils = trpc.useUtils();
+  const online = useSync((s) => s.online);
+  const { data: unread } = trpc.notifications.getUnreadCount.useQuery();
+  const count = unread?.count ?? 0;
+  const { mutate } = trpc.notifications.seen.useMutation({
+    onSuccess: ({ count }) => {
+      if (count === 0) return;
+      void utils.notifications.invalidate();
+      // What the notification was about may be newer than what's on screen.
+      void utils.tasks.get.invalidate();
+    },
+  });
+  useEffect(() => {
+    if (!link || !online || count === 0) return;
+    const look = () => document.visibilityState === "visible" && mutate({ link });
+    look();
+    document.addEventListener("visibilitychange", look);
+    return () => document.removeEventListener("visibilitychange", look);
+  }, [link, online, count, mutate]);
 }
 
 /** Standard success/error handling for a mutation. */
