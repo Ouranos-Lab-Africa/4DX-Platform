@@ -1,9 +1,11 @@
 # Sets up and starts 4DX locally at http://localhost:3000.
 #   setup-4dx.cmd : first time, and after code changes (packages, tables, demo company, build, start)
-#   start-4dx.cmd : just start it (-StartOnly)
+#   start-4dx.cmd : just start it (-StartOnly) and open it in the browser
+#   stop-4dx.cmd  : stop it (-StopOnly)
+# 4DX runs without a window. What it prints goes to server-4dx.log.
 # The database is a private PostgreSQL in the .localdb folder, port 55433. No Docker, and no
 # connection to the PostgreSQL services already on this PC.
-param([switch]$StartOnly)
+param([switch]$StartOnly, [switch]$StopOnly)
 $ErrorActionPreference = 'Continue'
 $root = $PSScriptRoot
 Set-Location $root
@@ -31,6 +33,8 @@ foreach ($id in $ids) {
 
 # Close the window the old server ran in, so they don't pile up
 Get-CimInstance Win32_Process -Filter "Name='cmd.exe'" | Where-Object { $_.CommandLine -match 'title 4DX - http://localhost:3000' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+
+if ($StopOnly) { Write-Host '4DX is stopped.'; Stop-Transcript | Out-Null; exit 0 }
 
 # Private database
 $bin = Get-ChildItem 'C:\Program Files\PostgreSQL\*\bin\initdb.exe' -ErrorAction SilentlyContinue | Sort-Object { [int]$_.Directory.Parent.Name } -Descending | Select-Object -First 1 | ForEach-Object { $_.DirectoryName }
@@ -69,7 +73,17 @@ if (-not $StartOnly) {
   Run 'Load demo company' 'prisma db seed' $root
   Run 'Build the app (a few minutes)' 'npm run build' $fe
 }
-Start-Process cmd -ArgumentList '/k', 'title 4DX - http://localhost:3000 && npm run start' -WorkingDirectory $fe
+$serverLog = Join-Path $root 'server-4dx.log'
+$next = Join-Path $fe 'node_modules\next\dist\bin\next'
+Start-Process cmd -ArgumentList "/c `"node `"$next`" start > `"$serverLog`" 2>&1`"" -WorkingDirectory $fe -WindowStyle Hidden
+$up = $false
+for ($i = 0; $i -lt 60; $i++) {
+  Start-Sleep 1
+  try { $r = Invoke-WebRequest 'http://localhost:3000/login' -UseBasicParsing -TimeoutSec 10; if ($r.StatusCode -eq 200) { $up = $true; break } } catch {}
+}
+if (-not $up) { Get-Content $serverLog -Tail 30 | Out-Host; Fail '4DX did not start. See server-4dx.log.' }
+if ($StartOnly) { Start-Process 'http://localhost:3000' }
 Write-Host ''
-Write-Host 'DONE. 4DX is starting at http://localhost:3000  (md@acme.test / password123)' -ForegroundColor Green
+Write-Host 'DONE. 4DX is running at http://localhost:3000  (md@acme.test / password123)' -ForegroundColor Green
+Write-Host 'You can close this window. To stop 4DX, open stop-4dx.'
 Stop-Transcript | Out-Null
