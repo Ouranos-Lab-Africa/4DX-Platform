@@ -6,34 +6,29 @@ import { useQueryClient } from "@tanstack/react-query";
 import { trpc } from "../trpc";
 import { useMe, useTaskUi } from "../app-state";
 import { dueLabel, STATUS_META } from "../format";
+import { Grow } from "../motion";
 import { useSync } from "../offline/sync";
 import type { TaskItem } from "../types";
-import { Avatar, Badge, cn, Icon, Modal, Spinner } from "../ui";
+import { Avatar, Badge, cn, Icon, Spinner, useEscape } from "../ui";
 
 export const useSearch = create<{ open: boolean; setOpen: (open: boolean) => void }>((set) => ({ open: false, setOpen: (open) => set({ open }) }));
 
-export function SearchButton({ compact }: { compact?: boolean }) {
-  const setOpen = useSearch((s) => s.setOpen);
-  const [mac, setMac] = useState(false);
-  useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.userAgent)), []);
-  if (compact)
-    return (
-      <button onClick={() => setOpen(true)} aria-label="Search tasks" data-tour="search" className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-600 hover:bg-zinc-100">
-        <Icon name="search" className="text-[22px]" />
-      </button>
-    );
-  return (
-    <button onClick={() => setOpen(true)} data-tour="search" className="flex h-9 w-56 items-center gap-2 rounded-lg border border-zinc-300 bg-white px-2.5 text-[13px] text-zinc-500 hover:border-zinc-500">
-      <Icon name="search" className="text-[18px]" />
-      <span className="flex-1 text-left">Search tasks</span>
-      <kbd className="font-sans text-[11px] text-zinc-400">{mac ? "⌘ K" : "Ctrl K"}</kbd>
-    </button>
-  );
-}
-
-export function SearchDialog() {
+/** Just an icon until it's needed. Pressed, it opens out into the box, and closes back up again. */
+export function SearchBar({ compact }: { compact?: boolean }) {
   const { open, setOpen } = useSearch();
+  const place = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const goBack = useRef(false);
+  const [mac, setMac] = useState(false);
+  const [room, setRoom] = useState<{ right: number; width: number } | null>(null);
+  useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.userAgent)), []);
+  // There's one of these for phones and one for computers; only the one on screen opens.
   useEffect(() => {
+    const at = place.current?.getBoundingClientRect();
+    setRoom(open && at?.width ? (compact ? { right: at.right - window.innerWidth + 12, width: window.innerWidth - 24 } : { right: 0, width: Math.min(440, at.right - 270) }) : null);
+  }, [open, compact]);
+  useEffect(() => {
+    if (compact) return;
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -42,11 +37,44 @@ export function SearchDialog() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [setOpen]);
+  }, [compact, setOpen]);
+  const close = () => setOpen(false);
+  useEscape(Boolean(room), () => {
+    goBack.current = true;
+    close();
+  });
+  useEffect(() => {
+    if (!room) {
+      if (goBack.current) button.current?.focus();
+      goBack.current = false;
+      return;
+    }
+    const outside = (e: PointerEvent) => !place.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [room, setOpen]);
+
   return (
-    <Modal open={open} onClose={() => setOpen(false)} title="Search tasks" savesAsYouGo>
-      <Search onDone={() => setOpen(false)} />
-    </Modal>
+    <div ref={place} data-tour="search" className={cn("relative h-9", compact ? "w-9" : "w-21")}>
+      <div
+        role={room ? "dialog" : undefined}
+        aria-label={room ? "Search tasks" : undefined}
+        style={{ right: room?.right ?? 0, width: room?.width ?? "100%" }}
+        className={cn(
+          "absolute top-0 h-9 rounded-lg border bg-white transition-[width,right,border-color] duration-300 ease-[cubic-bezier(.2,.9,.25,1)] motion-reduce:transition-none",
+          room ? "z-30 border-zinc-900" : compact ? "border-transparent" : "border-zinc-300 hover:border-zinc-500",
+        )}
+      >
+        <Icon name="search" className={cn("pointer-events-none absolute left-2 top-1.5 text-zinc-600", compact ? "text-[22px]" : "text-[20px]")} />
+        {room ? (
+          <Search onDone={close} />
+        ) : (
+          <button ref={button} onClick={() => setOpen(true)} aria-label="Search tasks" title="Search tasks" className="absolute inset-0 flex items-center justify-end rounded-lg pr-2.5">
+            {!compact && <kbd className="font-sans text-[11px] text-zinc-500">{mac ? "⌘ K" : "Ctrl K"}</kbd>}
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -90,16 +118,15 @@ function Search({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <div>
-      <div className="unroll flex items-center gap-2 rounded-lg border border-zinc-300 px-3 focus-within:border-zinc-900">
-        <Icon name="search" className="unroll-icon text-[20px] text-zinc-400" />
+    <>
+      <div className="flex h-full items-center overflow-hidden pl-9 pr-1">
         <input
           autoFocus
           type="search"
           aria-label="Search tasks"
           value={text}
           placeholder="A word, or someone's name"
-          className="unroll-text h-11 min-w-0 flex-1 bg-transparent text-sm focus:outline-none"
+          className="h-full min-w-0 flex-1 bg-transparent text-sm focus:outline-none"
           onChange={(e) => {
             setText(e.target.value);
             setAt(0);
@@ -113,10 +140,14 @@ function Search({ onDone }: { onDone: () => void }) {
           }}
         />
         {found.isFetching && <Spinner />}
+        <button onClick={onDone} aria-label="Close search" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100">
+          <Icon name="close" className="text-[18px]" />
+        </button>
       </div>
-      <div className="mt-3 min-h-40">
-        {q.length < 2 && <p className="px-1 py-6 text-center text-[13px] text-zinc-500">Type two letters or more. Finished tasks are searched too.</p>}
-        {q.length >= 2 && tasks.length === 0 && !found.isFetching && <p className="px-1 py-6 text-center text-[13px] text-zinc-500">Nothing found for “{q}”.</p>}
+      <div className="absolute inset-x-0 top-full mt-1.5 max-h-[min(28rem,70dvh)] overflow-y-auto rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg">
+        <Grow />
+        {q.length < 2 && <p className="px-2 py-4 text-center text-[13px] text-zinc-500">Type two letters or more. Finished tasks are searched too.</p>}
+        {q.length >= 2 && tasks.length === 0 && !found.isFetching && <p className="px-2 py-4 text-center text-[13px] text-zinc-500">Nothing found for “{q}”.</p>}
         <ul ref={listRef}>
           {tasks.map((t, i) => {
             const due = dueLabel(t.deadline, t.status === "DONE");
@@ -138,8 +169,8 @@ function Search({ onDone }: { onDone: () => void }) {
             );
           })}
         </ul>
-        {!online && q.length >= 2 && <p className="px-1 pt-3 text-xs text-zinc-500">You&apos;re offline, so this only looks through tasks kept on this device.</p>}
+        {!online && q.length >= 2 && <p className="px-2 py-2 text-xs text-zinc-500">You&apos;re offline, so this only looks through tasks kept on this device.</p>}
       </div>
-    </div>
+    </>
   );
 }

@@ -150,9 +150,9 @@ export default function GuidePage() {
     <div className="max-w-3xl">
       <PageHeader title="How 4DX works" subtitle="All you need to know, in plain words." />
 
-      <div data-tour="guide-search" className="flex h-12 items-center gap-2 rounded-xl border border-zinc-300 bg-white pl-4 pr-1.5 focus-within:border-zinc-900">
+      <div data-tour="guide-search" className={cn("flex h-11 max-w-full items-center gap-2 rounded-xl border border-zinc-300 bg-white pl-3 pr-1.5 transition-[width] duration-300 ease-[cubic-bezier(.2,.9,.25,1)] focus-within:w-full focus-within:border-zinc-900 motion-reduce:transition-none", q ? "w-full" : "w-46")}>
         <Icon name="search" className="text-[22px] text-zinc-400" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the guide" placeholder="What do you need help with?" className="h-full min-w-0 flex-1 bg-transparent text-sm focus:outline-none" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the guide" placeholder="Search the guide" className="h-full min-w-0 flex-1 bg-transparent text-sm focus:outline-none" />
         {q && <IconButton icon="close" label="Clear" onClick={() => setQ("")} />}
       </div>
 

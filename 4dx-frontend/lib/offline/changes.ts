@@ -232,7 +232,21 @@ export const CAN_WAIT: Record<string, Kind<unknown>> = {
     label: () => "Mark a request for help as sorted",
     taskId: () => undefined,
     apply: (i, k) => {
-      k.each<Home>("home.get", (h) => ({ ...h, helpRequests: h.helpRequests.filter((r) => r.id !== i.helpRequestId) }));
+      let about: string | undefined;
+      k.each<Home>("home.get", (h) => {
+        about ??= h.helpRequests.find((r) => r.id === i.helpRequestId)?.task.id;
+        return { ...h, helpRequests: h.helpRequests.filter((r) => r.id !== i.helpRequestId) };
+      });
+      let othersAsked = false;
+      k.each<TaskDetail>("tasks.get", (t) => {
+        if (t.helpRequests.some((r) => r.id === i.helpRequestId)) {
+          about ??= t.id;
+          othersAsked = t.helpRequests.some((r) => r.id !== i.helpRequestId && r.status === "OPEN");
+        }
+        return t;
+      });
+      const was = about ? k.task(about) : undefined;
+      if (was?.status === "BLOCKED" && !othersAsked) k.place({ ...was, status: "IN_PROGRESS" });
       k.each<TaskDetail>("tasks.get", (t) => ({ ...t, helpRequests: t.helpRequests.map((r) => (r.id === i.helpRequestId ? { ...r, status: "RESOLVED" as const } : r)) }));
       return { ok: true };
     },

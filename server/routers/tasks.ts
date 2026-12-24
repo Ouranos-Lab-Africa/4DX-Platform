@@ -704,6 +704,9 @@ export const tasksRouter = router({
       where: { id: request.id },
       data: { status: "RESOLVED", resolvedAt: new Date() },
     });
+    // Sorted means sorted: with nobody left to wait for, the task isn't stuck any more.
+    const waiting = await db.helpRequest.count({ where: { taskId: request.task.id, status: "OPEN" } });
+    const { count: freed } = waiting > 0 ? { count: 0 } : await db.task.updateMany({ where: { id: request.task.id, status: "BLOCKED" }, data: { status: "IN_PROGRESS" } });
     await markSeen(db, actor.userId, taskLink(request.task.id));
     await notify(db, {
       userIds: [request.requesterId, request.helperId],
@@ -711,7 +714,7 @@ export const tasksRouter = router({
       excludeUserId: actor.userId,
       payload: {
         title: `${actor.name} marked the help request as sorted: ${request.task.title}`,
-        body: actor.userId === request.helperId ? "The task is still marked as stuck. Open it and press “I'm moving again” when you are." : undefined,
+        body: actor.userId === request.helperId ? (freed ? "You can go on now. Still can't? Press “I'm stuck” again." : "You're still waiting for someone else on this one.") : undefined,
         link: taskLink(request.task.id),
       },
     });

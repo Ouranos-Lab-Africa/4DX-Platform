@@ -478,44 +478,9 @@ details[open]::details-content {
   height: auto;
 }
 
-.fade-in {
-  animation: fade-in 0.15s ease-out backwards;
-}
 @keyframes fade-in {
   from {
     opacity: 0;
-  }
-}
-/* From the button that was pressed: useGrowFrom sets the origin. */
-.pop {
-  animation: pop 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.05) backwards;
-}
-@keyframes pop {
-  from {
-    opacity: 0;
-    transform: scale(0.55);
-  }
-}
-.pop-sheet {
-  animation: sheet-up 0.24s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
-}
-@media (min-width: 640px) {
-  .pop-sheet {
-    animation: pop 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.05) backwards;
-  }
-}
-@keyframes sheet-up {
-  from {
-    transform: translateY(60%);
-  }
-}
-.slide-in {
-  animation: slide-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
-}
-@keyframes slide-in {
-  from {
-    transform: translateX(40%);
-    opacity: 0.4;
   }
 }
 .rise-in {
@@ -528,29 +493,88 @@ details[open]::details-content {
   }
 }
 
-/* The magnifying glass opens out into the box and moves aside. */
-.unroll {
-  container-type: inline-size;
-  animation: unroll 0.36s 0.05s cubic-bezier(0.3, 0.9, 0.3, 1) backwards;
+/* Our own cross is enough. */
+input[type="search"]::-webkit-search-cancel-button {
+  display: none;
 }
-@keyframes unroll {
-  from {
-    clip-path: inset(0 calc(50% - 22px) round 22px);
+
+/* Drop-down lists grow out of their box too, in browsers that allow it. */
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
   }
-  to {
-    clip-path: inset(0 0 round 8px);
+  select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    position: relative;
+    overflow: hidden;
+    padding-right: 1.75rem !important;
+    white-space: nowrap;
+    cursor: pointer;
   }
-}
-.unroll-icon {
-  animation: unroll-icon 0.36s 0.05s cubic-bezier(0.3, 0.9, 0.3, 1) backwards;
-}
-@keyframes unroll-icon {
-  from {
-    translate: calc(50cqw - 10px) 0;
+  select::picker-icon {
+    position: absolute;
+    right: 0.7rem;
+    color: var(--color-zinc-500);
+    font-size: 0.6rem;
+    transition: rotate 0.2s;
   }
-}
-.unroll-text {
-  animation: fade-in 0.2s 0.24s backwards;
+  select:open::picker-icon {
+    rotate: 180deg;
+  }
+  ::picker(select) {
+    margin-block: 4px;
+    padding: 4px;
+    border: 1px solid var(--color-zinc-200);
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 10px 24px -6px rgb(0 0 0 / 0.18);
+    transform-origin: 50% 0;
+    opacity: 0;
+    transform: scale(0.6, 0.12);
+    transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.14s, display 0.22s allow-discrete, overlay 0.22s allow-discrete;
+  }
+  select:open::picker(select) {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    select:open::picker(select) {
+      opacity: 0;
+      transform: scale(0.6, 0.12);
+    }
+  }
+  option {
+    padding: 0.5rem 0.65rem;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--color-zinc-800);
+  }
+  option:hover,
+  option:focus-visible {
+    background: var(--color-zinc-100);
+    outline: none;
+  }
+  option:checked {
+    font-weight: 600;
+  }
+  option::checkmark {
+    order: 1;
+    margin-left: auto;
+    font-size: 0.8rem;
+  }
+  option:disabled {
+    color: var(--color-zinc-400);
+  }
+  optgroup {
+    padding: 0.4rem 0.3rem 0.1rem;
+    font-size: 0.75rem;
+    color: var(--color-zinc-500);
+  }
 }
 
 /* Finishing a task: fills like a glass, sloshes, then the tick is drawn. */
@@ -600,19 +624,14 @@ details[open]::details-content {
   .switch,
   .switch::before,
   .lean-label,
-  details::details-content {
+  details::details-content,
+  ::picker(select) {
     transition: none;
   }
   .btn:active:not(:disabled) {
     scale: none;
   }
-  .pop,
-  .pop-sheet,
-  .slide-in,
   .rise-in,
-  .unroll,
-  .unroll-icon,
-  .unroll-text,
   .shimmer,
   .poured * {
     animation: none;

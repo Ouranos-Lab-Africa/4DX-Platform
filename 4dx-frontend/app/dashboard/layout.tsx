@@ -7,7 +7,7 @@ import { replaceQuery } from "@/lib/url";
 import { trpc } from "@/lib/trpc";
 import { useGoalUi, useMe, useTaskUi } from "@/lib/app-state";
 import { NewTaskDialog, TaskDrawer } from "@/lib/components/tasks";
-import { SearchButton, SearchDialog } from "@/lib/components/search";
+import { SearchBar } from "@/lib/components/search";
 import { InstallDialog, KeepReady, leave4dx, OfflineGate, SyncBar, useInstall } from "@/lib/offline/ui";
 import { Intro } from "@/lib/help/intro";
 import { Practice } from "@/lib/help/practice";
@@ -171,7 +171,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           <span className="text-sm font-semibold">{me.org.name}</span>
         </span>
         <div className="flex items-center gap-1">
-          {doesTasks(me) && <SearchButton compact />}
+          {doesTasks(me) && <SearchBar compact />}
           <HelpButton compact />
           <Notifications />
           <UserMenu me={me} compact />
@@ -180,7 +180,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
       <div className="md:pl-60">
         <div className="sticky top-0 z-20 hidden h-12 bg-zinc-50 items-center justify-end gap-2 px-8 md:flex">
-          {doesTasks(me) && <SearchButton />}
+          {doesTasks(me) && <SearchBar />}
           <HelpButton />
           <Notifications />
         </div>
@@ -213,7 +213,6 @@ function Shell({ children }: { children: React.ReactNode }) {
       )}
 
       <KeepReady me={me} />
-      <SearchDialog />
       <InstallDialog />
       <TaskDrawer />
       <NewTaskDialog />

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { create } from "zustand";
 import { initials, type Tone } from "./format";
-import { Glide, Skeleton, useBusyBar, useGrowFrom, useHold, useLean, useThrow } from "./motion";
+import { Glide, Grow, Skeleton, useBusyBar, useHold, useLean, useThrow } from "./motion";
 import { useSync } from "./offline/sync";
 import type { Health } from "./types";
 
@@ -297,7 +297,7 @@ export function Switch({ className, ...props }: Omit<React.InputHTMLAttributes<H
 /** What is open right now, the one on top last. Escape closes only that one. */
 const layers: object[] = [];
 
-function useEscape(open: boolean, onClose: () => void) {
+export function useEscape(open: boolean, onClose: () => void) {
   const ref = useRef(onClose);
   useEffect(() => {
     ref.current = onClose;
@@ -359,11 +359,11 @@ export function Asker() {
   const no = () => asking?.answer(false);
   useEscape(Boolean(asking), no);
   const box = useOpened(Boolean(asking));
-  useGrowFrom(box, Boolean(asking));
   if (!asking) return null;
   return (
-    <div className="fade-in fixed inset-0 z-[65] flex items-center justify-center bg-zinc-900/40 p-5" onMouseDown={(e) => e.target === e.currentTarget && no()}>
-      <div ref={box} tabIndex={-1} role="alertdialog" aria-modal aria-label={asking.title} className="pop w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl outline-none">
+    <div className="fixed inset-0 z-[65] flex items-center justify-center bg-zinc-900/40 p-5" onMouseDown={(e) => e.target === e.currentTarget && no()}>
+      <div ref={box} tabIndex={-1} role="alertdialog" aria-modal aria-label={asking.title} className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl outline-none">
+        <Grow name="ask" />
         <h2 className="text-base font-semibold text-zinc-900">{asking.title}</h2>
         {asking.body && <p className="mt-1.5 text-sm text-zinc-600">{asking.body}</p>}
         {asking.hold && <p className="mt-2 text-[13px] text-zinc-500">Hold the red button until it fills up.</p>}
@@ -404,10 +404,9 @@ export function Modal({ open, onClose, title, children, footer, wide, help, save
   };
   useEscape(open, leave);
   const box = useOpened(open);
-  useGrowFrom(box, open);
   if (!open) return null;
   return (
-    <div className="fade-in fixed inset-0 z-50 flex items-end justify-center bg-zinc-900/40 sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && leave()}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-900/40 sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && leave()}>
       <div
         ref={box}
         tabIndex={-1}
@@ -419,8 +418,9 @@ export function Modal({ open, onClose, title, children, footer, wide, help, save
           typed.current = true;
           e.stopPropagation();
         }}
-        className={cn("pop-sheet flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-xl outline-none sm:rounded-2xl", wide ? "sm:max-w-2xl" : "sm:max-w-lg")}
+        className={cn("flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-xl outline-none sm:rounded-2xl", wide ? "sm:max-w-2xl" : "sm:max-w-lg")}
       >
+        <Grow />
         <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
           <h2 className="text-base font-semibold text-zinc-900">{title}</h2>
           <div className="flex items-center gap-1">
@@ -440,8 +440,9 @@ export function Drawer({ open, onClose, children }: { open: boolean; onClose: ()
   const box = useOpened(open);
   if (!open) return null;
   return (
-    <div className="fade-in fixed inset-0 z-40 flex justify-end bg-zinc-900/30" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside ref={box} tabIndex={-1} aria-label="Task" className="slide-in flex h-full w-full max-w-xl flex-col bg-white shadow-2xl outline-none">
+    <div className="fixed inset-0 z-40 flex justify-end bg-zinc-900/30" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <aside ref={box} tabIndex={-1} aria-label="Task" className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl outline-none">
+        <Grow slide />
         {children}
       </aside>
     </div>
@@ -452,8 +453,6 @@ export function Drawer({ open, onClose, children }: { open: boolean; onClose: ()
 export function Menu({ trigger, children, align = "right", up = false }: { trigger: (toggle: () => void) => ReactNode; children: (close: () => void) => ReactNode; align?: "left" | "right"; up?: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLDivElement>(null);
-  useGrowFrom(list, open, ref);
   useEffect(() => {
     if (!open) return;
     const handler = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
@@ -464,7 +463,8 @@ export function Menu({ trigger, children, align = "right", up = false }: { trigg
     <div ref={ref} className="relative">
       {trigger(() => setOpen((o) => !o))}
       {open && (
-        <div ref={list} className={cn("pop absolute z-30 min-w-48 rounded-xl border border-zinc-200 bg-white py-1 shadow-lg", up ? "bottom-full mb-1" : "mt-1", align === "right" ? "right-0" : "left-0")}>
+        <div className={cn("absolute z-30 min-w-48 rounded-xl border border-zinc-200 bg-white py-1 shadow-lg", up ? "bottom-full mb-1" : "mt-1", align === "right" ? "right-0" : "left-0")}>
+          <Grow trigger={ref} />
           {children(() => setOpen(false))}
         </div>
       )}

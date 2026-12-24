@@ -21,19 +21,69 @@ if (typeof window !== "undefined") {
   window.addEventListener("keydown", () => (pressed = null), true);
 }
 
-/** Makes `ref` grow from the button that opened it. */
-export function useGrowFrom(ref: RefObject<HTMLElement | null>, open: boolean, trigger?: RefObject<HTMLElement | null>) {
+/** Popups on their way out, by name, so one that takes another's place doesn't close and open again. */
+const closing = new Map<string, { at: number; stop: () => void }>();
+const FAR = 0.12;
+
+/**
+ * Put inside a popup: it grows out of the button that opened it, and shrinks back into it when
+ * it closes. By then React has taken the popup away, so what shrinks is a lifeless copy.
+ */
+export function Grow({ trigger, name, slide }: { trigger?: RefObject<HTMLElement | null>; name?: string; /** Comes in from the right edge instead. */ slide?: boolean }) {
+  const mark = useRef<HTMLSpanElement>(null);
   useBrowserLayoutEffect(() => {
-    const el = ref.current;
-    if (!open || !el) return;
-    // Measured at its full size, not at the start of growing.
-    el.style.animation = "none";
+    const el = mark.current?.parentElement;
+    if (!el) return;
+    const behind = el.parentElement && getComputedStyle(el.parentElement).position === "fixed" ? el.parentElement : null;
     const box = el.getBoundingClientRect();
-    el.style.animation = "";
-    const from = trigger?.current?.getBoundingClientRect();
-    const point = from ? { x: from.x + from.width / 2, y: from.y + from.height / 2 } : pressed && Date.now() - pressed.at < 1500 ? pressed : null;
-    el.style.transformOrigin = point ? `${point.x - box.x}px ${point.y - box.y}px` : "50% 30%";
-  }, [open, ref, trigger]);
+    const focus = document.activeElement !== document.body && !el.contains(document.activeElement) ? document.activeElement : null;
+    const from = (trigger?.current ?? (pressed ? null : focus))?.getBoundingClientRect();
+    const point = from ? { x: from.x + from.width / 2, y: from.y + from.height / 2 } : pressed && Date.now() - pressed.at < 2500 ? pressed : null;
+    const origin = point ? `${point.x - box.x}px ${point.y - box.y}px` : "50% 30%";
+    const small = slide ? { transform: "translateX(100%)" } : { transform: `scale(${FAR})`, opacity: 0 };
+    const before = name ? closing.get(name) : undefined;
+    before?.stop();
+    if (!calm() && !(before && Date.now() - before.at < 80)) {
+      el.style.transformOrigin = origin;
+      el.animate([small, slide ? { transform: "none" } : { transform: "none", opacity: 1 }], { duration: slide ? 240 : 260, easing: "cubic-bezier(.2,.9,.25,1)" });
+      if (!slide) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 110 });
+      behind?.animate([{ backgroundColor: "transparent" }, {}], { duration: 200 });
+    }
+    return () => {
+      const now = el.getBoundingClientRect();
+      if (calm() || !now.width) return;
+      const copy = el.cloneNode(true) as HTMLElement;
+      // A copy only looks: no names, no roles, nothing to press or find.
+      const was = [el, ...el.querySelectorAll<HTMLElement>("*")];
+      [copy, ...copy.querySelectorAll<HTMLElement>("*")].forEach((c, n) => {
+        for (const a of ["id", "role", "aria-label", "data-tour", "data-press", "name"]) c.removeAttribute(a);
+        const w = was[n];
+        if (w instanceof HTMLInputElement || w instanceof HTMLTextAreaElement || w instanceof HTMLSelectElement) (c as HTMLInputElement).value = w.value;
+      });
+      copy.inert = true;
+      copy.setAttribute("aria-hidden", "true");
+      copy.dataset.closing = "";
+      const z = getComputedStyle(behind ?? el).zIndex;
+      Object.assign(copy.style, { position: "fixed", inset: "auto", left: `${now.x}px`, top: `${now.y}px`, width: `${now.width}px`, height: `${now.height}px`, maxWidth: "none", maxHeight: "none", margin: "0", zIndex: z === "auto" ? "40" : z, transformOrigin: origin, pointerEvents: "none" });
+      const parts: HTMLElement[] = [copy];
+      if (behind) {
+        const shade = document.createElement("div");
+        shade.dataset.closing = "";
+        Object.assign(shade.style, { position: "fixed", inset: "0", zIndex: z, background: getComputedStyle(behind).backgroundColor, pointerEvents: "none" });
+        document.body.append(shade);
+        shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 190, fill: "forwards" });
+        parts.push(shade);
+      }
+      document.body.append(copy);
+      was.forEach((w, n) => w.scrollTop && ([copy, ...copy.querySelectorAll<HTMLElement>("*")][n].scrollTop = w.scrollTop));
+      copy.animate([{ transform: "none", opacity: 1 }, ...(slide ? [] : [{ opacity: 1, offset: 0.55 }]), small], { duration: 200, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" });
+      const stop = () => parts.forEach((p) => p.remove());
+      if (name) closing.set(name, { at: Date.now(), stop });
+      setTimeout(stop, 200);
+    };
+    // Only as it opens and closes.
+  }, []);
+  return <span ref={mark} hidden />;
 }
 
 // ─── The pill behind the chosen tab ─────────────────────────────────────────
@@ -51,28 +101,35 @@ export function Glide({ on, className }: { on: string; className?: string }) {
       pill.style.opacity = tab ? "1" : "0";
       if (!tab || !tab.offsetWidth) return;
       const to = { x: tab.offsetLeft, y: tab.offsetTop };
+      const at = { left: `${to.x}px`, top: `${to.y}px`, right: `${row.clientWidth - to.x - tab.offsetWidth}px`, bottom: `${row.clientHeight - to.y - tab.offsetHeight}px` };
+      // Nothing changed: leave it alone, it may still be gliding there.
+      if (was.current && at.left === pill.style.left && at.top === pill.style.top && at.right === pill.style.right && at.bottom === pill.style.bottom) return;
       const back = was.current && (to.x < was.current.x || to.y < was.current.y);
       const glide = moving && was.current && !calm();
       const [front, rear] = ["200ms cubic-bezier(.3,.9,.3,1)", "340ms cubic-bezier(.3,.9,.3,1)"];
       const [end, start] = back ? [rear, front] : [front, rear];
       pill.style.transition = glide ? `left ${start}, top ${start}, right ${end}, bottom ${end}` : "none";
-      pill.style.left = `${to.x}px`;
-      pill.style.top = `${to.y}px`;
-      pill.style.right = `${row.scrollWidth - to.x - tab.offsetWidth}px`;
-      pill.style.bottom = `${row.clientHeight - to.y - tab.offsetHeight}px`;
+      Object.assign(pill.style, at);
       was.current = to;
     };
     place(true);
-    let first = true;
-    const watch = new ResizeObserver(() => {
-      if (first) first = false;
-      else place(false);
-    });
+    // Tabs grow after the first look, when a number arrives or the font loads.
+    const watch = new ResizeObserver(() => place(false));
     watch.observe(row);
-    for (const tab of row.children) if (tab !== pill) watch.observe(tab);
-    return () => watch.disconnect();
+    const look = () => {
+      for (const tab of row.children) if (tab !== pill) watch.observe(tab);
+      place(false);
+    };
+    look();
+    // Tabs can come and go too.
+    const changes = new MutationObserver(look);
+    changes.observe(row, { childList: true });
+    return () => {
+      watch.disconnect();
+      changes.disconnect();
+    };
   }, [on]);
-  return <span ref={ref} aria-hidden className={`pointer-events-none absolute opacity-0 ${className ?? ""}`} />;
+  return <span ref={ref} aria-hidden className={`pointer-events-none absolute m-0! opacity-0 ${className ?? ""}`} />;
 }
 
 // ─── Buttons ────────────────────────────────────────────────────────────────

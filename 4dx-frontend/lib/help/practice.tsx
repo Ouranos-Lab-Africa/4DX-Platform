@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { useMe } from "../app-state";
 import type { Me } from "../types";
-import { PouredTick } from "../motion";
+import { Grow, PouredTick } from "../motion";
 import { Avatar, Badge, Button, cn, CountPill, Icon, IconButton, Progress, Switch } from "../ui";
 import { LESSONS, PATHS, roleOf, type Btn, type Item, type Lesson, type LessonKey, type Scene } from "./lessons";
 
@@ -370,8 +370,9 @@ function Playing({ name, me }: { name: LessonKey; me: Me }) {
   };
 
   return (
-    <div className="fade-in fixed inset-0 z-[72] flex items-end justify-center bg-zinc-900/60 sm:items-center sm:p-5" role="dialog" aria-modal aria-label={`Practice: ${lesson.title}`}>
-      <div ref={box} tabIndex={-1} className="pop-sheet flex max-h-[96dvh] w-full max-w-2xl flex-col rounded-t-2xl bg-white shadow-2xl outline-none sm:rounded-2xl">
+    <div className="fixed inset-0 z-[72] flex items-end justify-center bg-zinc-900/60 sm:items-center sm:p-5" role="dialog" aria-modal aria-label={`Practice: ${lesson.title}`}>
+      <div ref={box} tabIndex={-1} className="flex max-h-[96dvh] w-full max-w-2xl flex-col rounded-t-2xl bg-white shadow-2xl outline-none sm:rounded-2xl">
+        <Grow name="practice" />
         <div className="flex items-center justify-between gap-3 px-5 pt-3.5">
           <p className="text-[13px] text-zinc-600">
             <span className="font-semibold text-zinc-900">{lesson.title}</span>
