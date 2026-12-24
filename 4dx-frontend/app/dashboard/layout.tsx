@@ -244,7 +244,7 @@ function UserMenu({ me, compact }: { me: Me; compact?: boolean }) {
             <Avatar name={me.name} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium">{me.name}</span>
-              <span className="block truncate text-xs text-zinc-500">{roleSummary(me)}</span>
+              <span className="block text-xs text-zinc-500">{roleSummary(me)}</span>
             </span>
             <Icon name="unfold_more" className="text-[18px] text-zinc-400" />
           </button>
@@ -333,7 +333,7 @@ function Notifications() {
             <div className="flex items-center justify-between border-b border-zinc-100 px-3 py-2">
               <span className="text-sm font-semibold">Notifications</span>
               {count && count.count > 0 && (
-                <button className="text-xs font-medium text-zinc-500 hover:text-zinc-900" onClick={() => markAll.mutate()}>
+                <button className="-my-1.5 -mr-1.5 rounded-md px-2 py-2 text-xs font-medium text-zinc-500 hover:text-zinc-900" onClick={() => markAll.mutate()}>
                   Mark all read
                 </button>
               )}
@@ -403,7 +403,7 @@ function MeetingBanner() {
   // The meeting page has its own Join button.
   if (!data?.length || pathname.startsWith("/dashboard/meeting")) return null;
   return (
-    <div className="mx-auto max-w-6xl space-y-2 px-4 pb-2 pt-3 md:px-8 md:pt-0">
+    <div className="mx-auto max-w-6xl space-y-2 px-4 pb-2 pt-3 md:px-8 md:pb-5 md:pt-1">
       {data.map((m) => {
         const startsIn = Math.round((new Date(m.startsAt).getTime() - now) / 60000);
         const when = m.live ? "is happening now" : startsIn > 0 ? `starts in ${startsIn} min (${fmtTime(m.startsAt)})` : `started at ${fmtTime(m.startsAt)}`;
@@ -413,7 +413,7 @@ function MeetingBanner() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
             </span>
-            <span className="flex-1 text-sm">
+            <span className="min-w-0 flex-1 basis-48 text-sm">
               <span className="font-semibold">{m.name}</span> {when}. 
             </span>
             <div className="flex gap-2">

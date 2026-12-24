@@ -35,7 +35,16 @@ export function Grow({ trigger, name, slide }: { trigger?: RefObject<HTMLElement
     const el = mark.current?.parentElement;
     if (!el) return;
     const behind = el.parentElement && getComputedStyle(el.parentElement).position === "fixed" ? el.parentElement : null;
-    const box = el.getBoundingClientRect();
+    let box = el.getBoundingClientRect();
+    if (trigger?.current) {
+      // Never off the edge of the screen, or under the bar at the bottom of a phone.
+      const wide = document.documentElement.clientWidth;
+      const button = trigger.current.getBoundingClientRect();
+      if (box.left < 8) el.style.marginRight = `${box.left - 8}px`;
+      else if (box.right > wide - 8) el.style.marginLeft = `${wide - 8 - box.right}px`;
+      if (box.bottom > window.innerHeight - (wide < 768 ? 76 : 8) && button.top > box.height + 64) Object.assign(el.style, { top: "auto", bottom: "100%", marginTop: "0", marginBottom: "4px" });
+      box = el.getBoundingClientRect();
+    }
     const focus = document.activeElement !== document.body && !el.contains(document.activeElement) ? document.activeElement : null;
     const from = (trigger?.current ?? (pressed ? null : focus))?.getBoundingClientRect();
     const point = from ? { x: from.x + from.width / 2, y: from.y + from.height / 2 } : pressed && Date.now() - pressed.at < 2500 ? pressed : null;

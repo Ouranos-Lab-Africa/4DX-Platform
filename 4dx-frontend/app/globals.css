@@ -261,16 +261,16 @@ html, body {
 
 .eye-toggle {
   position: absolute;
-  right: 16px;
+  right: 6px;
   top: 50%;
   transform: translateY(-50%);
   background: none;
   border: none;
   cursor: pointer;
-  padding: 0;
+  padding: 10px;
   display: flex;
   align-items: center;
-  color: #aaaaaa;
+  color: #777777;
 }
 
 .eye-toggle:hover {
@@ -635,5 +635,43 @@ input[type="search"]::-webkit-search-cancel-button {
   .shimmer,
   .poured * {
     animation: none;
+  }
+}
+
+/* Signing in on a phone: the brand sits on top, and the form gets the full width. */
+@media (max-width: 767px) {
+  .auth-container {
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
+  }
+  .left-panel {
+    flex: none;
+    padding: 28px 24px 40px;
+  }
+  .brand {
+    font-size: 52px;
+  }
+  .tagline {
+    margin-top: 8px;
+    font-size: 16px;
+  }
+  .wave-wrapper svg {
+    height: 56px;
+  }
+  .right-panel {
+    align-items: flex-start;
+    padding: 36px 24px 32px;
+  }
+  .form-card h1 {
+    font-size: 30px;
+  }
+  .signup-prompt {
+    margin-top: 32px;
+  }
+  /* Smaller than this and iPhones zoom in when you type. */
+  .input-wrapper input {
+    font-size: 16px;
   }
 }

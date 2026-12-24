@@ -6,7 +6,7 @@
 import type { PrismaClient, TargetType, WIGStatus } from "@/generated/prisma/client";
 import { TARGET_ROLES } from "./access";
 import { companyConfirmers, fromAndTo, passesUp, readyToCheck, teamConfirmer } from "./goalNumbers";
-import { weekPace, weekRange } from "./time";
+import { localParts, weekPace, weekRange, zonedTime } from "./time";
 
 export type Health = "green" | "amber" | "red" | "neutral";
 export type WigTrend = "achieved" | "on_track" | "at_risk" | "behind";
@@ -76,7 +76,7 @@ function paceRatio(actual: number, target: number, pace: number) {
   return actual / (target * pace);
 }
 
-async function personTaskStats(db: PrismaClient, userIds: string[], range: { start: Date; end: Date }, now: Date) {
+async function personTaskStats(db: PrismaClient, userIds: string[], range: { start: Date; end: Date }, timeZone: string, now: Date) {
   const stats = new Map<string, { done: number; open: number; overdue: number; blocked: number }>();
   for (const id of userIds) stats.set(id, { done: 0, open: 0, overdue: 0, blocked: 0 });
   if (userIds.length === 0) return stats;
@@ -93,6 +93,9 @@ async function personTaskStats(db: PrismaClient, userIds: string[], range: { sta
     }),
   ]);
 
+  // Late means its day has passed, the same as on the Tasks page. Due today is not late yet.
+  const t = localParts(now, timeZone);
+  const today = zonedTime(t.year, t.month, t.day, 0, 0, timeZone);
   for (const row of done) {
     const s = stats.get(row.assigneeId);
     if (s) s.done = row._count._all;
@@ -102,7 +105,7 @@ async function personTaskStats(db: PrismaClient, userIds: string[], range: { sta
     if (!s) continue;
     s.open += 1;
     if (task.status === "BLOCKED") s.blocked += 1;
-    if (task.deadline && task.deadline < now) s.overdue += 1;
+    if (task.deadline && task.deadline < today) s.overdue += 1;
   }
   return stats;
 }
@@ -159,7 +162,7 @@ export async function teamScoreboard(db: PrismaClient, teamId: string, timeZone:
   const targetPeople = members.filter((m) => TARGET_ROLES.includes(m.role));
   const lmIds = team.wigs.flatMap((w) => w.leadMeasures.map((lm) => lm.id));
   const { totals, byPerson } = await measureActuals(db, lmIds, range);
-  const stats = await personTaskStats(db, members.map((m) => m.user.id), range, now);
+  const stats = await personTaskStats(db, members.map((m) => m.user.id), range, timeZone, now);
 
   const movement = await goalMovement(db, team.wigs.map((w) => w.id));
 
@@ -339,7 +342,7 @@ export async function orgScoreboard(db: PrismaClient, orgId: string, timeZone: s
   }));
 
   const allMemberIds = [...new Set(teams.flatMap((t) => t.members.map((m) => m.user.id)))];
-  const stats = await personTaskStats(db, allMemberIds, range, now);
+  const stats = await personTaskStats(db, allMemberIds, range, timeZone, now);
 
   const teamRows = teams.map((team) => {
     const targetPeople = team.members.filter((m) => TARGET_ROLES.includes(m.role)).length;

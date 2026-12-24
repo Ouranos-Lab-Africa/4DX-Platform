@@ -195,7 +195,7 @@ function Slides({ me }: { me: Me }) {
         <h3 className="text-lg font-semibold text-zinc-900">{slide.title}</h3>
         <p className="mt-1.5 text-[15px] leading-relaxed text-zinc-700">{slide.body}</p>
       </div>
-      <div className="flex justify-center gap-1.5" aria-label={`Page ${at + 1} of ${all.length}`} role="img">
+      <div className="flex justify-center gap-1.5 pt-4" aria-label={`Page ${at + 1} of ${all.length}`} role="img">
         {all.map((s, i) => (
           <span key={s.title} className={cn("h-1.5 rounded-full", i === at ? "w-5 bg-zinc-900" : "w-1.5 bg-zinc-300")} />
         ))}

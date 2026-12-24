@@ -206,7 +206,7 @@ function Stuck({ data }: { data: MeetingData }) {
 
 function Ask({ h, withTask }: { h: MeetingData["helpRequests"][number]; withTask?: boolean }) {
   return (
-    <p className="px-4 pb-3 text-[13px] text-zinc-600 sm:pl-[3.25rem]">
+    <p className="px-4 pb-3 pt-2.5 text-[13px] text-zinc-600 sm:pl-[3.25rem]">
       <span className="font-medium text-zinc-900">{h.requester.name}</span> asked <span className="font-medium text-zinc-900">{h.helper.name}</span>
       {withTask && ` about “${h.task.title}”`}: {h.message} <span className="text-zinc-500">({timeAgo(h.createdAt)})</span>
     </p>

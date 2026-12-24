@@ -87,9 +87,9 @@ function People({ data, meId }: { data: Overview; meId: string }) {
           Add person
         </Button>
       </div>
-      <Card data-tour="admin-people" className="overflow-x-auto">
-        <table className="w-full min-w-[720px] text-sm">
-          <thead>
+      <Card data-tour="admin-people">
+        <table className="w-full text-sm max-lg:block">
+          <thead className="max-lg:hidden">
             <tr className="border-b border-zinc-100 text-left text-xs text-zinc-500">
               <th className="px-5 py-2.5 font-medium">Person</th>
               <th className="px-3 py-2.5 font-medium">Role</th>
@@ -97,10 +97,11 @@ function People({ data, meId }: { data: Overview; meId: string }) {
               <th className="w-12 px-3 py-2.5" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-50">
+          <tbody className="divide-y divide-zinc-100 max-lg:block">
             {here.map((u) => (
-              <tr key={u.id}>
-                <td className="px-5 py-3">
+              // On small screens each person is a little block instead of a row.
+              <tr key={u.id} className="max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_auto] max-lg:items-center max-lg:gap-x-3 max-lg:gap-y-2.5 max-lg:px-4 max-lg:py-3.5 lg:[&>td]:py-3">
+                <td className="lg:px-5">
                   <div className="flex items-center gap-2.5">
                     <Avatar name={u.name} />
                     <div>
@@ -112,7 +113,7 @@ function People({ data, meId }: { data: Overview; meId: string }) {
                     </div>
                   </div>
                 </td>
-                <td className="px-3 py-3">
+                <td className="max-lg:row-start-2 lg:px-3">
                   <Select value={u.orgRole} onChange={async (e) => {
                       const role = e.target.value as (typeof ORG_ROLES)[number];
                       const who = u.id === meId ? "yourself" : u.name;
@@ -125,7 +126,7 @@ function People({ data, meId }: { data: Overview; meId: string }) {
                     ))}
                   </Select>
                 </td>
-                <td className="px-3 py-3">
+                <td className="max-lg:col-span-2 max-lg:row-start-3 lg:px-3">
                   <div className="flex flex-wrap gap-1">
                     {u.teams.length === 0 && <span className="text-xs text-zinc-400">{u.orgRole === "MD" || u.orgRole === "MD_ASSISTANT" ? "Above teams" : "None"}</span>}
                     {u.teams.map((t) => (
@@ -136,7 +137,7 @@ function People({ data, meId }: { data: Overview; meId: string }) {
                     ))}
                   </div>
                 </td>
-                <td className="px-3 py-3">
+                <td className="max-lg:col-start-2 max-lg:row-start-1 lg:px-3">
                   <Menu trigger={(toggle) => <IconButton icon="more_horiz" label="More" onClick={toggle} />}>
                     {(close) => (
                       <>

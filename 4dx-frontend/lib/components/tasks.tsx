@@ -372,7 +372,7 @@ export function QuickAdd({ placeholder = "Add a task and press Enter" }: { place
         className="h-8 min-w-0 flex-1 bg-transparent text-sm placeholder:text-zinc-400 focus:outline-none"
       />
       {create.isPending ? <Spinner /> : null}
-      <button type="button" onClick={() => openNewTask({})} className="whitespace-nowrap text-xs font-medium text-zinc-500 hover:text-zinc-900">
+      <button type="button" onClick={() => openNewTask({})} className="-m-2 whitespace-nowrap p-2 text-xs font-medium text-zinc-500 hover:text-zinc-900">
         More options
       </button>
     </form>
@@ -754,7 +754,7 @@ export function TaskDrawer() {
       <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-3">
         <div className="flex items-center gap-2 text-[13px] text-zinc-500">
           {task?.parentTask ? (
-            <button className="inline-flex items-center gap-1 hover:text-zinc-900" onClick={() => openTask(task.parentTask!.id)}>
+            <button className="inline-flex items-center gap-1 py-2 text-left hover:text-zinc-900" onClick={() => openTask(task.parentTask!.id)}>
               <Icon name="arrow_upward" className="text-[16px]" />
               {task.parentTask.title}
             </button>

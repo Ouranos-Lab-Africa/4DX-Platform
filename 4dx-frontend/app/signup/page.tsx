@@ -73,6 +73,9 @@ export default function SignupPage() {
           <div className="form-card">
             <h1>Sign up is invite only</h1>
             <p className="subtitle">Ask your admin for an invite link to create an account.</p>
+            <p className="signup-prompt">
+              Already have an account? <a href="/login">Sign in</a>
+            </p>
           </div>
         </div>
       </div>

@@ -86,7 +86,7 @@ function GoalHeader({ wig, canManage, canLog, compact, teamId, onAddTarget }: { 
         {wig.health.daysLeft > 0 ? `${wig.health.daysLeft} days left` : "Deadline passed"}
         {behind && wig.health.daysLeft > 0 && ` · should be about ${fmtValue(shown, wig.unit)} by now`}
         {" · "}
-        <button aria-expanded={details} className="font-medium text-zinc-600 underline underline-offset-2 hover:text-zinc-900" onClick={() => setDetails((d) => !d)}>
+        <button aria-expanded={details} className="-m-2 p-2 font-medium text-zinc-600 underline underline-offset-2 hover:text-zinc-900" onClick={() => setDetails((d) => !d)}>
           {details ? "Less" : "Details"}
         </button>
       </p>
@@ -189,7 +189,8 @@ function TeamTarget({ lm, wig, board, canManage, canLog, weeksAgo }: { lm: TeamL
 
 function PersonRow({ p, weeksAgo, canSeeTasks }: { p: TeamBoard["people"][number]; weeksAgo: number; canSeeTasks: boolean }) {
   const openMeasure = useMeasureUi((s) => s.openMeasure);
-  const issues = [p.overdue > 0 && `${p.overdue} late`, p.blocked > 0 && `${p.blocked} stuck`].filter(Boolean).join(", ");
+  // Late and stuck are about today, so they say nothing about last week.
+  const issues = !weeksAgo && [p.overdue > 0 && `${p.overdue} late`, p.blocked > 0 && `${p.blocked} stuck`].filter(Boolean).join(", ");
   const meta = HEALTH_META[p.health];
   const tasksHref = `/dashboard?who=${p.userId}`;
   return (
@@ -198,7 +199,7 @@ function PersonRow({ p, weeksAgo, canSeeTasks }: { p: TeamBoard["people"][number
         <>
           <Avatar name={p.name} />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium text-zinc-900">
+            <span className="block text-sm font-medium text-zinc-900">
               {p.name} {p.role !== "MEMBER" && <span className="font-normal text-zinc-500">{TEAM_ROLE_LABEL[p.role]}</span>}
             </span>
             {issues && <span className="block text-[13px] text-red-700">{issues}</span>}
@@ -420,15 +421,15 @@ export function OrgBoardView({ weeksAgo = 0, compact = false, onOpenTeam }: { we
           {teams.map((t) => {
             const goals = goalsOf(t.id);
             const meta = HEALTH_META[teamHealth(t)];
-            const issues = [t.overdue > 0 && `${t.overdue} late`, t.blocked > 0 && `${t.blocked} stuck`].filter(Boolean).join(", ");
+            const issues = !weeksAgo && [t.overdue > 0 && `${t.overdue} late`, t.blocked > 0 && `${t.blocked} stuck`].filter(Boolean).join(", ");
             return (
               <Row
                 key={t.id}
                 summary={
                   <>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-zinc-900">{t.name}</span>
-                      <span className="block truncate text-[13px] text-zinc-500">
+                      <span className="block text-sm font-medium text-zinc-900">{t.name}</span>
+                      <span className="block text-[13px] text-zinc-500">
                         {goals.length ? goals.map((g) => `${g.title}: ${fmtOf(g.currentValue, g.toValue, g.unit)}`).join(" · ") : "No goal yet"}
                       </span>
                       {issues && <span className="block text-[13px] text-red-700">{issues}</span>}
