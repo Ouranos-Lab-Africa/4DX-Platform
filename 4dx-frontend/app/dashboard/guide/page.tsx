@@ -6,7 +6,7 @@ import { useMe } from "@/lib/app-state";
 import { ALWAYS, HOWTO, IDEA, PAGES, PROBLEMS, ROLES, ROUTINE, SIGNS, WHO, WORDS, type HowTo } from "@/lib/help/guide";
 import { openFilm, startPractice } from "@/lib/help/film";
 import { LESSONS, MORE, PATHS, roleOf, type LessonKey, type Role } from "@/lib/help/lessons";
-import { nextLesson, openPractice, useLessonsDone } from "@/lib/help/practice";
+import { nextLesson, openPractice, useLessonsDone, watchLesson } from "@/lib/help/practice";
 import { useHelpPage } from "@/lib/help/tour";
 import { InstallSteps } from "@/lib/offline/ui";
 import { Badge, Button, Card, cn, CountPill, EmptyState, Icon, IconButton, PageHeader, PageLoading, SectionTitle, Segmented } from "@/lib/ui";
@@ -54,6 +54,11 @@ function Answer({ h, mine }: { h: HowTo; mine: boolean }) {
             Practice this
           </Button>
         )}
+        {h.lesson && (
+          <Button size="sm" icon="smart_display" onClick={() => watchLesson(h.lesson!)}>
+            Watch
+          </Button>
+        )}
         {h.href && mine && (
           <Link href={h.href} className={LINK}>
             Take me there
@@ -66,18 +71,22 @@ function Answer({ h, mine }: { h: HowTo; mine: boolean }) {
 
 function Lessons({ list, done, next }: { list: LessonKey[]; done: Set<string>; next: LessonKey | null }) {
   return list.map((k, i) => (
-    <button key={k} onClick={() => openPractice(k)} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-zinc-50">
-      {done.has(k) ? (
-        <Icon name="check_circle" filled className="text-[24px] text-emerald-600" />
-      ) : (
-        <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold", k === next ? "bg-zinc-900 text-white" : "bg-zinc-100 text-zinc-600")}>{i + 1}</span>
-      )}
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium text-zinc-900">{LESSONS[k].title}</span>
-        <span className="block text-[13px] text-zinc-600">{LESSONS[k].about}</span>
-      </span>
-      <Icon name="chevron_right" className="text-[20px] text-zinc-400" />
-    </button>
+    <div key={k} className="flex items-center gap-2 pr-4 hover:bg-zinc-50">
+      <button data-lesson={k} onClick={() => openPractice(k)} className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-5 text-left">
+        {done.has(k) ? (
+          <Icon name="check_circle" filled className="text-[24px] text-emerald-600" />
+        ) : (
+          <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold", k === next ? "bg-zinc-900 text-white" : "bg-zinc-100 text-zinc-600")}>{i + 1}</span>
+        )}
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-medium text-zinc-900">{LESSONS[k].title}</span>
+          <span className="block text-[13px] text-zinc-600">{LESSONS[k].about}</span>
+        </span>
+      </button>
+      <Button size="sm" icon="smart_display" aria-label={`Watch: ${LESSONS[k].title}`} onClick={() => watchLesson(k)}>
+        Watch
+      </Button>
+    </div>
   ));
 }
 
@@ -176,7 +185,7 @@ export default function GuidePage() {
               <Card className="overflow-hidden">
                 <div className="flex flex-wrap items-center gap-4 border-b border-zinc-100 p-5">
                   <div className="min-w-56 flex-1">
-                    <p className="text-sm text-zinc-700">Learn by doing. We show you a pretend screen, and you press the buttons. Nothing is real, so you can&apos;t break anything.</p>
+                    <p className="text-sm text-zinc-700">Try each job on a pretend screen. You can&apos;t break anything. Don&apos;t want to read? Press Watch.</p>
                     <p className={cn("mt-1 text-[13px]", finished === path.length ? "font-medium text-emerald-700" : "text-zinc-500")}>{finished === path.length ? "You've done them all. Well done!" : `${finished} of ${path.length} lessons done`}</p>
                   </div>
                   <Button icon="smart_display" onClick={() => openFilm(next ?? path[0])}>

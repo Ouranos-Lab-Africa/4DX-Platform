@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -67,13 +67,15 @@ test("every part of the guide is easy to read", () => {
 
 test("lessons are easy to read, and ask for one thing at a time", () => {
   for (const [key, lesson] of Object.entries(LESSONS)) {
-    check(key, [lesson.about, lesson.learned, ...lesson.steps.flatMap((s) => [s.say, "why" in s ? s.why : ""])].join("\n"));
+    check(key, [lesson.about, lesson.learned, lesson.quiz.ask, `${lesson.quiz.right}.`, `${lesson.quiz.wrong}.`, lesson.quiz.because, ...lesson.steps.flatMap((s) => [s.say, "why" in s ? s.why : ""])].join("\n"));
     for (const s of lesson.steps) {
       const n = (JSON.stringify(s.scene).match(/"press[A-Za-z]*":(true|"\w+")/g) ?? []).length;
       assert.ok(n <= 1, `${key}: “${s.say}” has ${n} things to press`);
       if (/\bPress (“|the box|her|the line|the task|the circle|the green|the bell|the first|it\b)/.test(s.say) && !/later|need to|when you/i.test(s.say)) assert.equal(n, 1, `${key}: “${s.say}” has nothing to press`);
     }
   }
+  // Every lesson has its video, picture and captions.
+  for (const key of Object.keys(LESSONS)) for (const end of ["mp4", "jpg", "vtt"]) assert.ok(existsSync(new URL(`../4dx-frontend/public/film/lessons/${key}.${end}`, import.meta.url)), `${key}.${end}`);
   for (const list of [...Object.values(PATHS), ...Object.values(MORE)]) for (const k of list) assert.ok(k in LESSONS);
   for (const role of Object.keys(PATHS) as (keyof typeof PATHS)[]) assert.equal(new Set([...PATHS[role], ...MORE[role]]).size, PATHS[role].length + MORE[role].length, `${role} has a lesson twice`);
 });

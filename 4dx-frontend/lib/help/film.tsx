@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { create } from "zustand";
 import type { Me } from "../types";
 import { useMe } from "../app-state";
 import { Grow } from "../motion";
-import { Button, Icon, IconButton } from "../ui";
+import { Button, IconButton } from "../ui";
 import { openIntro } from "./intro";
 import { PATHS, roleOf, type LessonKey } from "./lessons";
+import { Player } from "./player";
 import { openPractice } from "./practice";
 
 /** The two-minute film: what 4DX is. When it ends, practice begins. */
@@ -44,29 +45,20 @@ export function Film() {
     return () => clearTimeout(soon);
   }, [me, pathname]);
   if (!open || !me) return null;
-  return <Player me={me} then={then ?? PATHS[roleOf(me)][0]} />;
+  return <Showing me={me} then={then ?? PATHS[roleOf(me)][0]} />;
 }
 
-function Player({ me, then }: { me: Me; then: LessonKey }) {
+function Showing({ me, then }: { me: Me; then: LessonKey }) {
   const box = useRef<HTMLDivElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [asked, setAsked] = useState(false);
   const close = () => useFilm.setState({ open: false });
   const practise = () => {
     if (document.fullscreenElement) void document.exitFullscreen();
     close();
     openPractice(then);
   };
-  const play = () => {
-    setAsked(true);
-    // Browsers only allow sound after a press. If this one says no, the big button is there to press.
-    void video.current?.play().catch(() => {});
-  };
 
   useEffect(() => {
     markSeen(me);
-    void video.current?.play().catch(() => {});
     box.current?.focus();
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
@@ -92,33 +84,15 @@ function Player({ me, then }: { me: Me; then: LessonKey }) {
           </h2>
           <IconButton icon="close" label="Close" onClick={close} />
         </div>
-        <div className="relative aspect-video w-full bg-[#0b0b0d]">
-          <video
-            ref={video}
-            className="h-full w-full"
-            src="/film/what-is-4dx.mp4"
-            poster="/film/what-is-4dx.jpg"
-            controls={playing || asked}
-            playsInline
-            preload="auto"
-            onPlay={() => setPlaying(true)}
-            onEnded={practise}
-            // No internet, or a device that can't play it: the same story to read.
-            onError={() => {
-              close();
-              openIntro();
-            }}
-          >
-            <track kind="captions" srcLang="en" label="English" src="/film/what-is-4dx.vtt" default />
-          </video>
-          {!playing && (
-            <button onClick={play} aria-label="Play the video" className="absolute inset-0 flex items-center justify-center">
-              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[#fff] text-[#18181b] shadow-xl">
-                <Icon name="play_arrow" filled className="text-[52px]" />
-              </span>
-            </button>
-          )}
-        </div>
+        <Player
+          src="what-is-4dx"
+          onEnded={practise}
+          // No internet, or a device that can't play it: the same story to read.
+          onError={() => {
+            close();
+            openIntro();
+          }}
+        />
         <div className="flex flex-wrap items-center justify-end gap-2 px-5 py-3">
           <p className="mr-auto text-[13px] text-zinc-500">Next, you try it on a pretend screen.</p>
           <Button

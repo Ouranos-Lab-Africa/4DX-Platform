@@ -1,0 +1,573 @@
+{
+ "look": {
+  "idea": [
+   "At the airport, there's one big board.",
+   "T: I missed my flight once. I didn't look at the board.",
+   "One look, and you know where to go, and when.",
+   "Your Tasks page is that board. It's yours, and it's new every day."
+  ],
+  "steps": [
+   [
+    "Here's your page."
+   ],
+   [
+    [
+     "At the top is your target. Fifteen devices this week. You've done six.",
+     "Set up devices"
+    ],
+    "T: Six? I thought I did more!"
+   ],
+   [
+    [
+     "Below it are your jobs. This one is due today, and it moves your target. Two good reasons to start here.",
+     "Set up the front desk router"
+    ]
+   ],
+   null,
+   null
+  ],
+  "remember": "Start at the top. One look, and you know your day."
+ },
+ "finish": {
+  "idea": [
+   "You know that good feeling, when you cross something off a list?",
+   "T: I add jobs I already did, just to cross them off.",
+   "This is that. But this list is clever.",
+   "It moves the score for you, and it tells the person who's waiting."
+  ],
+  "steps": [
+   [
+    "Job done? Press the circle."
+   ],
+   [
+    [
+     "Your target goes up by itself. Six, to seven.",
+     "Set up devices"
+    ],
+    "T: Wait. It counts for me?",
+    "Yes. So nobody has to ask you, how far are you?"
+   ],
+   [
+    "Pressed it by mistake? Look under Done."
+   ],
+   [
+    "Press the circle again."
+   ],
+   [
+    "And it's back."
+   ]
+  ],
+  "remember": "Press the circle when it's done."
+ },
+ "add": {
+  "idea": [
+   "Your head is like a bucket with holes in it.",
+   "You put a job in. And later, it's gone.",
+   "T: What were we talking about?",
+   "So don't keep jobs in your head. Put them somewhere with no holes."
+  ],
+  "steps": [
+   [
+    "Fast job? Type it here."
+   ],
+   [
+    "Press Enter. Done."
+   ],
+   [
+    "Job with a day? Press New task."
+   ],
+   [
+    "Say what the job is."
+   ],
+   [
+    "Pick the day."
+   ],
+   [
+    "Press Add task."
+   ],
+   [
+    [
+     "And it's safe. A small job you forget can hold up a big one.",
+     "Buy ink"
+    ],
+    "T: My head feels lighter already."
+   ]
+  ],
+  "remember": "Don't keep it in your head. Write it down."
+ },
+ "stuck": {
+  "idea": [
+   "Your car is stuck in the mud.",
+   "You can push it alone, all day long.",
+   "T: I'm fine! I'm fine. I'm not fine.",
+   "Or, you can call some friends, and be out in one minute."
+  ],
+  "steps": [
+   [
+    "You don't know how many floors the bank has. Open the job."
+   ],
+   [
+    "Press, I'm stuck."
+   ],
+   [
+    "Pick who can help."
+   ],
+   [
+    "Say what you need."
+   ],
+   [
+    "Press Ask for help."
+   ],
+   [
+    [
+     "Now it's red. That's not a bad mark. It's a flag, so people can find you.",
+     "Draw the network map"
+    ],
+    "One hour of hiding it can cost the team a day."
+   ],
+   null,
+   null,
+   null
+  ],
+  "remember": "Stuck is fine. Stuck and quiet is not."
+ },
+ "help": {
+  "idea": [
+   "Someone throws you a ball.",
+   "If you just hold it, the whole game stops.",
+   "T: But it's a nice ball.",
+   "Throw it back, and everybody can play."
+  ],
+  "steps": [
+   [
+    "Amaka is stuck, and she's asking you. Press Reply."
+   ],
+   [
+    "Write your answer."
+   ],
+   [
+    "Press Send."
+   ],
+   [
+    "Then press Sorted."
+   ],
+   [
+    "She can go on. Two minutes from you just saved her whole day.",
+    "T: That was fast!"
+   ]
+  ],
+  "remember": "Answer. Then press Sorted."
+ },
+ "bell": {
+  "idea": [
+   "Knock, knock. Someone's at your door.",
+   "You don't guess who it is. You open it, and look.",
+   "T: What if it's food?",
+   "The bell in 4DX is a knock on your door."
+  ],
+  "steps": [
+   [
+    "Two new messages. Press the bell."
+   ],
+   [
+    "Press a message."
+   ],
+   [
+    [
+     "And it takes you right to the job. Read it, answer it, move on.",
+     "Tunde"
+    ]
+   ]
+  ],
+  "remember": "Press a message, and it takes you there."
+ },
+ "extra": {
+  "idea": [
+   "You go to the market to buy rice.",
+   "On the way, you pick up tomatoes, and oil.",
+   "T: And meat pie.",
+   "They weren't on your list. But they're in your bag. So count them!"
+  ],
+  "steps": [
+   [
+    "You set up three more devices. Press the plus."
+   ],
+   [
+    "How many? Three."
+   ],
+   [
+    "Press Add."
+   ],
+   [
+    "Now you're on track. If you don't count it, you look behind when you're not."
+   ]
+  ],
+  "remember": "Did more? Press the plus."
+ },
+ "split": {
+  "idea": [
+   "Can you eat a whole cake in one bite? No.",
+   "T: Watch me.",
+   "So cut it. One slice. Then the next.",
+   "And before you know it, the cake is gone."
+  ],
+  "steps": [
+   [
+    "This job is a whole cake. Open it."
+   ],
+   [
+    "Press, Break into smaller tasks."
+   ],
+   [
+    "Write the first slice."
+   ],
+   [
+    "Press Add task."
+   ],
+   [
+    "Now people can see, one of three is done. That says more than, I'm working on it."
+   ]
+  ],
+  "remember": "Big job? Cut it into slices."
+ },
+ "result": {
+  "idea": [
+   "Climbing a mountain takes many small steps.",
+   "T: Are we there yet?",
+   "But at each camp, you stop, and put down a flag.",
+   "That flag tells everyone, we made it this far."
+  ],
+  "steps": [
+   [
+    "The firewall came! That's a big step. Open the job."
+   ],
+   [
+    "Press, We got it."
+   ],
+   [
+    "Then press, Yes, we got it."
+   ],
+   [
+    [
+     "And the goal moves. Three steps, to four.",
+     "Get the bank online"
+    ],
+    "Paying for it was work. Having it is a step. Only real steps move the goal."
+   ],
+   null,
+   null
+  ],
+  "remember": "Big step done? Say so."
+ },
+ "progress": {
+  "idea": [
+   "When you drive, you watch the lights.",
+   "Green, keep going. Yellow, be careful. Red, stop and look.",
+   "T: Yellow means go faster, right?",
+   "The Progress page is the lights, for the whole team."
+  ],
+  "steps": [
+   [
+    "Press Progress."
+   ],
+   [
+    [
+     "This is the big goal. It's green, so all is well.",
+     "Get the bank online"
+    ]
+   ],
+   [
+    "This is the week's work. Press it."
+   ],
+   [
+    [
+     "Bola did four of fifteen.",
+     "Bola"
+    ],
+    "T: Work faster, Bola!",
+    "No, Tobi. Ask him, what's in your way? There's often a reason."
+   ],
+   null
+  ],
+  "remember": "Green, go. Yellow, watch. Red, go and help."
+ },
+ "give": {
+  "idea": [
+   "Go that way. Would you get there? Maybe not.",
+   "T: I've been walking for two hours.",
+   "Turn left at the church, and be there by five. Now you know.",
+   "Giving someone a job works the same way."
+  ],
+  "steps": [
+   [
+    "Press New task."
+   ],
+   [
+    "Say what the job is."
+   ],
+   [
+    "Press here, to choose who."
+   ],
+   [
+    "Pick Bola."
+   ],
+   [
+    "By when? Friday."
+   ],
+   null,
+   [
+    "Press Give task."
+   ],
+   [
+    "And Bola gets a message. A job with no name on it belongs to nobody."
+   ],
+   null
+  ],
+  "remember": "What, who, and by when."
+ },
+ "late": {
+  "idea": [
+   "A doctor walks into a room full of people.",
+   "T: I have a tiny cough.",
+   "Who does she see first? Not the one who's fine.",
+   "She goes to the one who needs her most."
+  ],
+  "steps": [
+   [
+    "The red two means, two jobs need you. Press it."
+   ],
+   [
+    "Press Stuck."
+   ],
+   [
+    "Open the job, to see why."
+   ],
+   [
+    "He's waiting to know which cable to use. So Bola isn't slow. He's blocked. One call from you, and he can go on.",
+    "T: That's all it was?"
+   ]
+  ],
+  "remember": "Go to red first. Ask why, then help."
+ },
+ "check": {
+  "idea": [
+   "The kitchen says, the food is ready!",
+   "T: It looks ready to me!",
+   "But a good cook tastes it first.",
+   "One small taste, before it goes to the table."
+  ],
+  "steps": [
+   [
+    "The firewall is here. You saw it. Press Yes."
+   ],
+   [
+    "But nobody showed a demo. Press No.",
+    "T: Can't I say yes, to be nice?",
+    "No, Tobi. Press No."
+   ],
+   [
+    "Press Not true."
+   ],
+   [
+    "Say what's missing, and send it back."
+   ],
+   [
+    "The number goes back. One false number, and nobody believes the next one."
+   ]
+  ],
+  "remember": "Yes if it's true. No if it's not."
+ },
+ "goal": {
+  "idea": [
+   "You get into a taxi. The driver asks, where to?",
+   "You say, just drive. So he drives, all day, and you get nowhere.",
+   "T: We've passed this shop four times.",
+   "A goal is the address. Now he can take you there."
+  ],
+  "steps": [
+   [
+    "Press Set team goal."
+   ],
+   [
+    "Where do you want to be? Get the bank online."
+   ],
+   [
+    "Is it a number, or a thing you finish? This one, you finish."
+   ],
+   [
+    "Write the big steps."
+   ],
+   [
+    "Pick the last day, and press Set goal."
+   ],
+   [
+    "Now you can all say, we did it, or we didn't. With, work harder, you never can."
+   ]
+  ],
+  "remember": "A goal is a place, and a day."
+ },
+ "target": {
+  "idea": [
+   "You want a mango tree. Can you pull it up out of the ground? No.",
+   "T: It won't move!",
+   "But you can water it. Today. And tomorrow. And the day after.",
+   "A weekly target is the water."
+  ],
+  "steps": [
+   [
+    "Press Add weekly target."
+   ],
+   [
+    "What will people do? Set up devices."
+   ],
+   [
+    "How many each week? Fifteen."
+   ],
+   [
+    "Press Add."
+   ],
+   [
+    "Now everyone sees it. You can't make a bank say yes. But this, you can just do."
+   ]
+  ],
+  "remember": "Water the tree, every week."
+ },
+ "approve": {
+  "idea": [
+   "Your neighbour needs a ladder.",
+   "T: I only need it for one year.",
+   "He doesn't just take it. He asks you first.",
+   "You can say yes. Or, sorry, not today, and here's why."
+  ],
+  "steps": [
+   [
+    "Tunde wants Ngozi's help. She has time. Press Approve."
+   ],
+   [
+    "He asks again. Now she's too busy. Press Decline."
+   ],
+   [
+    "Say why. Then press Decline.",
+    "T: Because I said so?",
+    "A real reason, Tobi."
+   ],
+   [
+    "And Tunde can make another plan. A fast no is better than a slow maybe."
+   ]
+  ],
+  "remember": "Yes. Or no, and why."
+ },
+ "meeting": {
+  "idea": [
+   "It's half time. The team sits down, for just a few minutes.",
+   "What's the score? Who's hurt? What do we do next?",
+   "T: I need a banana.",
+   "And then, back on the field."
+  ],
+  "steps": [
+   null,
+   null,
+   [
+    "It's time. Press Open meeting."
+   ],
+   [
+    "Press Start meeting."
+   ],
+   [
+    [
+     "One. How are we doing? Look at the goal.",
+     "Get the bank online"
+    ]
+   ],
+   [
+    "Two. Who is stuck? Help them now."
+   ],
+   [
+    "Three. What will each of us do? Write it down."
+   ],
+   [
+    "That's it. No long reports. Just the score, the problem, and the next move."
+   ],
+   null,
+   null
+  ],
+  "remember": "Three questions. Every week."
+ },
+ "person": {
+  "idea": [
+   "A friend is moving into your house.",
+   "What do they need? Their name on the door. Their own room.",
+   "T: And the wifi password!",
+   "And a key."
+  ],
+  "steps": [
+   [
+    "In Admin, press Add person."
+   ],
+   [
+    "Type their name."
+   ],
+   [
+    "Then their email, and a first password."
+   ],
+   [
+    "Pick their team, and press Add."
+   ],
+   [
+    "Now call them, and tell them the password. 4DX doesn't send it."
+   ]
+  ],
+  "remember": "A name, a team, and a key."
+ },
+ "team": {
+  "idea": [
+   "Every boat needs a captain.",
+   "But even a captain has to sleep.",
+   "T: Zzz. Who, me? I'm awake!",
+   "So there's a second one, ready to take the wheel."
+  ],
+  "steps": [
+   [
+    "In Admin, press Teams."
+   ],
+   [
+    "Press New team."
+   ],
+   [
+    "Give it a name."
+   ],
+   [
+    "Pick a Team Lead, and a Deputy. Press Create team."
+   ],
+   [
+    "And your team is ready. When one of them is away, the work goes on."
+   ],
+   null
+  ],
+  "remember": "One Team Lead. One Deputy."
+ },
+ "leaves": {
+  "idea": [
+   "Someone is moving out of the house.",
+   "You take back the key.",
+   "T: Can I keep the fridge?",
+   "But you don't throw away the photos on the wall."
+  ],
+  "steps": [
+   [
+    "Bola has left. Press the three dots."
+   ],
+   [
+    "Press Switch account off."
+   ],
+   [
+    "Who takes his jobs? Tunde. Press Switch off."
+   ],
+   [
+    "He can't sign in now. But his work is still here, and every job has a new owner."
+   ],
+   null
+  ],
+  "remember": "Take back the key. Keep the work."
+ }
+}

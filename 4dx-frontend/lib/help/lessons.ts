@@ -52,7 +52,9 @@ export type Scene = {
 };
 
 export type Step = { say: string; why?: string; scene: Scene };
-export type Lesson = { title: string; about: string; steps: Step[]; learned: string };
+/** One question at the end, to see if it stuck. The film of the lesson asks the same one. */
+export type Quiz = { ask: string; right: string; wrong: string; because: string };
+export type Lesson = { title: string; about: string; steps: Step[]; learned: string; quiz: Quiz };
 
 const DEVICES = (now: number): Item => ({ is: "target", name: "Set up devices", now, of: 15, unit: "devices", health: now < 8 ? "amber" : "green", tag: now < 8 ? "Behind" : "On track", plus: true });
 const ROUTER: Item = { is: "task", name: "Set up the front desk router", notes: ["from Tunde", "+1 device"], tags: [["Due today", "amber"]] };
@@ -76,6 +78,7 @@ export const LESSONS = {
       { say: "Here is the whole task. You can see who it's from, and when to do it. You can also write a comment.", scene: mine({ body: [TODO, ROUTER, MAP], over: { is: "side", title: "Set up the front desk router", body: [{ is: "text", text: "It is in the box by the door." }, { is: "buttons", list: [{ label: "Done", icon: "check", look: "success" }, { label: "Start", icon: "play_arrow" }, { label: "I'm stuck", icon: "front_hand" }] }, { is: "text", text: "From: Tunde" }, { is: "text", text: "Due: today" }, { is: "field", label: "Comments" }] } }) },
     ],
     learned: "Your page shows your targets first, then your jobs. Press a job's name to read more.",
+    quiz: { ask: "Two jobs. One is due today. One is due Friday, but it's easy. Which is first?", right: "The one due today", wrong: "The easy one", because: "Easy jobs feel good. But the one due today can't wait." },
   },
   finish: {
     title: "Finish a task",
@@ -88,6 +91,7 @@ export const LESSONS = {
       { say: "It's back on your list. The target went back to 6 too.", scene: mine({ body: [HEAD, DEVICES(6), TODO, ROUTER, MAP] }) },
     ],
     learned: "Press the circle when a job is done. Press it again to undo.",
+    quiz: { ask: "You did the job, but you didn't press the circle. What does your team see?", right: "A job that isn't done", wrong: "A job that's done", because: "They only see what you press. The number hasn't moved." },
   },
   add: {
     title: "Add a task for yourself",
@@ -102,6 +106,7 @@ export const LESSONS = {
       { say: "There it is, with its day.", scene: mine({ toast: "Task added", body: [TODO, ADD, ROUTER, { is: "task", name: "Buy ink for the printer", tags: [["Due tomorrow", "neutral"]] }, MAP] }) },
     ],
     learned: "Type it and press Enter for a fast one. Use “New task” when you want to pick a day.",
+    quiz: { ask: "A client wants a price list by Thursday. Where does it go?", right: "New task, with Thursday picked", wrong: "The quick line, with no day", because: "If you pick the day, it turns red when it's late. So you can't miss it." },
   },
   stuck: {
     title: "Say you're stuck",
@@ -118,6 +123,7 @@ export const LESSONS = {
       { say: "The red is gone. If Ngozi presses “Sorted” first, it goes away by itself.", scene: mine({ body: [TODO, ROUTER, MAP] }) },
     ],
     learned: "Press “I'm stuck” and pick someone. Press “I'm moving again” when you can go on.",
+    quiz: { ask: "You need a code from the bank. They say, “Maybe tomorrow.” What now?", right: "Say I'm stuck, and why", wrong: "Wait, and tell nobody", because: "Someone on your team may know a faster way." },
   },
   help: {
     title: "Help someone who is stuck",
@@ -130,6 +136,7 @@ export const LESSONS = {
       { say: "The yellow box is gone. Amaka's task is not stuck any more, and she got a message.", scene: mine({ toast: "Marked as sorted", body: [TODO, ADD] }) },
     ],
     learned: "Yellow means someone is waiting for you. Press “Reply” to answer, and “Sorted” when it's done.",
+    quiz: { ask: "You told Amaka the answer on the phone. What is left to do?", right: "Press Sorted", wrong: "Nothing, she knows now", because: "Until you press it, her task still looks stuck to everyone." },
   },
   bell: {
     title: "Read your messages",
@@ -140,6 +147,7 @@ export const LESSONS = {
       { say: "It takes you to the right place. You can read what Tunde said. The bell shows 1 now.", why: "If you open a task yourself, its messages stop counting too.", scene: mine({ bell: 1, body: [TODO, ROUTER, MAP], over: { is: "side", title: "Draw the network map", body: [{ is: "says", who: "Tunde Bakare", text: "Please add the second floor." }, { is: "field", label: "Comments" }], buttons: [{ label: "Send" }] } }) },
     ],
     learned: "The number on the bell is what you haven't seen yet. Press a message to go to it.",
+    quiz: { ask: "The bell shows 3. You read one message. What does it show now?", right: "It shows 2", wrong: "It still shows 3", because: "It only counts what you haven't seen." },
   },
   extra: {
     title: "Count work that wasn't on your list",
@@ -151,6 +159,7 @@ export const LESSONS = {
       { say: "The target went from 6 to 9. Now you're on track.", scene: mine({ toast: "Added 3 devices", body: [HEAD, DEVICES(9), TODO, ROUTER] }) },
     ],
     learned: "Press + next to a target to count work you did that had no task.",
+    quiz: { ask: "A client called. You fixed 2 devices that weren't on your list. Do they count?", right: "Yes, add them with the plus", wrong: "No, they weren't tasks", because: "Work is work. If it helps the target, count it." },
   },
   split: {
     title: "Break a big task into small ones",
@@ -163,6 +172,7 @@ export const LESSONS = {
       { say: "Do it again for each small job. When all of them are done, the big one is done too.", scene: mine({ body: [TODO, { is: "task", name: "Plan the first day", notes: ["1 of 3 parts done"] }, { is: "task", name: "Order the food", notes: ["part of Plan the first day"] }, { is: "task", name: "Test the lines", notes: ["part of Plan the first day"] }] }) },
     ],
     learned: "Open a big task and press “Break into smaller tasks”. Finish the small ones, and the big one is done.",
+    quiz: { ask: "You must set up a new office. What is a good first small task?", right: "Count the desks", wrong: "Set up half the office", because: "A good small task has a clear end. You can finish it today." },
   },
   result: {
     title: "Say a big step is done",
@@ -176,6 +186,7 @@ export const LESSONS = {
       { say: "Say how many, and add it. That's all.", scene: { page: "Progress", title: "Progress", body: [BANK(4)], over: { is: "window", title: "Add to Get the bank online", body: [{ is: "field", label: "How many steps?", value: "1" }, { is: "field", label: "What was it? (optional)", value: "The wifi works now." }], buttons: [{ label: "Cancel" }, { label: "Add 1 step", look: "primary" }] } } },
     ],
     learned: "Press “We got it” on the task. No task? Open Progress and add it on the goal.",
+    quiz: { ask: "You paid for the firewall. It isn't here yet. Is that step done?", right: "Not yet", wrong: "Yes, we paid for it", because: "Paying is work. The step is done when it's here." },
   },
   progress: {
     title: "Read the Progress page",
@@ -188,6 +199,7 @@ export const LESSONS = {
       { say: "Here are the people. The one who is furthest behind is at the top.", scene: { page: "Progress", title: "Progress", body: [{ is: "heading", text: "People" }, { is: "person", name: "Bola Ade", note: "1 late, 1 stuck", tag: ["Behind", "red"] }, { is: "person", name: "Chioma Eze", tag: ["Behind", "amber"] }, { is: "person", name: "Amaka Obi", tag: ["On track", "green"] }] } },
     ],
     learned: "Green is good. Yellow is a bit behind. Red is far behind. Press anything to see more.",
+    quiz: { ask: "Bola did 4 of 15. What do you say to him?", right: "What's in your way?", wrong: "You must work faster", because: "There is often a reason. Find it, and you can fix it." },
   },
   give: {
     title: "Give someone a task",
@@ -204,6 +216,7 @@ export const LESSONS = {
       { say: "Here are all the jobs you gave to other people. You get a message when one is done.", scene: { page: "Tasks", title: "Tasks I gave out", body: [{ is: "choices", list: [{ label: "Mine" }, { label: "My team" }, { label: "I gave out", on: true }] }, { is: "task", name: "Set up the 5 new switches", who: "Bola Ade", notes: ["+5 devices"], tags: [["Due Friday", "neutral"]] }] } },
     ],
     learned: "Press “New task”. Say what, who and by when. Then find it under “I gave out”.",
+    quiz: { ask: "Which job can Bola do without asking you a thing?", right: "Set up 5 switches by Friday", wrong: "Help with the switches soon", because: "It says how many, and by when." },
   },
   late: {
     title: "Find who is late or stuck",
@@ -215,6 +228,7 @@ export const LESSONS = {
       { say: "Now you know what he needs. Call him, or write a comment here.", why: "It stays red until Ngozi presses “Sorted”, or Bola says he can go on.", scene: { page: "Tasks", title: "Team tasks", body: [], over: { is: "side", title: "Put in the cables", body: [{ is: "says", who: "Bola Ade asked Ngozi Nwosu", text: "Which cable can I use?" }, { is: "field", label: "Comments" }], buttons: [{ label: "Send" }] } } },
     ],
     learned: "Look for the red number. Open the red tasks, read why, and help.",
+    quiz: { ask: "Two tasks are red. One is late. One is stuck. Who do you call first?", right: "The one who is stuck", wrong: "The one who is late", because: "The late one can still go on. The stuck one can't, until someone helps." },
   },
   check: {
     title: "Answer “Is that right?”",
@@ -227,6 +241,7 @@ export const LESSONS = {
       { say: "The number went back to 4. The task is on Bola's list again, with your note.", scene: { page: "Progress", title: "Progress", toast: "Sent back. The number has gone back too", body: [BANK(4)] } },
     ],
     learned: "Press “Yes” if it's true. Press “No” to send it back or put the number right.",
+    quiz: { ask: "The demo is tomorrow. 4DX says it's done. What do you press?", right: "No, not yet", wrong: "Yes, it's nearly done", because: "Nearly isn't done. Press Yes after the demo." },
   },
   goal: {
     title: "Set a goal",
@@ -240,6 +255,7 @@ export const LESSONS = {
       { say: "Your team has a goal. Next, say what to do every week to get there.", scene: { page: "Progress", title: "Progress", toast: "Goal set", body: [BANK(0, { of: 4 }), { is: "text", text: "No weekly targets yet." }, { is: "buttons", list: [{ label: "Add weekly target", icon: "add", look: "primary" }] }] } },
     ],
     learned: "A goal is a number to reach, or a thing to finish. It always has a last day. One goal is best.",
+    quiz: { ask: "Which one is a goal?", right: "Get the bank online by July", wrong: "Show more demos to banks", because: "Demos are work. The goal is what the work is for." },
   },
   target: {
     title: "Add a weekly target",
@@ -248,10 +264,11 @@ export const LESSONS = {
       { say: "Press “Add weekly target”.", scene: { page: "Progress", title: "Progress", body: [BANK(3), { is: "text", text: "No weekly targets yet." }, { is: "buttons", list: [{ label: "Add weekly target", icon: "add", look: "primary", press: true }] }] } },
       { say: "What will people do each week? Press the box.", why: "Pick something they can just do. You can't put a bank online in one day. But you can set up devices every week.", scene: { page: "Progress", title: "Progress", body: [], over: { is: "window", title: "Add a weekly target", body: [{ is: "field", label: "What will people do?", press: true }, { is: "field", label: "How many a week?" }, { is: "field", label: "Counted in" }], buttons: [{ label: "Cancel" }, { label: "Add", look: "primary" }] } } },
       { say: "How many a week? Press the box.", scene: { page: "Progress", title: "Progress", body: [], over: { is: "window", title: "Add a weekly target", body: [{ is: "field", label: "What will people do?", value: "Set up devices" }, { is: "field", label: "How many a week?", press: true }, { is: "field", label: "Counted in" }], buttons: [{ label: "Cancel" }, { label: "Add", look: "primary" }] } } },
-      { say: "Is that 15 for each person, or for all of you? Here it's for each person. Press “Add”.", scene: { page: "Progress", title: "Progress", body: [], over: { is: "window", title: "Add a weekly target", body: [{ is: "field", label: "How many a week?", value: "15" }, { is: "field", label: "Counted in", value: "boxes" }, { is: "field", label: "Target is", value: "Per person" }], buttons: [{ label: "Cancel" }, { label: "Add", look: "primary", press: true }] } } },
+      { say: "Is that 15 for each person, or for all of you? Here it's for each person. Press “Add”.", scene: { page: "Progress", title: "Progress", body: [], over: { is: "window", title: "Add a weekly target", body: [{ is: "field", label: "How many a week?", value: "15" }, { is: "field", label: "Counted in", value: "devices" }, { is: "field", label: "Target is", value: "Per person" }], buttons: [{ label: "Cancel" }, { label: "Add", look: "primary", press: true }] } } },
       { say: "Now everyone sees it on their Tasks page. It starts again from zero every Monday.", scene: { page: "Progress", title: "Progress", toast: "Weekly target added", body: [BANK(3), { is: "heading", text: "This week's targets" }, { is: "target", name: "Set up devices", now: 0, of: 45, unit: "devices", health: "red", tag: "Behind" }] } },
     ],
     learned: "Pick a thing people can just do, and how many a week. Two or three targets are enough.",
+    quiz: { ask: "Which one is a good weekly target?", right: "Visit 3 sites", wrong: "Get 3 banks to say yes", because: "You can choose to visit. You can't choose what a bank says." },
   },
   approve: {
     title: "Say yes or no to another team",
@@ -263,6 +280,7 @@ export const LESSONS = {
       { say: "Tunde gets your answer. Ngozi doesn't get the job.", scene: mine({ toast: "Declined — they've been told why", body: [TODO, ADD] }) },
     ],
     learned: "“Approve” puts it on their list. “Decline” sends it back, and you say why.",
+    quiz: { ask: "Ngozi is too busy this week. But the job matters. What is best?", right: "Decline, and say when she's free", wrong: "Leave it, and say nothing", because: "A clear no lets him plan. If you say nothing, he just waits." },
   },
   meeting: {
     title: "Run the weekly meeting",
@@ -280,6 +298,7 @@ export const LESSONS = {
       { say: "It's saved. You can read it again on the Team page, under “Past meetings”.", scene: { page: "Team", title: "Network", toast: "Meeting saved", body: [{ is: "heading", text: "Weekly meeting" }, { is: "text", text: "Every Monday at 10:00" }, { is: "text", text: "Past meetings (1)" }] } },
     ],
     learned: "Start, ask the three questions, give out jobs, and end. Do it on the same day each week.",
+    quiz: { ask: "Bola's problem needs a long talk. What do you do in the meeting?", right: "Pick who will help him, then go on", wrong: "Stop, and fix all of it now", because: "Two people can talk after. The whole team doesn't have to wait." },
   },
   person: {
     title: "Add a new person",
@@ -292,6 +311,7 @@ export const LESSONS = {
       { say: "He's in. Now tell him his email and password yourself. 4DX does not send them.", scene: { page: "Admin", title: "Admin", body: [{ is: "person", name: "Amaka Obi", note: "Member · Network" }, { is: "person", name: "Emeka Obi", note: "Member · Network" }] } },
     ],
     learned: "Add the person, then tell them their email and password yourself.",
+    quiz: { ask: "You added Emeka. He says he got no email. What went wrong?", right: "Nothing. You have to tell him", wrong: "4DX lost the email", because: "4DX never sends the password. You give it to him yourself." },
   },
   team: {
     title: "Make a team",
@@ -305,6 +325,7 @@ export const LESSONS = {
       { say: "Here you add people and change who does what. Press Done when you finish.", scene: { page: "Admin", title: "Admin", body: [], over: { is: "window", title: "Network", body: [{ is: "person", name: "Tunde Bakare", tag: ["Team Lead", "dark"] }, { is: "person", name: "Chioma Eze", tag: ["Deputy", "neutral"] }, { is: "field", label: "Add someone", value: "Choose…" }], buttons: [{ label: "Done", look: "primary" }] } } },
     ],
     learned: "Each team has one Team Lead and one Deputy. Press “Manage” to change a team.",
+    quiz: { ask: "The Team Lead is away for a week. Another team asks for help. Who says yes or no?", right: "The Deputy", wrong: "Nobody, until he's back", because: "The Deputy can do it too. So the work goes on." },
   },
   leaves: {
     title: "Someone leaves the company",
@@ -317,6 +338,7 @@ export const LESSONS = {
       { say: "Now he can sign in again. Put him back in a team if you need to.", scene: { page: "Admin", title: "Admin", body: [{ is: "person", name: "Amaka Obi", note: "Member · Network" }, { is: "person", name: "Bola Ade", note: "Member" }] } },
     ],
     learned: "Switch the account off and hand over the tasks. Nothing they did is lost.",
+    quiz: { ask: "Bola leaves today with 3 jobs not done. What do you do?", right: "Switch him off, and pick who takes them", wrong: "Switch him off, and sort the jobs later", because: "Pick now, and no job gets lost." },
   },
 } satisfies Record<string, Lesson>;
 

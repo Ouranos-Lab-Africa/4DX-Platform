@@ -6,6 +6,8 @@ import { create } from "zustand";
 import { useMe } from "../app-state";
 import type { Me } from "../types";
 import { Button, cn, Icon, IconButton } from "../ui";
+import { LESSONS } from "./lessons";
+import { watchLesson } from "./practice";
 import { stepsFor, TOURS, type TourKey, type TourStep } from "./tours";
 
 type ResolvedStep = TourStep & { missing?: boolean };
@@ -175,6 +177,9 @@ export function TourOverlay() {
 
   if (!active || !step || !me) return null;
   const last = index === steps.length - 1;
+  // Offer each video once in a walkthrough, on the first card it belongs to.
+  const filmOf = (s: TourStep) => (typeof s.watch === "function" ? s.watch(me) : s.watch);
+  const film = steps.slice(0, index).some((s) => filmOf(s) === filmOf(step)) ? undefined : filmOf(step);
   const text = step.missing ? step.absent! : typeof step.body === "function" ? step.body(me) : step.body;
 
   return (
@@ -218,6 +223,18 @@ export function TourOverlay() {
               </p>
             );
           })}
+          {film && (
+            <Button
+              size="sm"
+              icon="smart_display"
+              onClick={() => {
+                stop();
+                watchLesson(film);
+              }}
+            >
+              Watch: {LESSONS[film].title}
+            </Button>
+          )}
           {step.example && !step.missing && (
             <p className="rounded-lg bg-zinc-100 px-3 py-2 text-[13px] text-zinc-700">
               <span className="font-semibold text-zinc-900">Example.</span> {step.example}

@@ -5,12 +5,18 @@ import { create } from "zustand";
 import { useMe } from "../app-state";
 import type { Me } from "../types";
 import { Grow, PouredTick } from "../motion";
-import { Avatar, Badge, Button, cn, CountPill, Icon, IconButton, Progress, Switch } from "../ui";
+import { Avatar, Badge, Button, cn, CountPill, Icon, IconButton, Progress, Segmented, Switch } from "../ui";
 import { LESSONS, PATHS, roleOf, type Btn, type Item, type Lesson, type LessonKey, type Scene } from "./lessons";
+import { Player } from "./player";
 
-/** Learn by doing: a pretend 4DX where every step asks for one press. It never touches real data. */
-export const usePractice = create<{ lesson: LessonKey | null; run: number }>(() => ({ lesson: null, run: 0 }));
-export const openPractice = (lesson: LessonKey) => usePractice.setState((s) => ({ lesson, run: s.run + 1 }));
+/**
+ * Learn by doing: a pretend 4DX where every step asks for one press. It never touches real data.
+ * Each lesson also has a short video, for people who would rather watch (public/film/lessons, made by tools/lesson-films).
+ */
+export const usePractice = create<{ lesson: LessonKey | null; run: number; watch: boolean }>(() => ({ lesson: null, run: 0, watch: false }));
+const open = (lesson: LessonKey, watch: boolean) => usePractice.setState((s) => ({ lesson, watch, run: s.run + 1 }));
+export const openPractice = (lesson: LessonKey) => open(lesson, false);
+export const watchLesson = (lesson: LessonKey) => open(lesson, true);
 const close = () => usePractice.setState({ lesson: null });
 
 // ─── Which lessons this person has finished, kept on this device ────────────
@@ -263,7 +269,7 @@ const NAV = [
   ["Team", "groups"],
 ] as const;
 
-function Screen({ scene }: { scene: Scene }) {
+export function Screen({ scene }: { scene: Scene }) {
   const nav = scene.page === "Admin" ? ([["Progress", "trending_up"], ["Admin", "admin_panel_settings"]] as const) : NAV;
   const over = scene.over;
   return (
@@ -320,34 +326,44 @@ const needsPress = (scene: Scene) => /"press[A-Za-z]*":(true|"\w+")/.test(JSON.s
 // ─── The lesson ─────────────────────────────────────────────────────────────
 
 export function Practice() {
-  const { lesson, run } = usePractice();
+  const { lesson, run, watch } = usePractice();
   const { data: me } = useMe();
   if (!lesson || !me) return null;
-  return <Playing key={`${lesson}${run}`} name={lesson} me={me} />;
+  return <Playing key={`${lesson}${run}`} name={lesson} me={me} startWatching={watch} />;
 }
 
-function Playing({ name, me }: { name: LessonKey; me: Me }) {
+/** The right answer isn't always on the same side. */
+const rightFirst = (name: LessonKey) => Object.keys(LESSONS).indexOf(name) % 2 === 0;
+
+function Playing({ name, me, startWatching }: { name: LessonKey; me: Me; startWatching: boolean }) {
   const lesson: Lesson = LESSONS[name];
   const [at, setAt] = useState(0);
   const [missed, setMissed] = useState(0);
+  const [watching, setWatching] = useState(startWatching);
+  const [noVideo, setNoVideo] = useState(false);
+  const [picked, setPicked] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const area = useRef<HTMLDivElement>(null);
-  const over = at === lesson.steps.length;
+  // The steps, then one quick question, then "You did it!".
+  const asking = at === lesson.steps.length;
+  const over = at > lesson.steps.length;
   const step = lesson.steps[at];
-  const press = !over && needsPress(step.scene);
+  const press = Boolean(step) && needsPress(step.scene);
+  const { quiz } = lesson;
   const done = useLessonsDone(me);
   const next = nextLesson(me, done, name);
   const go = (n: number) => {
     setMissed(0);
+    setPicked(null);
     setAt(n);
-    if (n === lesson.steps.length) finish(me, name);
+    if (n >= lesson.steps.length) finish(me, name);
   };
 
   useEffect(() => {
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || document.fullscreenElement) return;
       e.stopImmediatePropagation();
       close();
     };
@@ -362,7 +378,7 @@ function Playing({ name, me }: { name: LessonKey; me: Me }) {
     const target = area.current?.querySelector<HTMLElement>("[data-press]");
     (target ?? box.current)?.focus({ preventScroll: true });
     target?.scrollIntoView({ block: "center" });
-  }, [at]);
+  }, [at, watching]);
 
   const tap = (e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest("[data-press]")) go(at + 1);
@@ -371,20 +387,78 @@ function Playing({ name, me }: { name: LessonKey; me: Me }) {
 
   return (
     <div className="fixed inset-0 z-[72] flex items-end justify-center bg-shade/60 sm:items-center sm:p-5" role="dialog" aria-modal aria-label={`Practice: ${lesson.title}`}>
-      <div ref={box} tabIndex={-1} className="flex max-h-[96dvh] w-full max-w-2xl flex-col rounded-t-2xl bg-white shadow-2xl outline-none sm:rounded-2xl">
+      <div ref={box} tabIndex={-1} className={cn("flex max-h-[96dvh] w-full flex-col rounded-t-2xl bg-white shadow-2xl outline-none sm:rounded-2xl", watching ? "max-w-[min(56rem,calc((100dvh-13rem)*16/9))]" : "max-w-2xl")}>
         <Grow name="practice" />
         <div className="flex items-center justify-between gap-3 px-5 pt-3.5">
           <p className="text-[13px] text-zinc-600">
             <span className="font-semibold text-zinc-900">{lesson.title}</span>
-            {!over && ` · Step ${at + 1} of ${lesson.steps.length}`}
+            {!watching && !over && <span className="block whitespace-nowrap sm:inline sm:before:content-['_·_']">{asking ? "One quick question" : `Step ${at + 1} of ${lesson.steps.length}`}</span>}
           </p>
-          <IconButton icon="close" label="Close practice" className="-mr-2" onClick={close} />
+          <div className="flex shrink-0 items-center gap-1">
+            <Segmented
+              value={watching ? "watch" : "try"}
+              onChange={(v) => {
+                setNoVideo(false);
+                setWatching(v === "watch");
+              }}
+              options={[
+                { value: "watch", label: "Watch" },
+                { value: "try", label: "Try it" },
+              ]}
+            />
+            <IconButton icon="close" label="Close practice" className="-mr-2" onClick={close} />
+          </div>
         </div>
-        <div className="mx-5 mt-1 h-1.5 overflow-hidden rounded-full bg-zinc-100">
-          <div className="h-full rounded-full bg-zinc-900 transition-[width]" style={{ width: `${(at / lesson.steps.length) * 100}%` }} />
-        </div>
+        {!watching && (
+          <div className="mx-5 mt-2 h-1.5 shrink-0 overflow-hidden rounded-full bg-zinc-100">
+            <div className="h-full rounded-full bg-zinc-900 transition-[width]" style={{ width: `${(at / (lesson.steps.length + 1)) * 100}%` }} />
+          </div>
+        )}
 
-        {over ? (
+        {watching ? (
+          <Player
+            src={`lessons/${name}`}
+            className="mt-3"
+            onEnded={() => setWatching(false)}
+            onError={() => {
+              setNoVideo(true);
+              setWatching(false);
+            }}
+          />
+        ) : asking ? (
+          <div className="overflow-y-auto px-5 pb-3 pt-6 text-center sm:px-8">
+            <h2 className="text-balance text-xl font-semibold text-zinc-900">{quiz.ask}</h2>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              {(rightFirst(name) ? [quiz.right, quiz.wrong] : [quiz.wrong, quiz.right]).map((a) => {
+                const right = a === quiz.right;
+                const show = picked && (right || a === picked);
+                return (
+                  <button
+                    key={a}
+                    onClick={() => setPicked(a)}
+                    disabled={Boolean(picked)}
+                    className={cn(
+                      "flex min-h-24 items-center justify-center gap-2 rounded-2xl border-2 px-4 py-3 text-[17px] font-semibold transition-colors",
+                      !picked && "border-zinc-300 text-zinc-900 hover:border-zinc-900 hover:bg-zinc-50",
+                      picked && !show && "border-zinc-200 text-zinc-500",
+                      show && (right ? "border-emerald-600 bg-emerald-50 text-emerald-800" : "border-red-300 bg-red-50 text-red-700"),
+                    )}
+                  >
+                    {show && <Icon name={right ? "check_circle" : "cancel"} filled className="shrink-0 text-[24px]" />}
+                    {a}
+                  </button>
+                );
+              })}
+            </div>
+            <p aria-live="polite" className="mt-5 min-h-12 text-[15px] leading-relaxed text-zinc-700">
+              {picked && (
+                <>
+                  <b className="font-semibold text-zinc-900">{picked === quiz.right ? "That's right!" : "Not quite."}</b> {quiz.because}
+                </>
+              )}
+            </p>
+          </div>
+        ) : over ? (
           <div className="flex flex-col items-center px-6 py-10 text-center">
             <PouredTick className="h-14 w-14" />
             <h2 className="mt-3 text-xl font-semibold text-zinc-900">You did it!</h2>
@@ -393,6 +467,7 @@ function Playing({ name, me }: { name: LessonKey; me: Me }) {
           </div>
         ) : (
           <div className="overflow-y-auto px-5 pb-1 pt-3">
+            {noVideo && <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-[13px] text-amber-900">The video can&apos;t play right now. You may have no internet. You can still try it here.</p>}
             <div aria-live="polite">
               <p className="text-[17px] font-medium leading-snug text-zinc-900">{step.say}</p>
               {step.why && <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">{step.why}</p>}
@@ -405,10 +480,18 @@ function Playing({ name, me }: { name: LessonKey; me: Me }) {
         )}
 
         <div className="flex items-center justify-between gap-2 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
-          {at > 0 ? <Button onClick={() => go(over ? 0 : at - 1)}>{over ? "Do it again" : "Back"}</Button> : <span />}
-          {over ? (
+          {watching ? <p className="text-[13px] text-zinc-500">Next, you try it on a pretend screen.</p> : at > 0 ? <Button onClick={() => go(over ? 0 : at - 1)}>{over ? "Do it again" : "Back"}</Button> : <span />}
+          {watching ? (
+            <Button variant="primary" onClick={() => setWatching(false)}>
+              Skip to practice
+            </Button>
+          ) : asking ? (
+            <Button variant="primary" disabled={!picked} onClick={() => go(at + 1)}>
+              Finish
+            </Button>
+          ) : over ? (
             next ? (
-              <Button variant="primary" onClick={() => openPractice(next)}>
+              <Button variant="primary" onClick={() => open(next, startWatching)}>
                 Next: {LESSONS[next].title}
               </Button>
             ) : (
@@ -422,7 +505,7 @@ function Playing({ name, me }: { name: LessonKey; me: Me }) {
             </Button>
           ) : (
             <Button variant="primary" onClick={() => go(at + 1)}>
-              {at === lesson.steps.length - 1 ? "Finish" : "Next"}
+              Next
             </Button>
           )}
         </div>
