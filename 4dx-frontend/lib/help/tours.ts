@@ -44,7 +44,7 @@ export const TOURS = {
         target: "numbers",
         title: "This week's targets",
         body: (me) => `A target is how much ${me.isOrgLeader ? "the company" : me.leadsATeam ? "your team" : "you"} should do this week.\nWhen a task is done, the bar fills up by itself.\nGreen is good. Yellow is a bit behind. Red is far behind.\nEvery Monday it starts again from zero.`,
-        example: "“4 of 15 calls” means 4 calls are done. The target is 15.",
+        example: "“4 of 15 devices” means 4 devices are done. The target is 15.",
       },
       { target: "my-tasks", title: "Your list", body: "Do the one at the top first. It's the most urgent.\nDone? Press the circle next to it.\nWant to read more? Press its name." },
       { target: "quick-add", title: "Add your own task", body: "Type what you need to do. Then press Enter. That's it." },
@@ -65,9 +65,9 @@ export const TOURS = {
     title: "Progress",
     steps: [
       { title: "This is the Progress page", body: "It answers one question: are we winning?" },
-      { target: "goal", title: "The goal", body: "This is the big thing your team wants. The bar shows how close you are.\nOn track: you're where you should be today.\nBehind: you're not there yet.", example: "“5 of 20 customers” means you have 5. You want 20.", absent: "Your team has no goal yet. Your Team Lead will set one." },
-      { target: "goal", title: "How the number goes up", body: "Someone gets a result, like a new customer. The number goes up by itself.\nThen 4DX asks you, “Is that right?” You say Yes or No.\nPress the number to see who moved it.", show: manager },
-      { target: "lead-measures", title: "This week's targets", body: "These are the small things you do every week. They help you reach the goal.\nPress one to see who did what.", example: "You can't make people buy. But you can call 15 people a week." },
+      { target: "goal", title: "The goal", body: "This is the big thing your team wants. The bar shows how close you are.\nOn track: you're where you should be today.\nBehind: you're not there yet.", example: "“3 of 8 steps” means 3 big steps are done. There are 8.", absent: "Your team has no goal yet. Your Team Lead will set one." },
+      { target: "goal", title: "How the number goes up", body: "Someone gets a result, or finishes a big step. The number goes up by itself.\nThen 4DX asks you, “Is that right?” You say Yes or No.\nPress the number to see who moved it.", show: manager },
+      { target: "lead-measures", title: "This week's targets", body: "These are the small things you do every week. They help you reach the goal.\nPress one to see who did what.", example: "You can't wake up fit. But you can do 20 push-ups a day." },
       { target: "people-table", title: "Who needs help", body: (me) => `The person furthest behind is at the top.${givesTasks(me) ? " Press a name to see their week and their tasks." : " Press a name to see their week."}` },
       { target: "board-scope", title: "Look somewhere else", body: (me) => (me.leadsATeam || me.isOrgLeader || me.isAdmin || me.teams.length > 1 ? "Here you can pick another team, or see last week." : "Press “Last week” to see how last week ended.") },
     ],
@@ -78,7 +78,7 @@ export const TOURS = {
     steps: [
       { title: "This is the Progress page", body: "It answers one question: is the company winning?" },
       { target: "goal", title: "The company goal", body: "This is the big thing the whole company wants. The bar shows how close you are.\nOn track: you're where you should be today.\nBehind: you're not there yet.", absent: "There is no company goal yet. The MD sets it. After that, each team sets its own goal to help." },
-      { target: "goal", title: "How the number goes up", body: "A team gets a result, like a new customer. The number goes up by itself.\nThe Team Lead is asked, “Is that right?” After that, the MD is asked too.\nPress the number to see who moved it.", show: leader },
+      { target: "goal", title: "How the number goes up", body: "A team gets a result, or finishes a big step. The number goes up by itself.\nThe Team Lead is asked, “Is that right?” After that, the MD is asked too.\nPress the number to see who moved it.", show: leader },
       { target: "lead-measures", title: "This week's targets", body: "These are the small things everyone does each week to reach the goal.\nPress one to see how much each team did." },
       { target: "teams-table", title: "Which team needs help", body: (me) => `The team furthest behind is at the top.${me.isOrgLeader || me.isAdmin ? " Press it to see why, and to open it." : " Press it to see why."}` },
       { target: "board-scope", title: "Look somewhere else", body: "Here you can pick one team, or see last week." },
@@ -156,7 +156,7 @@ export const TOURS = {
   newTask: {
     title: "New task",
     steps: [
-      { target: "nt-title", title: "What needs to be done?", body: "Say it so anyone can understand. This is the only box you must fill in.", example: "“Call Mrs Ade about the price” is clear. “Mrs Ade” is not." },
+      { target: "nt-title", title: "What needs to be done?", body: "Say it so anyone can understand. This is the only box you must fill in.", example: "“Set up the front desk router” is clear. “Router” is not." },
       {
         target: "nt-assign",
         title: "Who will do it?",
@@ -186,9 +186,10 @@ export const TOURS = {
   goalForm: {
     title: "Setting a goal",
     steps: [
-      { target: "gf-title", title: "What do you want?", body: "Write what you want to get, not the work you'll do.", example: "“Get new customers” is a goal. “Make more calls” is work." },
-      { target: "gf-numbers", title: "From where to where?", body: "Write the number today. Then write the number you want.\nIt can go down too, like complaints from 30 to 5." },
-      { target: "gf-source", title: "How will the number move?", body: "By itself is best. It moves when someone gets a result.\nSome numbers can't do that, like how happy customers are. For those, one person types the number each week." },
+      { target: "gf-title", title: "What do you want?", body: "Write what you want to get, not the work you'll do.", example: "“Get the bank online” is a goal. “Set up routers” is work." },
+      { target: "gf-kind", title: "A number, or a thing to finish?", body: "Pick “A number gets there” if you can count it.\nPick “It's finished” if it's done or not done.", example: "“Fix problems in 15 minutes, not 40” is a number. “Get the bank online” is a thing to finish." },
+      { target: "gf-numbers", title: "How far is it?", body: "For a number, write where you are today. Then write where you want to be.\nFor a thing to finish, write the big steps. Put one on each line." },
+      { target: "gf-source", title: "How will the number move?", body: "By itself is best. It moves when someone gets a result.\nSome numbers can't do that, like how happy people are. For those, one person types the number each week." },
       { target: "gf-sentence", title: "Read it out loud", body: "Would everyone know if you won or lost? Then it's a good goal." },
     ],
   },
@@ -196,7 +197,7 @@ export const TOURS = {
   lmForm: {
     title: "Adding a weekly target",
     steps: [
-      { target: "lf-name", title: "What will people do each week?", body: "Pick something people can just decide to do.", example: "“Call 15 people” is good. “Get 3 customers” is not, because the customer decides that." },
+      { target: "lf-name", title: "What will people do each week?", body: "Pick something people can just decide to do.", example: "“Do 20 push-ups” is good. “Get fit” is not. You can't just decide that." },
       { target: "lf-target", title: "How many?", body: "Per person: each person has their own number.\nWhole team: everyone shares one number." },
       { target: "lf-feeds", title: "Count it for the company too", body: "Does the company have the same target? Pick it here. Your team's work then counts for both." },
     ],

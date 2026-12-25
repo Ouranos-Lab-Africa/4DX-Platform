@@ -5,7 +5,7 @@ import { trpc } from "../trpc";
 import { useAction } from "../app-state";
 import { fmtDate, fmtValue } from "../format";
 import { HelpButton } from "../help/tour";
-import { ask, Button, cn, ErrorNote, Field, Input, Menu, MenuItem, Modal, Select, Switch, Textarea } from "../ui";
+import { ask, Button, cn, ErrorNote, Field, Input, Menu, MenuItem, Modal, Segmented, Select, Switch, Textarea } from "../ui";
 
 type WigLike = {
   id: string;
@@ -31,6 +31,10 @@ function toDateInput(d: Date | string) {
   return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
 }
 
+/** A goal that is finished or not, like opening an office. It's kept as a count of its big steps, so everything that works for numbers works for it. */
+const STEPS = "steps";
+const linesOf = (text: string) => text.split("\n").map((l) => l.trim()).filter(Boolean);
+
 /** Create or edit a goal. teamId = null → company goal. */
 export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose: () => void; teamId: string | null; wig?: WigLike }) {
   const action = useAction();
@@ -40,6 +44,7 @@ export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [unit, setUnit] = useState("");
+  const [kind, setKind] = useState<"number" | "finish">("number");
   const [deadline, setDeadline] = useState("");
   const [parentWigId, setParentWigId] = useState("");
   const [pickedSource, setSource] = useState<GoalSource | null>(null);
@@ -47,7 +52,7 @@ export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose
   const [addsToParent, setAddsToParent] = useState(true);
   const { data: confirmers } = trpc.goals.confirmers.useQuery({ teamId }, { enabled: open });
   // A percentage can't be added up from tasks or teams, so someone has to say what it is.
-  const source: GoalSource = pickedSource ?? (unit.trim() === "%" ? "CONFIRM" : teamId ? "TASKS" : "TEAM_GOALS");
+  const source: GoalSource = pickedSource ?? (unit.trim() === "%" ? "CONFIRM" : teamId || kind === "finish" ? "TASKS" : "TEAM_GOALS");
 
   useEffect(() => {
     if (!open) return;
@@ -56,6 +61,7 @@ export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose
     setFrom(wig ? String(wig.fromValue) : "");
     setTo(wig ? String(wig.toValue) : "");
     setUnit(wig?.unit ?? "");
+    setKind(wig && wig.unit === STEPS && wig.fromValue === 0 ? "finish" : "number");
     setDeadline(wig ? toDateInput(wig.deadline) : "");
     setParentWigId(wig?.parentWig?.id ?? "");
     setSource(wig?.source ?? null);
@@ -74,9 +80,32 @@ export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose
   const create = trpc.goals.createWig.useMutation({ onSuccess: done, onError: action.onError });
   const update = trpc.goals.updateWig.useMutation({ onSuccess: done, onError: action.onError });
 
+  // The big steps are written in the notes, one on each line. How many there are is the number to reach.
+  const typeSteps = (text: string) => {
+    setDescription(text);
+    setTo(linesOf(text).length ? String(linesOf(text).length) : "");
+  };
+  const pickKind = (k: "number" | "finish") => {
+    setKind(k);
+    setSource(null);
+    if (k === "finish") {
+      setFrom("0");
+      setUnit(STEPS);
+      setTo(linesOf(description).length ? String(linesOf(description).length) : "");
+    } else {
+      setFrom("");
+      setTo("");
+      setUnit("");
+    }
+  };
+
   const valid = title.trim().length >= 3 && from !== "" && to !== "" && unit.trim() && deadline && (teamId === null || parentWigId);
   const sentence =
-    from !== "" && to !== "" && unit && deadline
+    kind === "finish"
+      ? to !== "" && deadline
+        ? `Finished in ${fmtValue(Number(to), STEPS)}, by ${fmtDate(new Date(`${deadline}T12:00`), { day: "numeric", month: "long", year: "numeric" })}`
+        : "Finished by when"
+      : from !== "" && to !== "" && unit && deadline
       ? `From ${fmtValue(Number(from), unit)} to ${fmtValue(Number(to), unit)} by ${fmtDate(new Date(`${deadline}T12:00`), { day: "numeric", month: "long", year: "numeric" })}`
       : "From X to Y by when";
 
@@ -135,9 +164,25 @@ export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose
               </Select>
             </Field>
           )}
-          <Field tour="gf-title" label="What are you trying to achieve?" hint="The result, not the activity. e.g. “Sign new corporate clients”.">
+          <Field tour="gf-title" label="What are you trying to achieve?" hint="What you want, not the work. e.g. “Get the bank online”, or “Answer support faster”.">
             <Input value={title} onChange={(e) => setTitle(e.target.value)} />
           </Field>
+          <div data-tour="gf-kind">
+            <p className="mb-1.5 text-[13px] font-medium text-zinc-800">How will you know you&apos;re there?</p>
+            <Segmented<"number" | "finish">
+              value={kind}
+              onChange={pickKind}
+              options={[
+                { value: "number", label: "A number gets there" },
+                { value: "finish", label: "It's finished" },
+              ]}
+            />
+          </div>
+          {kind === "finish" ? (
+            <Field tour="gf-numbers" label="What are the big steps?" hint={linesOf(description).length ? `${fmtValue(linesOf(description).length, STEPS)}. The bar moves each time one is done.` : "One on each line. The bar moves each time one is done."}>
+              <Textarea value={description} onChange={(e) => typeSteps(e.target.value)} rows={5} placeholder={"Visit the site\nDraw the design\nShow a demo\nTest it"} />
+            </Field>
+          ) : (
           <div data-tour="gf-numbers" className="grid gap-4 sm:grid-cols-3">
             <Field label="From (today)">
               <Input type="number" step="any" value={from} onChange={(e) => setFrom(e.target.value)} />
@@ -146,20 +191,21 @@ export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose
               <Input type="number" step="any" value={to} onChange={(e) => setTo(e.target.value)} />
             </Field>
             <Field label="Measured in">
-              <Input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="clients, ₦M, %" />
+              <Input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="minutes, sites, %" />
             </Field>
           </div>
+          )}
           <Field tour="gf-deadline" label="By when?">
             <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="max-w-48" />
           </Field>
           <fieldset data-tour="gf-source">
-            <legend className="mb-1.5 text-[13px] font-medium text-zinc-800">How does this number move?</legend>
+            <legend className="mb-1.5 text-[13px] font-medium text-zinc-800">{kind === "finish" ? "How does the bar move?" : "How does this number move?"}</legend>
             <div className="space-y-2">
               {teamId === null && (
                 <SourceOption value="TEAM_GOALS" picked={source} onPick={setSource} title="By itself, from team goals" body={`When a team's own goal counts ${unit.trim() || "the same thing"} and goes up, this goes up too.`} />
               )}
-              <SourceOption value="TASKS" picked={source} onPick={setSource} title="When someone gets a result" body="Give someone “Sign Zenith Bank” for +1. It can stay open for months. The goal moves when they say it happened, then the Team Lead is asked if that's right." />
-              <SourceOption value="CONFIRM" picked={source} onPick={setSource} title="Someone confirms it" body="For numbers tasks can't tell you, like retention. They're asked once a week if it's still right." />
+              <SourceOption value="TASKS" picked={source} onPick={setSource} title={kind === "finish" ? "When someone finishes a big step" : "When someone gets a result"} body="Give someone one big result, like “Finish the site survey”, for +1. It can stay open for months. The goal moves when they say it happened, then the Team Lead is asked if that's right." />
+              <SourceOption value="CONFIRM" picked={source} onPick={setSource} title="Someone confirms it" body="For numbers tasks can't tell you, like how happy people are. They're asked once a week if it's still right." />
             </div>
             {source === "CONFIRM" && (
               <Field label="Who confirms it?" className="mt-3">
@@ -189,9 +235,11 @@ export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose
                 </p>
               ))}
           </fieldset>
-          <Field label="Notes (optional)">
-            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} />
-          </Field>
+          {kind === "number" && (
+            <Field label="Notes (optional)">
+              <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} />
+            </Field>
+          )}
           <ErrorNote error={create.error ?? update.error} />
         </div>
       )}
@@ -239,7 +287,7 @@ export function UpdateValueForm({ open, onClose, wig }: { open: boolean; onClose
       }
     >
       <p className="mb-4 text-[13px] text-zinc-600">
-        {wig.title}: from {fmtValue(wig.fromValue, wig.unit)} to {fmtValue(wig.toValue, wig.unit)}. {wig.source && wig.source !== "CONFIRM" ? "It moves by itself, so only change it if it's wrong, for example when a client leaves." : "Where are you now?"}
+        {wig.title}: from {fmtValue(wig.fromValue, wig.unit)} to {fmtValue(wig.toValue, wig.unit)}. {wig.source && wig.source !== "CONFIRM" ? "It moves by itself, so only change it if it's wrong, for example when a step has to be done again." : "Where are you now?"}
       </p>
       <Field label={`Current value (${wig.unit})`}>
         <Input autoFocus type="number" step="any" value={value} onChange={(e) => setValue(e.target.value)} className="max-w-40" />
@@ -365,17 +413,17 @@ export function LeadMeasureForm({
     >
       <div className="space-y-4">
         <div data-tour="lf-tip" className="rounded-lg bg-sky-50 px-3 py-2.5 text-[13px] text-sky-900">
-          Pick something people can simply decide to do each week: “15 prospect calls”, not “close 3 deals”.
+          Pick something people can simply decide to do each week: “20 push-ups”, not “get fit”.
         </div>
         <Field tour="lf-name" label="What will people do?">
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Prospect calls" />
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Site visits" />
         </Field>
         <div data-tour="lf-target" className="grid gap-4 sm:grid-cols-3">
           <Field label="How many a week?">
             <Input type="number" min="0" step="any" value={target} onChange={(e) => setTarget(e.target.value)} />
           </Field>
           <Field label="Counted in">
-            <Input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="calls, demos, visits" />
+            <Input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="visits, devices, demos" />
           </Field>
           <Field label="Target is">
             <Select value={targetType} onChange={(e) => setTargetType(e.target.value as "PER_PERSON" | "TOTAL")}>

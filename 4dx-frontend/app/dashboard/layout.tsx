@@ -9,6 +9,7 @@ import { useGoalUi, useMe, useTaskUi } from "@/lib/app-state";
 import { NewTaskDialog, TaskDrawer } from "@/lib/components/tasks";
 import { SearchBar } from "@/lib/components/search";
 import { InstallDialog, KeepReady, leave4dx, OfflineGate, SyncBar, useInstall } from "@/lib/offline/ui";
+import { Film } from "@/lib/help/film";
 import { Intro } from "@/lib/help/intro";
 import { Practice } from "@/lib/help/practice";
 import { HelpButton, TourOverlay, useTour } from "@/lib/help/tour";
@@ -219,6 +220,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <NewTaskDialog />
       <MeasureDetailDialog />
       <GoalHistoryDialog />
+      <Film />
       <Intro />
       <Practice />
       <TourOverlay />

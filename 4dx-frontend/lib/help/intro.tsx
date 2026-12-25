@@ -69,23 +69,53 @@ function slides(me: Me): { title: string; body: string; picture: React.ReactNode
       ),
     },
     {
-      title: "1. The goal",
-      body: "A goal is the big thing you want. It has a number, so you know how close you are. This team wants 20 new customers by July. They have 5.",
+      title: "Small things do it",
+      body: "Say you want to get fit. You can't just wake up fit. But you can do 20 push-ups today. Count them. Do it again tomorrow. One day, you are fit.",
       picture: (
         <Picture>
           <Box>
-            <Bar name="Get new customers" value={5} of={20} text="5 of 20" />
+            <Bar name="Get fit" value={7} of={10} text="Day 20" />
+          </Box>
+          <Up />
+          <Box className="py-1.5">
+            <Job done>20 push-ups</Job>
+            <Job done>10,000 steps</Job>
+          </Box>
+        </Picture>
+      ),
+    },
+    {
+      title: "Break it down",
+      body: "Now think of a sink full of dishes. Sort it. Then wash one pile at a time. When the last pile is done, the sink is clear. It has to be.",
+      picture: (
+        <Picture>
+          <Box className="py-1.5">
+            <Job done>Spoons</Job>
+            <Job done>Plates</Job>
+            <Job done>Pots</Job>
+            <Job>Cups</Job>
+          </Box>
+        </Picture>
+      ),
+    },
+    {
+      title: "1. The goal",
+      body: "A goal is the big thing you want. It can be a number to reach, or a thing to finish. This team wants to get a bank online. It takes 8 big steps. They did 3.",
+      picture: (
+        <Picture>
+          <Box>
+            <Bar name="Get the bank online" value={3} of={8} text="3 of 8 steps" />
           </Box>
         </Picture>
       ),
     },
     {
       title: "2. The weekly target",
-      body: "A big goal takes months. So ask: what can we do this week? This team wants to call 15 people every week. More calls bring more customers.",
+      body: "A big goal takes months. So ask: what can we do this week? In this team, each person sets up 15 devices a week.",
       picture: (
         <Picture>
           <Box>
-            <Bar name="Call people" value={6} of={15} text="6 of 15 this week" />
+            <Bar name="Set up devices" value={6} of={15} text="6 of 15 this week" />
           </Box>
         </Picture>
       ),
@@ -96,11 +126,11 @@ function slides(me: Me): { title: string; body: string; picture: React.ReactNode
       picture: (
         <Picture>
           <Box>
-            <Bar name="Call people" value={7} of={15} text="7 of 15 this week" />
+            <Bar name="Set up devices" value={7} of={15} text="7 of 15 this week" />
           </Box>
           <Up />
           <Box className="py-1.5">
-            <Job done>Call Mrs Ade</Job>
+            <Job done>Set up the front desk router</Job>
           </Box>
         </Picture>
       ),

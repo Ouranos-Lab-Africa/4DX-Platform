@@ -217,7 +217,7 @@ function DeclineDialog({ open, taskId, onClose }: { open: boolean; taskId: strin
       }
     >
       <Field label="Why?" hint="The person who sent it will see this.">
-        <Textarea autoFocus value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. She's fully booked on client visits this week" />
+        <Textarea autoFocus value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. She has too much to do this week" />
       </Field>
     </Modal>
   );
@@ -280,7 +280,7 @@ function ResultDialog({ task, open, onClose, won: startWon = true }: { task: Res
           </Field>
         )}
         <Field label={won ? "What shows it? (optional)" : "What happened? (optional)"}>
-          <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder={won ? "e.g. Contract signed on 22 December" : "e.g. They chose another supplier"} />
+          <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder={won ? "e.g. It went live on 22 December" : "e.g. They chose another supplier"} />
         </Field>
         <p className="text-[13px] text-zinc-600">{won ? `“${task.wig.title}” moves right away, and whoever runs it is asked if that's right.` : `This closes the task. “${task.wig.title}” won't change.`}</p>
       </div>
@@ -321,7 +321,7 @@ export function SendBack({ taskId, onDone }: { taskId: string; onDone?: () => vo
         }
       >
         <Field label="What's missing? (optional)" hint="It stops counting, and the task goes back on their list with this as a comment.">
-          <Textarea autoFocus value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="e.g. We need the signed contract first" />
+          <Textarea autoFocus value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="e.g. The bank hasn't tested it yet" />
         </Field>
       </Modal>
     </>
@@ -628,7 +628,7 @@ export function NewTaskDialog() {
           </p>
         )}
         <Field label="What needs to be done?" tour="nt-title">
-          <Input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Call the 5 trade fair leads" />
+          <Input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Draw the network map" />
         </Field>
 
         {canAssignOthers && (
@@ -1108,7 +1108,7 @@ function HelpForm({ taskId, alreadyBlocked, onClose, onBlockOnly }: { taskId: st
         <p className="text-[13px] text-zinc-600">Anyone in the company. They'll be told straight away.</p>
       </div>
       <PersonPicker mode="help" value={helperId} onChange={setHelperId} />
-      <Textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="e.g. I need the signed pricing approval before I can send the proposal" />
+      <Textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="e.g. I need to know how many floors there are before I can draw the map" />
       <div className="flex flex-wrap justify-end gap-2">
         <Button size="sm" variant="ghost" onClick={onClose}>
           Cancel

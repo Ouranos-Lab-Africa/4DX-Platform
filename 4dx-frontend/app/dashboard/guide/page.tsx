@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useMe } from "@/lib/app-state";
 import { ALWAYS, HOWTO, IDEA, PAGES, PROBLEMS, ROLES, ROUTINE, SIGNS, WHO, WORDS, type HowTo } from "@/lib/help/guide";
-import { openIntro } from "@/lib/help/intro";
+import { openFilm, startPractice } from "@/lib/help/film";
 import { LESSONS, MORE, PATHS, roleOf, type LessonKey, type Role } from "@/lib/help/lessons";
 import { nextLesson, openPractice, useLessonsDone } from "@/lib/help/practice";
 import { useHelpPage } from "@/lib/help/tour";
@@ -179,7 +179,10 @@ export default function GuidePage() {
                     <p className="text-sm text-zinc-700">Learn by doing. We show you a pretend screen, and you press the buttons. Nothing is real, so you can&apos;t break anything.</p>
                     <p className={cn("mt-1 text-[13px]", finished === path.length ? "font-medium text-emerald-700" : "text-zinc-500")}>{finished === path.length ? "You've done them all. Well done!" : `${finished} of ${path.length} lessons done`}</p>
                   </div>
-                  <Button variant="primary" icon="play_arrow" onClick={() => openPractice(next ?? path[0])}>
+                  <Button icon="smart_display" onClick={() => openFilm(next ?? path[0])}>
+                    Watch the video
+                  </Button>
+                  <Button variant="primary" icon="play_arrow" onClick={() => startPractice(me, next ?? path[0])}>
                     {finished === 0 ? "Start practice" : next ? "Go on" : "Start again"}
                   </Button>
                 </div>
@@ -210,9 +213,9 @@ export default function GuidePage() {
                 ))}
               </Card>
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                <p className="min-w-56 flex-1 text-sm text-zinc-600">So you just do your tasks. The app does the counting. Do that every week, and you reach the goal.</p>
-                <Button size="sm" icon="play_arrow" onClick={openIntro}>
-                  See it as a story
+                <p className="min-w-56 flex-1 text-sm text-zinc-600">Think of a sink full of dishes. Sort it, and wash one pile at a time. After the last pile, the sink is clear. Work is the same. So you just do your tasks. The app does the counting. Do that every week, and you reach the goal.</p>
+                <Button size="sm" icon="play_arrow" onClick={() => openFilm(next ?? path[0])}>
+                  Watch the video
                 </Button>
               </div>
             </section>

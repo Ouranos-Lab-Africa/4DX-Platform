@@ -52,7 +52,7 @@ export function LogButton({ leadMeasureId, wigId, name, unit, iconOnly }: { lead
             <Input autoFocus type="number" min="0.1" step="any" value={amount} onChange={(e) => setAmount(e.target.value)} className="max-w-32" />
           </Field>
           <Field label="What was it? (optional)">
-            <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={wigId ? "e.g. Zenith Bank signed" : "e.g. Calls to the Ikeja leads"} />
+            <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={wigId ? "e.g. The demo went well" : "e.g. Checks at the Ikeja site"} />
           </Field>
         </div>
       </Modal>

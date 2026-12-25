@@ -465,7 +465,7 @@ function CreateTeam({ open, onClose, data }: { open: boolean; onClose: () => voi
     >
       <div className="space-y-4">
         <Field label="Team name">
-          <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Sales" />
+          <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Network" />
         </Field>
         <Field label="What does the team do? (optional)">
           <Input value={description} onChange={(e) => setDescription(e.target.value)} />

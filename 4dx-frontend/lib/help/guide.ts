@@ -18,9 +18,9 @@ export const ROLES: { value: Role; label: string; is: string }[] = [
 ];
 
 export const IDEA = [
-  { icon: "flag", title: "Goal", body: "The big thing you want. It has a number and a last day.", example: "Get 20 new customers by July" },
-  { icon: "speed", title: "Weekly target", body: "What you do every week to reach the goal.", example: "Call 15 people" },
-  { icon: "check_circle", title: "Task", body: "One job for one person. When it's done, the weekly target goes up.", example: "Call Mrs Ade" },
+  { icon: "flag", title: "Goal", body: "The big thing you want. It can be a number to reach, or a thing to finish. It has a last day.", example: "Get the bank online by July" },
+  { icon: "speed", title: "Weekly target", body: "What you do every week to reach the goal.", example: "Set up 15 devices" },
+  { icon: "check_circle", title: "Task", body: "One job for one person. When it's done, the weekly target goes up.", example: "Set up the front desk router" },
   { icon: "groups", title: "Weekly meeting", body: "A short call. You look at the goal, help who is stuck, and pick new tasks.", example: "Every Monday at 10:00" },
 ];
 
@@ -88,8 +88,8 @@ export const HOWTO: { group: string; items: HowTo[] }[] = [
     items: [
       { q: "See if we're winning", for: ALL, steps: ["Open Progress.", "Look at the goal at the top. Then look at the week's targets.", "Press “Last week” to see how last week ended."], then: "Press any number to see what is behind it.", lesson: "progress", href: "/dashboard/scoreboard" },
       { q: "Count work that wasn't on my list", for: ["member", "deputy", "lead"], steps: ["Open Tasks.", "Press + next to the weekly target.", "Say how many you did. Then press the button to add it."], then: "The target goes up right away.", lesson: "extra", href: "/dashboard" },
-      { q: "Say we got a new customer", for: DO, steps: ["Is there a task for it? Open it and press “We got it”.", "No task? Open Progress. Press the Add button on the goal."], then: "The goal goes up right away. Then the person who runs the goal is asked if it's right.", lesson: "result", href: "/dashboard/scoreboard" },
-      { q: "Follow something that takes months", for: DO, steps: ["Make one task for the big result, like “Get Zenith Bank as a customer”.", "Press “Count toward a target or goal” and pick the goal.", "Break it into smaller tasks, like a call, a visit and a price.", "Leave the big one open while you work.", "When you know the answer, press “We got it” or “It didn't happen”."], then: "The goal only moves if you got it. On Progress, people can see it's in the works.", lesson: "result", href: "/dashboard?new=1" },
+      { q: "Say a big step is done, or we got a result", for: DO, steps: ["Is there a task for it? Open it and press “We got it”.", "No task? Open Progress. Press the Add button on the goal."], then: "The goal goes up right away. Then the person who runs the goal is asked if it's right.", lesson: "result", href: "/dashboard/scoreboard" },
+      { q: "Follow something that takes months", for: DO, steps: ["Make one task for the big result, like “Get the firewall”.", "Press “Count toward a target or goal” and pick the goal.", "Break it into smaller tasks, like pick them, pay for them, and bring them in.", "Leave the big one open while you work.", "When you know the answer, press “We got it” or “It didn't happen”."], then: "The goal only moves if you got it. On Progress, people can see it's in the works.", lesson: "result", href: "/dashboard?new=1" },
       { q: "Answer “Is that right?”", for: GIVE, steps: ["A number went up. 4DX wants a person to check it. It's in the yellow box on Tasks.", "Is it true? Press “Yes”.", "Is it wrong? Press “No”.", "Then press “Not true” to send it back. Or press “Correct the number” to type the right one."], then: "If you send it back, the number goes down again. The task goes back to that person, with your note.", lesson: "check", href: "/dashboard" },
       { q: "Set a goal", for: GIVE, steps: ["Open Progress.", "Press “Set team goal”. The MD presses “Set a company goal”.", "Say what you want. Then the number today, the number you want, and the last day.", "Press “Set goal”."], then: "Everyone can see it on Progress. The company goal has to come first. Then teams can set theirs.", lesson: "goal", href: "/dashboard/scoreboard" },
       { q: "Add a weekly target", for: GIVE, steps: ["Open Progress.", "Press “Add weekly target”. Don't see it? Press the three dots on the goal.", "Say what people will do, how many a week, and if it's per person."], then: "It shows on each person's Tasks page. It starts from zero every Monday.", lesson: "target", href: "/dashboard/scoreboard" },
@@ -115,6 +115,7 @@ export const HOWTO: { group: string; items: HowTo[] }[] = [
       { q: "Remove someone who left", for: ["admin"], steps: ["Open Admin.", "Press the three dots by their name. Then press “Switch account off”.", "Pick who takes over their tasks. Press “Switch off”."], then: "They can't sign in any more. Their old work stays. You can switch them back on.", lesson: "leaves", href: "/dashboard/admin" },
       { q: "Help someone who forgot their password", for: ["admin"], steps: ["Open Admin.", "Press the three dots by their name.", "Press “Set a new password”. Type one and tell them what it is."], then: "They can sign in with it right away.", href: "/dashboard/admin" },
       { q: "Change the company name or time zone", for: ["admin"], steps: ["Open Admin.", "Press “Organization”."], then: "The time zone decides when a new week starts, and when meetings begin.", href: "/dashboard/admin?tab=org" },
+      { q: "Watch the video again", for: ALL, steps: ["Press your name. On a phone, press your letters at the top.", "Press “How 4DX works”.", "Press “Watch the video”."], then: "It takes 2 minutes. After that, you can practice.", href: "/dashboard/guide" },
       { q: "Make 4DX dark, or light again", for: ALL, steps: ["Press your name. On a phone, press your letters at the top.", "Press “Dark theme”."], then: "The page turns black and the words turn white. Press “Light theme” to go back." },
       { q: "Change my password", for: ALL, steps: ["Press your name. On a phone, press your letters at the top.", "Press “Account settings”.", "Type the old password. Then type the new one two times."], then: "Use the new one the next time you sign in.", href: "/dashboard/settings" },
     ],
@@ -248,7 +249,7 @@ export const PROBLEMS: { q: string; for: Role[]; a: string }[] = [
 
 export const WORDS: [string, string][] = [
   ["4DX", "Short for “The 4 Disciplines of Execution”. It's a way to reach big goals."],
-  ["Goal", "The big thing you want, with a number and a last day."],
+  ["Goal", "The big thing you want, with a last day. It's a number to reach, or a thing to finish."],
   ["Weekly target", "What to do each week to reach the goal."],
   ["Task", "One job for one person."],
   ["Part", "A small task inside a big one."],
