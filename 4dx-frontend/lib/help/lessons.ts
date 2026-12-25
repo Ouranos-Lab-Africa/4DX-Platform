@@ -108,6 +108,21 @@ export const LESSONS = {
     learned: "Type it and press Enter for a fast one. Use “New task” when you want to pick a day.",
     quiz: { ask: "A client wants a price list by Thursday. Where does it go?", right: "New task, with Thursday picked", wrong: "The quick line, with no day", because: "If you pick the day, it turns red when it's late. So you can't miss it." },
   },
+  link: {
+    title: "Link a task to a big goal",
+    about: "So your work moves the goal.",
+    steps: [
+      { say: "Your team wants to get a bank online. Showing them a demo is one big step. Press “New task”.", scene: mine({ pressNew: true, body: [TODO, MAP] }) },
+      { say: "First, say what the job is. Press the box.", scene: mine({ body: [TODO, MAP], over: { is: "window", title: "New task", body: [{ is: "field", label: "What needs to be done?", press: true }, { is: "choices", label: "By when?", list: [{ label: "No date", on: true }, { label: "Today" }, { label: "Friday" }] }], buttons: [{ label: "Cancel" }, { label: "Add task", look: "primary" }] } }) },
+      { say: "Now link it. Press “Count toward a target or goal”.", why: "If you skip this, you do the work but the goal doesn't move.", scene: mine({ body: [TODO, MAP], over: { is: "window", title: "New task", body: [{ is: "field", label: "What needs to be done?", value: "Show the bank a demo" }, { is: "choices", label: "By when?", list: [{ label: "No date" }, { label: "Today" }, { label: "Friday", on: true }] }, { is: "buttons", list: [{ label: "Instructions", icon: "add", look: "ghost" }, { label: "Count toward a target or goal", icon: "add", look: "ghost", press: true }] }], buttons: [{ label: "Cancel" }, { label: "Add task", look: "primary" }] } }) },
+      { say: "Right now it counts for nothing. Press the box to change that.", scene: mine({ body: [TODO, MAP], over: { is: "window", title: "New task", body: [{ is: "field", label: "What needs to be done?", value: "Show the bank a demo" }, { is: "field", label: "What does it count toward?", value: "Nothing, just a task", press: true }], buttons: [{ label: "Cancel" }, { label: "Add task", look: "primary" }] } }) },
+      { say: "Pick the goal. Press “Get the bank online”.", why: "Is it one of the big steps? Pick the goal. Is it everyday work? Pick a weekly target.", scene: mine({ body: [TODO, MAP], over: { is: "window", title: "New task", body: [{ is: "choices", label: "A result for a goal", list: [{ label: "Get the bank online (steps)", press: true }] }, { is: "choices", label: "Weekly targets", list: [{ label: "Set up devices" }, { label: "Site visits" }] }], buttons: [{ label: "Cancel" }, { label: "Add task", look: "primary" }] } }) },
+      { say: "It's one step, so leave it at 1. Press “Add task”.", scene: mine({ body: [TODO, MAP], over: { is: "window", title: "New task", body: [{ is: "field", label: "What needs to be done?", value: "Show the bank a demo" }, { is: "field", label: "What does it count toward?", value: "Get the bank online (steps)" }, { is: "field", label: "How many steps?", value: "1" }], buttons: [{ label: "Cancel" }, { label: "Add task", look: "primary", press: true }] } }) },
+      { say: "See the little flag? It means this task is linked to the goal. When it's done, the goal goes up by 1.", scene: mine({ toast: "Task added", body: [TODO, { is: "task", name: "Show the bank a demo", notes: ["⚑ +1 step"], tags: [["Due Friday", "neutral"]] }, MAP] }) },
+    ],
+    learned: "Press “Count toward a target or goal” when you make the task. Then pick the goal.",
+    quiz: { ask: "You must label 40 cables this week. What do you link it to?", right: "The weekly target", wrong: "The big goal", because: "Everyday work counts for the week. Only a big step counts for the goal." },
+  },
   stuck: {
     title: "Say you're stuck",
     about: "Get help when you can't go on.",
@@ -346,10 +361,10 @@ export type LessonKey = keyof typeof LESSONS;
 
 /** A first day with 4DX, in the order it helps to learn things. */
 export const PATHS: Record<Role, LessonKey[]> = {
-  member: ["look", "finish", "add", "stuck", "help", "bell", "extra", "progress"],
-  deputy: ["look", "finish", "give", "late", "check", "approve", "target", "meeting", "stuck", "help", "bell"],
-  lead: ["look", "finish", "goal", "target", "give", "late", "check", "approve", "meeting", "stuck", "help", "bell"],
-  md: ["look", "progress", "goal", "target", "give", "late", "check", "meeting", "finish", "help", "bell"],
+  member: ["look", "finish", "add", "link", "stuck", "help", "bell", "extra", "progress"],
+  deputy: ["look", "finish", "give", "link", "late", "check", "approve", "target", "meeting", "stuck", "help", "bell"],
+  lead: ["look", "finish", "goal", "target", "give", "link", "late", "check", "approve", "meeting", "stuck", "help", "bell"],
+  md: ["look", "progress", "goal", "target", "give", "link", "late", "check", "meeting", "finish", "help", "bell"],
   admin: ["person", "team", "leaves"],
 };
 /** Worth knowing later. */

@@ -18,7 +18,6 @@ import { ORG_ROLE_LABEL, TEAM_ROLE_LABEL, fmtTime, timeAgo } from "@/lib/format"
 import type { Me } from "@/lib/types";
 import { Asker, Avatar, Button, cn, Icon, Menu, MenuItem, Modal, PageLoading, Toaster } from "@/lib/ui";
 import { Glide } from "@/lib/motion";
-import { chooseTheme, useTheme } from "@/lib/theme";
 
 type NavItem = { href: string; label: string; icon: string; show: (me: Me) => boolean; also?: string };
 
@@ -231,7 +230,6 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 function UserMenu({ me, compact }: { me: Me; compact?: boolean }) {
-  const dark = useTheme((s) => s.dark);
   const installed = useInstall((s) => s.installed);
   const router = useRouter();
   return (
@@ -263,9 +261,6 @@ function UserMenu({ me, compact }: { me: Me; compact?: boolean }) {
           </div>
           <MenuItem icon="menu_book" onClick={() => { close(); router.push("/dashboard/guide"); }}>
             How 4DX works
-          </MenuItem>
-          <MenuItem icon={dark ? "light_mode" : "dark_mode"} onClick={(e) => { close(); chooseTheme(dark ? "light" : "dark", { x: e.clientX, y: e.clientY }); }}>
-            {dark ? "Light theme" : "Dark theme"}
           </MenuItem>
           <MenuItem icon="settings" onClick={() => { close(); router.push("/dashboard/settings"); }}>
             Account settings

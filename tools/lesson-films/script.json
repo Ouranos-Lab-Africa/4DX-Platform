@@ -569,5 +569,41 @@
    null
   ],
   "remember": "Take back the key. Keep the work."
+ },
+ "link": {
+  "idea": [
+   "The train is leaving. This wagon is full. But it isn't hooked on.",
+   "T: Why isn't it moving? I packed it so well!",
+   "So hook it on. Now it goes where the train goes.",
+   "Your task is the wagon. Your goal is the train."
+  ],
+  "steps": [
+   [
+    "Press New task."
+   ],
+   [
+    "Say what the job is."
+   ],
+   [
+    "Now the hook. Press, Count toward a target or goal."
+   ],
+   [
+    "Press the box."
+   ],
+   [
+    "And pick your goal."
+   ],
+   [
+    "It's one big step. Press Add task."
+   ],
+   [
+    [
+     "See the little flag? When this job is done, the goal moves.",
+     "Show the bank a demo"
+    ],
+    "That's for a big step. For everyday work, pick the weekly target."
+   ]
+  ],
+  "remember": "Hook the task to the goal."
  }
 }

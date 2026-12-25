@@ -172,7 +172,7 @@ export const TOURS = {
         show: givesTasks,
       },
       { target: "nt-deadline", title: "By when?", watch: (me) => (givesTasks(me) ? "give" : "add"), body: "Pick a day. If it isn't done by then, it turns red.\nNo hurry? Leave it at “No date”." },
-      { target: "nt-more", title: "Two extras", watch: "result", body: "Instructions: write more about the job.\nCount toward a target or goal: when the job is done, that number goes up." },
+      { target: "nt-more", title: "Two extras", watch: "link", body: "Instructions: write more about the job.\nCount toward a target or goal: this links the job to your big goal, or to a weekly target. When the job is done, that number goes up." },
     ],
   },
 
