@@ -89,6 +89,7 @@ function Btns({ list, end }: { list: Btn[]; end?: boolean }) {
 const CARD = "rounded-xl border border-zinc-200 bg-white";
 const STATE = {
   todo: ["radio_button_unchecked", "text-zinc-500"],
+  started: ["timelapse", "text-sky-600"],
   done: ["check_circle", "text-emerald-600"],
   stuck: ["block", "text-red-600"],
   waiting: ["hourglass_top", "text-amber-600"],
@@ -171,7 +172,15 @@ function Line({ i }: { i: Item }) {
       return (
         <div className={cn(CARD, "p-4")}>
           <p className="flex items-start justify-between gap-2 text-[15px] font-semibold text-zinc-900">
-            {i.name} <Badge tone={i.tag[1]}>{i.tag[0]}</Badge>
+            {i.name}
+            <span className="flex items-center gap-1">
+              <Badge tone={i.tag[1]}>{i.tag[0]}</Badge>
+              {i.dots && (
+                <Spot on={i.pressDots} label="More for this goal" className="flex h-7 w-7 items-center justify-center">
+                  <Icon name="more_horiz" className="text-[20px] text-zinc-600" />
+                </Spot>
+              )}
+            </span>
           </p>
           <div className="mb-2 mt-1 flex flex-wrap items-end justify-between gap-2">
             <p className="text-[13px] text-zinc-600">
@@ -191,6 +200,14 @@ function Line({ i }: { i: Item }) {
       );
     case "buttons":
       return <Btns list={i.list} />;
+    case "banner":
+      return (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-zinc-900 px-3 py-2.5 text-[13px] font-medium text-white">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
+          <span className="min-w-32 flex-1">{i.text}</span>
+          <Btns list={i.list} />
+        </div>
+      );
     case "field":
       return (
         <div>
@@ -273,7 +290,7 @@ export function Screen({ scene }: { scene: Scene }) {
   const nav = scene.page === "Admin" ? ([["Progress", "trending_up"], ["Admin", "admin_panel_settings"]] as const) : NAV;
   const over = scene.over;
   return (
-    <div className="relative flex min-h-[21rem] flex-col overflow-hidden rounded-xl border border-zinc-300 bg-page sm:flex-row">
+    <div data-theme={scene.dark && "dark"} className="relative flex min-h-[21rem] flex-col overflow-hidden rounded-xl border border-zinc-300 bg-page sm:flex-row">
       <div className="order-last flex border-t border-zinc-200 bg-white p-1.5 sm:order-first sm:w-32 sm:shrink-0 sm:flex-col sm:gap-1 sm:border-r sm:border-t-0 sm:p-2">
         {nav.map(([name, icon]) => (
           <Spot key={name} on={scene.pressNav === name} className={cn("flex flex-1 flex-col items-center gap-0.5 rounded-lg px-2 py-1.5 text-[11px] font-medium sm:flex-none sm:flex-row sm:gap-2 sm:text-[13px]", scene.page === name ? "bg-zinc-100 text-zinc-900" : "text-zinc-500")}>
@@ -287,27 +304,52 @@ export function Screen({ scene }: { scene: Scene }) {
             New task
           </Spot>
         )}
+        {(scene.me || scene.pressMe) && (
+          <Spot on={scene.pressMe} label="Your name" className="flex items-center justify-center gap-1.5 rounded-lg px-1.5 py-1.5 text-[12px] font-medium text-zinc-900 sm:justify-start">
+            <Avatar name="Amaka Obi" size="sm" />
+            <span className="hidden sm:inline">Amaka Obi</span>
+          </Spot>
+        )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
         <div className="mb-3 flex items-center justify-between">
           <p className="text-lg font-semibold text-zinc-900">{scene.title}</p>
+          <span className="flex items-center">
+          {scene.pressSearch && (
+            <Spot on label="Search tasks" className="mr-1 flex h-8 w-8 items-center justify-center">
+              <Icon name="search" className="text-[21px] text-zinc-600" />
+            </Spot>
+          )}
           <Spot on={scene.pressBell} label="Notifications" className="relative flex h-8 w-8 items-center justify-center">
             <Icon name="notifications" className="text-[21px] text-zinc-500" />
             {scene.bell ? <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold text-snow">{scene.bell}</span> : null}
           </Spot>
+          </span>
         </div>
         <div className="space-y-2.5 pb-3">{scene.body.map((i, n) => <Line key={n} i={i} />)}</div>
         {scene.toast && (
           <p className="mx-auto mt-auto flex w-max max-w-full items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-[13px] text-white shadow-lg">
             <Icon name="check" className="text-[17px]" />
             {scene.toast}
+            {scene.pressUndo && (
+              <Spot on className="ml-2 inline-block px-1 font-semibold underline underline-offset-2">
+                Undo
+              </Spot>
+            )}
           </p>
         )}
       </div>
       {over && (
         <div className={cn("absolute inset-0 z-[2] flex bg-shade/40", over.is === "side" ? "justify-end" : over.is === "menu" ? "items-start justify-end p-3" : "items-center justify-center p-3")}>
           <div className={cn("flex max-h-full flex-col bg-white shadow-xl", over.is === "side" ? "h-full w-[88%] sm:w-[62%]" : "w-full max-w-sm rounded-xl")}>
-            <p className="border-b border-zinc-100 px-4 py-2.5 text-[15px] font-semibold text-zinc-900">{over.title}</p>
+            <p className="flex items-center justify-between gap-2 border-b border-zinc-100 px-4 py-2.5 text-[15px] font-semibold text-zinc-900">
+              {over.title}
+              {over.dots && (
+                <Spot on={over.pressDots} label="More" className="flex h-7 w-7 items-center justify-center">
+                  <Icon name="more_horiz" className="text-[20px] text-zinc-600" />
+                </Spot>
+              )}
+            </p>
             <div className={cn("flex-1 space-y-2.5 overflow-y-auto", over.is === "menu" ? "p-2" : "px-4 py-3")}>{over.body.map((i, n) => <Line key={n} i={i} />)}</div>
             {over.buttons && (
               <div className="border-t border-zinc-100 px-4 py-2.5">

@@ -59,7 +59,7 @@ export const TOURS = {
       },
       { target: "task-filter", title: "Pick who to look at", watch: "late", body: "Choose a team or one person.\nPress “Stuck” to see who can't go on without help.", show: givesTasks },
       { target: "new-task", title: "Make a new task", watch: (me) => (givesTasks(me) ? "give" : "add"), body: (me) => (givesTasks(me) ? "Press this to give someone a job. You can give one to yourself too." : "Press this to add a job for yourself.") },
-      { target: "search", title: "Find any task", body: "Type a word, or a person's name. Finished tasks show up too." },
+      { target: "search", title: "Find any task", watch: "find", body: "Type a word, or a person's name. Finished tasks show up too." },
       { target: "bell", title: "The bell", watch: "bell", body: "The bell tells you when something happens. Press a message to see what it's about. The number is what you haven't seen yet.\nOn work days you also get one short message in the morning. It lists what to do that day." },
     ],
   },
@@ -94,7 +94,7 @@ export const TOURS = {
       { title: "This is the Team page", body: "Here you see who is in your team, and when you meet." },
       { target: "team-meeting", title: "Your weekly meeting", watch: "meeting", body: (me) => `Once a week the team has a short call.\nPress “Join call” to go to the video call.\nPress “Open meeting” to see what to talk about.${givesTasks(me) ? "\nYou can also change the day and the time here." : ""}` },
       { target: "team-people", title: "Who does what", watch: "team", body: "Team Lead: runs the team, sets the goal and gives out tasks.\nDeputy: helps the Team Lead do that.\nEveryone else is a Member." },
-      { target: "team-add", title: "Add someone", body: "Pick a name, then press Add.\nCan't find the name? Ask an Admin to add that person to 4DX first.", show: (me) => me.managesATeam || me.isAdmin },
+      { target: "team-add", title: "Add someone", watch: "addmember", body: "Pick a name, then press Add.\nCan't find the name? Ask an Admin to add that person to 4DX first.", show: (me) => me.managesATeam || me.isAdmin },
     ],
   },
 
@@ -103,7 +103,7 @@ export const TOURS = {
     steps: [
       { title: "This is your meeting page", body: "It helps the team have a short, useful talk. Follow it from top to bottom." },
       { target: "meeting-start", title: "Start and end", watch: "meeting", body: "First, get on the call. Then press “Start meeting”. Everyone gets a message to join.\nWhen you finish, press “End meeting”. It saves who came, and your notes.", show: givesTasks },
-      { target: "meeting-guests", title: "Bring someone in", body: "You can add anyone in the company, just for this meeting. They get a message right away.", show: givesTasks },
+      { target: "meeting-guests", title: "Bring someone in", watch: "guest", body: "You can add anyone in the company, just for this meeting. They get a message right away.", show: givesTasks },
       { target: "meeting-steps", title: "Three questions", watch: "meeting", body: "Ask them in this order.\nOne: how are we doing? Look at the goal.\nTwo: who is stuck? Help them now.\nThree: what will we each do? Add one or two tasks for each person." },
     ],
   },
@@ -113,7 +113,7 @@ export const TOURS = {
     steps: [
       { title: "You set up 4DX", body: "Do it in this order.\nOne: add the people.\nTwo: choose who is the MD.\nThree: make the teams.\nFour: give each team a Team Lead." },
       { target: "admin-add-person", title: "Add a person", watch: "person", body: "Type their name and email. Make up a first password.\n4DX does not email them. Tell them the email and password yourself." },
-      { target: "admin-people", title: "What each person can do", body: "Member: does tasks. Team Leads and Deputies are Members too.\nMD: the boss. Sets the company goal and can give anyone a task.\nMD Assistant: helps the MD.\nAdmin: sets things up, like you." },
+      { target: "admin-people", title: "What each person can do", watch: "role", body: "Member: does tasks. Team Leads and Deputies are Members too.\nMD: the boss. Sets the company goal and can give anyone a task.\nMD Assistant: helps the MD.\nAdmin: sets things up, like you." },
       { target: "admin-people", title: "When someone leaves", watch: "leaves", body: "Press the three dots by their name. Then press “Switch account off”.\nThey can't sign in any more. You pick who takes over their tasks." },
       { target: "admin-tabs", title: "More to set up", watch: "team", body: "Teams: make teams and choose who leads them.\nOrganization: the company name and time zone." },
     ],
@@ -129,15 +129,15 @@ export const TOURS = {
 
   adminOrg: {
     title: "Admin: Organization",
-    steps: [{ target: "admin-org", title: "Name and time zone", body: "The time zone matters. It decides when a new week starts, and when meetings begin." }],
+    steps: [{ target: "admin-org", title: "Name and time zone", watch: "org", body: "The time zone matters. It decides when a new week starts, and when meetings begin." }],
   },
 
   settings: {
     title: "Account settings",
     steps: [
       { target: "settings-you", title: "About you", body: "Is something wrong here? Ask an Admin to fix it." },
-      { target: "settings-theme", title: "Light or dark", body: "Pick how 4DX looks. Dark is easy on the eyes at night." },
-      { target: "settings-password", title: "Change your password", body: "Did someone give you a password? Change it to one only you know. It needs 8 letters or more." },
+      { target: "settings-theme", title: "Light or dark", watch: "theme", body: "Pick how 4DX looks. Dark is easy on the eyes at night." },
+      { target: "settings-password", title: "Change your password", watch: "newpass", body: "Did someone give you a password? Change it to one only you know. It needs 8 letters or more." },
     ],
   },
 
@@ -179,10 +179,10 @@ export const TOURS = {
   taskDrawer: {
     title: "Inside a task",
     steps: [
-      { target: "td-title", title: "The job", watch: "finish", body: "This is what to do. If there is more to know, it's written under the name." },
+      { target: "td-title", title: "The job", watch: "change", body: "This is what to do. If there is more to know, it's written under the name." },
       { target: "td-status", title: "Tell people how it's going", watch: "stuck", body: "Start: you're working on it.\nDone: you finished it.\nI'm stuck: you can't go on. Pick someone who can help. They get a message right away." },
       { target: "td-split", title: "Is it too big?", watch: "split", body: (me) => `Break it into smaller tasks.${givesTasks(me) ? " You can give them to different people." : ""}\nWhen all the small ones are done, the big one is done too.` },
-      { target: "td-comments", title: "Talk about it here", watch: "help", body: "Ask a question or give an answer. Everyone on this task can see it." },
+      { target: "td-comments", title: "Talk about it here", watch: "comment", body: "Ask a question or give an answer. Everyone on this task can see it." },
     ],
   },
 

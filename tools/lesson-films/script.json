@@ -605,5 +605,422 @@
    ]
   ],
   "remember": "Hook the task to the goal."
+ },
+ "undo": {
+  "idea": [
+   "You switch off the light. But you're still reading.",
+   "T: Hey! Who turned off the sun?",
+   "Easy. Just switch it on again.",
+   "Nothing broke. A finished task works the same way."
+  ],
+  "steps": [
+   [
+    "Finished it too soon? Press Done."
+   ],
+   [
+    "Press the green circle."
+   ],
+   [
+    "And it's back. The target goes back too, because the job isn't done yet."
+   ]
+  ],
+  "remember": "Press the green circle, and it's back."
+ },
+ "start": {
+  "idea": [
+   "You order food. Then nobody says a word.",
+   "T: Did they forget me? I'm so hungry.",
+   "Then you see the fire is on. And you can relax.",
+   "Press Start, and your team can relax too."
+  ],
+  "steps": [
+   [
+    "Open the job you're doing today."
+   ],
+   [
+    "Press Start."
+   ],
+   [
+    [
+     "The circle is blue. Now nobody has to ask, did you start?",
+     "Draw the network map"
+    ]
+   ]
+  ],
+  "remember": "Started? Say so on day one."
+ },
+ "comment": {
+  "idea": [
+   "There's a cake in the fridge.",
+   "T: It was very good.",
+   "It was for tomorrow, Tobi! So put a note on it. Everyone who opens the fridge can read it.",
+   "A comment is a note on the job."
+  ],
+  "steps": [
+   [
+    "Open the job."
+   ],
+   [
+    "Tunde wrote to you. Press the box, to answer."
+   ],
+   [
+    "Press Send."
+   ],
+   [
+    [
+     "Now it stays with the job. If someone takes over next week, they can read it too.",
+     "Amaka Obi"
+    ]
+   ]
+  ],
+  "remember": "Put the note on the job."
+ },
+ "change": {
+  "idea": [
+   "Plans change. All the time.",
+   "T: I wrote my plan on a rock.",
+   "Use a pencil. Then you can rub it out, and fix it.",
+   "Your task is written in pencil."
+  ],
+  "steps": [
+   [
+    "Open the task."
+   ],
+   [
+    "Press the three dots."
+   ],
+   [
+    "Press Edit."
+   ],
+   [
+    "Pick the new day, and press Save."
+   ],
+   [
+    "One job, one task. So don't make a second one, just change it."
+   ]
+  ],
+  "remember": "Plan changed? Change the task."
+ },
+ "restore": {
+  "idea": [
+   "You throw some paper in the bin.",
+   "T: Wait! That was my plane ticket!",
+   "Quick, take it out, before the truck comes.",
+   "Undo is your hand in the bin."
+  ],
+  "steps": [
+   [
+    "Say you press Delete."
+   ],
+   [
+    "Wrong one! Look down here. Press Undo."
+   ],
+   [
+    "It's back. But be quick. Undo only stays for a few seconds."
+   ]
+  ],
+  "remember": "Wrong one? Press Undo, fast."
+ },
+ "find": {
+  "idea": [
+   "Your keys are somewhere in this room.",
+   "T: I looked under the chair. Twice.",
+   "Now, what if you just say, keys, and they jump into your hand?",
+   "That's what search does."
+  ],
+  "steps": [
+   [
+    "Press the magnifying glass."
+   ],
+   [
+    "Type one word, or a name."
+   ],
+   [
+    "Pick the one you want."
+   ],
+   [
+    "Here it is. Finished jobs show up too. So nothing is ever lost."
+   ]
+  ],
+  "remember": "One word, and it's in your hand."
+ },
+ "months": {
+  "idea": [
+   "You can't build a house in one day.",
+   "T: Can I move in now?",
+   "Not yet. First the floor. Then the walls. Then the roof.",
+   "A long job is a house. Build it part by part."
+  ],
+  "steps": [
+   [
+    "This one takes months. Open it."
+   ],
+   [
+    "Press, Break into smaller tasks."
+   ],
+   [
+    "Add the first part."
+   ],
+   [
+    "Do the parts, week by week. The big one stays open, so nobody asks, what's going on?"
+   ],
+   [
+    "It came! Now press, We got it."
+   ],
+   [
+    "The parts are your work. This is the real thing. So now the goal moves."
+   ]
+  ],
+  "remember": "Do the parts. Close it when it's real."
+ },
+ "join": {
+  "idea": [
+   "The bus comes right to your door.",
+   "T: One minute! I can't find my shoe!",
+   "It beeps before it goes. So you have time to get ready.",
+   "The black bar in 4DX is that beep."
+  ],
+  "steps": [
+   [
+    "When you see the bar, press Join call."
+   ],
+   [
+    "Then come back, and press Open meeting."
+   ],
+   [
+    "Now you all look at the same page. It's a short talk, not a long show."
+   ]
+  ],
+  "remember": "See the black bar? Press Join call."
+ },
+ "given": {
+  "idea": [
+   "You can let a kite fly high, and still hold the string.",
+   "T: Mine is in a tree.",
+   "You don't have to pull all day. Just look up, now and then.",
+   "I gave out, is your string."
+  ],
+  "steps": [
+   [
+    "Press, I gave out."
+   ],
+   [
+    "One is done. One is blue, so he's on it. But this one is red. Open it."
+   ],
+   [
+    "She's waiting for an answer. Blue can wait. Red is where you help."
+   ]
+  ],
+  "remember": "Let it fly. Hold the string."
+ },
+ "close": {
+  "idea": [
+   "The race is over. But this man is still running.",
+   "T: Nobody told me to stop!",
+   "So stop the clock. Say, we won. Or, we lost.",
+   "Then everyone can get ready for the next race."
+  ],
+  "steps": [
+   [
+    "All the steps are done. Press the three dots."
+   ],
+   [
+    "Press, We reached it."
+   ],
+   [
+    "Press Close goal."
+   ],
+   [
+    "If you missed it, say that too. The truth is how you do better next time."
+   ]
+  ],
+  "remember": "Say how it ended. Then start again."
+ },
+ "retarget": {
+  "idea": [
+   "This one is too light. You can lift it all day, and nothing happens.",
+   "T: Look at me! I'm so strong!",
+   "This one is too heavy. You can't lift it at all.",
+   "A good target is in the middle. It's hard, but you can do it."
+  ],
+  "steps": [
+   [
+    "Nobody can get to fifteen. Press the target."
+   ],
+   [
+    "Press Edit target."
+   ],
+   [
+    "Press the box."
+   ],
+   [
+    "Ten is hard, but it can be done. Press Save."
+   ],
+   [
+    "If everyone hits it by Tuesday, it's too light. If nobody does, it's too heavy."
+   ]
+  ],
+  "remember": "Not too light. Not too heavy."
+ },
+ "guest": {
+  "idea": [
+   "Water is coming out of the pipe. Nobody at home can fix it.",
+   "T: I put my finger in it.",
+   "So call the plumber. She comes in, fixes it, and goes home.",
+   "You can bring someone into a meeting, just like that."
+  ],
+  "steps": [
+   [
+    "In Team, press, Add someone to the next meeting."
+   ],
+   [
+    "Pick the one who knows the answer."
+   ],
+   [
+    "She gets a message. It's for one meeting only, so you don't waste her time."
+   ]
+  ],
+  "remember": "Borrow the one who knows."
+ },
+ "addmember": {
+  "idea": [
+   "One seat in this boat is empty. So it goes round and round.",
+   "T: I'm getting dizzy!",
+   "Put someone in that seat, and it goes straight.",
+   "A new person in your team is that seat."
+  ],
+  "steps": [
+   [
+    "Press Team."
+   ],
+   [
+    "Press this box, and pick the name."
+   ],
+   [
+    "Press Add."
+   ],
+   [
+    "He can see your goal now. So give him a first job today. An empty list doesn't feel like a welcome."
+   ]
+  ],
+  "remember": "New person? Give them a seat, and a job."
+ },
+ "role": {
+  "idea": [
+   "With this hat, she cooks.",
+   "T: With this hat, I look amazing.",
+   "Give her another hat, and she can do another job.",
+   "A role in 4DX is a hat."
+  ],
+  "steps": [
+   [
+    "In Admin, press the role next to the name."
+   ],
+   [
+    "Pick the new one."
+   ],
+   [
+    "Press Change role."
+   ],
+   [
+    "What she sees changes right away. So only give the big hat to someone who needs it."
+   ]
+  ],
+  "remember": "The right hat for the right job."
+ },
+ "reset": {
+  "idea": [
+   "Bola is standing outside. He lost his key.",
+   "T: He can use my window!",
+   "You can't find the old key. So make a new one.",
+   "A new password is a new key."
+  ],
+  "steps": [
+   [
+    "In Admin, press the three dots by his name."
+   ],
+   [
+    "Press, Set a new password."
+   ],
+   [
+    "Make one up."
+   ],
+   [
+    "Press Set password."
+   ],
+   [
+    "Now call him, and tell him. Never write it in a group. Then anyone can walk in."
+   ]
+  ],
+  "remember": "New key. Tell only him."
+ },
+ "org": {
+  "idea": [
+   "In Lagos, it's Monday morning. In New York, it's still night.",
+   "T: So I can go back to bed?",
+   "No, Tobi. We all look at the same clock.",
+   "The time zone is that clock."
+  ],
+  "steps": [
+   [
+    "In Admin, press Organization."
+   ],
+   [
+    "This says London. Press the box."
+   ],
+   [
+    "Pick Lagos, and press Save."
+   ],
+   [
+    "Now each week starts on time for you, and so does every meeting."
+   ]
+  ],
+  "remember": "One company, one clock."
+ },
+ "theme": {
+  "idea": [
+   "At night, a bright screen is like a torch in your eyes.",
+   "T: I can see my own brain!",
+   "So turn the light down.",
+   "In 4DX, you can do that too."
+  ],
+  "steps": [
+   [
+    "Press your name."
+   ],
+   [
+    "Press Account settings."
+   ],
+   [
+    "Press Dark."
+   ],
+   [
+    "Much better. It stays like this on this device only, so your phone can be dark, and your computer light."
+   ]
+  ],
+  "remember": "Your eyes. Your choice."
+ },
+ "newpass": {
+  "idea": [
+   "Someone gave you this toothbrush.",
+   "T: Why is it wet?",
+   "Get your own. And don't share it.",
+   "A password is a toothbrush."
+  ],
+  "steps": [
+   [
+    "Press your name."
+   ],
+   [
+    "Press Account settings."
+   ],
+   [
+    "Type the old one. Then the new one, two times. Press Change password."
+   ],
+   [
+    "The first one came from someone else. So two people knew it. Now it's only you."
+   ]
+  ],
+  "remember": "Get your own. Don't share it."
  }
 }

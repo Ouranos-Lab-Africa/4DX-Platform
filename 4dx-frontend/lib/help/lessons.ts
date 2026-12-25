@@ -23,11 +23,12 @@ type Press = { press?: true };
 export type Btn = Press & { label: string; icon?: string; look?: "primary" | "secondary" | "ghost" | "success" | "danger" };
 
 export type Item =
-  | (Press & { is: "task"; name: string; notes?: string[]; tags?: [string, Tone][]; state?: "todo" | "done" | "stuck" | "waiting"; pressCircle?: true; buttons?: Btn[]; who?: string })
+  | (Press & { is: "task"; name: string; notes?: string[]; tags?: [string, Tone][]; state?: "todo" | "started" | "done" | "stuck" | "waiting"; pressCircle?: true; buttons?: Btn[]; who?: string })
   | (Press & { is: "target"; name: string; now: number; of: number; unit: string; health: "green" | "amber" | "red"; tag: string; plus?: true; pressPlus?: true })
-  | { is: "goal"; name: string; now: number; of: number; unit: string; tag: [string, Tone]; by: string; button?: Btn; pressNumber?: true }
+  | { is: "goal"; name: string; now: number; of: number; unit: string; tag: [string, Tone]; by: string; button?: Btn; pressNumber?: true; dots?: true; pressDots?: true }
   | (Press & { is: "add"; text?: string })
   | { is: "buttons"; list: Btn[] }
+  | { is: "banner"; text: string; list: Btn[] }
   | (Press & { is: "field"; label: string; value?: string; hint?: string; long?: true })
   | { is: "choices"; label?: string; list: (Press & { label: string; on?: true; count?: number })[] }
   | (Press & { is: "person"; name: string; note?: string; tag?: [string, Tone]; dots?: true; pressDots?: true; came?: true })
@@ -39,16 +40,23 @@ export type Item =
   | (Press & { is: "message"; text: string; more?: string; unread?: true });
 
 export type Scene = {
-  page: "Tasks" | "Progress" | "Team" | "Admin";
+  page: "Tasks" | "Progress" | "Team" | "Admin" | "Settings";
   title: string;
   body: Item[];
   bell?: number;
   pressBell?: true;
+  pressSearch?: true;
+  /** Your own name, at the bottom of the menu. */
+  me?: true;
+  pressMe?: true;
   pressNew?: true;
   pressNav?: "Tasks" | "Progress" | "Team";
   /** Something open on top of the page. */
-  over?: { is: "window" | "side" | "menu"; title: string; body: Item[]; buttons?: Btn[] };
+  over?: { is: "window" | "side" | "menu"; title: string; body: Item[]; buttons?: Btn[]; dots?: true; pressDots?: true };
   toast?: string;
+  pressUndo?: true;
+  /** Drawn in the dark theme, whatever the app is in. */
+  dark?: true;
 };
 
 export type Step = { say: string; why?: string; scene: Scene };
@@ -354,6 +362,222 @@ export const LESSONS = {
     ],
     learned: "Switch the account off and hand over the tasks. Nothing they did is lost.",
     quiz: { ask: "Bola leaves today with 3 jobs not done. What do you do?", right: "Switch him off, and pick who takes them", wrong: "Switch him off, and sort the jobs later", because: "Pick now, and no job gets lost." },
+  },
+  // One for every other question under “How do I…?”. They open from there, not from the list of lessons.
+  undo: {
+    title: "Undo a finished task",
+    about: "Pressed the circle too soon? Put it back.",
+    steps: [
+      { say: "You finished the router too soon. Press “Done”, above your list.", scene: mine({ body: [DEVICES(7), { is: "choices", list: [{ label: "To do", on: true }, { label: "Done", press: true }] }, MAP] }) },
+      { say: "Here is what you finished. Press the green circle.", scene: mine({ body: [{ is: "choices", list: [{ label: "To do" }, { label: "Done", on: true }] }, { is: "task", name: "Set up the front desk router", notes: ["from Tunde", "+1 device"], state: "done", pressCircle: true }] }) },
+      { say: "It's back on your list. The target went back from 7 to 6 too.", scene: mine({ body: [DEVICES(6), TODO, ROUTER, MAP] }) },
+    ],
+    learned: "Press “Done” above your list. Then press the green circle.",
+    quiz: { ask: "You undo a task. It had moved your target from 6 to 7. What does it show now?", right: "It shows 6", wrong: "It still shows 7", because: "The number follows the work. If the work isn't done, it doesn't count." },
+  },
+  start: {
+    title: "Tell people you've started",
+    about: "So nobody has to ask you.",
+    steps: [
+      { say: "You will draw the map today. Press the task.", scene: mine({ body: [TODO, { ...MAP, press: true }, ROUTER] }) },
+      { say: "Press “Start”.", scene: mine({ body: [TODO, MAP, ROUTER], over: { is: "side", title: "Draw the network map", body: [{ is: "buttons", list: [{ label: "Done", icon: "check", look: "success" }, { label: "Start", icon: "play_arrow", press: true }, { label: "I'm stuck", icon: "front_hand" }] }, { is: "text", text: "From: Tunde" }] } }) },
+      { say: "The circle is blue now. Tunde can see that you're on it.", why: "He doesn't have to call you to ask.", scene: mine({ body: [TODO, { ...MAP, state: "started" }, ROUTER] }) },
+    ],
+    learned: "Open the task and press “Start”. The circle turns blue.",
+    quiz: { ask: "A job will take you three days. When do you press Start?", right: "On the first day", wrong: "When it's nearly done", because: "Then your team knows from day one, and nobody else starts the same job." },
+  },
+  comment: {
+    title: "Read or write a comment",
+    about: "Talk about a job, right on the job.",
+    steps: [
+      { say: "Press the task you want to talk about.", scene: mine({ body: [TODO, { ...MAP, press: true }, ROUTER] }) },
+      { say: "Tunde left you a comment. Press the box to answer him.", scene: mine({ body: [TODO, MAP, ROUTER], over: { is: "side", title: "Draw the network map", body: [{ is: "says", who: "Tunde Bakare", text: "Please add the second floor." }, { is: "field", label: "Comments", press: true }], buttons: [{ label: "Send" }] } }) },
+      { say: "Now press “Send”.", scene: mine({ body: [TODO, MAP, ROUTER], over: { is: "side", title: "Draw the network map", body: [{ is: "says", who: "Tunde Bakare", text: "Please add the second floor." }, { is: "field", label: "Comments", value: "Done. It's on page 2." }], buttons: [{ label: "Send", press: true }] } }) },
+      { say: "Tunde gets a message. Your answer stays here, for all who open this task.", scene: mine({ body: [TODO, MAP, ROUTER], over: { is: "side", title: "Draw the network map", body: [{ is: "says", who: "Tunde Bakare", text: "Please add the second floor." }, { is: "says", who: "Amaka Obi", text: "Done. It's on page 2." }, { is: "field", label: "Comments" }], buttons: [{ label: "Send" }] } }) },
+    ],
+    learned: "Open the task. Write under Comments, then press “Send”.",
+    quiz: { ask: "You have a question about a job. Where is the best place to ask it?", right: "In a comment on the task", wrong: "In a private chat", because: "If Bola takes over the job next week, he can read the answer too." },
+  },
+  change: {
+    title: "Change or delete a task",
+    about: "Plans change. Your task can too.",
+    steps: [
+      { say: "You made this task. But the day has changed. Press it.", scene: mine({ body: [TODO, { is: "task", name: "Buy ink for the printer", tags: [["Due tomorrow", "neutral"]], press: true }, MAP] }) },
+      { say: "See the three dots at the top? Press them.", why: "No dots? Then someone else made the task. Ask that person to change it.", scene: mine({ body: [TODO, MAP], over: { is: "side", title: "Buy ink for the printer", dots: true, pressDots: true, body: [{ is: "text", text: "Due: tomorrow" }] } }) },
+      { say: "“Delete” takes the task away. But you want to change it. Press “Edit”.", scene: mine({ body: [TODO, MAP], over: { is: "menu", title: "Buy ink for the printer", body: [{ is: "buttons", list: [{ label: "Edit", icon: "edit", look: "ghost", press: true }, { label: "Delete", icon: "delete", look: "ghost" }] }] } }) },
+      { say: "We picked Friday. Now press “Save”.", scene: mine({ body: [TODO, MAP], over: { is: "side", title: "Buy ink for the printer", body: [{ is: "field", label: "Instructions" }, { is: "field", label: "Due", value: "Friday" }], buttons: [{ label: "Cancel", look: "ghost" }, { label: "Save", look: "primary", press: true }] } }) },
+      { say: "It says Friday now.", scene: mine({ toast: "Saved", body: [TODO, { is: "task", name: "Buy ink for the printer", tags: [["Due Friday", "neutral"]] }, MAP] }) },
+    ],
+    learned: "Open the task, press the three dots, then “Edit” or “Delete”.",
+    quiz: { ask: "The client moved the visit to Monday. What do you do with the task?", right: "Edit it, and pick Monday", wrong: "Make a second task for Monday", because: "Two tasks for one job will mix everyone up." },
+  },
+  restore: {
+    title: "Bring back a deleted task",
+    about: "Be quick, and it's saved.",
+    steps: [
+      { say: "You want this task gone. Press “Delete”.", scene: mine({ body: [TODO, ROUTER, MAP], over: { is: "window", title: "Delete this task?", body: [{ is: "text", text: "“Draw the network map” will be gone." }], buttons: [{ label: "Cancel" }, { label: "Delete", look: "danger", press: true }] } }) },
+      { say: "Oh no, that was the wrong one! Look at the bottom. Press “Undo”.", why: "Be quick. It goes away after a few seconds.", scene: mine({ toast: "Task deleted", pressUndo: true, body: [TODO, ROUTER] }) },
+      { say: "It's back, and all its comments are too.", scene: mine({ toast: "It's back", body: [TODO, ROUTER, MAP] }) },
+    ],
+    learned: "Press “Undo” at the bottom, right after you delete.",
+    quiz: { ask: "You deleted a task an hour ago. “Undo” is gone. What now?", right: "Make the task again", wrong: "Wait, it will come back", because: "“Undo” only stays for a few seconds. So read the name before you delete." },
+  },
+  find: {
+    title: "Find a task",
+    about: "One word is enough.",
+    steps: [
+      { say: "You need the job about cables. Press the magnifying glass at the top.", scene: mine({ pressSearch: true, body: [TODO, ROUTER, MAP] }) },
+      { say: "Type one word from the task, or a person's name. Press the box.", scene: mine({ body: [TODO, ROUTER, MAP], over: { is: "menu", title: "Find a task", body: [{ is: "field", label: "Search tasks", press: true }] } }) },
+      { say: "There are two. One is finished, and it shows up too. Press “Put in the cables”.", scene: mine({ body: [TODO, ROUTER, MAP], over: { is: "menu", title: "Find a task", body: [{ is: "field", label: "Search tasks", value: "cables" }, { is: "message", text: "Put in the cables", more: "Bola Ade", press: true }, { is: "message", text: "Buy the cables (done)", more: "Chioma Eze" }] } }) },
+      { say: "And here it is. You didn't have to look at every page.", scene: mine({ body: [TODO, ROUTER, MAP], over: { is: "side", title: "Put in the cables", body: [{ is: "text", text: "For: Bola Ade" }, { is: "text", text: "Due: Friday" }] } }) },
+    ],
+    learned: "Press the magnifying glass. Type one word. Press the task.",
+    quiz: { ask: "A client asks about a job you finished last month. Can you find it here?", right: "Yes, finished tasks show up too", wrong: "No, finished tasks are gone", because: "Nothing you finish is lost. Just type a word from it." },
+  },
+  months: {
+    title: "Follow a job that takes months",
+    about: "Big things need time. Keep them in view.",
+    steps: [
+      { say: "Getting the firewall takes months. It's one step of the goal. Press the task.", scene: mine({ body: [TODO, { is: "task", name: "Get the firewall", notes: ["⚑ +1 step"], press: true }, ROUTER] }) },
+      { say: "Cut it into parts, so you always know what's next. Press “Break into smaller tasks”.", scene: mine({ body: [TODO, ROUTER], over: { is: "side", title: "Get the firewall", body: [{ is: "buttons", list: [{ label: "We got it", icon: "check", look: "success" }, { label: "It didn't happen", look: "ghost" }] }, { is: "buttons", list: [{ label: "Break into smaller tasks", icon: "add", look: "ghost", press: true }] }] } }) },
+      { say: "The first part is to pick the right one. Press “Add task”.", scene: mine({ body: [TODO, ROUTER], over: { is: "window", title: "Add a smaller task", body: [{ is: "text", text: "Part of Get the firewall" }, { is: "field", label: "What needs to be done?", value: "Pick the right one" }], buttons: [{ label: "Cancel" }, { label: "Add task", look: "primary", press: true }] } }) },
+      { say: "Weeks go by. You do the parts, one by one. The big one stays open.", why: "Your team can see 2 of 3 parts are done. So nobody asks, “Is anything going on?”", scene: mine({ body: [TODO, { is: "task", name: "Get the firewall", notes: ["⚑ +1 step", "2 of 3 parts done"] }, { is: "task", name: "Bring it to the bank", notes: ["part of Get the firewall"] }] }) },
+      { say: "It came! Only now, press “We got it”.", why: "Did it fall through? Then press “It didn't happen”. The goal won't move, and that's the truth.", scene: mine({ body: [TODO, ROUTER], over: { is: "side", title: "Get the firewall", body: [{ is: "text", text: "3 of 3 parts done" }, { is: "buttons", list: [{ label: "We got it", icon: "check", look: "success", press: true }, { label: "It didn't happen", look: "ghost" }] }] } }) },
+      { say: "Months of work, and the goal moves from 3 to 4.", scene: { page: "Progress", title: "Progress", toast: "Well done! The goal has moved", body: [BANK(4)] } },
+    ],
+    learned: "Make one big task for the goal. Break it into parts. Close it when you know the answer.",
+    quiz: { ask: "All the parts are done, but the firewall isn't here yet. What do you do?", right: "Leave the big task open", wrong: "Press We got it", because: "The parts are your work. The goal waits for the real thing." },
+  },
+  join: {
+    title: "Join the weekly meeting",
+    about: "Two presses, and you're in.",
+    steps: [
+      { say: "A black bar shows up when it's time. Press “Join call”.", why: "It comes 15 minutes before the meeting starts.", scene: mine({ body: [{ is: "banner", text: "Network weekly meeting is happening now.", list: [{ label: "Join call", icon: "videocam", press: true }] }, TODO, ROUTER] }) },
+      { say: "Your video call opens. Come back here, and press “Open meeting”.", scene: mine({ body: [{ is: "banner", text: "Network weekly meeting is happening now.", list: [{ label: "Open meeting", press: true }] }, TODO, ROUTER] }) },
+      { say: "Now you all look at the same page while you talk.", scene: { page: "Team", title: "Network weekly meeting", body: [{ is: "choices", list: [{ label: "1. How are we doing?", on: true }, { label: "2. Who's stuck?" }, { label: "3. What will we each do?" }] }, BANK(4)] } },
+    ],
+    learned: "Press “Join call” on the black bar. You can find it on the Team page too.",
+    quiz: { ask: "You closed the page, and you can't see the black bar. Where is the call?", right: "On the Team page", wrong: "You can't join any more", because: "The Team page always has “Join call”." },
+  },
+  given: {
+    title: "Check on tasks you gave out",
+    about: "Know how it's going, without a call.",
+    steps: [
+      { say: "You gave out three jobs this week. Press “I gave out”.", scene: mine({ body: [{ is: "choices", list: [{ label: "Mine", on: true }, { label: "My team" }, { label: "I gave out", press: true }] }, MAP] }) },
+      { say: "Chioma is done. Bola has started. But Amaka is stuck. Press her task.", scene: { page: "Tasks", title: "Tasks I gave out", body: [{ is: "task", name: "Label the cables", who: "Chioma Eze", state: "done" }, { is: "task", name: "Set up the 5 new switches", who: "Bola Ade", state: "started", tags: [["Due Friday", "neutral"]] }, { is: "task", name: "Draw the network map", who: "Amaka Obi", state: "stuck", tags: [["Stuck, asked Ngozi", "red"]], press: true }] } },
+      { say: "Now you know why. One call to Ngozi, and Amaka can go on.", scene: { page: "Tasks", title: "Tasks I gave out", body: [], over: { is: "side", title: "Draw the network map", body: [{ is: "says", who: "Amaka Obi asked Ngozi Nwosu", text: "How many floors does the bank have?" }, { is: "field", label: "Comments" }], buttons: [{ label: "Send" }] } } },
+    ],
+    learned: "Press “I gave out”. Blue means started. Red means they need help.",
+    quiz: { ask: "Bola's circle is blue, and his task is due on Friday. Do you call him?", right: "No, he is working on it", wrong: "Yes, ask if he has started", because: "Blue already told you. Save your call for the red one." },
+  },
+  close: {
+    title: "Change or close a goal",
+    about: "Say how it ended. Then start the next one.",
+    steps: [
+      { say: "All 8 steps are done. The bank is online! Press the three dots on the goal.", scene: { page: "Progress", title: "Progress", body: [BANK(8, { dots: true, pressDots: true })] } },
+      { say: "To change the goal, you'd press “Edit goal”. But you're done, so press “We reached it”.", scene: { page: "Progress", title: "Progress", body: [BANK(8)], over: { is: "menu", title: "Get the bank online", body: [{ is: "buttons", list: [{ label: "Edit goal", icon: "edit", look: "ghost" }] }, { is: "buttons", list: [{ label: "We reached it", icon: "emoji_events", look: "ghost", press: true }] }, { is: "buttons", list: [{ label: "We missed it", icon: "event_busy", look: "ghost" }] }, { is: "buttons", list: [{ label: "Drop this goal", icon: "delete", look: "ghost" }] }] } } },
+      { say: "4DX asks if you're sure. Press “Close goal”.", scene: { page: "Progress", title: "Progress", body: [BANK(8)], over: { is: "window", title: "Close this goal as achieved?", body: [{ is: "text", text: "It leaves the Progress page, and its number stops moving." }], buttons: [{ label: "Cancel" }, { label: "Close goal", look: "primary", press: true }] } } },
+      { say: "Well done! The page is clear, and ready for the next goal.", scene: { page: "Progress", title: "Progress", toast: "Goal closed", body: [{ is: "text", text: "Network team has no goal yet" }, { is: "buttons", list: [{ label: "Set team goal", icon: "flag", look: "primary" }] }] } },
+    ],
+    learned: "Press the three dots on the goal. Then say if you reached it or missed it.",
+    quiz: { ask: "The last day is over. You did 7 of the 8 steps. What do you press?", right: "We missed it", wrong: "We reached it", because: "It hurts, but it's true. You learn from it, and the next goal gets better." },
+  },
+  retarget: {
+    title: "Change or remove a weekly target",
+    about: "Not too easy, and not too hard.",
+    steps: [
+      { say: "15 devices each is too much. Nobody gets there. Press the target.", scene: { page: "Progress", title: "Progress", body: [BANK(3), { is: "target", name: "Set up devices", now: 12, of: 45, unit: "devices", health: "red", tag: "Behind", press: true }] } },
+      { say: "Press “Edit target”.", scene: { page: "Progress", title: "Progress", body: [{ is: "target", name: "Set up devices", now: 12, of: 45, unit: "devices", health: "red", tag: "Behind" }, { is: "buttons", list: [{ label: "See the tasks" }, { label: "Edit target", icon: "edit", press: true }] }] } },
+      { say: "How many a week is right? Press the box.", scene: { page: "Progress", title: "Progress", body: [], over: { is: "window", title: "Edit weekly target", body: [{ is: "field", label: "What will people do?", value: "Set up devices" }, { is: "field", label: "How many a week?", press: true }], buttons: [{ label: "Remove", look: "ghost" }, { label: "Cancel" }, { label: "Save", look: "primary" }] } } },
+      { say: "10 is hard, but they can do it. Press “Save”.", why: "Don't need this target any more? Press “Remove”. The work that's done stays.", scene: { page: "Progress", title: "Progress", body: [], over: { is: "window", title: "Edit weekly target", body: [{ is: "field", label: "What will people do?", value: "Set up devices" }, { is: "field", label: "How many a week?", value: "10" }], buttons: [{ label: "Remove", look: "ghost" }, { label: "Cancel" }, { label: "Save", look: "primary", press: true }] } } },
+      { say: "Everyone sees the new number right away.", scene: { page: "Progress", title: "Progress", body: [BANK(3), { is: "target", name: "Set up devices", now: 12, of: 30, unit: "devices", health: "amber", tag: "Behind" }] } },
+    ],
+    learned: "Press the target, then “Edit target”. Change it and press “Save”.",
+    quiz: { ask: "Your team hits the target every Tuesday. Then they stop. What do you do?", right: "Make the number bigger", wrong: "Leave it, it's green", because: "Green feels good. But a target that's too easy won't get you to the goal." },
+  },
+  guest: {
+    title: "Bring someone into a meeting",
+    about: "Get the person who knows the answer.",
+    steps: [
+      { say: "Bola is stuck, and only Ngozi can help. She's in another team. Press “Add someone to the next meeting”.", scene: { page: "Team", title: "Network", body: [{ is: "heading", text: "Weekly meeting" }, { is: "text", text: "Every Monday at 10:00" }, { is: "buttons", list: [{ label: "Add someone to the next meeting", icon: "person_add", look: "ghost", press: true }] }] } },
+      { say: "You can pick anyone in the company. Press “Ngozi Nwosu”.", scene: { page: "Team", title: "Network", body: [], over: { is: "window", title: "Add someone to the next meeting", body: [{ is: "person", name: "Emeka Obi", note: "Sales" }, { is: "person", name: "Ngozi Nwosu", note: "Office", press: true }] } } },
+      { say: "She gets a message and a button to join. It's only for this one meeting.", scene: { page: "Team", title: "Network", toast: "Added. They've been told", body: [{ is: "heading", text: "Weekly meeting" }, { is: "text", text: "Every Monday at 10:00" }, { is: "text", text: "Also joining the next meeting:" }, { is: "person", name: "Ngozi Nwosu", note: "Office" }] } },
+    ],
+    learned: "On Team, add someone to the next meeting. It's for that one meeting only.",
+    quiz: { ask: "Ngozi came to your meeting today. Will she be there next week too?", right: "Only if you add her again", wrong: "Yes, every week from now on", because: "She has her own team. You only borrow her time when you need it." },
+  },
+  addmember: {
+    title: "Add someone to your team",
+    about: "Fill the empty seat.",
+    steps: [
+      { say: "Emeka joins your team today. Press “Team”.", scene: mine({ pressNav: "Team", body: [TODO, MAP] }) },
+      { say: "Under the names there is a box to add someone. Press the box.", scene: { page: "Team", title: "Network", body: [{ is: "person", name: "Bola Ade" }, { is: "person", name: "Chioma Eze", tag: ["Deputy", "neutral"] }, { is: "field", label: "Add someone to the team", press: true }, { is: "buttons", list: [{ label: "Add" }] }] } },
+      { say: "Press “Add”.", why: "Can't find the name? Ask an Admin to add that person to 4DX first.", scene: { page: "Team", title: "Network", body: [{ is: "person", name: "Bola Ade" }, { is: "person", name: "Chioma Eze", tag: ["Deputy", "neutral"] }, { is: "field", label: "Add someone to the team", value: "Emeka Obi" }, { is: "buttons", list: [{ label: "Add", look: "primary", press: true }] }] } },
+      { say: "He's in. He sees your goal and his targets right away. Now give him a first task.", scene: { page: "Team", title: "Network", toast: "Added to the team", body: [{ is: "person", name: "Bola Ade" }, { is: "person", name: "Chioma Eze", tag: ["Deputy", "neutral"] }, { is: "person", name: "Emeka Obi" }] } },
+    ],
+    learned: "Open Team, pick the name, then press “Add”.",
+    quiz: { ask: "You can't find Emeka's name in the box. Who can help you?", right: "An Admin", wrong: "The MD", because: "An Admin adds people to 4DX. After that, you can pick them." },
+  },
+  role: {
+    title: "Change what someone can do",
+    about: "Give people the right hat.",
+    steps: [
+      { say: "Chioma will help the MD from today. Press the box that says “Member”.", scene: { page: "Admin", title: "Admin", body: [{ is: "person", name: "Chioma Eze", note: "Network" }, { is: "field", label: "Role", value: "Member", press: true }] } },
+      { say: "Press “MD Assistant”.", why: "Team Leads and Deputies are Members here. You choose them under Teams.", scene: { page: "Admin", title: "Admin", body: [{ is: "person", name: "Chioma Eze", note: "Network" }, { is: "choices", label: "Role", list: [{ label: "Admin" }, { label: "MD" }, { label: "MD Assistant", press: true }, { label: "Member", on: true }] }] } },
+      { say: "4DX asks if you're sure. Press “Change role”.", scene: { page: "Admin", title: "Admin", body: [{ is: "person", name: "Chioma Eze", note: "Network" }], over: { is: "window", title: "Make Chioma Eze MD Assistant?", body: [{ is: "text", text: "What they can see and do changes straight away." }], buttons: [{ label: "Cancel" }, { label: "Change role", look: "primary", press: true }] } } },
+      { say: "Done. She can see every team now.", scene: { page: "Admin", title: "Admin", toast: "Role updated", body: [{ is: "person", name: "Chioma Eze", note: "MD Assistant" }, { is: "person", name: "Bola Ade", note: "Member · Network" }] } },
+    ],
+    learned: "On Admin, pick a new role next to the name. Then press “Change role”.",
+    quiz: { ask: "Bola will run the Network team. Do you change his role here?", right: "No, I do it under Teams", wrong: "Yes, I make him the MD", because: "The MD runs the whole company. You pick a Team Lead under Teams." },
+  },
+  reset: {
+    title: "Help someone who forgot their password",
+    about: "Make a new key for them.",
+    steps: [
+      { say: "Bola can't sign in. Press the three dots next to his name.", scene: { page: "Admin", title: "Admin", body: [{ is: "person", name: "Amaka Obi", note: "Member · Network", dots: true }, { is: "person", name: "Bola Ade", note: "Member · Network", dots: true, pressDots: true }] } },
+      { say: "Press “Set a new password”.", scene: { page: "Admin", title: "Admin", body: [], over: { is: "menu", title: "Bola Ade", body: [{ is: "buttons", list: [{ label: "Set a new password", icon: "key", look: "ghost", press: true }, { label: "Switch account off", icon: "person_off", look: "ghost" }] }] } } },
+      { say: "Make one up. Press the box.", scene: { page: "Admin", title: "Admin", body: [], over: { is: "window", title: "New password for Bola Ade", body: [{ is: "field", label: "New password", press: true }], buttons: [{ label: "Cancel" }, { label: "Set password", look: "primary" }] } } },
+      { say: "Press “Set password”.", scene: { page: "Admin", title: "Admin", body: [], over: { is: "window", title: "New password for Bola Ade", body: [{ is: "field", label: "New password", value: "a-new-start" }], buttons: [{ label: "Cancel" }, { label: "Set password", look: "primary", press: true }] } } },
+      { say: "Now call Bola and tell him. 4DX doesn't send it. Then he can change it to his own.", scene: { page: "Admin", title: "Admin", toast: "Password set", body: [{ is: "person", name: "Amaka Obi", note: "Member · Network", dots: true }, { is: "person", name: "Bola Ade", note: "Member · Network", dots: true }] } },
+    ],
+    learned: "Press the three dots, then “Set a new password”. Tell the person yourself.",
+    quiz: { ask: "How do you give Bola his new password?", right: "Call him and tell him", wrong: "Write it in the group chat", because: "If ten people can read it, ten people can sign in as Bola." },
+  },
+  org: {
+    title: "Set the company name and time zone",
+    about: "So everyone is on the same clock.",
+    steps: [
+      { say: "In Admin, press “Organization”.", scene: { page: "Admin", title: "Admin", body: [{ is: "choices", list: [{ label: "People", on: true }, { label: "Teams" }, { label: "Organization", press: true }] }, { is: "person", name: "Amaka Obi", note: "Member" }] } },
+      { say: "The clock is set to London. But you're in Lagos. Press the box.", scene: { page: "Admin", title: "Admin", body: [{ is: "field", label: "Organization name", value: "Acme Nigeria" }, { is: "field", label: "Timezone", value: "Europe/London", press: true }, { is: "buttons", list: [{ label: "Save", look: "primary" }] }] } },
+      { say: "Now it says Lagos. Press “Save”.", scene: { page: "Admin", title: "Admin", body: [{ is: "field", label: "Organization name", value: "Acme Nigeria" }, { is: "field", label: "Timezone", value: "Africa/Lagos" }, { is: "buttons", list: [{ label: "Save", look: "primary", press: true }] }] } },
+      { say: "Now each week starts on Monday, Lagos time. Meetings use this clock too.", scene: { page: "Admin", title: "Admin", toast: "Saved", body: [{ is: "field", label: "Organization name", value: "Acme Nigeria" }, { is: "field", label: "Timezone", value: "Africa/Lagos" }] } },
+    ],
+    learned: "Open Admin, press “Organization”, change it, then press “Save”.",
+    quiz: { ask: "The time zone is wrong. What happens to the 10 o'clock meeting?", right: "It starts at the wrong time", wrong: "Nothing, 10 is 10", because: "10 o'clock in London isn't always 10 o'clock in Lagos." },
+  },
+  theme: {
+    title: "Make 4DX light or dark",
+    about: "Easy on your eyes.",
+    steps: [
+      { say: "Press your name.", why: "On a phone, press your letters at the top.", scene: mine({ pressMe: true, body: [TODO, ROUTER, MAP] }) },
+      { say: "Press “Account settings”.", scene: mine({ me: true, body: [TODO, ROUTER, MAP], over: { is: "menu", title: "Amaka Obi", body: [{ is: "buttons", list: [{ label: "How 4DX works", icon: "menu_book", look: "ghost" }] }, { is: "buttons", list: [{ label: "Account settings", icon: "settings", look: "ghost", press: true }] }, { is: "buttons", list: [{ label: "Sign out", icon: "logout", look: "ghost" }] }] } }) },
+      { say: "Under “Preferred theme”, press “Dark”.", scene: { page: "Settings", title: "Account settings", me: true, body: [{ is: "choices", label: "Preferred theme", list: [{ label: "Light", on: true }, { label: "Dark", press: true }, { label: "Same as my device" }] }] } },
+      { say: "The page turns black, and the words turn white. Press “Light” any time to go back.", why: "“Same as my device” changes when your phone or computer does.", scene: { page: "Settings", title: "Account settings", me: true, dark: true, body: [{ is: "choices", label: "Preferred theme", list: [{ label: "Light", press: true }, { label: "Dark", on: true }, { label: "Same as my device" }] }] } },
+    ],
+    learned: "Press your name, then “Account settings”. Pick Light or Dark.",
+    quiz: { ask: "You pick Dark on your phone. What happens on your computer?", right: "Nothing. It stays the same", wrong: "It turns dark too", because: "Each device keeps its own. So your phone can be dark, and your computer light." },
+  },
+  newpass: {
+    title: "Change your password",
+    about: "Make it one only you know.",
+    steps: [
+      { say: "Press your name.", why: "On a phone, press your letters at the top.", scene: mine({ pressMe: true, body: [TODO, ROUTER, MAP] }) },
+      { say: "Press “Account settings”.", scene: mine({ me: true, body: [TODO, ROUTER, MAP], over: { is: "menu", title: "Amaka Obi", body: [{ is: "buttons", list: [{ label: "How 4DX works", icon: "menu_book", look: "ghost" }] }, { is: "buttons", list: [{ label: "Account settings", icon: "settings", look: "ghost", press: true }] }, { is: "buttons", list: [{ label: "Sign out", icon: "logout", look: "ghost" }] }] } }) },
+      { say: "Type the old one. Then type the new one two times. Press “Change password”.", why: "It needs 8 letters or more.", scene: { page: "Settings", title: "Account settings", me: true, body: [{ is: "field", label: "Current password", value: "••••••••" }, { is: "field", label: "New password", value: "••••••••••" }, { is: "field", label: "Repeat new password", value: "••••••••••" }, { is: "buttons", list: [{ label: "Change password", look: "primary", press: true }] }] } },
+      { say: "Done. Use the new one next time you sign in.", scene: { page: "Settings", title: "Account settings", me: true, body: [{ is: "field", label: "Current password" }, { is: "field", label: "New password" }, { is: "field", label: "Repeat new password" }] } },
+    ],
+    learned: "Press your name, then “Account settings”. Type the old one, then the new one two times.",
+    quiz: { ask: "An Admin gave you your first password, and it works. What do you do?", right: "Change it to my own", wrong: "Keep it, it works", because: "Right now, two people know it. A password is for one." },
   },
 } satisfies Record<string, Lesson>;
 

@@ -146,7 +146,7 @@
   color-scheme: light;
   --dim: rgb(24 24 27 / 0.6);
 }
-html[data-theme="dark"] {
+:is(html, div)[data-theme="dark"] {
   color-scheme: dark;
   --dim: rgb(0 0 0 / 0.78);
   --color-page: #000000;

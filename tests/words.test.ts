@@ -59,6 +59,10 @@ test("the story is easy to read", () => {
   check("story", strings.filter((x) => / .+[.?]$/.test(x)).join("\n"));
 });
 
+test("every question in the guide has a video and a practice", () => {
+  for (const g of guide.HOWTO) for (const h of g.items) assert.ok(h.lesson || h.film, h.q);
+});
+
 test("every part of the guide is easy to read", () => {
   for (const g of guide.HOWTO) for (const h of g.items) check(h.q, texts(h).join("\n"), 5);
   for (const p of guide.PROBLEMS) check(p.q, `${p.q}.\n${p.a}`, 5);
@@ -85,7 +89,7 @@ test("button names in the guide and lessons are the ones in the app", () => {
   const files = ["app", "lib"].flatMap((d) => readdirSync(join(dir, d), { recursive: true, encoding: "utf8" }).map((f) => join(dir, d, f))).filter((f) => /\.[jt]sx?$/.test(f) && !/lib.help/.test(f));
   const app = files.map((f) => readFileSync(f, "utf8")).join("\n").replaceAll("&apos;", "'").replaceAll("&amp;", "&");
   /** Things people type or read, not buttons. */
-  const said = /firewall|network map|router|\+1 device|first day|Add steps|bank online|fix problems in|push-ups|Get fit|The 4 Disc|late|password|What you do|Take me there|Practice this|devices”|steps”|Add a task”|Bola Ade|My team|Tomorrow|Friday/i;
+  const said = /cables|going on|Add someone to|Ngozi|firewall|network map|router|\+1 device|first day|Add steps|bank online|fix problems in|push-ups|Get fit|The 4 Disc|late|password|What you do|Take me there|Practice this|devices”|steps”|Add a task”|Bola Ade|My team|Tomorrow|Friday/i;
   const missing = new Set<string>();
   const quotes = (t: string) => [...t.matchAll(/“[^”]+”/g)].map((m) => m[0]);
   const labels: string[] = [];

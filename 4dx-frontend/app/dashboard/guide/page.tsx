@@ -59,6 +59,11 @@ function Answer({ h, mine }: { h: HowTo; mine: boolean }) {
             Watch
           </Button>
         )}
+        {h.film && (
+          <Button size="sm" icon="smart_display" onClick={() => openFilm()}>
+            Watch the video
+          </Button>
+        )}
         {h.href && mine && (
           <Link href={h.href} className={LINK}>
             Take me there
