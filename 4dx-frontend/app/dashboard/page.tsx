@@ -196,8 +196,8 @@ function Alerts({ tasks }: { tasks: TaskItem[] }) {
   const openTask = useTaskUi((s) => s.openTask);
   const today = tasks.filter((t) => t.deadline && !isStuck(t) && daysFromToday(new Date(t.deadline)) === 0);
   const alerts = [
-    { label: "late", icon: "schedule", list: tasks.filter(isLate), look: "bg-red-600 text-white hover:bg-red-700" },
-    { label: "stuck", icon: "block", list: tasks.filter(isStuck), look: "bg-red-600 text-white hover:bg-red-700" },
+    { label: "late", icon: "schedule", list: tasks.filter(isLate), look: "bg-red-600 text-snow hover:bg-red-700" },
+    { label: "stuck", icon: "block", list: tasks.filter(isStuck), look: "bg-red-600 text-snow hover:bg-red-700" },
     { label: "due today", icon: "today", list: today, look: "bg-amber-400 text-amber-950 hover:bg-amber-500" },
   ].filter((a) => a.list.length > 0);
   if (alerts.length === 0) return null;

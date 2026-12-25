@@ -115,6 +115,7 @@ export const HOWTO: { group: string; items: HowTo[] }[] = [
       { q: "Remove someone who left", for: ["admin"], steps: ["Open Admin.", "Press the three dots by their name. Then press “Switch account off”.", "Pick who takes over their tasks. Press “Switch off”."], then: "They can't sign in any more. Their old work stays. You can switch them back on.", lesson: "leaves", href: "/dashboard/admin" },
       { q: "Help someone who forgot their password", for: ["admin"], steps: ["Open Admin.", "Press the three dots by their name.", "Press “Set a new password”. Type one and tell them what it is."], then: "They can sign in with it right away.", href: "/dashboard/admin" },
       { q: "Change the company name or time zone", for: ["admin"], steps: ["Open Admin.", "Press “Organization”."], then: "The time zone decides when a new week starts, and when meetings begin.", href: "/dashboard/admin?tab=org" },
+      { q: "Make 4DX dark, or light again", for: ALL, steps: ["Press your name. On a phone, press your letters at the top.", "Press “Dark theme”."], then: "The page turns black and the words turn white. Press “Light theme” to go back." },
       { q: "Change my password", for: ALL, steps: ["Press your name. On a phone, press your letters at the top.", "Press “Account settings”.", "Type the old password. Then type the new one two times."], then: "Use the new one the next time you sign in.", href: "/dashboard/settings" },
     ],
   },

@@ -120,7 +120,7 @@ export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose
       ) : (
         <div className="space-y-4">
           <div data-tour="gf-sentence" className="rounded-xl bg-zinc-900 px-4 py-3 text-white">
-            <p className="text-xs uppercase tracking-wide text-zinc-400">{title.trim() || "Your goal"}</p>
+            <p className="text-xs uppercase tracking-wide text-zinc-300">{title.trim() || "Your goal"}</p>
             <p className="mt-0.5 text-lg font-semibold">{sentence}</p>
           </div>
           {teamId !== null && (

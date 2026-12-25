@@ -189,7 +189,7 @@ export default function LoginPage() {
           <p className="subtitle">Sign in to your account</p>
 
           {why && !error && (
-            <p role="status" style={{ backgroundColor: "#f4f4f5", borderRadius: "6px", textAlign: "left", marginTop: "16px", padding: "12px 14px", fontSize: "14px", lineHeight: 1.5 }}>
+            <p role="status" style={{ backgroundColor: "var(--color-zinc-100)", borderRadius: "6px", textAlign: "left", marginTop: "16px", padding: "12px 14px", fontSize: "14px", lineHeight: 1.5 }}>
               {why}
             </p>
           )}
@@ -198,9 +198,9 @@ export default function LoginPage() {
             <p
               role="alert"
               style={{
-                color: "#991b1b",
-                backgroundColor: "#fef2f2",
-                border: "1px solid #fecaca",
+                color: "var(--text-color-red-800)",
+                backgroundColor: "var(--color-red-50)",
+                border: "1px solid var(--color-red-200)",
                 borderRadius: "6px",
                 textAlign: "left",
                 marginTop: "16px",
@@ -283,7 +283,7 @@ export default function LoginPage() {
           </PlainButton>
 
           {outlookEnabled && (
-            <PlainButton className="btn-signin" type="button" onClick={handleMicrosoftSignIn} style={{ marginTop: "12px", backgroundColor: "#ffffff", color: "#111827", border: "1px solid #d4d4d8" }}>
+            <PlainButton className="btn-signin" type="button" onClick={handleMicrosoftSignIn} style={{ marginTop: "12px", backgroundColor: "var(--color-white)", color: "var(--color-zinc-900)", border: "1px solid var(--color-zinc-300)" }}>
               Sign in with Outlook
             </PlainButton>
           )}

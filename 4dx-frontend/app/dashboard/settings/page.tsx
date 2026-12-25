@@ -1,15 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { useMe } from "@/lib/app-state";
 import { useHelpPage } from "@/lib/help/tour";
+import { chooseTheme, useTheme, type Theme } from "@/lib/theme";
 import { ORG_ROLE_LABEL, TEAM_ROLE_LABEL } from "@/lib/format";
-import { Button, Card, ErrorNote, Field, Input, PageHeader, PageLoading, SectionTitle, toast } from "@/lib/ui";
+import { Button, Card, ErrorNote, Field, Input, PageHeader, PageLoading, SectionTitle, Segmented, toast } from "@/lib/ui";
 
 export default function SettingsPage() {
   useHelpPage("settings");
   const { data: me } = useMe();
+  const theme = useTheme((s) => s.theme);
+  const pressed = useRef<{ x: number; y: number } | undefined>(undefined);
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -38,6 +41,21 @@ export default function SettingsPage() {
               <span className="text-zinc-500">Teams:</span> {me.teams.map((t) => `${t.name} (${TEAM_ROLE_LABEL[t.role]})`).join(", ")}
             </p>
           )}
+        </Card>
+      </section>
+      <section data-tour="settings-theme">
+        <SectionTitle>Preferred theme</SectionTitle>
+        <Card className="space-y-3 p-5" onPointerDown={(e) => (pressed.current = { x: e.clientX, y: e.clientY })}>
+          <Segmented<Theme>
+            value={theme}
+            onChange={(t) => chooseTheme(t, pressed.current)}
+            options={[
+              { value: "light", label: "Light" },
+              { value: "dark", label: "Dark" },
+              { value: "device", label: "Same as my device" },
+            ]}
+          />
+          <p className="text-[13px] text-zinc-500">Light is black on white. Dark is white on black. It&apos;s kept on this device only.</p>
         </Card>
       </section>
       <section data-tour="settings-password">

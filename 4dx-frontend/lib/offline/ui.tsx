@@ -19,7 +19,7 @@ export function OfflineGate({ children }: { children: React.ReactNode }) {
   useEffect(() => void start(client), [client]);
   if (!ready)
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-50">
+      <div className="flex min-h-screen items-center justify-center bg-page">
         <PageLoading kind="app" />
       </div>
     );
@@ -103,7 +103,7 @@ export function SyncBar() {
         </p>
       )}
       {refused.length > 0 && (
-        <button onClick={() => setLooking(true)} className="flex w-full items-center justify-center gap-2 bg-red-700 px-4 py-2 text-[13px] font-medium text-white hover:bg-red-800">
+        <button onClick={() => setLooking(true)} className="flex w-full items-center justify-center gap-2 bg-red-700 px-4 py-2 text-[13px] font-medium text-snow hover:bg-red-800">
           <Icon name="error" className="text-[18px]" />
           {`${plural(refused.length, "change")} couldn't be saved.`}
           <span className="underline underline-offset-2">See why</span>

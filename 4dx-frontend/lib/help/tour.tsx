@@ -182,10 +182,10 @@ export function TourOverlay() {
       {box ? (
         <div
           className="pointer-events-none absolute rounded-xl ring-2 ring-white transition-all duration-200 motion-reduce:transition-none"
-          style={{ ...box, boxShadow: "0 0 0 9999px rgb(24 24 27 / 0.6)" }}
+          style={{ ...box, boxShadow: "0 0 0 9999px var(--dim)" }}
         />
       ) : (
-        <div className="absolute inset-0 bg-zinc-900/60" />
+        <div className="absolute inset-0 bg-shade/60" />
       )}
       <div
         ref={cardRef}

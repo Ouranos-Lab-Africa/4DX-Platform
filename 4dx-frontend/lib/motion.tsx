@@ -234,7 +234,7 @@ const backdrop = (el: HTMLElement | null): string => {
     const c = getComputedStyle(el).backgroundColor;
     if (c !== "rgba(0, 0, 0, 0)" && c !== "transparent") return c;
   }
-  return "white";
+  return "var(--color-white)";
 };
 
 /**

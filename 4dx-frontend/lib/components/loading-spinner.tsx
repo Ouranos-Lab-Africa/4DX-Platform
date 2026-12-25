@@ -35,7 +35,7 @@ export function LoadingSpinner({
 
 export function LoadingPage({ text = "Loading..." }: { text?: string }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="min-h-screen flex items-center justify-center bg-page">
       <LoadingSpinner size="large" text={text} />
     </div>
   );

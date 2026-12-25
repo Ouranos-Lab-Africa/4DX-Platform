@@ -17,6 +17,7 @@ import { ORG_ROLE_LABEL, TEAM_ROLE_LABEL, fmtTime, timeAgo } from "@/lib/format"
 import type { Me } from "@/lib/types";
 import { Asker, Avatar, Button, cn, Icon, Menu, MenuItem, Modal, PageLoading, Toaster } from "@/lib/ui";
 import { Glide } from "@/lib/motion";
+import { chooseTheme, useTheme } from "@/lib/theme";
 
 type NavItem = { href: string; label: string; icon: string; show: (me: Me) => boolean; also?: string };
 
@@ -101,21 +102,21 @@ function Shell({ children }: { children: React.ReactNode }) {
 
   if (isLoading || signedOutError(error)) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-50">
+      <div className="flex min-h-screen items-center justify-center bg-page">
         <PageLoading kind="app" />
       </div>
     );
   }
   if (!me) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-50 p-6 text-center text-sm text-zinc-600">
+      <div className="flex min-h-screen items-center justify-center bg-page p-6 text-center text-sm text-zinc-600">
         Couldn&apos;t load your account. <button className="ml-1 underline" onClick={() => location.reload()}>Try again</button>
       </div>
     );
   }
   if (!me.org) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-zinc-50 p-6 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-page p-6 text-center">
         <p className="text-base font-medium text-zinc-900">You're not part of an organization yet.</p>
         <p className="text-sm text-zinc-500">Ask your Admin to add you.</p>
         <Button onClick={leave4dx}>Sign out</Button>
@@ -127,7 +128,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   const isActive = (n: NavItem) => (n.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(n.href) || Boolean(n.also && pathname.startsWith(n.also)));
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900">
+    <div className="min-h-screen bg-page text-zinc-900">
       {/* Sidebar (desktop) */}
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-zinc-200 bg-white md:flex">
         <div className="flex h-16 items-center gap-2.5 px-5">
@@ -179,7 +180,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       </header>
 
       <div className="md:pl-60">
-        <div className="sticky top-0 z-20 hidden h-12 bg-zinc-50 items-center justify-end gap-2 px-8 md:flex">
+        <div className="sticky top-0 z-20 hidden h-12 bg-page items-center justify-end gap-2 px-8 md:flex">
           {doesTasks(me) && <SearchBar />}
           <HelpButton />
           <Notifications />
@@ -228,6 +229,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 function UserMenu({ me, compact }: { me: Me; compact?: boolean }) {
+  const dark = useTheme((s) => s.dark);
   const installed = useInstall((s) => s.installed);
   const router = useRouter();
   return (
@@ -259,6 +261,9 @@ function UserMenu({ me, compact }: { me: Me; compact?: boolean }) {
           </div>
           <MenuItem icon="menu_book" onClick={() => { close(); router.push("/dashboard/guide"); }}>
             How 4DX works
+          </MenuItem>
+          <MenuItem icon={dark ? "light_mode" : "dark_mode"} onClick={(e) => { close(); chooseTheme(dark ? "light" : "dark", { x: e.clientX, y: e.clientY }); }}>
+            {dark ? "Light theme" : "Dark theme"}
           </MenuItem>
           <MenuItem icon="settings" onClick={() => { close(); router.push("/dashboard/settings"); }}>
             Account settings
@@ -323,7 +328,7 @@ function Notifications() {
           <button onClick={toggle} aria-label="Notifications" data-tour="bell" className="relative flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900">
             <Icon name="notifications" className="text-[22px]" />
             {count && count.count > 0 ? (
-              <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold text-white">{count.count > 9 ? "9+" : count.count}</span>
+              <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold text-snow">{count.count > 9 ? "9+" : count.count}</span>
             ) : null}
           </button>
         )}

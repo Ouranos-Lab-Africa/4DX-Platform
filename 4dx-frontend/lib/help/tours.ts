@@ -133,6 +133,7 @@ export const TOURS = {
     title: "Account settings",
     steps: [
       { target: "settings-you", title: "About you", body: "Is something wrong here? Ask an Admin to fix it." },
+      { target: "settings-theme", title: "Light or dark", body: "Pick how 4DX looks. Dark is easy on the eyes at night." },
       { target: "settings-password", title: "Change your password", body: "Did someone give you a password? Change it to one only you know. It needs 8 letters or more." },
     ],
   },

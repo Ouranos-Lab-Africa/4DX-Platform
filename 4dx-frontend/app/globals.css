@@ -26,6 +26,35 @@
 }
 
 @theme {
+  /* The page behind the cards, a chosen tab, white that stays white, and the dimming behind a pop-up. */
+  --color-page: var(--color-zinc-50);
+  --color-raised: var(--color-white);
+  --color-snow: #ffffff;
+  --color-shade: #18181b;
+
+  /* Coloured words, apart from coloured boxes, because the dark theme changes only the words. */
+  --text-color-red-600: var(--color-red-600);
+  --text-color-red-700: var(--color-red-700);
+  --text-color-red-800: var(--color-red-800);
+  --text-color-red-950: var(--color-red-950);
+  --text-color-amber-500: var(--color-amber-500);
+  --text-color-amber-600: var(--color-amber-600);
+  --text-color-amber-700: var(--color-amber-700);
+  --text-color-amber-800: var(--color-amber-800);
+  --text-color-amber-900: var(--color-amber-900);
+  --text-color-emerald-600: var(--color-emerald-600);
+  --text-color-emerald-700: var(--color-emerald-700);
+  --text-color-emerald-800: var(--color-emerald-800);
+  --text-color-sky-600: var(--color-sky-600);
+  --text-color-sky-800: var(--color-sky-800);
+  --text-color-sky-900: var(--color-sky-900);
+  --text-color-rose-800: var(--color-rose-800);
+  --text-color-violet-800: var(--color-violet-800);
+  --text-color-teal-800: var(--color-teal-800);
+  --text-color-green-700: var(--color-green-700);
+  --text-color-green-800: var(--color-green-800);
+  --text-color-green-900: var(--color-green-900);
+
   /* Colors */
   --color-primary: #000000;
   --color-on-primary: #ffffff;
@@ -108,6 +137,107 @@
   --font-size-data-display: 32px;
 }
 
+/*
+ * Dark theme: the opposite of the light one. White boxes turn black and black words turn white,
+ * and every grey between swaps ends. Set on <html> by lib/theme.ts. A new colour needs nothing
+ * here if it's one of these; a solid coloured button should use text-snow, not text-white.
+ */
+:root {
+  color-scheme: light;
+  --dim: rgb(24 24 27 / 0.6);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --dim: rgb(0 0 0 / 0.78);
+  --color-page: #000000;
+  --color-white: #111113;
+  --color-raised: #46464d;
+  --color-shade: #000000;
+  --color-zinc-50: #1b1b1e;
+  --color-zinc-100: #26262a;
+  --color-zinc-200: #323237;
+  --color-zinc-300: #4a4a52;
+  --color-zinc-400: #8f8f99;
+  --color-zinc-500: #a3a3ad;
+  --color-zinc-600: #bcbcc4;
+  --color-zinc-700: #d6d6db;
+  --color-zinc-800: #e9e9ec;
+  --color-zinc-900: #fafafa;
+  --color-gray-200: var(--color-zinc-200);
+  --color-gray-300: var(--color-zinc-300);
+  --color-gray-500: var(--color-zinc-500);
+  --color-gray-600: var(--color-zinc-600);
+  --color-gray-700: var(--color-zinc-700);
+  --color-gray-800: var(--color-zinc-800);
+  --color-gray-900: var(--color-zinc-900);
+  --color-gray-950: var(--color-zinc-900);
+  background: var(--color-page);
+
+  --color-red-50: color-mix(in srgb, var(--color-red-500) 13%, #111113);
+  --color-red-100: color-mix(in srgb, var(--color-red-500) 22%, #111113);
+  --color-red-200: color-mix(in srgb, var(--color-red-500) 36%, #111113);
+  --color-red-300: color-mix(in srgb, var(--color-red-500) 52%, #111113);
+  --color-amber-50: color-mix(in srgb, var(--color-amber-500) 13%, #111113);
+  --color-amber-100: color-mix(in srgb, var(--color-amber-500) 22%, #111113);
+  --color-amber-200: color-mix(in srgb, var(--color-amber-500) 36%, #111113);
+  --color-amber-300: color-mix(in srgb, var(--color-amber-500) 52%, #111113);
+  --color-emerald-50: color-mix(in srgb, var(--color-emerald-500) 13%, #111113);
+  --color-emerald-100: color-mix(in srgb, var(--color-emerald-500) 22%, #111113);
+  --color-emerald-200: color-mix(in srgb, var(--color-emerald-500) 36%, #111113);
+  --color-emerald-300: color-mix(in srgb, var(--color-emerald-500) 52%, #111113);
+  --color-sky-50: color-mix(in srgb, var(--color-sky-500) 13%, #111113);
+  --color-sky-100: color-mix(in srgb, var(--color-sky-500) 22%, #111113);
+  --color-sky-200: color-mix(in srgb, var(--color-sky-500) 36%, #111113);
+  --color-sky-300: color-mix(in srgb, var(--color-sky-500) 52%, #111113);
+  --color-rose-50: color-mix(in srgb, var(--color-rose-500) 13%, #111113);
+  --color-rose-100: color-mix(in srgb, var(--color-rose-500) 22%, #111113);
+  --color-rose-200: color-mix(in srgb, var(--color-rose-500) 36%, #111113);
+  --color-rose-300: color-mix(in srgb, var(--color-rose-500) 52%, #111113);
+  --color-violet-50: color-mix(in srgb, var(--color-violet-500) 13%, #111113);
+  --color-violet-100: color-mix(in srgb, var(--color-violet-500) 22%, #111113);
+  --color-violet-200: color-mix(in srgb, var(--color-violet-500) 36%, #111113);
+  --color-violet-300: color-mix(in srgb, var(--color-violet-500) 52%, #111113);
+  --color-teal-50: color-mix(in srgb, var(--color-teal-500) 13%, #111113);
+  --color-teal-100: color-mix(in srgb, var(--color-teal-500) 22%, #111113);
+  --color-teal-200: color-mix(in srgb, var(--color-teal-500) 36%, #111113);
+  --color-teal-300: color-mix(in srgb, var(--color-teal-500) 52%, #111113);
+  --color-green-50: color-mix(in srgb, var(--color-green-500) 13%, #111113);
+  --color-green-100: color-mix(in srgb, var(--color-green-500) 22%, #111113);
+  --color-green-200: color-mix(in srgb, var(--color-green-500) 36%, #111113);
+  --color-green-300: color-mix(in srgb, var(--color-green-500) 52%, #111113);
+  --text-color-red-600: #f87171;
+  --text-color-red-700: #fca5a5;
+  --text-color-red-800: #fca5a5;
+  --text-color-red-950: #fee2e2;
+  --text-color-amber-500: #fbbf24;
+  --text-color-amber-600: #fbbf24;
+  --text-color-amber-700: #fcd34d;
+  --text-color-amber-800: #fcd34d;
+  --text-color-amber-900: #fde68a;
+  --text-color-emerald-600: #34d399;
+  --text-color-emerald-700: #6ee7b7;
+  --text-color-emerald-800: #6ee7b7;
+  --text-color-sky-600: #38bdf8;
+  --text-color-sky-800: #7dd3fc;
+  --text-color-sky-900: #bae6fd;
+  --text-color-rose-800: #fda4af;
+  --text-color-violet-800: #c4b5fd;
+  --text-color-teal-800: #5eead4;
+  --text-color-green-700: #86efac;
+  --text-color-green-800: #86efac;
+  --text-color-green-900: #bbf7d0;
+}
+/* Shadows don't show on black, so what floats gets a thin edge instead. */
+html[data-theme="dark"] :is(.shadow-lg, .shadow-xl, .shadow-2xl) {
+  --tw-ring-shadow: 0 0 0 1px var(--color-zinc-200);
+}
+/* Changing theme: the new colours spread out from the button (lib/theme.ts). */
+html[data-spreading]::view-transition-old(root),
+html[data-spreading]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @layer base {
 html, body {
   height: 100%;
@@ -140,7 +270,7 @@ html, body {
   height: 100vh;
   width: 100vw;
   min-height: 600px;
-  background: #ffffff;
+  background: var(--color-white);
 }
 
 .left-panel {
@@ -198,7 +328,7 @@ html, body {
 
 .right-panel {
   flex: 1;
-  background: #ffffff;
+  background: var(--color-white);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -213,7 +343,7 @@ html, body {
 .form-card h1 {
   font-size: 36px;
   font-weight: 800;
-  color: #111111;
+  color: var(--color-zinc-900);
   text-align: center;
   letter-spacing: -0.5px;
   line-height: 1.1;
@@ -222,7 +352,7 @@ html, body {
 .form-card .subtitle {
   margin-top: 10px;
   font-size: 15px;
-  color: #555555;
+  color: var(--color-zinc-600);
   text-align: center;
 }
 
@@ -240,23 +370,23 @@ html, body {
 .input-wrapper input {
   width: 100%;
   height: 54px;
-  border: 1.5px solid #e0e0e0;
+  border: 1.5px solid var(--color-zinc-200);
   border-radius: 10px;
   padding: 0 48px 0 18px;
   font-size: 15px;
   font-family: 'Inter', sans-serif;
-  color: #111111;
-  background: #ffffff;
+  color: var(--color-zinc-900);
+  background: var(--color-white);
   outline: none;
   transition: border-color 0.18s;
 }
 
 .input-wrapper input::placeholder {
-  color: #aaaaaa;
+  color: var(--color-zinc-400);
 }
 
 .input-wrapper input:focus {
-  border-color: #030106;
+  border-color: var(--color-zinc-900);
 }
 
 .eye-toggle {
@@ -270,11 +400,11 @@ html, body {
   padding: 10px;
   display: flex;
   align-items: center;
-  color: #777777;
+  color: var(--color-zinc-500);
 }
 
 .eye-toggle:hover {
-  color: #020004;
+  color: var(--color-zinc-900);
 }
 
 .forgot {
@@ -284,7 +414,7 @@ html, body {
 
 .forgot a {
   font-size: 14px;
-  color: #010001;
+  color: var(--color-zinc-900);
   text-decoration: none;
   font-weight: 500;
 }
@@ -297,8 +427,8 @@ html, body {
   margin-top: 28px;
   width: 100%;
   height: 56px;
-  background: #000001;
-  color: #ffffff;
+  background: var(--color-zinc-900);
+  color: var(--color-white);
   font-size: 17px;
   font-weight: 600;
   font-family: 'Inter', sans-serif;
@@ -310,7 +440,7 @@ html, body {
 }
 
 .btn-signin:hover {
-  background: #030106;
+  background: var(--color-zinc-700);
 }
 
 .btn-signin:active {
@@ -321,11 +451,11 @@ html, body {
   margin-top: 52px;
   text-align: center;
   font-size: 14px;
-  color: #777777;
+  color: var(--color-zinc-500);
 }
 
 .signup-prompt a {
-  color: #040108;
+  color: var(--color-zinc-900);
   font-weight: 600;
   text-decoration: none;
 }
@@ -435,7 +565,7 @@ html, body {
   animation: fade-in 0.2s 0.12s backwards;
 }
 .shimmer {
-  background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.75) 50%, transparent 65%) var(--color-zinc-200) no-repeat;
+  background: linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--color-white) 75%, transparent) 50%, transparent 65%) var(--color-zinc-200) no-repeat;
   background-size: 250% 100%;
   animation: shimmer 1.3s linear infinite;
 }
@@ -530,7 +660,7 @@ input[type="search"]::-webkit-search-cancel-button {
     padding: 4px;
     border: 1px solid var(--color-zinc-200);
     border-radius: 12px;
-    background: white;
+    background: var(--color-white);
     box-shadow: 0 10px 24px -6px rgb(0 0 0 / 0.18);
     transform-origin: 50% 0;
     opacity: 0;

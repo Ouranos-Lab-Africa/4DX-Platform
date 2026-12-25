@@ -42,7 +42,7 @@ export function Button({ variant = "secondary", size = "md", icon, loading, lean
     secondary: "bg-white text-zinc-800 border border-zinc-300 hover:bg-zinc-50 disabled:text-zinc-400",
     ghost: "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 disabled:text-zinc-300",
     danger: "bg-white text-red-700 border border-red-200 hover:bg-red-50",
-    success: "bg-emerald-700 text-white hover:bg-emerald-600",
+    success: "bg-emerald-700 text-snow hover:bg-emerald-600",
   };
   const sizes = { sm: "h-8 px-3 text-[13px] gap-1.5", md: "h-10 px-4 text-sm gap-2" };
   return (
@@ -105,7 +105,7 @@ export function Card({ className, children, ...rest }: React.HTMLAttributes<HTML
 
 /** A number that needs attention: solid colour, so it's the first thing you see. */
 export function CountPill({ tone, children, className }: { tone: "red" | "amber"; children: ReactNode; className?: string }) {
-  return <span className={cn("inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums", tone === "red" ? "bg-red-600 text-white" : "bg-amber-400 text-amber-950", className)}>{children}</span>;
+  return <span className={cn("inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums", tone === "red" ? "bg-red-600 text-snow" : "bg-amber-400 text-amber-950", className)}>{children}</span>;
 }
 
 export function SectionTitle({ children, count, urgent, action, hint }: { children: ReactNode; count?: number; /** The count is something to deal with, so it stands out. */ urgent?: boolean; action?: ReactNode; hint?: ReactNode }) {
@@ -180,7 +180,7 @@ export function Progress({ value, health = "neutral", marker, className, thin }:
     <div className={cn("relative w-full rounded-full", TRACK[health], thin ? "h-1.5" : "h-2.5", className)}>
       <div className={cn("h-full rounded-full transition-[width]", BAR[health])} style={{ width: `${pct}%` }} />
       {marker !== undefined && marker > 0 && marker < 1 && (
-        <div className="absolute -top-1 -bottom-1 w-0.5 rounded bg-zinc-900/60" style={{ left: `${marker * 100}%` }} title="Where we should be by now" />
+        <div className="absolute -top-1 -bottom-1 w-0.5 rounded bg-shade/60" style={{ left: `${marker * 100}%` }} title="Where we should be by now" />
       )}
     </div>
   );
@@ -234,7 +234,7 @@ export function ErrorNote({ error }: { error: { message: string } | null | undef
 export function Segmented<T extends string>({ value, onChange, options, className, tour, title }: { tour?: string; title?: string; value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode; count?: number; urgent?: boolean }[]; className?: string }) {
   return (
     <div data-tour={tour} title={title} className={cn("relative isolate inline-flex max-w-full overflow-x-auto rounded-lg bg-zinc-100 p-0.5", className)}>
-      <Glide on={value} className="-z-10 rounded-md bg-white shadow-sm" />
+      <Glide on={value} className="-z-10 rounded-md bg-raised shadow-sm" />
       {options.map((o) => (
         <button
           key={o.value}
@@ -361,7 +361,7 @@ export function Asker() {
   const box = useOpened(Boolean(asking));
   if (!asking) return null;
   return (
-    <div className="fixed inset-0 z-[65] flex items-center justify-center bg-zinc-900/40 p-5" onMouseDown={(e) => e.target === e.currentTarget && no()}>
+    <div className="fixed inset-0 z-[65] flex items-center justify-center bg-shade/40 p-5" onMouseDown={(e) => e.target === e.currentTarget && no()}>
       <div ref={box} tabIndex={-1} role="alertdialog" aria-modal aria-label={asking.title} className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl outline-none">
         <Grow name="ask" />
         <h2 className="text-base font-semibold text-zinc-900">{asking.title}</h2>
@@ -372,7 +372,7 @@ export function Asker() {
           {asking.hold ? (
             <HoldButton label={asking.yes ?? "Yes"} onHeld={() => asking.answer(true)} />
           ) : (
-          <Button autoFocus={!asking.danger} variant="primary" className={asking.danger ? "bg-red-700! hover:bg-red-800!" : undefined} onClick={() => asking.answer(true)}>
+          <Button autoFocus={!asking.danger} variant="primary" className={asking.danger ? "bg-red-700! text-snow! hover:bg-red-800!" : undefined} onClick={() => asking.answer(true)}>
             {asking.yes ?? "Yes"}
           </Button>
           )}
@@ -406,7 +406,7 @@ export function Modal({ open, onClose, title, children, footer, wide, help, save
   const box = useOpened(open);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-900/40 sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && leave()}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-shade/40 sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && leave()}>
       <div
         ref={box}
         tabIndex={-1}
@@ -440,7 +440,7 @@ export function Drawer({ open, onClose, children }: { open: boolean; onClose: ()
   const box = useOpened(open);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-zinc-900/30" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-40 flex justify-end bg-shade/30" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <aside ref={box} tabIndex={-1} aria-label="Task" className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl outline-none">
         <Grow slide />
         {children}
@@ -472,7 +472,7 @@ export function Menu({ trigger, children, align = "right", up = false }: { trigg
   );
 }
 
-export function MenuItem({ icon, children, onClick, danger }: { icon?: string; children: ReactNode; onClick: () => void; danger?: boolean }) {
+export function MenuItem({ icon, children, onClick, danger }: { icon?: string; children: ReactNode; onClick: (e: React.MouseEvent) => void; danger?: boolean }) {
   return (
     <button onClick={onClick} className={cn("flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-zinc-50", danger ? "text-red-700" : "text-zinc-700")}>
       {icon && <Icon name={icon} className="text-[18px] text-zinc-400" />}
@@ -520,7 +520,7 @@ function ToastCard({ toast: t, gone }: { toast: Toast; gone: () => void }) {
         {...thrown}
         role={t.tone === "error" ? "alert" : "status"}
         aria-label={t.text}
-        className={cn("pointer-events-auto flex max-w-[calc(100vw-2rem)] cursor-pointer select-none items-center gap-2 rounded-lg px-4 py-2.5 text-sm text-white shadow-lg", t.tone === "ok" ? "bg-zinc-900" : "bg-red-700")}
+        className={cn("pointer-events-auto flex max-w-[calc(100vw-2rem)] cursor-pointer select-none items-center gap-2 rounded-lg px-4 py-2.5 text-sm shadow-lg", t.tone === "ok" ? "bg-zinc-900 text-white" : "bg-red-700 text-snow")}
       >
         <Icon name={t.tone === "ok" ? "check" : "error"} className="text-[18px]" />
         {t.text}

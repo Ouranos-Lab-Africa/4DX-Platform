@@ -157,13 +157,13 @@ export default function SignupPage() {
           {error && (
             <p
               style={{
-                color: "#ba1a1a",
+                color: "var(--text-color-red-800)",
                 textAlign: "center",
                 marginTop: "12px",
                 fontSize: "14px",
                 padding: "10px",
-                backgroundColor: "#ffdad6",
-                border: "1px solid #ffdad6",
+                backgroundColor: "var(--color-red-50)",
+                border: "1px solid var(--color-red-200)",
               }}
             >
               {error}

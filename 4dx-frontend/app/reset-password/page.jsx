@@ -47,7 +47,7 @@ function ResetPasswordForm() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gray-50 px-6">
+    <main className="min-h-screen flex items-center justify-center bg-page px-6">
       <form
         onSubmit={handleSubmit}
         className="w-full max-w-md rounded-lg border border-gray-200 bg-white p-8 shadow-sm"
@@ -96,7 +96,7 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen flex items-center justify-center bg-gray-50 px-6">
+        <main className="min-h-screen flex items-center justify-center bg-page px-6">
           <LoadingSpinner size="large" text="" />
         </main>
       }

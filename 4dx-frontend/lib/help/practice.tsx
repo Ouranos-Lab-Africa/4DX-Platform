@@ -71,7 +71,7 @@ function Btns({ list, end }: { list: Btn[]; end?: boolean }) {
           tabIndex={b.press ? 0 : -1}
           data-press={b.press}
           variant={b.look === "danger" ? "primary" : (b.look ?? "secondary")}
-          className={cn(b.press && RING, b.look === "danger" && "bg-red-700!")}
+          className={cn(b.press && RING, b.look === "danger" && "bg-red-700! text-snow!")}
         >
           {b.label}
         </Button>
@@ -239,7 +239,7 @@ function Line({ i }: { i: Item }) {
       );
     case "pill":
       return (
-        <Spot on={i.press} className={cn("inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold", i.tone === "red" ? "bg-red-600 text-white" : "bg-amber-400 text-amber-950")}>
+        <Spot on={i.press} className={cn("inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold", i.tone === "red" ? "bg-red-600 text-snow" : "bg-amber-400 text-amber-950")}>
           <Icon name="block" className="text-[18px]" />
           {i.label}
         </Spot>
@@ -267,7 +267,7 @@ function Screen({ scene }: { scene: Scene }) {
   const nav = scene.page === "Admin" ? ([["Progress", "trending_up"], ["Admin", "admin_panel_settings"]] as const) : NAV;
   const over = scene.over;
   return (
-    <div className="relative flex min-h-[21rem] flex-col overflow-hidden rounded-xl border border-zinc-300 bg-zinc-50 sm:flex-row">
+    <div className="relative flex min-h-[21rem] flex-col overflow-hidden rounded-xl border border-zinc-300 bg-page sm:flex-row">
       <div className="order-last flex border-t border-zinc-200 bg-white p-1.5 sm:order-first sm:w-32 sm:shrink-0 sm:flex-col sm:gap-1 sm:border-r sm:border-t-0 sm:p-2">
         {nav.map(([name, icon]) => (
           <Spot key={name} on={scene.pressNav === name} className={cn("flex flex-1 flex-col items-center gap-0.5 rounded-lg px-2 py-1.5 text-[11px] font-medium sm:flex-none sm:flex-row sm:gap-2 sm:text-[13px]", scene.page === name ? "bg-zinc-100 text-zinc-900" : "text-zinc-500")}>
@@ -287,7 +287,7 @@ function Screen({ scene }: { scene: Scene }) {
           <p className="text-lg font-semibold text-zinc-900">{scene.title}</p>
           <Spot on={scene.pressBell} label="Notifications" className="relative flex h-8 w-8 items-center justify-center">
             <Icon name="notifications" className="text-[21px] text-zinc-500" />
-            {scene.bell ? <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold text-white">{scene.bell}</span> : null}
+            {scene.bell ? <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold text-snow">{scene.bell}</span> : null}
           </Spot>
         </div>
         <div className="space-y-2.5 pb-3">{scene.body.map((i, n) => <Line key={n} i={i} />)}</div>
@@ -299,7 +299,7 @@ function Screen({ scene }: { scene: Scene }) {
         )}
       </div>
       {over && (
-        <div className={cn("absolute inset-0 z-[2] flex bg-zinc-900/40", over.is === "side" ? "justify-end" : over.is === "menu" ? "items-start justify-end p-3" : "items-center justify-center p-3")}>
+        <div className={cn("absolute inset-0 z-[2] flex bg-shade/40", over.is === "side" ? "justify-end" : over.is === "menu" ? "items-start justify-end p-3" : "items-center justify-center p-3")}>
           <div className={cn("flex max-h-full flex-col bg-white shadow-xl", over.is === "side" ? "h-full w-[88%] sm:w-[62%]" : "w-full max-w-sm rounded-xl")}>
             <p className="border-b border-zinc-100 px-4 py-2.5 text-[15px] font-semibold text-zinc-900">{over.title}</p>
             <div className={cn("flex-1 space-y-2.5 overflow-y-auto", over.is === "menu" ? "p-2" : "px-4 py-3")}>{over.body.map((i, n) => <Line key={n} i={i} />)}</div>
@@ -370,7 +370,7 @@ function Playing({ name, me }: { name: LessonKey; me: Me }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[72] flex items-end justify-center bg-zinc-900/60 sm:items-center sm:p-5" role="dialog" aria-modal aria-label={`Practice: ${lesson.title}`}>
+    <div className="fixed inset-0 z-[72] flex items-end justify-center bg-shade/60 sm:items-center sm:p-5" role="dialog" aria-modal aria-label={`Practice: ${lesson.title}`}>
       <div ref={box} tabIndex={-1} className="flex max-h-[96dvh] w-full max-w-2xl flex-col rounded-t-2xl bg-white shadow-2xl outline-none sm:rounded-2xl">
         <Grow name="practice" />
         <div className="flex items-center justify-between gap-3 px-5 pt-3.5">

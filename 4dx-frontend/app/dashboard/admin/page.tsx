@@ -219,7 +219,7 @@ function SwitchOff({ person, people, onClose }: { person: Overview["users"][numb
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" className="bg-red-700! hover:bg-red-800!" loading={off.isPending} onClick={() => off.mutate({ userId: person.id, handOverTo: heir || null })}>
+          <Button variant="primary" className="bg-red-700! text-snow! hover:bg-red-800!" loading={off.isPending} onClick={() => off.mutate({ userId: person.id, handOverTo: heir || null })}>
             Switch off
           </Button>
         </>

@@ -37,7 +37,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-6" style={{ background: "linear-gradient(135deg, #f7f9fd 0%, #ffffff 48%, #eef2f7 100%)" }}>
+    <main className="min-h-screen flex items-center justify-center bg-page px-6">
       <form
         onSubmit={handleSubmit}
         className="w-full max-w-md border border-gray-200 bg-white p-8 shadow-sm"
