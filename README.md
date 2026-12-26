@@ -8,25 +8,19 @@ A tool for running *The 4 Disciplines of Execution*: company and team goals (WIG
 | --- | --- |
 | `server/` | The backend: tRPC routers, permissions (`access.ts`), scoreboard maths, time and meeting helpers, notifications |
 | `prisma/` | Database schema, migrations and demo seed |
-| `app/` (root) | Backend Next.js app: `/api/trpc`, `/api/auth`, REST `/api/v1`. Deployed to Render from `main` |
+| `app/` (root) | The first 4DX's backend app. The new site doesn't use or deploy it |
 | `4dx-frontend/` | The web app people use. A separate Next.js app that imports `../server` directly |
 | `scripts/meeting-reminders.ts` | Cron job: reminds people 15 minutes before their weekly meeting |
+| `scripts/start-live.sh` | Starts the live site: tables, first Admin, then the app |
+| `tools/lesson-films/` | Makes the lesson videos |
+| `docs/HANDOVER.md` | Where it all runs, and how to move it to another account |
 | `tests/` | Unit tests for permissions and time maths |
 
 ## Run it locally
 
 You need Node 22, pnpm, npm and Postgres.
 
-1. Create a database, then put the same settings in both `.env` (repo root) and `4dx-frontend/.env`:
-
-   ```
-   DATABASE_URL=postgresql://postgres:postgres@localhost:5432/fourdx
-   DIRECT_URL=postgresql://postgres:postgres@localhost:5432/fourdx
-   NEXTAUTH_SECRET=any-long-random-string
-   NEXTAUTH_URL=http://localhost:3000
-   ```
-
-   Optional: `RESEND_API_KEY` to send emails, and `NEXT_PUBLIC_APP_URL` for links in emails.
+1. Create a database, then copy `.env.example` to both `.env` and `4dx-frontend/.env` and fill in the first part.
 
 2. Install and set up the database:
 
@@ -71,3 +65,5 @@ cd 4dx-frontend && npx tsc --noEmit && npm run lint && npm run build
 `render.yaml` describes the live setup on free hosting: one Render web service (`4dx-app`) built from the `launch` branch, and a Neon Postgres database. Each start runs the migrations, then `npm run first-admin`, which makes the company and its first Admin if the database is empty.
 
 Don't use the first 4DX's database. Its history went a different way, and the migration here stops as soon as it meets it.
+
+The accounts, settings and steps for moving it are in [docs/HANDOVER.md](docs/HANDOVER.md).
