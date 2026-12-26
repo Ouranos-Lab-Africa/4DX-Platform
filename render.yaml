@@ -16,7 +16,7 @@ services:
   - type: web
     name: 4dx-app
     runtime: node
-    branch: main
+    branch: launch
     region: frankfurt
     plan: free
     autoDeploy: false
