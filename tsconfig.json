@@ -30,5 +30,5 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", "4dx-frontend", "scripts"]
+  "exclude": ["node_modules", "4dx-frontend", "scripts", "tools"]
 }
