@@ -9,7 +9,8 @@ Everything needed to run 4DX is in this repo, except the secrets and the data.
 | Code | GitHub, `Ouranos-Lab-Africa/4dx-app` (private), branch `main` | |
 | First copy | GitHub, `Ouranos-Lab-Africa/4DX-Platform` (public), branch `launch` | Render built from here first. Once the site is switched to `4dx-app`, it isn't needed |
 | Site | Render, Yaga King's Workspace, Frankfurt, free plan | `4dx-app-6j4k`, made by the Blueprint `4dx-launch` |
-| Database | Neon, King's Lot Writing, Frankfurt, free plan | project `4dx`, database `fourdx` |
+| Database for the trial | Render, same workspace, free plan. **Expires 30 days after it was made (26 Dec 2026)** | `4dx-db`, made by the same Blueprint |
+| Database for real work | Neon, King's Lot Writing, Frankfurt, free plan. Empty and ready | project `4dx`, database `fourdx` |
 | Emails | Not set up yet | needs a Resend key |
 
 The first 4DX is separate: https://4dxfrontend.vercel.app, with its own database, and a Render backend built from `main`. It has its own repos. Don't push this code to the `main` branch of `4DX-Platform`: that can redeploy the old backend.
@@ -20,8 +21,8 @@ Set on the Render service's Environment page. `.env.example` lists them all.
 
 | Setting | What it is | Who sets it |
 | --- | --- | --- |
-| `DATABASE_URL` | Neon's pooled address. **Secret** | A person, copied from Connect in Neon |
-| `ADMIN_PASSWORD` | The first Admin's password. **Secret** | A person. Delete it after the first sign-in |
+| `DATABASE_URL` | The database's address. **Secret** | Render, for the trial. For Neon, a person copies the pooled address from Connect in Neon |
+| `ADMIN_PASSWORD` | The first Admin's password. **Secret** | Render makes it. Read it there, sign in, change it in the app, then delete it |
 | `NEXTAUTH_SECRET` | Signs people's sessions. **Secret** | Render makes it |
 | `COMPANY_NAME`, `COMPANY_TIMEZONE`, `ADMIN_NAME`, `ADMIN_EMAIL` | Used once, when the database is empty | Already set |
 | `NEXTAUTH_URL` | Only if the site gets its own domain | A person |

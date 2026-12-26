@@ -1,10 +1,17 @@
-# The new 4DX on free hosting: one Render web service (the web app talks to the database itself)
-# and a free Neon database. Render's own free database is deleted after 30 days, so it isn't used.
-# It runs beside the first 4DX and touches neither its site nor its data. Never point DATABASE_URL
-# at the first one's database.
+# The new 4DX on Render's free plan: one web service (the web app talks to the database itself)
+# and a Postgres database. Render links the two and makes the secrets, so nobody types or copies any.
+# It runs beside the first 4DX and touches neither its site nor its data.
 #
-# Free means it sleeps after 15 quiet minutes, takes about a minute to wake up, and sends no
-# reminders while it's asleep. Changing the plan to "starter" keeps it awake.
+# Free means: the site sleeps after 15 quiet minutes and takes about a minute to wake up, no reminders
+# go out while it sleeps, and the database is for trying things out: it expires 30 days after it's made.
+# Before real work goes in, move DATABASE_URL to the Neon project (see docs/HANDOVER.md).
+databases:
+  - name: 4dx-db
+    plan: free
+    region: frankfurt
+    databaseName: fourdx
+    ipAllowList: [] # only this workspace's services can reach it
+
 services:
   - type: web
     name: 4dx-app
@@ -17,11 +24,15 @@ services:
     # Free services have no separate step before a release, so the database is brought up to date here.
     startCommand: sh scripts/start-live.sh
     healthCheckPath: /login
-    # Two secrets are typed straight into Render's Environment page, never here:
-    #   DATABASE_URL    the pooled address from Neon
-    #   ADMIN_PASSWORD  the first Admin's password (8+ characters); remove it after signing in
     # Later, if wanted: RESEND_API_KEY and EMAIL_FROM, so the app can send emails.
     envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: 4dx-db
+          property: connectionString
+      # The first Admin's password. Read it on Render's Environment page, sign in, change it, then delete it there.
+      - key: ADMIN_PASSWORD
+        generateValue: true
       - key: NEXTAUTH_SECRET
         generateValue: true
       - key: COMPANY_NAME
