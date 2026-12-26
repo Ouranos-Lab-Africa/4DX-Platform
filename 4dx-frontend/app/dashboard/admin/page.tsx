@@ -17,6 +17,8 @@ type Tab = "people" | "teams" | "org";
 const ORG_ROLES = ["MEMBER", "MD", "MD_ASSISTANT", "ADMIN"] as const;
 const TEAM_ROLES = ["MEMBER", "DEPUTY", "LEAD"] as const;
 
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
 export default function AdminPage() {
   return (
     <Suspense fallback={<PageLoading />}>
@@ -40,7 +42,7 @@ function Admin() {
     <div>
       <PageHeader
         title="Admin"
-        subtitle={`${data.org.name} · ${data.users.filter((u) => !u.deactivatedAt).length} people · ${data.teams.length} teams`}
+        subtitle={`${data.org.name} · ${count(data.users.filter((u) => !u.deactivatedAt).length, "person", "people")} · ${count(data.teams.length, "team", "teams")}`}
         actions={
           <Segmented
             tour="admin-tabs"

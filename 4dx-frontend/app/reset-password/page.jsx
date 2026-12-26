@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useResetPassword } from "@/lib/hooks";
-import { LoadingSpinner } from "@/lib/components/loading-spinner";
+import { AuthField, AuthFrame, AuthNote } from "@/lib/auth-frame";
 import { PlainButton } from "@/lib/ui";
 
 function ResetPasswordForm() {
@@ -47,60 +47,25 @@ function ResetPasswordForm() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-page px-6">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-md rounded-lg border border-gray-200 bg-white p-8 shadow-sm"
-      >
-        <h1 className="text-2xl font-semibold text-gray-950">Choose a new password</h1>
-        <p className="mt-2 text-sm text-gray-600">Use at least 8 characters.</p>
-
-        <label className="mt-6 block text-sm font-medium text-gray-800">
-          New password
-          <input
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            className="mt-2 w-full rounded-md border border-gray-300 px-3 py-3 text-sm outline-none focus:border-gray-900"
-            autoComplete="new-password"
-          />
-        </label>
-
-        <label className="mt-4 block text-sm font-medium text-gray-800">
-          Confirm password
-          <input
-            type="password"
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-            className="mt-2 w-full rounded-md border border-gray-300 px-3 py-3 text-sm outline-none focus:border-gray-900"
-            autoComplete="new-password"
-          />
-        </label>
-
-        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
-        {done && <p className="mt-3 text-sm text-green-700">Password updated. Sending you back to sign in.</p>}
-
-        <PlainButton type="submit" loading={isLoading} disabled={done} className="mt-6 flex w-full items-center justify-center rounded-md bg-gray-950 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">
+    <AuthFrame title="Choose a new password" subtitle="Use at least 8 characters" foot={<Link href="/login">Back to sign in</Link>}>
+      {error && <AuthNote tone="bad">{error}</AuthNote>}
+      {done && <AuthNote tone="good">Password updated. Sending you back to sign in.</AuthNote>}
+      <form onSubmit={handleSubmit} noValidate>
+        <div className="auth-fields">
+          <AuthField label="New password" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+          <AuthField label="New password again" type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
+        </div>
+        <PlainButton type="submit" loading={isLoading} disabled={done} className="auth-button">
           Update password
         </PlainButton>
-
-        <Link href="/login" className="mt-5 block text-center text-sm font-medium text-gray-700">
-          Back to sign in
-        </Link>
       </form>
-    </main>
+    </AuthFrame>
   );
 }
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense
-      fallback={
-        <main className="min-h-screen flex items-center justify-center bg-page px-6">
-          <LoadingSpinner size="large" text="" />
-        </main>
-      }
-    >
+    <Suspense fallback={<AuthFrame title="Choose a new password" />}>
       <ResetPasswordForm />
     </Suspense>
   );

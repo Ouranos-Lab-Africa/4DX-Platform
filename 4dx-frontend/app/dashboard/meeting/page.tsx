@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { replaceQuery } from "@/lib/url";
 import { trpc } from "@/lib/trpc";
 import { useAction, useActiveTeam, useMe, useSeen, useTaskUi } from "@/lib/app-state";
+import { NoTeam } from "@/lib/components/no-team";
 import { useHelpPage } from "@/lib/help/tour";
 import { OrgBoardView, TeamBoardView } from "@/lib/components/boards";
 import { MeetingGuests } from "@/lib/components/meeting-guests";
@@ -38,7 +39,7 @@ function Meeting() {
 
   if (!me) return <PageLoading />;
   if (teamId === null && !canLeadership) {
-    return <EmptyState icon="groups" title="You're not on a team yet" body="Your team's weekly meeting shows up here once you're added." />;
+    return <NoTeam body="Your team's weekly meeting shows up here once you're added." />;
   }
 
   const scopeValue = teamId ?? "leadership";

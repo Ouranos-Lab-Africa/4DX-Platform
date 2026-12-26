@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { trpc } from "@/lib/trpc";
+import Link from "next/link";
+import { AuthField, AuthFrame, AuthNote } from "@/lib/auth-frame";
 import { PlainButton } from "@/lib/ui";
 
 export default function SignupPage() {
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -46,43 +46,18 @@ export default function SignupPage() {
     },
   });
 
+  const signIn = (
+    <>
+      Already have an account? <Link href="/login">Sign in</Link>
+    </>
+  );
+
   if (!token) {
-    return (
-      <div className="auth-container">
-        <div className="left-panel">
-          <div className="brand">4DX</div>
-          <p className="tagline">
-            Execution made simple.
-            <br />
-            Results that matter.
-          </p>
-          <div className="wave-wrapper">
-            <svg viewBox="0 0 700 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" height="220">
-              <path
-                d="M0,160 C80,120 160,200 280,155 C400,110 480,185 600,150 C650,135 680,128 700,125 L700,220 L0,220 Z"
-                fill="rgba(255,255,255,0.07)"
-              />
-              <path
-                d="M0,185 C60,165 140,210 260,185 C380,160 460,200 580,175 C630,163 670,158 700,155 L700,220 L0,220 Z"
-                fill="rgba(255,255,255,0.10)"
-              />
-            </svg>
-          </div>
-        </div>
-        <div className="right-panel">
-          <div className="form-card">
-            <h1>Sign up is invite only</h1>
-            <p className="subtitle">Ask your admin for an invite link to create an account.</p>
-            <p className="signup-prompt">
-              Already have an account? <a href="/login">Sign in</a>
-            </p>
-          </div>
-        </div>
-      </div>
-    );
+    return <AuthFrame title="You need an invite to sign up" subtitle="Ask your Admin to add you, or to send you an invite link." foot={signIn} />;
   }
 
-  const handleSignup = async () => {
+  const handleSignup = async (event: React.FormEvent) => {
+    event.preventDefault();
     setError("");
 
     if (!token) {
@@ -120,171 +95,19 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="auth-container">
-      {/* Left Panel */}
-      <div className="left-panel">
-        <div className="brand">4DX</div>
-        <p className="tagline">
-          Execution made simple.
-          <br />
-          Results that matter.
-        </p>
-        <div className="wave-wrapper">
-          <svg
-            viewBox="0 0 700 220"
-            preserveAspectRatio="none"
-            xmlns="http://www.w3.org/2000/svg"
-            height="220"
-          >
-            <path
-              d="M0,160 C80,120 160,200 280,155 C400,110 480,185 600,150 C650,135 680,128 700,125 L700,220 L0,220 Z"
-              fill="rgba(255,255,255,0.07)"
-            />
-            <path
-              d="M0,185 C60,165 140,210 260,185 C380,160 460,200 580,175 C630,163 670,158 700,155 L700,220 L0,220 Z"
-              fill="rgba(255,255,255,0.10)"
-            />
-          </svg>
+    <AuthFrame title="Create your account" subtitle="You were invited to join your team on 4DX" foot={signIn}>
+      {error && <AuthNote tone="bad">{error}</AuthNote>}
+      <form onSubmit={handleSignup} noValidate>
+        <div className="auth-fields">
+          <AuthField label="Full name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+          <AuthField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value.toLowerCase())} />
+          <AuthField label="Password" type="password" placeholder="8 characters or more" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <AuthField label="Password again" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
         </div>
-      </div>
-
-      {/* Right Panel */}
-      <div className="right-panel">
-        <div className="form-card">
-          <h1>Create Account</h1>
-          <p className="subtitle">Sign up to get started with 4DX</p>
-
-          {error && (
-            <p
-              style={{
-                color: "var(--text-color-red-800)",
-                textAlign: "center",
-                marginTop: "12px",
-                fontSize: "14px",
-                padding: "10px",
-                backgroundColor: "var(--color-red-50)",
-                border: "1px solid var(--color-red-200)",
-              }}
-            >
-              {error}
-            </p>
-          )}
-
-          <div className="fields">
-            {/* Full Name */}
-            <div className="input-wrapper">
-              <input
-                type="text"
-                placeholder="Enter your full name"
-                autoComplete="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
-
-            {/* Email */}
-            <div className="input-wrapper">
-              <input
-                type="email"
-                placeholder="Enter your email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value.toLowerCase())}
-              />
-            </div>
-
-            {/* Password */}
-            <div className="input-wrapper">
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="Create a password"
-                autoComplete="new-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <button
-                className="eye-toggle"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label="Toggle password visibility"
-                type="button"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  {showPassword ? (
-                    <>
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                      <circle cx="12" cy="12" r="3" />
-                    </>
-                  ) : (
-                    <>
-                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
-                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
-                      <line x1="1" y1="1" x2="23" y2="23" />
-                    </>
-                  )}
-                </svg>
-              </button>
-            </div>
-
-            {/* Confirm Password */}
-            <div className="input-wrapper">
-              <input
-                type={showConfirm ? "text" : "password"}
-                placeholder="Confirm your password"
-                autoComplete="new-password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-              />
-              <button
-                className="eye-toggle"
-                onClick={() => setShowConfirm(!showConfirm)}
-                aria-label="Toggle confirm password visibility"
-                type="button"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  {showConfirm ? (
-                    <>
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                      <circle cx="12" cy="12" r="3" />
-                    </>
-                  ) : (
-                    <>
-                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
-                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
-                      <line x1="1" y1="1" x2="23" y2="23" />
-                    </>
-                  )}
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <PlainButton className="btn-signin" type="button" onClick={handleSignup} loading={loading} style={{ marginTop: "28px" }}>
-            Create Account
-          </PlainButton>
-
-          <p className="signup-prompt">
-            Already have an account? <a href="/login">Sign in</a>
-          </p>
-        </div>
-      </div>
-    </div>
+        <PlainButton className="auth-button" type="submit" loading={loading}>
+          Create account
+        </PlainButton>
+      </form>
+    </AuthFrame>
   );
 }

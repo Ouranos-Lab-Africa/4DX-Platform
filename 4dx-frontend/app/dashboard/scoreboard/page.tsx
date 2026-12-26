@@ -5,9 +5,10 @@ import { useSearchParams } from "next/navigation";
 import { replaceQuery } from "@/lib/url";
 import { trpc } from "@/lib/trpc";
 import { useActiveTeam, useMe } from "@/lib/app-state";
+import { NoTeam } from "@/lib/components/no-team";
 import { useHelpPage } from "@/lib/help/tour";
 import { OrgBoardView, TeamBoardView } from "@/lib/components/boards";
-import { EmptyState, PageHeader, PageLoading, Segmented, Select } from "@/lib/ui";
+import { PageHeader, PageLoading, Segmented, Select } from "@/lib/ui";
 
 export default function ScoreboardPage() {
   return (
@@ -96,7 +97,7 @@ function Scoreboard() {
       ) : scope ? (
         <TeamBoardView key={scope} teamId={scope} weeksAgo={weeksAgo} />
       ) : (
-        <EmptyState icon="groups" title="You're not on a team yet" body="Once an Admin adds you to a team, its progress shows up here." />
+        <NoTeam body="Once an Admin adds you to a team, its progress shows up here." />
       )}
     </div>
   );

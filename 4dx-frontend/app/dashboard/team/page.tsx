@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { replaceQuery } from "@/lib/url";
 import { trpc } from "@/lib/trpc";
 import { useAction, useActiveTeam, useMe, useSeen } from "@/lib/app-state";
+import { NoTeam } from "@/lib/components/no-team";
 import { useHelpPage } from "@/lib/help/tour";
 import { MeetingGuests } from "@/lib/components/meeting-guests";
 import { ScheduleForm } from "@/lib/components/schedule-form";
@@ -34,7 +35,7 @@ function Team() {
 
   if (!me) return <PageLoading />;
   const scope = leadership && (wanted === "leadership" || !active) ? "leadership" : active;
-  if (!scope) return <EmptyState icon="groups" title="You're not on a team yet" body="An Admin adds people to teams." />;
+  if (!scope) return <NoTeam body="An Admin adds people to teams." />;
 
   const teams = me.isOrgLeader ? (org?.teams ?? []) : me.teams;
   const options = [...(leadership ? [{ id: "leadership", name: "Leadership" }] : []), ...teams.map((t) => ({ id: t.id, name: t.name }))];

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRequestPasswordReset } from "@/lib/hooks";
+import { AuthField, AuthFrame, AuthNote } from "@/lib/auth-frame";
 import { PlainButton } from "@/lib/ui";
 
 export default function ForgotPasswordPage() {
@@ -37,53 +38,26 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-page px-6">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-md border border-gray-200 bg-white p-8 shadow-sm"
-        style={{ borderRadius: "8px" }}
-      >
-        <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">4DX Platform</p>
-          <h1 className="mt-2 text-2xl font-semibold text-gray-950">Forgot your password?</h1>
+    <AuthFrame title="Forgot your password?" subtitle="Type the email you sign in with. We'll send you a link to choose a new password." foot={<Link href="/login">Back to sign in</Link>}>
+      {error && <AuthNote tone="bad">{error}</AuthNote>}
+      {message && (
+        <AuthNote tone={sent ? "good" : "plain"}>
+          {message}
+          {resetUrl && (
+            <Link href={resetUrl} className="mt-2 block font-medium underline">
+              Open local reset link
+            </Link>
+          )}
+        </AuthNote>
+      )}
+      <form onSubmit={handleSubmit} noValidate>
+        <div className="auth-fields">
+          <AuthField label="Email" type="email" placeholder="you@company.com" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value.toLowerCase())} aria-invalid={Boolean(error)} />
         </div>
-        <p className="text-sm leading-6 text-gray-600">
-          Type the email you sign in with. We'll send you a link to choose a new password.
-        </p>
-
-        <label className="mt-6 block text-sm font-semibold text-gray-800">
-          Email address
-          <input
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value.toLowerCase())}
-            className="mt-2 w-full border border-gray-300 px-3 py-3 text-sm outline-none focus:border-gray-900"
-            style={{ borderRadius: "6px" }}
-            autoComplete="email"
-            aria-invalid={Boolean(error)}
-          />
-        </label>
-
-        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
-        {message && (
-          <div className={`mt-4 border p-4 text-sm ${sent ? "border-green-200 bg-green-50 text-green-800" : "border-amber-300 bg-amber-50 text-amber-900"}`} style={{ borderRadius: "6px" }}>
-            <p className="font-semibold">{message}</p>
-            {resetUrl && (
-              <Link href={resetUrl} className="mt-3 inline-flex font-semibold text-green-900 underline">
-                Open local reset link
-              </Link>
-            )}
-          </div>
-        )}
-
-        <PlainButton type="submit" loading={isLoading} className="mt-6 flex w-full items-center justify-center bg-gray-950 px-4 py-3 text-sm font-semibold text-white" style={{ borderRadius: "6px" }}>
+        <PlainButton type="submit" loading={isLoading} className="auth-button">
           Send reset link
         </PlainButton>
-
-        <Link href="/login" className="mt-5 block text-center text-sm font-semibold text-gray-700">
-          Back to sign in
-        </Link>
       </form>
-    </main>
+    </AuthFrame>
   );
 }
