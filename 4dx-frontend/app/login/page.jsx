@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
+import { AuthField, AuthFrame, AuthNote } from "@/lib/auth-frame";
 import { PlainButton } from "@/lib/ui";
 import { forget } from "@/lib/offline/sync";
 
@@ -63,7 +64,6 @@ function getLoginFailureMessage(result, status) {
 }
 
 export default function LoginPage() {
-  const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -74,7 +74,8 @@ export default function LoginPage() {
 
   useEffect(() => {
     let cancelled = false;
-    setWhy(WHY[new URLSearchParams(window.location.search).get("why")] ?? "");
+    const query = new URLSearchParams(window.location.search);
+    setWhy(query.has("registered") ? "Your account is ready. Sign in to start." : WHY[query.get("why")] ?? "");
 
     async function loadProviders() {
       try {
@@ -98,11 +99,9 @@ export default function LoginPage() {
     };
   }, []);
 
-  const togglePassword = () => {
-    setShowPassword(!showPassword);
-  };
-
-  const handleSignIn = async () => {
+  const handleSignIn = async (event) => {
+    event.preventDefault();
+    if (loading) return;
     setError("");
 
     const normalizedEmail = email.trim().toLowerCase();
@@ -165,134 +164,54 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="auth-container">
-      <div className="left-panel">
-        <div className="brand">4DX</div>
-        <p className="tagline">Execution made simple.<br />Results that matter.</p>
-        <div className="wave-wrapper">
-          <svg viewBox="0 0 700 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" height="220">
-            <path
-              d="M0,160 C80,120 160,200 280,155 C400,110 480,185 600,150 C650,135 680,128 700,125 L700,220 L0,220 Z"
-              fill="rgba(255,255,255,0.07)"
-            />
-            <path
-              d="M0,185 C60,165 140,210 260,185 C380,160 460,200 580,175 C630,163 670,158 700,155 L700,220 L0,220 Z"
-              fill="rgba(255,255,255,0.10)"
-            />
-          </svg>
+    <AuthFrame title="Sign in" subtitle="Pick up where your team left off" foot="No account yet? Ask your Admin to add you or send you an invite.">
+      {why && !error && <AuthNote>{why}</AuthNote>}
+      {error && <AuthNote tone="bad">{error}</AuthNote>}
+
+      <form onSubmit={handleSignIn} noValidate>
+        <div className="auth-fields">
+          <AuthField
+            label="Email"
+            name="email"
+            type="email"
+            placeholder="you@company.com"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value.toLowerCase());
+              if (error) setError("");
+            }}
+            onBlur={() => {
+              if (email && !emailPattern.test(email.trim().toLowerCase())) {
+                setError("Enter a valid email address.");
+              }
+            }}
+            aria-invalid={Boolean(email && !emailPattern.test(email.trim().toLowerCase()))}
+          />
+          <AuthField
+            label="Password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            aside={<Link href="/forgot-password">Forgot password?</Link>}
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (error) setError("");
+            }}
+          />
         </div>
-      </div>
 
-      <div className="right-panel">
-        <div className="form-card">
-          <h1>Welcome Back</h1>
-          <p className="subtitle">Sign in to your account</p>
+        <PlainButton className="auth-button" type="submit" loading={loading}>
+          Sign in
+        </PlainButton>
+      </form>
 
-          {why && !error && (
-            <p role="status" style={{ backgroundColor: "var(--color-zinc-100)", borderRadius: "6px", textAlign: "left", marginTop: "16px", padding: "12px 14px", fontSize: "14px", lineHeight: 1.5 }}>
-              {why}
-            </p>
-          )}
-
-          {error && (
-            <p
-              role="alert"
-              style={{
-                color: "var(--text-color-red-800)",
-                backgroundColor: "var(--color-red-50)",
-                border: "1px solid var(--color-red-200)",
-                borderRadius: "6px",
-                textAlign: "left",
-                marginTop: "16px",
-                padding: "12px 14px",
-                fontSize: "14px",
-                lineHeight: 1.5,
-              }}
-            >
-              {error}
-            </p>
-          )}
-
-          <div className="fields">
-            <div className="input-wrapper">
-              <input
-                name="email"
-                type="email"
-                placeholder="Enter your email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value.toLowerCase());
-                  if (error) setError("");
-                }}
-                onBlur={() => {
-                  if (email && !emailPattern.test(email.trim().toLowerCase())) {
-                    setError("Enter a valid email address.");
-                  }
-                }}
-                aria-invalid={Boolean(email && !emailPattern.test(email.trim().toLowerCase()))}
-              />
-            </div>
-
-            <div className="input-wrapper">
-              <input
-                name="password"
-                type={showPassword ? "text" : "password"}
-                placeholder="Enter your password"
-                autoComplete="current-password"
-                value={password}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !loading) handleSignIn();
-                }}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  if (error) setError("");
-                }}
-              />
-              <button
-                className="eye-toggle"
-                onClick={togglePassword}
-                aria-label="Toggle password visibility"
-                type="button"
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  {showPassword ? (
-                    <>
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                      <circle cx="12" cy="12" r="3" />
-                    </>
-                  ) : (
-                    <>
-                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
-                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
-                      <line x1="1" y1="1" x2="23" y2="23" />
-                    </>
-                
-                  )}
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div className="forgot">
-            <Link href="/forgot-password">Forgot password?</Link>
-          </div>
-
-          <PlainButton className="btn-signin" type="button" onClick={handleSignIn} loading={loading}>
-            Sign In
-          </PlainButton>
-
-          {outlookEnabled && (
-            <PlainButton className="btn-signin" type="button" onClick={handleMicrosoftSignIn} style={{ marginTop: "12px", backgroundColor: "var(--color-white)", color: "var(--color-zinc-900)", border: "1px solid var(--color-zinc-300)" }}>
-              Sign in with Outlook
-            </PlainButton>
-          )}
-
-          <p className="signup-prompt">
-            Access to this platform is invite only. Ask your administrator to create your account or send an invite.
-          </p>
-        </div>
-      </div>
-    </div>
+      {outlookEnabled && (
+        <PlainButton className="auth-button is-second" type="button" onClick={handleMicrosoftSignIn}>
+          Sign in with Outlook
+        </PlainButton>
+      )}
+    </AuthFrame>
   );
 }
