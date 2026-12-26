@@ -15,20 +15,15 @@ services:
     autoDeploy: false
     buildCommand: npm ci --include=dev && npx prisma generate && npm --prefix 4dx-frontend ci --include=dev && npm --prefix 4dx-frontend run build
     # Free services have no separate step before a release, so the database is brought up to date here.
-    startCommand: npx prisma migrate deploy && npm run first-admin && npm --prefix 4dx-frontend run start -- -p $PORT
+    startCommand: sh scripts/start-live.sh
     healthCheckPath: /login
+    # Two secrets are typed straight into Render's Environment page, never here:
+    #   DATABASE_URL    the pooled address from Neon
+    #   ADMIN_PASSWORD  the first Admin's password (8+ characters); remove it after signing in
+    # Later, if wanted: RESEND_API_KEY and EMAIL_FROM, so the app can send emails.
     envVars:
-      # Both from Neon: DATABASE_URL is the pooled address, DIRECT_URL the direct one.
-      - key: DATABASE_URL
-        sync: false
-      - key: DIRECT_URL
-        sync: false
       - key: NEXTAUTH_SECRET
         generateValue: true
-      # The address people open, for example https://4dx-app.onrender.com
-      - key: NEXTAUTH_URL
-        sync: false
-      # The first account. ADMIN_PASSWORD can be removed once you've signed in and changed it.
       - key: COMPANY_NAME
         sync: false
       - key: COMPANY_TIMEZONE
@@ -36,11 +31,4 @@ services:
       - key: ADMIN_NAME
         sync: false
       - key: ADMIN_EMAIL
-        sync: false
-      - key: ADMIN_PASSWORD
-        sync: false
-      # Emails (forgotten passwords, reminders). Without a key the app says it can't send them.
-      - key: RESEND_API_KEY
-        sync: false
-      - key: EMAIL_FROM
         sync: false

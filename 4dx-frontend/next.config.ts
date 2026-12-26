@@ -8,7 +8,7 @@ process.env.NEXT_PUBLIC_BUILD ??= String(Date.now());
 // script-src keeps 'unsafe-inline' because prerendered pages carry inline bootstrap scripts and
 // can't take a nonce per request. Everything else, the lesson films included, comes from this site.
 const isDev = process.env.NODE_ENV === "development";
-const siteOrigin = (process.env.NEXTAUTH_URL || "http://localhost:3000").replace(/\/$/, "");
+const siteOrigin = (process.env.NEXTAUTH_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000").replace(/\/$/, "");
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
