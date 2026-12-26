@@ -1,24 +1,28 @@
-# The new 4DX: one service (the web app talks to the database itself) and its own new database.
-# It runs beside the first 4DX (4dx-platform-backend on Render, 4dxfrontend on Vercel) and
-# touches neither. Never point DATABASE_URL at the first one's database: the migrations here
-# start from an older version of it and clear its goals.
+# The new 4DX on free hosting: one Render web service (the web app talks to the database itself)
+# and a free Neon database. Render's own free database is deleted after 30 days, so it isn't used.
+# It runs beside the first 4DX and touches neither its site nor its data. Never point DATABASE_URL
+# at the first one's database.
+#
+# Free means it sleeps after 15 quiet minutes, takes about a minute to wake up, and sends no
+# reminders while it's asleep. Changing the plan to "starter" keeps it awake.
 services:
   - type: web
     name: 4dx-app
     runtime: node
     branch: launch
-    buildCommand: npm ci --include=dev && npx prisma generate && npm --prefix 4dx-frontend ci --include=dev && npm --prefix 4dx-frontend run build
-    preDeployCommand: npx prisma migrate deploy && npm run first-admin
-    startCommand: npm --prefix 4dx-frontend run start -- -p $PORT
-    healthCheckPath: /login
-    # The app sends meeting reminders and morning summaries itself, so it has to stay awake.
-    plan: starter
+    region: frankfurt
+    plan: free
     autoDeploy: false
+    buildCommand: npm ci --include=dev && npx prisma generate && npm --prefix 4dx-frontend ci --include=dev && npm --prefix 4dx-frontend run build
+    # Free services have no separate step before a release, so the database is brought up to date here.
+    startCommand: npx prisma migrate deploy && npm run first-admin && npm --prefix 4dx-frontend run start -- -p $PORT
+    healthCheckPath: /login
     envVars:
+      # Both from Neon: DATABASE_URL is the pooled address, DIRECT_URL the direct one.
       - key: DATABASE_URL
-        fromDatabase: { name: 4dx-db, property: connectionString }
+        sync: false
       - key: DIRECT_URL
-        fromDatabase: { name: 4dx-db, property: connectionString }
+        sync: false
       - key: NEXTAUTH_SECRET
         generateValue: true
       # The address people open, for example https://4dx-app.onrender.com
@@ -40,7 +44,3 @@ services:
         sync: false
       - key: EMAIL_FROM
         sync: false
-
-databases:
-  - name: 4dx-db
-    plan: basic-256mb

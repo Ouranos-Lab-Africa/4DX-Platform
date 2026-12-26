@@ -68,6 +68,6 @@ cd 4dx-frontend && npx tsc --noEmit && npm run lint && npm run build
 
 ## Deploying
 
-`render.yaml` describes the live setup: one web service (`4dx-app`) built from the `launch` branch, with its own new database. Before each release it runs the migrations, then `npm run first-admin`, which makes the company and its first Admin if the database is empty.
+`render.yaml` describes the live setup on free hosting: one Render web service (`4dx-app`) built from the `launch` branch, and a Neon Postgres database. Each start runs the migrations, then `npm run first-admin`, which makes the company and its first Admin if the database is empty.
 
-Don't use the first 4DX's database. Its history went a different way, and the migrations here clear old goals.
+Don't use the first 4DX's database. Its history went a different way, and the migration here stops as soon as it meets it.
