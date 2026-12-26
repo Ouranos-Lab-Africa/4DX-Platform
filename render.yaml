@@ -9,7 +9,7 @@ services:
   - type: web
     name: 4dx-app
     runtime: node
-    branch: launch
+    branch: main
     region: frankfurt
     plan: free
     autoDeploy: false
