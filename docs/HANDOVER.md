@@ -60,6 +60,8 @@ Push to `main`, wait for the green check on GitHub, then press Manual Deploy on 
 
 ## Limits of free hosting
 
-- The site sleeps after 15 quiet minutes and takes about a minute to wake up.
-- Reminders and morning summaries are not sent while it sleeps. Render's paid Starter plan keeps it awake.
+- The site sleeps after 15 quiet minutes and takes about a minute to wake up. No reminders are sent while it sleeps.
+- So on work days it's kept awake from about 6:30 to 19:00 (Lagos). GitHub opens it each morning (`.github/workflows/wake.yml`, in the private repo), and the site then visits itself every 10 minutes (`server/keepAwake.ts`).
+- Evenings and weekends it still sleeps. Render's paid Starter plan keeps it awake all the time. Then delete `wake.yml` and set `KEEP_AWAKE` to `no`.
+- If the site's address changes, set the `SITE_URL` variable in the GitHub repo (Settings > Secrets and variables > Actions > Variables).
 - Neon's free plan holds 1 GB.

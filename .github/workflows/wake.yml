@@ -1,0 +1,20 @@
+name: Wake the site
+# Render's free plan puts the site to sleep. This opens it each work morning, before 8:00 in Lagos,
+# and the site then keeps itself awake until 19:00 (server/keepAwake.ts). A paid plan doesn't need it.
+# Tried three times, because GitHub can start these late.
+on:
+  schedule:
+    - cron: "23 5 * * 1-5"
+    - cron: "53 5 * * 1-5"
+    - cron: "33 6 * * 1-5"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # If the site's address changes, set SITE_URL under Settings > Secrets and variables > Actions > Variables.
+      SITE_URL: ${{ vars.SITE_URL || 'https://fourdx-app-6j4k.onrender.com' }}
+    steps:
+      - run: curl -fsS -o /dev/null --max-time 120 --retry 4 --retry-delay 10 --retry-all-errors "$SITE_URL/login"
