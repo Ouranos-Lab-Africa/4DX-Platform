@@ -37,6 +37,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   env: { NEXT_PUBLIC_BUILD: process.env.NEXT_PUBLIC_BUILD },
+  // Admins add people themselves, so there's no signing up.
+  async redirects() {
+    return [{ source: "/signup", destination: "/login", permanent: false }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

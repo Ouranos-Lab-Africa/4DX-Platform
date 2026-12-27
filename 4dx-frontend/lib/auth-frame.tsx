@@ -1,46 +1,48 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { calm } from "@/lib/motion";
 import { cn } from "@/lib/ui";
 
-/* How many tasks are done by the end of each week. Three weeks are still to come. */
-const DONE = [2, 3, 5, 6, 8, 10, 11, 13, 15];
-const AHEAD = [17, 18, 20];
-const GOAL = 20;
-const COLUMN = 52;
-const ROW = 20;
-const BASE = GOAL * ROW + 48;
+const BRANCHES = 12;
+/* Done before today. Each task is one more branch, so the goal goes up by one with each tick. */
+const BEFORE = 8;
+const TASKS = ["Connect the Ikeja branch", "Connect the Lekki branch", "Connect the Yaba branch"];
 
-/** What 4DX is, in one picture: every week adds a few small tasks, and they climb to the goal. */
-function Climb() {
-  const weeks = [...DONE, ...AHEAD];
-  const now = DONE.length - 1;
-  const width = weeks.length * COLUMN;
+/** What 4DX does, in one picture: a small task gets ticked, and the big goal moves. */
+function GoalInMotion() {
+  // Even steps show the next task, odd steps tick it.
+  const last = TASKS.length * 2 - 1;
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    if (step >= last) return;
+    const t = setTimeout(() => setStep(calm() ? last : step + 1), calm() ? 0 : step % 2 ? 1300 : 900);
+    return () => clearTimeout(t);
+  }, [step, last]);
+  const task = Math.floor(step / 2);
+  const ticked = step % 2 === 1;
+  const done = BEFORE + task + (ticked ? 1 : 0);
   return (
-    <svg className="climb" viewBox={`0 0 ${width} ${BASE}`} aria-hidden="true">
-      <line x1="0" x2={width} y1="40" y2="40" className="climb-goal" />
-      <text x="0" y="24" className="climb-name">Your big goal</text>
-      <text x={width} y="24" textAnchor="end" className="climb-count">{`${DONE[now]} of ${GOAL} tasks done`}</text>
-      {weeks.map((tasks, week) => (
-        <g key={week} className="climb-week" style={{ animationDelay: `${week * 40}ms` }}>
-          {Array.from({ length: tasks }, (_, task) => {
-            const fresh = week === now && task >= DONE[now - 1];
-            return (
-              <rect
-                key={task}
-                x={week * COLUMN + 2}
-                y={BASE - (task + 1) * ROW + 4}
-                width={COLUMN - 8}
-                height={ROW - 6}
-                rx="4"
-                className={week > now ? "climb-ahead" : fresh ? "climb-fresh" : "climb-done"}
-                style={week > now || fresh ? undefined : { opacity: 0.2 + (week / now) * 0.6 }}
-              />
-            );
-          })}
-        </g>
-      ))}
-    </svg>
+    <div className="moving" aria-hidden="true">
+      <p key={task} className="moving-task" data-done={ticked || undefined}>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10" />
+          <path d="m7.5 12.4 3 3 6-6.6" pathLength="1" />
+        </svg>
+        {TASKS[task]}
+      </p>
+      <div className="moving-bar">
+        {Array.from({ length: BRANCHES }, (_, i) => (
+          <i key={i} data-on={i < done || undefined} />
+        ))}
+      </div>
+      <p className="moving-goal">
+        <span>Goal: connect all {BRANCHES} branches</span>
+        <span>
+          {done} of {BRANCHES}
+        </span>
+      </p>
+    </div>
   );
 }
 
@@ -50,8 +52,10 @@ export function AuthFrame({ title, subtitle, children, foot }: { title: string; 
     <main className="auth">
       <section className="auth-story">
         <p className="auth-mark">4DX</p>
-        <p className="auth-line">Big goals, finished one small task at a time</p>
-        <Climb />
+        <p className="auth-line">
+          Big goals, <span>one small task at a time</span>
+        </p>
+        <GoalInMotion />
       </section>
       <section className="auth-side">
         <div className="auth-form">

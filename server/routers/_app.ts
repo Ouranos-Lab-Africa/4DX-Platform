@@ -9,7 +9,6 @@ import { teamsRouter } from "./teams";
 import { peopleRouter } from "./people";
 import { adminRouter } from "./admin";
 import { notificationsRouter } from "./notifications";
-import { invitesRouter } from "./invites";
 
 export const appRouter = router({
   auth: authRouter,
@@ -22,7 +21,6 @@ export const appRouter = router({
   people: peopleRouter,
   admin: adminRouter,
   notifications: notificationsRouter,
-  invites: invitesRouter,
 });
 
 export type AppRouter = typeof appRouter;
