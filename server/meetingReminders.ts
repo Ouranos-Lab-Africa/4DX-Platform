@@ -15,6 +15,15 @@ function isDue(at: Date, now: Date) {
   return ms <= MEETING_WINDOW_BEFORE_MIN * 60000 && ms > -LATE_GRACE_MIN * 60000;
 }
 
+/** When the next reminder is due to go out. */
+export async function nextReminderAt(db: PrismaClient, now = new Date()) {
+  const meeting = { meetingDay: true, meetingTime: true } as const;
+  const orgs = await db.organization.findMany({ select: { timezone: true, ...meeting, teams: { where: { archivedAt: null }, select: meeting } } });
+  const times = orgs.flatMap((o) => [o, ...o.teams].map((m) => upcomingMeeting(m.meetingDay, m.meetingTime, o.timezone, now)?.getTime() ?? Infinity));
+  // One that is on right now has been handled by the look that has just finished.
+  return Math.min(Infinity, ...times.map((t) => t - MEETING_WINDOW_BEFORE_MIN * 60000).filter((t) => t > now.getTime()));
+}
+
 /**
  * Sends "your weekly meeting starts in 15 minutes" (in-app + email) to every
  * participant of each team meeting and each org's leadership meeting that is

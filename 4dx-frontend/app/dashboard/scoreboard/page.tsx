@@ -29,7 +29,7 @@ function Scoreboard() {
 
   const canSeeCompany = Boolean(me && (me.isOrgLeader || me.isAdmin || me.leadsATeam));
   const seesAllTeams = Boolean(me && (me.isOrgLeader || me.isAdmin));
-  const { data: org } = trpc.scoreboard.org.useQuery({}, { enabled: seesAllTeams, staleTime: 60_000 });
+  const { data: org } = trpc.scoreboard.org.useQuery({ weeksAgo: 0 }, { enabled: seesAllTeams, staleTime: 60_000 });
   const { data: shown } = trpc.scoreboard.org.useQuery({ weeksAgo }, { enabled: showsCompany && canSeeCompany });
 
   if (!me) return <PageLoading />;

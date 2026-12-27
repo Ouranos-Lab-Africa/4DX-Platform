@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { signOut } from "next-auth/react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { create } from "zustand";
 import { trpc } from "../trpc";
 import type { Me } from "../types";
@@ -26,7 +26,7 @@ export function OfflineGate({ children }: { children: React.ReactNode }) {
   return children;
 }
 
-const PAGES = ["/dashboard", "/dashboard/scoreboard", "/dashboard/team", "/dashboard/meeting", "/dashboard/guide", "/dashboard/settings"];
+const PAGES = ["/dashboard", "/dashboard/admin", "/dashboard/scoreboard", "/dashboard/team", "/dashboard/meeting", "/dashboard/guide", "/dashboard/settings"];
 const REFRESH_MS = 15 * 60_000;
 const TASKS_KEPT = 60;
 
@@ -83,17 +83,38 @@ export function KeepReady({ me }: { me: Me }) {
   return null;
 }
 
+const SLOW_MS = 4000;
+/** True once answers have been awaited for a while, as when the free server is still waking up. */
+function useSlow(on: boolean) {
+  const busy = useIsFetching() > 0 && on;
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!busy) return setSlow(false);
+    const id = setTimeout(() => setSlow(true), SLOW_MS);
+    return () => clearTimeout(id);
+  }, [busy]);
+  return slow;
+}
+
 /** One line at the top while something is different from normal. Nothing at all otherwise. */
 export function SyncBar() {
   const { online, sending, waiting, refused } = useSync();
   const [looking, setLooking] = useState(false);
   const saving = online && sending && waiting.length > 0;
+  const slow = useSlow(online && !saving);
   return (
     <div role="status" aria-label="Connection" className="empty:hidden md:mb-5">
       {!online && (
         <p className="flex items-center justify-center gap-2 bg-amber-400 px-4 py-2 text-center text-[13px] font-medium text-amber-950">
           <Icon name="cloud_off" className="text-[18px]" />
-          {waiting.length === 0 ? "You're offline. Keep working, and it will be saved when you're back." : `You're offline. ${plural(waiting.length, "change")} on this device will be saved when you're back.`}
+          {navigator.onLine ? "Connecting to 4DX." : "You're offline."}{" "}
+          {waiting.length === 0 ? "Keep working, and it will be saved when you're back." : `${plural(waiting.length, "change")} on this device will be saved when you're back.`}
+        </p>
+      )}
+      {slow && (
+        <p className="flex items-center justify-center gap-2 bg-zinc-200 px-4 py-2 text-center text-[13px] font-medium text-zinc-800">
+          <Spinner className="h-3.5 w-3.5" />
+          Getting the latest. What you see may be a little old.
         </p>
       )}
       {saving && (

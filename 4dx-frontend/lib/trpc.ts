@@ -1,5 +1,5 @@
 import { createTRPCReact } from "@trpc/react-query";
-import { httpBatchLink, httpLink, splitLink, TRPCClientError, type TRPCLink } from "@trpc/client";
+import { httpBatchStreamLink, httpLink, splitLink, TRPCClientError, type TRPCLink } from "@trpc/client";
 import { observable } from "@trpc/server/observable";
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import superjson from "superjson";
@@ -94,7 +94,8 @@ export const trpcClient = trpc.createClient({
     splitLink({
       condition: (op) => Boolean(op.context.changeId),
       true: httpLink({ url, transformer, fetch: send, headers: ({ op }) => ({ "x-change-id": String(op.context.changeId) }) }),
-      false: httpBatchLink({ url, transformer, fetch: send, maxURLLength: 6000 }),
+      // Each answer is shown as soon as it's ready, so a slow one doesn't hold up the rest.
+      false: httpBatchStreamLink({ url, transformer, fetch: send, maxURLLength: 6000 }),
     }),
   ],
 });

@@ -31,7 +31,7 @@ function Team() {
   const wanted = params.get("team");
   const { teamId: active, choose } = useActiveTeam(me, wanted === "leadership" ? null : wanted);
   const leadership = Boolean(me && (me.isOrgLeader || me.leadsATeam));
-  const { data: org } = trpc.scoreboard.org.useQuery({}, { enabled: Boolean(me?.isOrgLeader), staleTime: 60_000 });
+  const { data: org } = trpc.scoreboard.org.useQuery({ weeksAgo: 0 }, { enabled: Boolean(me?.isOrgLeader), staleTime: 60_000 });
 
   if (!me) return <PageLoading />;
   const scope = leadership && (wanted === "leadership" || !active) ? "leadership" : active;
