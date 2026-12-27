@@ -2,6 +2,8 @@
 
 Newest first.
 
+- **2026-12-27. The CRM reports work under the rep who did it** (`POST /api/v1/work`), and the goal's lead is always asked if it's right, even when the key works as the MD. A deal marked won by mistake must not move a goal unseen.
+- **2026-12-27. The demo company lives in the real one,** marked by ids that start with `demo-`, so it can be looked at with the real Admin account and taken out with one switch.
 - **2026-12-27. The next repeating task is made when the last one is finished,** not on a timer. So missed weeks don't pile up, and it works while the free server sleeps. Whoever is late gets the next date that's still ahead.
 - **2026-12-27. Results for a goal can't repeat.** Winning a client happens once. Weekly work counts toward a weekly target instead.
 - **2026-12-27. The icon font holds only the icons in use** and sits inside the stylesheet. Loaded on its own, slow connections showed the icons' names as words.

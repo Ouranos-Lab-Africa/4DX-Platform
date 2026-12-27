@@ -12,7 +12,8 @@ Everything needed to run 4DX is in this repo, except the secrets and the data.
 | Database | Neon, King's Lot Writing, Frankfurt, free plan. In use since 27 Dec 2026 | project `4dx`, database `fourdx` |
 | Old trial database | Render, same workspace. Not used any more; it expires on 25 Jan 2027 | `4dx-db` |
 | Emails | Ready for Outlook, not linked yet | see "Linking Outlook" |
-| CRM and other apps | Ready, none connected yet | see [API.md](API.md) |
+| CRM (Horizon) and other apps | Horizon's half is written (`apps/integrations/fourdx.py` in horizon-core), not switched on yet | see [API.md](API.md) |
+| Web address | `4dx.ouranos.com.ng` is added on Render. It works once Go54, where the domain is managed, has the record: CNAME, name `4dx`, value `fourdx-app-6j4k.onrender.com`. Then set `NEXTAUTH_URL` to `https://4dx.ouranos.com.ng` on Render, and `SITE_URL` in the GitHub repo | |
 
 The first 4DX is separate: https://4dxfrontend.vercel.app, with its own database, and a Render backend built from `main`. It has its own repos. Don't push this code to the `main` branch of `4DX-Platform`: that can redeploy the old backend.
 

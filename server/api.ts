@@ -72,6 +72,16 @@ const newTask = z.strictObject({
   weeklyTargetId: z.string().nullish(),
   amount: z.number().optional(),
 });
+/** Something a person has already done, as the CRM saw it. */
+const work = z.strictObject({
+  title: z.string().trim().min(1),
+  person: z.string().optional(),
+  goalId: z.string().optional(),
+  weeklyTargetId: z.string().optional(),
+  amount: z.number().positive().default(1),
+  /** The day it happened. Left out: now. */
+  day: z.iso.date("Write the day like 2027-01-31.").optional(),
+});
 const editTask = newTask.omit({ person: true }).partial();
 const progress = z.strictObject({ add: z.number().optional(), set: z.number().optional(), note: z.string().max(500).optional() }).refine((p) => (p.add === undefined) !== (p.set === undefined), "Send either add or set, not both.");
 const status = z.strictObject({ status: z.enum(["TODO", "IN_PROGRESS", "BLOCKED", "DONE"]), happened: z.boolean().optional(), note: z.string().max(1000).optional(), amount: z.number().positive().optional() });
@@ -145,6 +155,22 @@ async function answer(req: Request, path: string[]): Promise<{ status?: number; 
       if (p.add !== undefined && goal.source === "TEAM_GOALS") throw new Refused(400, "This goal adds up its teams' goals. Move the team's goal instead.");
       await act.goals.updateWigValue({ id: goal.id, currentValue: p.set ?? Math.round((goal.currentValue + p.add!) * 1e6) / 1e6 });
       return { data: { goal: goalOut((await goals()).find((g) => g.id === id)!), needsCheck: false } };
+    }
+
+    case "POST work": {
+      const w = work.parse(await body(req));
+      const day = deadlineOf(w.day, actor.timeZone);
+      // Written as five o'clock, so today can still be ahead. Tomorrow can't.
+      if (day && day.getTime() - Date.now() > 17 * 3600_000) throw new Refused(400, "That day hasn't come yet.");
+      const t = await act.tasks.quickLog({
+        note: w.title,
+        personId: w.person ? await findPerson(actor.orgId, w.person) : undefined,
+        wigId: w.goalId,
+        leadMeasureId: w.weeklyTargetId,
+        amount: w.amount,
+        doneAt: day ? new Date(Math.min(day.getTime(), Date.now())) : undefined,
+      });
+      return { status: 201, data: { task: t.id, needsCheck: t.outcome === "CLAIMED" } };
     }
 
     case "GET tasks": {
