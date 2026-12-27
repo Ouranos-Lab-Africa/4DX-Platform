@@ -3,11 +3,14 @@ import superjson from "superjson";
 import { type Context } from "./context";
 import { loadActor } from "./access";
 import { once } from "./deviceChanges";
+import { plainError } from "./plainError";
 
 export const SWITCHED_OFF = "Your account has been switched off. Ask your Admin if that's a mistake.";
 
 const t = initTRPC.context<Context>().create({
   transformer: superjson,
+  /** People read these, so they never get a code or a list of technical checks. */
+  errorFormatter: ({ shape, error }) => ({ ...shape, message: plainError(error) }),
 });
 
 export const router = t.router;

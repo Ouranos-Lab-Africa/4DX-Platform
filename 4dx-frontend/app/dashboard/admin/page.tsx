@@ -84,7 +84,7 @@ function People({ data, meId }: { data: Overview; meId: string }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-2xl text-[13px] text-zinc-600">
+        <p className="max-w-[65ch] text-[13px] leading-relaxed text-zinc-600">
           <span className="font-medium text-zinc-800">MD</span> sets company goals and can give anyone a task. The <span className="font-medium text-zinc-800">MD Assistant</span> does the same, except assign to the MD. Both sit above teams. One of each.
           {!hasMd && <span className="text-amber-700"> Nobody is MD yet.</span>}
         </p>
@@ -288,7 +288,7 @@ function AddPerson({ open, onClose, data }: { open: boolean; onClose: () => void
           <Button
             variant="primary"
             loading={create.isPending}
-            disabled={!name.trim() || !email.trim() || password.length < 8}
+            why={!name.trim() ? "Type their name first." : !/^\S+@\S+\.\S+$/.test(email.trim()) ? "Type their work email, like ada@company.com." : password.length < 8 && "The password needs 8 characters or more."}
             onClick={() => create.mutate({ name: name.trim(), email: email.trim(), password, orgRole, teamId: aboveTeams ? undefined : teamId || undefined, teamRole })}
           >
             Add
@@ -366,7 +366,7 @@ function ResetPassword({ person, onClose }: { person: { id: string; name: string
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" disabled={password.length < 8} loading={reset.isPending} onClick={() => reset.mutate({ userId: person.id, password })}>
+          <Button variant="primary" why={password.length < 8 && "The password needs 8 characters or more."} loading={reset.isPending} onClick={() => reset.mutate({ userId: person.id, password })}>
             Set password
           </Button>
         </>
@@ -388,7 +388,7 @@ function Teams({ data }: { data: Overview }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[13px] text-zinc-600">Each team has one Team Lead and one Deputy. The Deputy runs the team day-to-day alongside the Lead.</p>
+        <p className="max-w-[65ch] text-[13px] leading-relaxed text-zinc-600">Each team has one Team Lead and one Deputy. The Deputy runs the team day-to-day alongside the Lead.</p>
         <Button variant="primary" icon="add" data-tour="admin-new-team" onClick={() => setCreating(true)}>
           New team
         </Button>
@@ -462,7 +462,7 @@ function CreateTeam({ open, onClose, data }: { open: boolean; onClose: () => voi
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" disabled={name.trim().length < 2} loading={create.isPending} onClick={() => create.mutate({ name: name.trim(), description: description.trim() || undefined, leadId: leadId || undefined, deputyId: deputyId || undefined })}>
+          <Button variant="primary" why={name.trim().length < 2 && "Give the team a name first."} loading={create.isPending} onClick={() => create.mutate({ name: name.trim(), description: description.trim() || undefined, leadId: leadId || undefined, deputyId: deputyId || undefined })}>
             Create team
           </Button>
         </>
@@ -569,7 +569,7 @@ function ManageTeam({ team, data, onClose }: { team: Overview["teams"][number]; 
               ))}
             </Select>
           </Field>
-          <Button variant="primary" disabled={!addId} loading={add.isPending} onClick={() => add.mutate({ teamId: team.id, userId: addId, role: addRole })}>
+          <Button variant="primary" why={!addId && "Pick a person first."} loading={add.isPending} onClick={() => add.mutate({ teamId: team.id, userId: addId, role: addRole })}>
             <Icon name="person_add" className="text-[18px]" />
             Add
           </Button>

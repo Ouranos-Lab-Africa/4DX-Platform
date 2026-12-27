@@ -1,13 +1,16 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { replaceQuery } from "@/lib/url";
+import { useKeepPlace } from "@/lib/keep-place";
 import { trpc } from "@/lib/trpc";
 import { useGoalUi, useMe, useTaskUi } from "@/lib/app-state";
 import { NewTaskDialog, TaskDrawer } from "@/lib/components/tasks";
-import { SearchBar } from "@/lib/components/search";
+import { PhoneNav, type PhoneTab } from "@/lib/components/phone-nav";
+import { SearchBar, useSearch } from "@/lib/components/search";
+import { useSwipePages } from "@/lib/swipe";
 import { InstallDialog, KeepReady, leave4dx, OfflineGate, SyncBar, useInstall } from "@/lib/offline/ui";
 import { Film } from "@/lib/help/film";
 import { Intro } from "@/lib/help/intro";
@@ -16,7 +19,7 @@ import { HelpButton, TourOverlay, useTour } from "@/lib/help/tour";
 import { GoalHistoryDialog, MeasureDetailDialog } from "@/lib/components/measures";
 import { ORG_ROLE_LABEL, TEAM_ROLE_LABEL, fmtTime, timeAgo } from "@/lib/format";
 import type { Me } from "@/lib/types";
-import { Asker, Avatar, Button, cn, Icon, Menu, MenuItem, Modal, PageLoading, Toaster } from "@/lib/ui";
+import { Asker, Avatar, Button, cn, Icon, Menu, MenuItem, Modal, PageLoading, Toaster, useTuckedTitle } from "@/lib/ui";
 import { Glide } from "@/lib/motion";
 
 type NavItem = { href: string; label: string; icon: string; show: (me: Me) => boolean; also?: string };
@@ -59,6 +62,28 @@ function Shell({ children }: { children: React.ReactNode }) {
   const openNewTask = useTaskUi((s) => s.openNewTask);
   const openGoal = useGoalUi((s) => s.openGoal);
 
+  useKeepPlace();
+  const searching = useSearch((s) => s.open);
+  const tucked = useTuckedTitle((s) => s.title);
+  const page = useRef<HTMLElement>(null);
+  const isActive = (n: NavItem) => (n.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(n.href) || Boolean(n.also && pathname.startsWith(n.also)));
+  const nav = me ? NAV.filter((n) => n.show(me)) : [];
+  const everyone = me?.isOrgLeader ? "all" : "team";
+  const shortcuts: Record<string, PhoneTab["shortcuts"]> = {
+    "/dashboard": [
+      { label: "New task", icon: "add", go: () => openNewTask({}) },
+      { label: "Finished tasks", icon: "task_alt", go: "/dashboard?show=done" },
+      ...(me?.isOrgLeader || me?.managesATeam ? [{ label: "Who is stuck", icon: "front_hand", go: `/dashboard?who=${everyone}&show=stuck` }, { label: "Tasks I gave out", icon: "outbox", go: "/dashboard?who=given" }] : []),
+    ],
+    "/dashboard/team": [{ label: "Weekly meeting", icon: "event", go: "/dashboard/meeting" }],
+    "/dashboard/admin": [
+      { label: "People", icon: "person", go: "/dashboard/admin" },
+      { label: "Teams", icon: "groups", go: "/dashboard/admin?tab=teams" },
+      { label: "Connections", icon: "link", go: "/dashboard/admin?tab=connections" },
+    ],
+  };
+  const tabs: PhoneTab[] = nav.map((n) => ({ href: n.href, label: n.label, icon: n.icon, active: isActive(n), shortcuts: shortcuts[n.href] ?? [] }));
+  useSwipePages(page, tabs);
   useEffect(() => {
     const here = NAV.find((n) => n.href === pathname)?.label ?? OTHER_TITLES[pathname];
     document.title = here ? `${here} · 4DX` : "4DX";
@@ -124,8 +149,6 @@ function Shell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const nav = NAV.filter((n) => n.show(me));
-  const isActive = (n: NavItem) => (n.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(n.href) || Boolean(n.also && pathname.startsWith(n.also)));
 
   return (
     <div className="min-h-screen bg-page text-zinc-900">
@@ -166,12 +189,20 @@ function Shell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Top bar (mobile) */}
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-zinc-200 bg-white px-4 md:hidden">
-        <span className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900 text-[11px] font-bold text-white">4DX</span>
-          <span className="text-sm font-semibold">{me.org.name}</span>
+      <header className={cn("sticky top-0 flex h-14 items-center justify-between gap-2 border-b border-zinc-200 bg-white px-4 md:hidden", searching ? "z-30" : "z-20")}>
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-zinc-900 text-[11px] font-bold text-white">4DX</span>
+          {/* The page's own title takes the company's place once it has scrolled away. */}
+          <span className="relative h-5 min-w-0 flex-1 overflow-hidden text-sm font-semibold leading-5">
+            <span aria-hidden={Boolean(tucked)} className={cn("block truncate transition-[translate,opacity] duration-200 motion-reduce:transition-none", tucked && "-translate-y-5 opacity-0")}>
+              {me.org.name}
+            </span>
+            <span aria-hidden className={cn("block truncate transition-[translate,opacity] duration-200 motion-reduce:transition-none", tucked ? "-translate-y-5" : "opacity-0")}>
+              {tucked}
+            </span>
+          </span>
         </span>
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           {doesTasks(me) && <SearchBar compact />}
           <HelpButton compact />
           <Notifications />
@@ -187,31 +218,11 @@ function Shell({ children }: { children: React.ReactNode }) {
         </div>
         <SyncBar />
         <MeetingBanner />
-        <main className="mx-auto max-w-6xl px-4 pb-28 pt-4 md:px-8 md:pb-12 md:pt-0">{children}</main>
+        <main ref={page} className="mx-auto max-w-6xl px-4 pb-32 pt-4 md:px-8 md:pb-12 md:pt-0">{children}</main>
       </div>
 
-      {/* Bottom nav (mobile) */}
-      <nav data-tour="nav" className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
-        <div className="relative isolate flex p-1">
-        <Glide on={pathname} className="-z-10 rounded-xl bg-zinc-100" />
-        {nav.map((n) => (
-          <Link key={n.href} href={n.href} data-on={isActive(n) || undefined} className={cn("flex flex-1 flex-col items-center gap-0.5 py-1 text-[11px] font-medium", isActive(n) ? "text-zinc-900" : "text-zinc-500")}>
-            <Icon name={n.icon} filled={isActive(n)} className="text-[22px]" />
-            {n.label}
-          </Link>
-        ))}
-        </div>
-      </nav>
-      {doesTasks(me) && (
-        <button
-          onClick={() => openNewTask({})}
-          aria-label="New task"
-          data-tour="new-task"
-          className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-zinc-900 text-white shadow-lg md:hidden"
-        >
-          <Icon name="add" className="text-[28px]" />
-        </button>
-      )}
+      {/* Bottom bar (mobile) */}
+      <PhoneNav tabs={tabs} onNew={doesTasks(me) ? () => openNewTask({}) : undefined} hidden={searching} />
 
       <KeepReady me={me} />
       <InstallDialog />
@@ -341,7 +352,7 @@ function Notifications() {
               )}
             </div>
             <div className="max-h-96 overflow-y-auto">
-              {!items?.length && <p className="px-3 py-6 text-center text-[13px] text-zinc-500">You're all caught up.</p>}
+              {!items?.length && <p className="px-3 py-6 text-center text-[13px] text-zinc-500">You're all caught up. New tasks and answers show up here.</p>}
               {items?.map((n) => {
                 const payload = (n.payloadJson ?? {}) as { title?: string; body?: string; link?: string; answered?: boolean };
                 const notice: Notice = { ...payload, title: payload.title ?? (n.type === "PASSWORD_CHANGED" ? "Your password was changed" : "Notification"), createdAt: n.createdAt };

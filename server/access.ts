@@ -53,7 +53,7 @@ export async function loadActor(db: PrismaClient, userId: string): Promise<Actor
   if (!user) throw new TRPCError({ code: "UNAUTHORIZED", message: "User not found." });
   const membership = user.orgMemberships[0];
   if (!membership) {
-    throw new TRPCError({ code: "FORBIDDEN", message: "You are not part of an organization yet." });
+    throw new TRPCError({ code: "FORBIDDEN", message: "You're not in a company on 4DX yet. Ask your Admin to add you." });
   }
 
   const teams = user.teamMemberships;

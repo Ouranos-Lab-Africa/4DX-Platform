@@ -189,7 +189,7 @@ function Stuck({ data }: { data: MeetingData }) {
   if (data.blockedTasks.length === 0 && others.length === 0)
     return (
       <Card>
-        <EmptyState icon="check_circle" title="Nobody is stuck" compact />
+        <EmptyState icon="check_circle" title="Nobody is stuck" body="When someone says they're stuck, sort it out together here." compact />
       </Card>
     );
   return (

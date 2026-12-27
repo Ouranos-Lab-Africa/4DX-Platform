@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useId, useEffect, useRef, useState, type ReactNode } from "react";
+import { useSwipeAway } from "./swipe";
 import { create } from "zustand";
 import { initials, type Tone } from "./format";
 import { Glide, Grow, Skeleton, useBusyBar, useHold, useLean, useThrow } from "./motion";
@@ -32,23 +33,35 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   loading?: boolean;
   /** Leans toward the mouse. On for the main buttons, unless told otherwise. */
   lean?: boolean;
+  /** What is still missing. The button looks off, and says this when it's pressed. */
+  why?: string | false | null;
 };
 
-export function Button({ variant = "secondary", size = "md", icon, loading, lean = variant === "primary" && size === "md", className, children, disabled, ...rest }: ButtonProps) {
+export function Button({ variant = "secondary", size = "md", icon, loading, lean = variant === "primary" && size === "md", why, onClick, className, children, disabled, ...rest }: ButtonProps) {
   const bar = useBusyBar(loading);
-  const leaning = useLean<HTMLButtonElement>(lean);
+  const leaning = useLean<HTMLButtonElement>(lean && !why);
+  const [pressed, setPressed] = useState(false);
+  const id = useId();
+  const telling = Boolean(why && pressed);
   const variants = {
-    primary: "bg-zinc-900 text-white hover:bg-zinc-700 disabled:bg-zinc-400",
+    primary: why ? "bg-zinc-400 text-white" : "bg-zinc-900 text-white hover:bg-zinc-700 disabled:bg-zinc-400",
     secondary: "bg-white text-zinc-800 border border-zinc-300 hover:bg-zinc-50 disabled:text-zinc-400",
     ghost: "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 disabled:text-zinc-300",
     danger: "bg-white text-red-700 border border-red-200 hover:bg-red-50",
     success: "bg-emerald-700 text-snow hover:bg-emerald-600",
   };
   const sizes = { sm: "h-8 px-3 text-[13px] gap-1.5", md: "h-10 px-4 text-sm gap-2" };
-  return (
+  const button = (
     <button
       {...rest}
       {...leaning}
+      onClick={(e) => {
+        if (!why) return onClick?.(e);
+        e.preventDefault(); // nor does it send the form it's in
+        setPressed(true);
+      }}
+      aria-disabled={why ? true : undefined}
+      aria-describedby={telling ? id : undefined}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       data-bar={bar ?? undefined}
@@ -62,6 +75,17 @@ export function Button({ variant = "secondary", size = "md", icon, loading, lean
       {icon && <Icon name={icon} className={size === "sm" ? "text-[17px]" : "text-[19px]"} />}
       {lean ? <span className="lean-label">{children}</span> : children}
     </button>
+  );
+  if (!telling) return button;
+  // In a row of buttons this takes a line of its own, above them.
+  return (
+    <>
+      <p id={id} role="alert" className="order-first flex basis-full items-center justify-end gap-1.5 text-[13px] text-amber-800">
+        <Icon name="info" className="text-[16px]" />
+        {why}
+      </p>
+      {button}
+    </>
   );
 }
 
@@ -123,11 +147,26 @@ export function SectionTitle({ children, count, urgent, action, hint }: { childr
   );
 }
 
+/** The page's title, once it has scrolled up out of sight. The bar at the top of a phone shows it then. */
+export const useTuckedTitle = create<{ title: string | null }>(() => ({ title: null }));
+
 export function PageHeader({ title, subtitle, actions, tour, actionsTour }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; tour?: string; actionsTour?: string }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const words = typeof title === "string" ? title : null;
+  useEffect(() => {
+    const el = heading.current;
+    if (!el || !words) return;
+    const watch = new IntersectionObserver(([seen]) => useTuckedTitle.setState({ title: seen.isIntersecting || seen.boundingClientRect.top > 60 ? null : words }), { rootMargin: "-56px 0px 0px 0px" });
+    watch.observe(el);
+    return () => {
+      watch.disconnect();
+      useTuckedTitle.setState({ title: null });
+    };
+  }, [words]);
   return (
     <div data-tour={tour} className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{title}</h1>
+        <h1 ref={heading} className="text-2xl font-semibold tracking-tight text-zinc-900">{title}</h1>
         {subtitle && <div className="mt-1 text-sm text-zinc-500">{subtitle}</div>}
       </div>
       {actions && <div data-tour={actionsTour} className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -203,7 +242,7 @@ export function EmptyState({ icon, title, body, action, compact }: { icon: strin
     <div className={cn("flex flex-col items-center text-center", compact ? "py-6" : "py-12")}>
       <Icon name={icon} className="mb-2 text-[32px] text-zinc-300" />
       <p className="text-sm font-medium text-zinc-800">{title}</p>
-      {body && <p className="mt-1 max-w-sm text-[13px] text-zinc-500">{body}</p>}
+      {body && <p className="mt-1 max-w-sm text-[13px] leading-relaxed text-zinc-500">{body}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -234,15 +273,17 @@ export function ErrorNote({ error }: { error: { message: string } | null | undef
 export function Segmented<T extends string>({ value, onChange, options, className, tour, title }: { tour?: string; title?: string; value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode; count?: number; urgent?: boolean }[]; className?: string }) {
   return (
     <div data-tour={tour} title={title} className={cn("relative isolate inline-flex max-w-full overflow-x-auto rounded-lg bg-zinc-100 p-0.5", className)}>
-      <Glide on={value} className="-z-10 rounded-md bg-raised shadow-sm" />
+      <Glide on={value} className="-z-10 rounded-md bg-raised shadow-sm ring-1 ring-zinc-300" />
       {options.map((o) => (
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
+          aria-pressed={value === o.value}
           data-on={value === o.value || undefined}
           className={cn(
-            "whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors",
-            value === o.value ? "text-zinc-900" : "text-zinc-500 hover:text-zinc-800",
+            "whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] transition-colors",
+            // The bold copy keeps its room when it isn't chosen, so nothing shifts.
+            value === o.value ? "font-semibold text-zinc-900" : "font-medium text-zinc-500 hover:text-zinc-800",
           )}
         >
           {o.label}
@@ -438,10 +479,11 @@ export function Modal({ open, onClose, title, children, footer, wide, help, save
 export function Drawer({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
   useEscape(open, onClose);
   const box = useOpened(open);
+  useSwipeAway(box, open, onClose);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-40 flex justify-end bg-shade/30" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside ref={box} tabIndex={-1} aria-label="Task" className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl outline-none">
+      <aside ref={box} tabIndex={-1} aria-label="Task" className="flex h-full w-full max-w-xl touch-pan-y flex-col bg-white shadow-2xl outline-none">
         <Grow slide />
         {children}
       </aside>
@@ -474,7 +516,7 @@ export function Menu({ trigger, children, align = "right", up = false }: { trigg
 
 export function MenuItem({ icon, children, onClick, danger }: { icon?: string; children: ReactNode; onClick: (e: React.MouseEvent) => void; danger?: boolean }) {
   return (
-    <button onClick={onClick} className={cn("flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-zinc-50", danger ? "text-red-700" : "text-zinc-700")}>
+    <button onClick={onClick} className={cn("flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-zinc-50", danger ? "menu-danger text-red-700" : "text-zinc-700")}>
       {icon && <Icon name={icon} className="text-[18px] text-zinc-400" />}
       {children}
     </button>
@@ -503,7 +545,7 @@ export function toast(text: string, tone: "ok" | "error" = "ok", action?: ToastA
 export function Toaster() {
   const { toasts, drop } = useToasts();
   return (
-    <div className="pointer-events-none fixed bottom-20 left-1/2 z-[60] flex -translate-x-1/2 flex-col items-center gap-2 md:bottom-6">
+    <div className="pointer-events-none fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] left-1/2 z-[60] flex -translate-x-1/2 flex-col items-center gap-2 md:bottom-6">
       {toasts.map((t) => (
         <ToastCard key={t.id} toast={t} gone={() => drop(t.id)} />
       ))}

@@ -135,7 +135,7 @@ export const authRouter = router({
       if (!resetToken || resetToken.usedAt || resetToken.expiresAt < new Date()) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: "This reset link is invalid or has expired.",
+          message: "This link is too old or was already used. Ask for a new one.",
         });
       }
 
@@ -181,7 +181,7 @@ export const authRouter = router({
       if (!passwordMatch) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: "Current password is incorrect.",
+          message: "That isn't your current password. Try again, or ask your Admin to set a new one.",
         });
       }
 
