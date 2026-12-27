@@ -184,6 +184,21 @@ export const LESSONS = {
     learned: "Press + next to a target to count work you did that had no task.",
     quiz: { ask: "A client called. You fixed 2 devices that weren't on your list. Do they count?", right: "Yes, add them with the plus", wrong: "No, they weren't tasks", because: "Work is work. If it helps the target, count it." },
   },
+  repeat: {
+    title: "Make a task that repeats",
+    about: "For a job that comes back every week.",
+    steps: [
+      { say: "Every Friday, you send the sales report. Let's type it in one last time. Press “New task”.", scene: mine({ pressNew: true, body: [TODO, MAP] }) },
+      { say: "Say what the job is. Press the box.", scene: mine({ body: [TODO, MAP], over: { is: "window", title: "New task", body: [{ is: "field", label: "What needs to be done?", press: true }, { is: "choices", label: "By when?", list: [{ label: "No date", on: true }, { label: "Today" }, { label: "Friday" }] }], buttons: [{ label: "Cancel" }, { label: "Add task", look: "primary" }] } }) },
+      { say: "When is it due first? Press “Friday”.", why: "It needs a day. That's how 4DX knows when the next one is due.", scene: mine({ body: [TODO, MAP], over: { is: "window", title: "New task", body: [{ is: "field", label: "What needs to be done?", value: "Send the sales report" }, { is: "choices", label: "By when?", list: [{ label: "No date", on: true }, { label: "Today" }, { label: "Friday", press: true }] }], buttons: [{ label: "Cancel" }, { label: "Add task", look: "primary" }] } }) },
+      { say: "Now press “Repeat”.", scene: mine({ body: [TODO, MAP], over: { is: "window", title: "New task", body: [{ is: "field", label: "What needs to be done?", value: "Send the sales report" }, { is: "choices", label: "By when?", list: [{ label: "No date" }, { label: "Today" }, { label: "Friday", on: true }] }, { is: "buttons", list: [{ label: "Instructions", icon: "add", look: "ghost" }, { label: "Repeat", icon: "add", look: "ghost", press: true }] }], buttons: [{ label: "Cancel" }, { label: "Add task", look: "primary" }] } }) },
+      { say: "It says every week. That's what you want. Press “Add task”.", why: "You can also pick every work day, or every month.", scene: mine({ body: [TODO, MAP], over: { is: "window", title: "New task", body: [{ is: "field", label: "What needs to be done?", value: "Send the sales report" }, { is: "choices", label: "By when?", list: [{ label: "No date" }, { label: "Today" }, { label: "Friday", on: true }] }, { is: "field", label: "Does it repeat?", value: "Every week" }], buttons: [{ label: "Cancel" }, { label: "Add task", look: "primary", press: true }] } }) },
+      { say: "It's Friday. You sent the report. Press the circle.", scene: mine({ toast: "Task added", body: [{ is: "task", name: "Send the sales report", notes: ["↻ Every week"], tags: [["Due today", "amber"]], pressCircle: true }, MAP] }) },
+      { say: "Look! Next Friday's report is on your list already. You didn't type a thing.", why: "To stop it, open the task, press the three dots, then “Edit”. Pick “No, just once”.", scene: mine({ body: [MAP, { is: "task", name: "Send the sales report", notes: ["↻ Every week"], tags: [["Due next Friday", "neutral"]] }] }) },
+    ],
+    learned: "Press “New task”, pick a day, then press “Repeat”. When you finish one, the next one shows up.",
+    quiz: { ask: "Which job should repeat?", right: "Call the bank every Monday", wrong: "Set up the new office", because: "The call comes back each week. The new office is done once." },
+  },
   split: {
     title: "Break a big task into small ones",
     about: "Big jobs are easier in small parts.",
@@ -593,9 +608,9 @@ export const PATHS: Record<Role, LessonKey[]> = {
 };
 /** Worth knowing later. */
 export const MORE: Record<Role, LessonKey[]> = {
-  member: ["split", "result"],
-  deputy: ["goal", "progress", "add", "extra", "split", "result"],
-  lead: ["progress", "add", "extra", "split", "result"],
-  md: ["stuck", "add", "split", "result"],
+  member: ["repeat", "split", "result"],
+  deputy: ["goal", "progress", "add", "extra", "repeat", "split", "result"],
+  lead: ["progress", "add", "extra", "repeat", "split", "result"],
+  md: ["stuck", "add", "repeat", "split", "result"],
   admin: ["look", "finish", "progress"],
 };

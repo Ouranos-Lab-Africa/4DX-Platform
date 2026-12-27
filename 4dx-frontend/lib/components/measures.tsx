@@ -6,6 +6,7 @@ import { useAction, useGoalUi, useMeasureUi, useSeen, useTaskUi } from "../app-s
 import { fmtDateTime, fmtNumber, fmtUnit, fmtValue, HEALTH_META, timeAgo } from "../format";
 import type { Health, RouterOutputs } from "../types";
 import { Avatar, Badge, Button, EmptyState, ErrorNote, Field, Icon, IconButton, Input, Modal, PageLoading, Progress } from "../ui";
+import { Num } from "../roll";
 import { SendBack } from "./tasks";
 import { UpdateValueForm } from "./goal-forms";
 
@@ -75,7 +76,7 @@ export function MeasureDetailDialog() {
       {data && (
         <div>
           <p className="text-[13px] text-zinc-600">
-            <span className="text-2xl font-semibold tabular-nums text-zinc-900">{fmtNumber(data.total)}</span> {fmtUnit(data.total, data.unit)} in the week of {data.weekLabel}
+            <span className="text-2xl font-semibold tabular-nums text-zinc-900"><Num>{fmtNumber(data.total)}</Num></span> {fmtUnit(data.total, data.unit)} in the week of {data.weekLabel}
             {detail?.userName ? `, by ${detail.userName}` : ""}. This is every finished task that counted.
           </p>
           {data.description && <p className="mt-1 text-[13px] text-zinc-500">{data.description}</p>}
@@ -153,7 +154,7 @@ export function GoalHistoryDialog() {
         <div>
           {note && <p className="mb-4 whitespace-pre-line rounded-lg bg-zinc-50 px-3 py-2.5 text-[13px] text-zinc-600">{note}</p>}
           <p className="text-[13px] text-zinc-600">
-            Now <span className="text-2xl font-semibold tabular-nums text-zinc-900">{fmtValue(data.currentValue, data.unit)}</span>
+            Now <span className="text-2xl font-semibold tabular-nums text-zinc-900"><Num>{fmtValue(data.currentValue, data.unit)}</Num></span>
           </p>
           {unchecked.length > 0 && (
             <section className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
@@ -239,7 +240,7 @@ export function TargetLine({ name, note, actual, target, unit, health }: { name:
       <span className="flex items-baseline justify-between gap-3 text-sm">
         <span className="truncate font-medium text-zinc-900">{name}</span>
         <span className="shrink-0 tabular-nums text-zinc-600">
-          <span className="font-semibold text-zinc-900">{fmtNumber(actual)}</span> of {fmtNumber(target)} {unit}
+          <span className="font-semibold text-zinc-900"><Num>{fmtNumber(actual)}</Num></span> of {fmtNumber(target)} {unit}
         </span>
       </span>
       <Progress value={target ? actual / target : 0} health={health} thin className="mt-1.5" />

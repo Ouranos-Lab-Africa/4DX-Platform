@@ -29,6 +29,8 @@ export async function putBack(db: PrismaClient, actor: { userId: string; orgId: 
     if (parentId && !parent) tasks[0].parentTaskId = null;
     const wigs = new Set((await tx.wIG.findMany({ where: { id: { in: tasks.flatMap((t) => t.wigId ?? []) } }, select: { id: true } })).map((w) => w.id));
     const targets = new Set((await tx.leadMeasure.findMany({ where: { id: { in: tasks.flatMap((t) => t.leadMeasureId ?? []) } }, select: { id: true } })).map((l) => l.id));
+    // Something else may follow the finished task by now.
+    if (tasks[0].repeatOf && (await tx.task.count({ where: { repeatOf: tasks[0].repeatOf } })) > 0) tasks[0].repeatOf = null;
     for (const { comments, helpRequests, ...t } of tasks) {
       await tx.task.create({ data: { ...t, wigId: t.wigId && wigs.has(t.wigId) ? t.wigId : null, leadMeasureId: t.leadMeasureId && targets.has(t.leadMeasureId) ? t.leadMeasureId : null } });
       if (comments.length) await tx.taskComment.createMany({ data: comments });

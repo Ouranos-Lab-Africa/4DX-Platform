@@ -7,6 +7,7 @@ import { managesTeam, useGoalUi, useMe, useMeasureUi } from "../app-state";
 import { fmtDate, fmtNumber, fmtOf, fmtUnit, fmtValue, HEALTH_META, isTightUnit, TEAM_ROLE_LABEL, timeAgo, TREND_META, type Tone } from "../format";
 import type { Health, OrgBoard, TeamBoard } from "../types";
 import { Avatar, Badge, Button, Card, cn, EmptyState, Icon, PageLoading, Progress, SectionTitle } from "../ui";
+import { Num } from "../roll";
 import { GoalMenu, LeadMeasureForm, UpdateValueForm, WigForm } from "./goal-forms";
 import { LogButton, TargetLine } from "./measures";
 
@@ -65,7 +66,7 @@ function GoalHeader({ wig, canManage, canLog, compact, teamId, onAddTarget }: { 
       </div>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
         <button className="-mx-2 rounded-lg px-2 text-left text-zinc-600 hover:bg-zinc-50" title="See what moved this number" onClick={() => openGoal(wig.id)}>
-          <span className="text-3xl font-semibold tabular-nums tracking-tight text-zinc-900">{isTightUnit(wig.unit) ? fmtValue(wig.currentValue, wig.unit) : fmtNumber(wig.currentValue)}</span>{" "}
+          <span className="text-3xl font-semibold tabular-nums tracking-tight text-zinc-900"><Num>{isTightUnit(wig.unit) ? fmtValue(wig.currentValue, wig.unit) : fmtNumber(wig.currentValue)}</Num></span>{" "}
           <span className="text-sm">
             of {isTightUnit(wig.unit) ? fmtValue(wig.toValue, wig.unit) : `${fmtNumber(wig.toValue)} ${fmtUnit(wig.toValue, wig.unit)}`} by {fmtDate(wig.deadline, { day: "numeric", month: "long", year: "numeric" })}
           </span>
@@ -164,7 +165,7 @@ function TeamTarget({ lm, wig, board, canManage, canLog, weeksAgo }: { lm: TeamL
               <Avatar name={c.person.name} size="sm" />
               <span className="flex-1 truncate text-zinc-700">{c.person.name}</span>
               <span className="tabular-nums text-zinc-900">
-                {fmtNumber(c.value)}
+                <Num>{fmtNumber(c.value)}</Num>
                 {lm.targetType === "PER_PERSON" && c.person.role !== "LEAD" && <span className="text-zinc-500"> of {fmtNumber(lm.target)}</span>}
               </span>
             </button>
@@ -212,7 +213,7 @@ function PersonRow({ p, weeksAgo, canSeeTasks }: { p: TeamBoard["people"][number
         <button key={m.leadMeasureId} onClick={() => openMeasure({ leadMeasureId: m.leadMeasureId, weeksAgo, userId: p.userId, userName: p.name })} title="See the tasks behind this number" className="-mx-2 flex w-[calc(100%+1rem)] justify-between gap-3 rounded-md px-2 py-1 text-left hover:bg-zinc-50">
           <span>{m.name}</span>
           <span className="tabular-nums text-zinc-900">
-            {fmtNumber(m.actual)} <span className="text-zinc-500">of {fmtNumber(m.target)}</span>
+            <Num>{fmtNumber(m.actual)}</Num> <span className="text-zinc-500">of {fmtNumber(m.target)}</span>
           </span>
         </button>
       ))}
@@ -328,7 +329,7 @@ function OrgTarget({ lm, canManage, weeksAgo, onEdit }: { lm: OrgLm; canManage: 
       {lm.contributions.map((c) => (
         <button key={c.leadMeasureId} title="See the tasks behind this number" onClick={() => openMeasure({ leadMeasureId: c.leadMeasureId, weeksAgo })} className="-mx-2 flex w-[calc(100%+1rem)] justify-between gap-3 rounded-md px-2 py-1 text-left hover:bg-zinc-50">
           <span>{c.team?.name}</span>
-          <span className="tabular-nums text-zinc-900">{fmtNumber(c.value)}</span>
+          <span className="tabular-nums text-zinc-900"><Num>{fmtNumber(c.value)}</Num></span>
         </button>
       ))}
       {lm.direct > 0 && (

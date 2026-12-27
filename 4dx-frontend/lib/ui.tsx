@@ -217,7 +217,7 @@ export function Progress({ value, health = "neutral", marker, className, thin }:
   const pct = Math.max(0, Math.min(1, value)) * 100;
   return (
     <div className={cn("relative w-full rounded-full", TRACK[health], thin ? "h-1.5" : "h-2.5", className)}>
-      <div className={cn("h-full rounded-full transition-[width]", BAR[health])} style={{ width: `${pct}%` }} />
+      <div className={cn("h-full rounded-full transition-[width] duration-500", BAR[health])} style={{ width: `${pct}%` }} />
       {marker !== undefined && marker > 0 && marker < 1 && (
         <div className="absolute -top-1 -bottom-1 w-0.5 rounded bg-shade/60" style={{ left: `${marker * 100}%` }} title="Where we should be by now" />
       )}

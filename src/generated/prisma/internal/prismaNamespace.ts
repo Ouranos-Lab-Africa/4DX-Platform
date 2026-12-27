@@ -2489,6 +2489,8 @@ export const TaskScalarFieldEnum = {
   resultNote: 'resultNote',
   outcomeCheckedBy: 'outcomeCheckedBy',
   wigId: 'wigId',
+  repeat: 'repeat',
+  repeatOf: 'repeatOf',
   parentTaskId: 'parentTaskId'
 } as const
 
@@ -2900,6 +2902,20 @@ export type EnumResultOutcomeFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
  * Reference to a field of type 'ResultOutcome[]'
  */
 export type ListEnumResultOutcomeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ResultOutcome[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TaskRepeat'
+ */
+export type EnumTaskRepeatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaskRepeat'>
+    
+
+
+/**
+ * Reference to a field of type 'TaskRepeat[]'
+ */
+export type ListEnumTaskRepeatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaskRepeat[]'>
     
 
 

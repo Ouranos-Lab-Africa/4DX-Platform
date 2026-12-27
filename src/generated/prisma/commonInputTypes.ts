@@ -301,6 +301,13 @@ export type EnumResultOutcomeNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumResultOutcomeNullableFilter<$PrismaModel> | $Enums.ResultOutcome | null
 }
 
+export type EnumTaskRepeatNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.TaskRepeat | Prisma.EnumTaskRepeatFieldRefInput<$PrismaModel> | null
+  in?: $Enums.TaskRepeat[] | Prisma.ListEnumTaskRepeatFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.TaskRepeat[] | Prisma.ListEnumTaskRepeatFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumTaskRepeatNullableFilter<$PrismaModel> | $Enums.TaskRepeat | null
+}
+
 export type EnumTaskStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.TaskStatus | Prisma.EnumTaskStatusFieldRefInput<$PrismaModel>
   in?: $Enums.TaskStatus[] | Prisma.ListEnumTaskStatusFieldRefInput<$PrismaModel>
@@ -319,6 +326,16 @@ export type EnumResultOutcomeNullableWithAggregatesFilter<$PrismaModel = never> 
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedEnumResultOutcomeNullableFilter<$PrismaModel>
   _max?: Prisma.NestedEnumResultOutcomeNullableFilter<$PrismaModel>
+}
+
+export type EnumTaskRepeatNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TaskRepeat | Prisma.EnumTaskRepeatFieldRefInput<$PrismaModel> | null
+  in?: $Enums.TaskRepeat[] | Prisma.ListEnumTaskRepeatFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.TaskRepeat[] | Prisma.ListEnumTaskRepeatFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumTaskRepeatNullableWithAggregatesFilter<$PrismaModel> | $Enums.TaskRepeat | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTaskRepeatNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTaskRepeatNullableFilter<$PrismaModel>
 }
 
 export type JsonFilter<$PrismaModel = never> =
@@ -767,6 +784,13 @@ export type NestedEnumResultOutcomeNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumResultOutcomeNullableFilter<$PrismaModel> | $Enums.ResultOutcome | null
 }
 
+export type NestedEnumTaskRepeatNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.TaskRepeat | Prisma.EnumTaskRepeatFieldRefInput<$PrismaModel> | null
+  in?: $Enums.TaskRepeat[] | Prisma.ListEnumTaskRepeatFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.TaskRepeat[] | Prisma.ListEnumTaskRepeatFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumTaskRepeatNullableFilter<$PrismaModel> | $Enums.TaskRepeat | null
+}
+
 export type NestedEnumTaskStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.TaskStatus | Prisma.EnumTaskStatusFieldRefInput<$PrismaModel>
   in?: $Enums.TaskStatus[] | Prisma.ListEnumTaskStatusFieldRefInput<$PrismaModel>
@@ -785,6 +809,16 @@ export type NestedEnumResultOutcomeNullableWithAggregatesFilter<$PrismaModel = n
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedEnumResultOutcomeNullableFilter<$PrismaModel>
   _max?: Prisma.NestedEnumResultOutcomeNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumTaskRepeatNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TaskRepeat | Prisma.EnumTaskRepeatFieldRefInput<$PrismaModel> | null
+  in?: $Enums.TaskRepeat[] | Prisma.ListEnumTaskRepeatFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.TaskRepeat[] | Prisma.ListEnumTaskRepeatFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumTaskRepeatNullableWithAggregatesFilter<$PrismaModel> | $Enums.TaskRepeat | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTaskRepeatNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTaskRepeatNullableFilter<$PrismaModel>
 }
 
 export type NestedJsonFilter<$PrismaModel = never> =

@@ -341,6 +341,11 @@ model Task {
 
   goalEntries GoalEntry[]
 
+  /// Finishing it puts the next one on the list (server/repeat.ts). Needs a deadline.
+  repeat   TaskRepeat?
+  /// The finished task this one followed. One each, so it can't come back twice.
+  repeatOf String?     @unique
+
   parentTaskId String?
   parentTask   Task?   @relation("SubTasks", fields: [parentTaskId], references: [id], onDelete: Cascade)
   subTasks     Task[]  @relation("SubTasks")
@@ -353,6 +358,12 @@ model Task {
   @@index([createdById])
   @@index([leadMeasureId, status, completedAt])
   @@index([parentTaskId])
+}
+
+enum TaskRepeat {
+  WORKDAY
+  WEEK
+  MONTH
 }
 
 enum ResultOutcome {

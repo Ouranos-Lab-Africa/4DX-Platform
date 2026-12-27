@@ -253,6 +253,8 @@ export const TaskScalarFieldEnum = {
   resultNote: 'resultNote',
   outcomeCheckedBy: 'outcomeCheckedBy',
   wigId: 'wigId',
+  repeat: 'repeat',
+  repeatOf: 'repeatOf',
   parentTaskId: 'parentTaskId'
 } as const
 
