@@ -101,9 +101,19 @@ function Mine({ me, show, onShow }: { me: Me; show: Show; onShow: (s: Show) => v
   const adminOnly = me.isAdmin && me.teams.length === 0;
   // An Admin whose set-up is finished has nothing here, so take them to Admin.
   const nothingHere = Boolean(adminOnly && data && data.checklist.length === 0 && data.helpRequests.length === 0);
+  const utils = trpc.useUtils();
   useEffect(() => {
-    if (nothingHere) router.replace("/dashboard/admin");
-  }, [nothingHere, router]);
+    if (!nothingHere) return;
+    // Someone may have put them on a team a moment ago, so ask again before sending them away.
+    let here = true;
+    const go = () => here && router.replace("/dashboard/admin");
+    utils.auth.me.fetch(undefined, { staleTime: 5_000 }).then((fresh) => {
+      if (!fresh?.teams.length) go();
+    }, go);
+    return () => {
+      here = false;
+    };
+  }, [nothingHere, router, utils]);
 
   if (isLoading || !data || nothingHere) return <PageLoading />;
   const groups = groupTasks(data.tasks);

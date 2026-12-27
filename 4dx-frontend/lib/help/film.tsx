@@ -12,7 +12,7 @@ import { PATHS, roleOf, type LessonKey } from "./lessons";
 import { Player } from "./player";
 import { openPractice } from "./practice";
 
-/** The two-minute film: what 4DX is. When it ends, practice begins. */
+/** The three-minute film: what 4DX is. When it ends, practice begins. */
 const useFilm = create<{ open: boolean; then?: LessonKey }>(() => ({ open: false }));
 /** `then` is the lesson that follows. Left out, it's the first one for that person. */
 export const openFilm = (then?: LessonKey) => useFilm.setState({ open: true, then });
@@ -76,11 +76,11 @@ function Showing({ me, then }: { me: Me; then: LessonKey }) {
 
   return (
     <div className="fixed inset-0 z-[72] flex items-center justify-center bg-shade/60 p-3 sm:p-6" role="dialog" aria-modal aria-label="What is 4DX?">
-      <div ref={box} tabIndex={-1} className="flex max-h-full w-full max-w-[min(64rem,calc((100dvh-11rem)*16/9))] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl outline-none">
+      <div ref={box} tabIndex={-1} className="flex max-h-full w-full max-w-[min(84rem,calc((100dvh-9.5rem)*16/9))] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl outline-none">
         <Grow name="practice" />
         <div className="flex items-center justify-between gap-3 px-5 py-3">
           <h2 className="text-base font-semibold text-zinc-900">
-            What is 4DX? <span className="font-normal text-zinc-500">2 minutes</span>
+            What is 4DX? <span className="font-normal text-zinc-500">3 minutes</span>
           </h2>
           <IconButton icon="close" label="Close" onClick={close} />
         </div>

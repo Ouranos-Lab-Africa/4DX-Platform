@@ -37,7 +37,7 @@ export function WelcomeCard({ me, className }: { me: Me; className?: string }) {
       <Icon name="waving_hand" className="text-[26px] text-amber-500" />
       <div className="min-w-56 flex-1">
         <p className="text-sm font-semibold text-zinc-900">New here?</p>
-        <p className="max-w-[65ch] text-[13px] text-zinc-600">Watch a 2-minute video on how 4DX works. Then try it on a pretend screen, where you can't break anything.</p>
+        <p className="max-w-[65ch] text-[13px] text-zinc-600">Watch a 3-minute video on how 4DX works. Then try it on a pretend screen, where you can't break anything.</p>
       </div>
       <div className="flex items-center gap-2">
         <Button size="sm" variant="primary" icon="play_arrow" lean onClick={() => openFilm()}>

@@ -49,3 +49,5 @@ next-env.d.ts
 # local helper logs
 setup-4dx.log
 .localdb/
+
+__pycache__/

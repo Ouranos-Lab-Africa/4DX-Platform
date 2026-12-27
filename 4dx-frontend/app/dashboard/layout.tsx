@@ -92,7 +92,15 @@ function Shell({ children }: { children: React.ReactNode }) {
   useSwipePages(page, tabs);
   useEffect(() => {
     const here = NAV.find((n) => n.href === pathname)?.label ?? OTHER_TITLES[pathname];
-    document.title = here ? `${here} · 4DX` : "4DX";
+    const title = here ? `${here} · 4DX` : "4DX";
+    const set = () => {
+      if (document.title !== title) document.title = title;
+    };
+    set();
+    // Next puts the app's own title back a moment after some page changes.
+    const watch = new MutationObserver(set);
+    watch.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => watch.disconnect();
   }, [pathname]);
 
   // Deep links from emails and other pages: ?task=<id>, ?goal=<id>, ?new=1

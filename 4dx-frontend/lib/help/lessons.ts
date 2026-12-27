@@ -79,7 +79,7 @@ export const LESSONS = {
     title: "Read your Tasks page",
     about: "Know what each part of the page means.",
     steps: [
-      { say: "This is your Tasks page. It has your jobs on it. You start here every day.", scene: mine({ bell: 1, body: [HEAD, DEVICES(6), TODO, ADD, ROUTER, MAP] }) },
+      { say: "This is pretend, so you can't break anything. You are Amaka. Your team is putting a bank online. This is your Tasks page. You start here every day.", scene: mine({ bell: 1, body: [HEAD, DEVICES(6), TODO, ADD, ROUTER, MAP] }) },
       { say: "This is a weekly target. You did 6 devices. You should do 15 this week.", why: "The bar is yellow. That means you're a bit behind.", scene: mine({ body: [HEAD, DEVICES(6)] }) },
       { say: "This is a task. Read it like this. The job is “Set up the front desk router”. Tunde gave it to you. You must do it today.", why: "“+1 device” means your target goes up by 1 when it's done.", scene: mine({ body: [TODO, ROUTER] }) },
       { say: "Press the task's name to read more about it.", scene: mine({ body: [TODO, { ...ROUTER, press: true } as Item, MAP] }) },
