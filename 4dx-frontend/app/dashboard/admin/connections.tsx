@@ -58,7 +58,7 @@ function Section({ title, body, action, children, tour }: { title: string; body:
       <div className="mb-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div className="min-w-0 flex-1 basis-64">
           <h2 className="text-[15px] font-semibold text-zinc-900">{title}</h2>
-          <p className="mt-0.5 text-[13px] text-zinc-600">{body}</p>
+          <p className="mt-0.5 max-w-[65ch] text-[13px] leading-relaxed text-zinc-600">{body}</p>
         </div>
         {action}
       </div>
@@ -116,7 +116,7 @@ function Outlook({ data }: { data: Data }) {
             </Button>
           </div>
         ) : (
-          <div className="space-y-3 text-sm text-zinc-700">
+          <div className="max-w-[65ch] space-y-3 text-sm text-zinc-700">
             <p>{data.otherEmail ? "Emails go out through Resend for now. To send from Outlook, do this once:" : "No emails go out yet. To send from Outlook, do this once:"}</p>
             <ol className="list-decimal space-y-2 pl-5">
               <li>In Microsoft Entra, open App registrations and add an app for your company only.</li>
@@ -155,7 +155,7 @@ function Keys({ data, people }: { data: Data; people: Person[] }) {
     >
       <Card>
         {data.keys.length === 0 ? (
-          <p className="px-5 py-4 text-sm text-zinc-500">No keys yet.</p>
+          <p className="px-5 py-4 text-sm text-zinc-500">No keys yet. Make one when your CRM or another app needs to add tasks here.</p>
         ) : (
           <ul className="divide-y divide-zinc-100">
             {data.keys.map((k) => (
@@ -206,7 +206,7 @@ function AddKey({ open, onClose, people, site }: { open: boolean; onClose: () =>
         ) : (
           <>
             <Button onClick={onClose}>Cancel</Button>
-            <Button variant="primary" loading={add.isPending} disabled={name.trim().length < 2 || !userId} onClick={() => add.mutate({ name: name.trim(), userId })}>
+            <Button variant="primary" loading={add.isPending} why={name.trim().length < 2 ? "Say which app it's for first." : !userId && "Pick a person first."} onClick={() => add.mutate({ name: name.trim(), userId })}>
               Make key
             </Button>
           </>
@@ -263,7 +263,7 @@ function Apps({ data }: { data: Data }) {
     >
       <Card>
         {data.hooks.length === 0 ? (
-          <p className="px-5 py-4 text-sm text-zinc-500">No apps yet.</p>
+          <p className="px-5 py-4 text-sm text-zinc-500">No apps yet. Add your CRM and it hears when a task is done or a goal moves.</p>
         ) : (
           <ul className="divide-y divide-zinc-100">
             {data.hooks.map((h) => (
@@ -335,7 +335,7 @@ function AddApp({ open, onClose }: { open: boolean; onClose: () => void }) {
         ) : (
           <>
             <Button onClick={onClose}>Cancel</Button>
-            <Button variant="primary" loading={add.isPending} disabled={name.trim().length < 2 || !url.trim() || events.length === 0} onClick={() => add.mutate({ name: name.trim(), url: url.trim(), events })}>
+            <Button variant="primary" loading={add.isPending} why={name.trim().length < 2 ? "Give the app a name first." : !url.trim() ? "Paste its web address first." : events.length === 0 && "Tick at least one thing to tell it."} onClick={() => add.mutate({ name: name.trim(), url: url.trim(), events })}>
               Add
             </Button>
           </>

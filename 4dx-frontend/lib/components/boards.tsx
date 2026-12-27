@@ -156,7 +156,7 @@ function TeamTarget({ lm, wig, board, canManage, canLog, weeksAgo }: { lm: TeamL
         {lm.feeds && ` These also count toward the company's “${lm.feeds.name}”.`}
       </p>
       {contributors.length === 0 ? (
-        <p>No one on this team yet.</p>
+        <p>No one on this team yet. Add people on the Team page.</p>
       ) : (
         <div className="grid gap-x-6 sm:grid-cols-2">
           {contributors.map((c) => (
@@ -308,7 +308,7 @@ export function TeamBoardView({ teamId, weeksAgo = 0, compact = false }: { teamI
           {people.map((p) => (
             <PersonRow key={p.userId} p={p} weeksAgo={weeksAgo} canSeeTasks={canSeeTasks} />
           ))}
-          {people.length === 0 && <EmptyState icon="group" title="No one on this team yet" compact />}
+          {people.length === 0 && <EmptyState icon="group" title="No one on this team yet" body="The Team Lead or an Admin adds people." compact />}
         </Card>
       </section>
 
@@ -391,7 +391,7 @@ export function OrgBoardView({ weeksAgo = 0, compact = false, onOpenTeam }: { we
               <div className="border-t border-zinc-100" data-tour="lead-measures">
                 {wig.leadMeasures.length === 0 ? (
                   <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-[13px] text-zinc-600">
-                    <span>No company weekly targets yet.</span>
+                    <span>No company weekly targets yet. They say what should happen every week to reach this goal.</span>
                     {canManage && (
                       <Button size="sm" variant="primary" icon="add" onClick={() => setAddingLmFor(wig.id)}>
                         Add weekly target
@@ -466,7 +466,7 @@ export function OrgBoardView({ weeksAgo = 0, compact = false, onOpenTeam }: { we
               </Row>
             );
           })}
-          {board.teams.length === 0 && <EmptyState icon="groups" title="No teams yet" body="An Admin creates them." compact />}
+          {board.teams.length === 0 && <EmptyState icon="groups" title="No teams yet" body="An Admin makes teams on the Admin page." compact />}
         </Card>
       </section>
 

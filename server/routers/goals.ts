@@ -121,10 +121,10 @@ export const goalsRouter = router({
       await assertSource(db, actor, input.teamId, input.source, input.confirmerId);
 
       if (input.toValue === input.fromValue) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "The target must be different from the starting value." });
+        throw new TRPCError({ code: "BAD_REQUEST", message: "The start and the target are the same number. Change one of them." });
       }
       if (input.deadline <= new Date()) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "The deadline must be in the future." });
+        throw new TRPCError({ code: "BAD_REQUEST", message: "That day has passed. Pick a later day." });
       }
 
       if (input.teamId) {
@@ -222,7 +222,7 @@ export const goalsRouter = router({
     .input(z.object({ id: z.string(), currentValue: z.number() }))
     .mutation(async ({ ctx, input }) => {
       const wig = await loadWig(ctx.db, ctx.actor, input.id);
-      if (wig.status !== "ACTIVE") throw new TRPCError({ code: "BAD_REQUEST", message: "This goal is closed." });
+      if (wig.status !== "ACTIVE") throw new TRPCError({ code: "BAD_REQUEST", message: "This goal is closed, so its number can't change any more." });
       if (wig.source !== "CONFIRM" || !(await isConfirmer(ctx.db, ctx.actor, wig))) assertCanManageWig(ctx.actor, wig);
       await setGoalValue(ctx.db, wig.id, input.currentValue, ctx.actor);
       await settleQuestions(ctx.db, ctx.actor, wig.id);
@@ -355,7 +355,7 @@ export const goalsRouter = router({
       const { actor, db } = ctx;
       const wig = await loadWig(db, actor, input.wigId);
       assertCanManageWig(actor, wig);
-      if (wig.status !== "ACTIVE") throw new TRPCError({ code: "BAD_REQUEST", message: "This goal is closed." });
+      if (wig.status !== "ACTIVE") throw new TRPCError({ code: "BAD_REQUEST", message: "This goal is closed, so its number can't change any more." });
       if (wig.teamId === null && input.parentLeadMeasureId) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "Company weekly targets don't count toward anything else." });
       }

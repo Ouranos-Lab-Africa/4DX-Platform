@@ -21,11 +21,12 @@ export function SearchBar({ compact }: { compact?: boolean }) {
   const goBack = useRef(false);
   const [mac, setMac] = useState(false);
   const [room, setRoom] = useState<{ right: number; width: number } | null>(null);
+  const lift = useKeyboard(Boolean(compact && room));
   useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.userAgent)), []);
   // There's one of these for phones and one for computers; only the one on screen opens.
   useEffect(() => {
     const at = place.current?.getBoundingClientRect();
-    setRoom(open && at?.width ? (compact ? { right: at.right - window.innerWidth + 12, width: window.innerWidth - 24 } : { right: 0, width: Math.min(440, at.right - 270) }) : null);
+    setRoom(open && at?.width ? (compact ? { right: 0, width: 0 } : { right: 0, width: Math.min(440, at.right - 270) }) : null);
   }, [open, compact]);
   useEffect(() => {
     if (compact) return;
@@ -54,23 +55,44 @@ export function SearchBar({ compact }: { compact?: boolean }) {
     return () => document.removeEventListener("pointerdown", outside);
   }, [room, setOpen]);
 
+  // On a phone it opens at the bottom, by your thumb, just above the keyboard.
+  if (compact)
+    return (
+      <div ref={place} data-tour="search">
+        <button ref={button} onClick={() => setOpen(true)} aria-label="Search tasks" title="Search tasks" className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-600">
+          <Icon name="search" className="text-[22px]" />
+        </button>
+        {room && (
+          <>
+            <div aria-hidden className="fixed inset-0 bg-shade/40" onPointerDown={(e) => { e.preventDefault(); close(); }} />
+            <div role="dialog" aria-label="Search tasks" data-noswipe style={{ bottom: `calc(${lift}px + ${lift ? "0.5rem" : "0.75rem + env(safe-area-inset-bottom)"})` }} className="fixed inset-x-3">
+              <div className="relative h-13 rounded-full border border-zinc-900 bg-white pl-1.5 pr-1.5 shadow-xl">
+                <Grow />
+                <Icon name="search" className="pointer-events-none absolute left-4 top-3.5 text-[22px] text-zinc-600" />
+                <Search onDone={close} above room={lift} />
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    );
   return (
-    <div ref={place} data-tour="search" className={cn("relative h-9", compact ? "w-9" : "w-21")}>
+    <div ref={place} data-tour="search" className={"relative h-9 w-21"}>
       <div
         role={room ? "dialog" : undefined}
         aria-label={room ? "Search tasks" : undefined}
         style={{ right: room?.right ?? 0, width: room?.width ?? "100%" }}
         className={cn(
           "absolute top-0 h-9 rounded-lg border bg-white transition-[width,right,border-color] duration-300 ease-[cubic-bezier(.2,.9,.25,1)] motion-reduce:transition-none",
-          room ? "z-30 border-zinc-900" : compact ? "border-transparent" : "border-zinc-300 hover:border-zinc-500",
+          room ? "z-30 border-zinc-900" : "border-zinc-300 hover:border-zinc-500",
         )}
       >
-        <Icon name="search" className={cn("pointer-events-none absolute left-2 top-1.5 text-zinc-600", compact ? "text-[22px]" : "text-[20px]")} />
+        <Icon name="search" className="pointer-events-none absolute left-2 top-1.5 text-[20px] text-zinc-600" />
         {room ? (
           <Search onDone={close} />
         ) : (
           <button ref={button} onClick={() => setOpen(true)} aria-label="Search tasks" title="Search tasks" className="absolute inset-0 flex items-center justify-end rounded-lg pr-2.5">
-            {!compact && <kbd className="font-sans text-[11px] text-zinc-500">{mac ? "⌘ K" : "Ctrl K"}</kbd>}
+            <kbd className="font-sans text-[11px] text-zinc-500">{mac ? "⌘ K" : "Ctrl K"}</kbd>
           </button>
         )}
       </div>
@@ -91,7 +113,25 @@ function useKeptTasks(q: string, on: boolean) {
   }, [client, q, on]);
 }
 
-function Search({ onDone }: { onDone: () => void }) {
+/** How much of the bottom of the screen the phone's keyboard covers. */
+function useKeyboard(on: boolean) {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const seen = window.visualViewport;
+    if (!on || !seen) return setHeight(0);
+    const look = () => setHeight(Math.max(0, Math.round(window.innerHeight - seen.height - seen.offsetTop)));
+    look();
+    seen.addEventListener("resize", look);
+    seen.addEventListener("scroll", look);
+    return () => {
+      seen.removeEventListener("resize", look);
+      seen.removeEventListener("scroll", look);
+    };
+  }, [on]);
+  return height;
+}
+
+function Search({ onDone, above, room = 0 }: { onDone: () => void; /** What it finds goes above the box. */ above?: boolean; room?: number }) {
   const { data: me } = useMe();
   const openTask = useTaskUi((s) => s.openTask);
   const online = useSync((s) => s.online);
@@ -126,7 +166,7 @@ function Search({ onDone }: { onDone: () => void }) {
           aria-label="Search tasks"
           value={text}
           placeholder="A word, or someone's name"
-          className="h-full min-w-0 flex-1 bg-transparent text-sm focus:outline-none"
+          className={cn("h-full min-w-0 flex-1 bg-transparent focus:outline-none", above ? "text-base" : "text-sm")}
           onChange={(e) => {
             setText(e.target.value);
             setAt(0);
@@ -144,10 +184,10 @@ function Search({ onDone }: { onDone: () => void }) {
           <Icon name="close" className="text-[18px]" />
         </button>
       </div>
-      <div className="absolute inset-x-0 top-full mt-1.5 max-h-[min(28rem,70dvh)] overflow-y-auto rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg">
+      <div style={above ? { maxHeight: `calc(100dvh - ${room}px - 9rem)` } : undefined} className={cn("absolute inset-x-0 overflow-y-auto border border-zinc-200 bg-white p-1.5 shadow-lg", above ? "bottom-full mb-2 rounded-2xl" : "top-full mt-1.5 max-h-[min(28rem,70dvh)] rounded-xl")}>
         <Grow />
         {q.length < 2 && <p className="px-2 py-4 text-center text-[13px] text-zinc-500">Type two letters or more. Finished tasks are searched too.</p>}
-        {q.length >= 2 && tasks.length === 0 && !found.isFetching && <p className="px-2 py-4 text-center text-[13px] text-zinc-500">Nothing found for “{q}”.</p>}
+        {q.length >= 2 && tasks.length === 0 && !found.isFetching && <p className="px-2 py-4 text-center text-[13px] text-zinc-500">Nothing found for “{q}”. Try one shorter word, or the name of the person doing it.</p>}
         <ul ref={listRef}>
           {tasks.map((t, i) => {
             const due = dueLabel(t.deadline, t.status === "DONE");

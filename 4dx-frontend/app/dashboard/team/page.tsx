@@ -138,7 +138,7 @@ function OneTeam({ teamId, picker, attends }: { teamId: string; picker: React.Re
                   </option>
                 ))}
               </Select>
-              <Button size="sm" variant="primary" disabled={!adding} loading={add.isPending} onClick={() => add.mutate({ teamId: team.id, userId: adding, role: "MEMBER" })}>
+              <Button size="sm" variant="primary" why={!adding && (candidates.length ? "Pick a person from the list first." : "Everyone is already on this team.")} loading={add.isPending} onClick={() => add.mutate({ teamId: team.id, userId: adding, role: "MEMBER" })}>
                 Add
               </Button>
             </div>

@@ -74,11 +74,11 @@ export default function SettingsPage() {
             <Field label="New password" hint="At least 8 characters.">
               <Input type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
             </Field>
-            <Field label="Repeat new password" hint={mismatch ? "Doesn't match." : undefined}>
+            <Field label="Repeat new password" hint={mismatch ? <span className="text-amber-800">The two new passwords aren&apos;t the same. Type this one again.</span> : undefined}>
               <Input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
             </Field>
             <ErrorNote error={change.error} />
-            <Button type="submit" variant="primary" loading={change.isPending} disabled={!current || next.length < 8 || mismatch}>
+            <Button type="submit" variant="primary" loading={change.isPending} why={!current ? "Type your current password first." : next.length < 8 ? "The new password needs 8 characters or more." : (mismatch || !confirm) && "Type the new password again, exactly the same."}>
               Change password
             </Button>
           </form>

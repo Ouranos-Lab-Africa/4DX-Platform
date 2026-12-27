@@ -40,7 +40,7 @@ export function LogButton({ leadMeasureId, wigId, name, unit, iconOnly }: { lead
         footer={
           <>
             <Button onClick={() => setOpen(false)}>Cancel</Button>
-            <Button variant="primary" loading={log.isPending} disabled={!(Number(amount) > 0)} onClick={() => log.mutate({ leadMeasureId, wigId, amount: Number(amount), note: note.trim() || undefined })}>
+            <Button variant="primary" loading={log.isPending} why={!(Number(amount) > 0) && "Type how many. It has to be more than 0."} onClick={() => log.mutate({ leadMeasureId, wigId, amount: Number(amount), note: note.trim() || undefined })}>
               Add {amount} {fmtUnit(Number(amount), unit)}
             </Button>
           </>

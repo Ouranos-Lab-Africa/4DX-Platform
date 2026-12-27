@@ -45,7 +45,9 @@ function Answer({ h, mine }: { h: HowTo; mine: boolean }) {
       </ol>
       {h.then && (
         <p className="mt-3 rounded-lg bg-zinc-50 px-3 py-2 text-zinc-600">
-          <span className="font-medium text-zinc-900">What happens then?</span> {h.then}
+          <span className="block max-w-[65ch]">
+            <span className="font-medium text-zinc-900">What happens then?</span> {h.then}
+          </span>
         </p>
       )}
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -227,7 +229,7 @@ export default function GuidePage() {
                 ))}
               </Card>
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                <p className="min-w-56 flex-1 text-sm text-zinc-600">Think of a sink full of dishes. Sort it, and wash one pile at a time. After the last pile, the sink is clear. Work is the same. So you just do your tasks. The app does the counting. Do that every week, and you reach the goal.</p>
+                <p className="min-w-56 max-w-[65ch] flex-1 text-sm leading-relaxed text-zinc-600">Think of a sink full of dishes. Sort it, and wash one pile at a time. After the last pile, the sink is clear. Work is the same. So you just do your tasks. The app does the counting. Do that every week, and you reach the goal.</p>
                 <Button size="sm" icon="play_arrow" onClick={() => openFilm(next ?? path[0])}>
                   Watch the video
                 </Button>
@@ -354,7 +356,7 @@ export default function GuidePage() {
             <section id="app">
               <SectionTitle>Put 4DX on your phone or computer</SectionTitle>
               <Card className="space-y-3 p-5">
-                <p className="text-sm text-zinc-700">It gets its own icon, like any other app. It also works with no internet. What you do is kept on your device. It&apos;s sent when you&apos;re back online.</p>
+                <p className="max-w-[65ch] text-sm leading-relaxed text-zinc-700">It gets its own icon, like any other app. It also works with no internet. What you do is kept on your device. It&apos;s sent when you&apos;re back online.</p>
                 <InstallSteps />
               </Card>
             </section>

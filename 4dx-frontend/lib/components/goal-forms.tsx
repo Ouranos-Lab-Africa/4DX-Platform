@@ -109,6 +109,15 @@ export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose
       ? `From ${fmtValue(Number(from), unit)} to ${fmtValue(Number(to), unit)} by ${fmtDate(new Date(`${deadline}T12:00`), { day: "numeric", month: "long", year: "numeric" })}`
       : "From X to Y by when";
 
+  const missing =
+    title.trim().length < 3
+      ? "Say what the goal is first."
+      : teamId !== null && !parentWigId
+        ? "Pick the company goal it helps."
+        : kind === "finish"
+          ? to === "" ? "Write the steps first." : "Pick the day it should be finished."
+          : from === "" ? "Say where the number is now." : to === "" ? "Say where the number should get to." : !unit.trim() ? "Say what you're counting, like clients or minutes." : "Pick the day it should be done by.";
+
   const submit = () => {
     const payload = {
       title: title.trim(),
@@ -138,7 +147,7 @@ export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" disabled={!valid || noParents} loading={create.isPending || update.isPending} onClick={submit}>
+          <Button variant="primary" why={noParents ? "The MD has to set a company goal first." : !valid && missing} loading={create.isPending || update.isPending} onClick={submit}>
             {wig ? "Save" : "Set goal"}
           </Button>
         </>
@@ -249,7 +258,7 @@ export function WigForm({ open, onClose, teamId, wig }: { open: boolean; onClose
 
 function SourceOption({ value, picked, onPick, title, body }: { value: GoalSource; picked: GoalSource; onPick: (v: GoalSource) => void; title: string; body: string }) {
   return (
-    <label className={cn("flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5", picked === value ? "border-zinc-900" : "border-zinc-200 hover:border-zinc-400")}>
+    <label className={cn("flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5", picked === value ? "border-zinc-900 bg-zinc-50 ring-1 ring-zinc-900" : "border-zinc-200 hover:border-zinc-400")}>
       <input type="radio" name="goal-source" checked={picked === value} onChange={() => onPick(value)} className="mt-1 h-4 w-4 accent-zinc-900" />
       <span>
         <span className="block text-sm font-medium text-zinc-900">{title}</span>
@@ -280,7 +289,7 @@ export function UpdateValueForm({ open, onClose, wig }: { open: boolean; onClose
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" loading={save.isPending} disabled={value === ""} onClick={() => save.mutate({ id: wig.id, currentValue: Number(value) })}>
+          <Button variant="primary" loading={save.isPending} why={value === "" && "Type the number first."} onClick={() => save.mutate({ id: wig.id, currentValue: Number(value) })}>
             Save
           </Button>
         </>
@@ -377,6 +386,7 @@ export function LeadMeasureForm({
   const archive = trpc.goals.archiveLeadMeasure.useMutation({ onSuccess: () => { action.onSuccess("Weekly target removed"); onClose(); }, onError: action.onError });
 
   const valid = name.trim().length >= 3 && unit.trim() && Number(target) > 0;
+  const missing = name.trim().length < 3 ? "Say what people should do first." : !unit.trim() ? "Say what you're counting, like visits or demos." : "Type how many a week. It has to be more than 0.";
   const submit = () => {
     const payload = {
       name: name.trim(),
@@ -405,7 +415,7 @@ export function LeadMeasureForm({
             </Button>
           )}
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" disabled={!valid} loading={create.isPending || update.isPending} onClick={submit}>
+          <Button variant="primary" why={!valid && missing} loading={create.isPending || update.isPending} onClick={submit}>
             {lm ? "Save" : "Add"}
           </Button>
         </>

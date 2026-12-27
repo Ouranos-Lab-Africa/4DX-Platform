@@ -156,7 +156,7 @@ function Mine({ me, show, onShow }: { me: Me; show: Show; onShow: (s: Show) => v
               <span className={cn("text-[13px]", data.doneThisWeek ? "font-medium text-emerald-700" : "text-zinc-500")}>{plural(data.doneThisWeek, "task")} done this week</span>
             </div>
             {show === "done" ? (
-              done.isLoading ? <PageLoading kind="rows" /> : <div className="pt-2"><TaskList tasks={done.data ?? []} showCreator empty={<TasksEmpty title="Nothing finished yet" />} /></div>
+              done.isLoading ? <PageLoading kind="rows" /> : <div className="pt-2"><TaskList tasks={done.data ?? []} showCreator empty={<TasksEmpty title="Nothing finished yet" body="Press the circle next to a task when it's done. It moves here." />} /></div>
             ) : (
               <>
                 <QuickAdd />
@@ -459,7 +459,7 @@ function Others({ me, who, show, go, everyone }: { me: Me; who: string; show: Sh
         <PageLoading />
       ) : tasks.length === 0 ? (
         <Card>
-          <TasksEmpty title={empty} body={show === "open" ? "Press “New task” to give someone something to do." : undefined} />
+          <TasksEmpty title={empty} body={show === "stuck" ? "When someone can't go on, their task shows up here." : show === "done" ? "Tasks show up here when they're finished." : "Press “New task” to give someone something to do."} />
         </Card>
       ) : grouped ? (
         <div className="space-y-4">

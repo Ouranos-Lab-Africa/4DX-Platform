@@ -6,11 +6,11 @@ Everything needed to run 4DX is in this repo, except the secrets and the data.
 
 | Part | Where | Name |
 | --- | --- | --- |
-| Code | GitHub, `Ouranos-Lab-Africa/4dx-app` (private), branch `main` | |
-| First copy | GitHub, `Ouranos-Lab-Africa/4DX-Platform` (public), branch `launch` | Render built from here first. Once the site is switched to `4dx-app`, it isn't needed |
+| Code, private | GitHub, `Ouranos-Lab-Africa/4dx-app`, branch `main` | |
+| Code the site builds from | GitHub, `Ouranos-Lab-Africa/4DX-Platform` (public), branch `launch` | Kept until the site moves to the company's Render account, which can read `4dx-app` |
 | Site | Render, Yaga King's Workspace, Frankfurt, free plan | `4dx-app-6j4k`, made by the Blueprint `4dx-launch` |
-| Database for the trial | Render, same workspace, free plan. **Expires 30 days after it was made (26 Dec 2026)** | `4dx-db`, made by the same Blueprint |
-| Database for real work | Neon, King's Lot Writing, Frankfurt, free plan. Empty and ready | project `4dx`, database `fourdx` |
+| Database | Neon, King's Lot Writing, Frankfurt, free plan. In use since 27 Dec 2026 | project `4dx`, database `fourdx` |
+| Old trial database | Render, same workspace. Not used any more; it expires on 25 Jan 2027 | `4dx-db` |
 | Emails | Ready for Outlook, not linked yet | see "Linking Outlook" |
 | CRM and other apps | Ready, none connected yet | see [API.md](API.md) |
 
@@ -22,7 +22,7 @@ Set on the Render service's Environment page. `.env.example` lists them all.
 
 | Setting | What it is | Who sets it |
 | --- | --- | --- |
-| `DATABASE_URL` | The database's address. **Secret** | Render, for the trial. For Neon, a person copies the pooled address from Connect in Neon |
+| `DATABASE_URL` | The database's address. **Secret** | A person copies the pooled address from Connect in Neon |
 | `ADMIN_PASSWORD` | The first Admin's password. **Secret** | Render makes it. Read it there, sign in, change it in the app, then delete it |
 | `NEXTAUTH_SECRET` | Signs people's sessions, and locks the saved Outlook permission. **Secret** | Render makes it |
 | `COMPANY_NAME`, `COMPANY_TIMEZONE`, `ADMIN_NAME`, `ADMIN_EMAIL` | Used once, when the database is empty | Already set |

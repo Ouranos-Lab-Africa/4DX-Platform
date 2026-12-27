@@ -210,7 +210,7 @@ function DeclineDialog({ open, taskId, onClose }: { open: boolean; taskId: strin
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" disabled={!reason.trim()} loading={decline.isPending} onClick={() => decline.mutate({ id: taskId, reason })}>
+          <Button variant="primary" why={!reason.trim() && "Say why first. They'll want to know."} loading={decline.isPending} onClick={() => decline.mutate({ id: taskId, reason })}>
             Decline
           </Button>
         </>
@@ -255,7 +255,7 @@ function ResultDialog({ task, open, onClose, won: startWon = true }: { task: Res
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" loading={save.isPending} disabled={won && !(Number(amount) > 0)} onClick={() => save.mutate({ id: task.id, status: "DONE", result: { won, amount: won ? Number(amount) : undefined, note: note.trim() || undefined } })}>
+          <Button variant="primary" loading={save.isPending} why={won && !(Number(amount) > 0) && "Type how many. It has to be more than 0."} onClick={() => save.mutate({ id: task.id, status: "DONE", result: { won, amount: won ? Number(amount) : undefined, note: note.trim() || undefined } })}>
             {won ? "Yes, we got it" : "Close it"}
           </Button>
         </>
@@ -270,6 +270,7 @@ function ResultDialog({ task, open, onClose, won: startWon = true }: { task: Res
             { v: false, label: "No, it didn't happen" },
           ].map((o) => (
             <button key={o.label} type="button" aria-pressed={won === o.v} data-on={won === o.v || undefined} onClick={() => setWon(o.v)} className={cn("rounded-lg border px-3 py-2.5 text-sm font-medium", won === o.v ? "border-transparent text-zinc-900" : "border-zinc-200 text-zinc-600 hover:border-zinc-400")}>
+              {won === o.v && <Icon name="check" className="-mt-0.5 mr-1 align-middle text-[17px]" />}
               {o.label}
             </button>
           ))}
@@ -282,7 +283,7 @@ function ResultDialog({ task, open, onClose, won: startWon = true }: { task: Res
         <Field label={won ? "What shows it? (optional)" : "What happened? (optional)"}>
           <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder={won ? "e.g. It went live on 22 December" : "e.g. They chose another supplier"} />
         </Field>
-        <p className="text-[13px] text-zinc-600">{won ? `“${task.wig.title}” moves right away, and whoever runs it is asked if that's right.` : `This closes the task. “${task.wig.title}” won't change.`}</p>
+        <p className="max-w-[65ch] text-[13px] text-zinc-600">{won ? `“${task.wig.title}” moves right away, and whoever runs it is asked if that's right.` : `This closes the task. “${task.wig.title}” won't change.`}</p>
       </div>
     </Modal>
   );
@@ -609,7 +610,7 @@ export function NewTaskDialog() {
       footer={
         <>
           <Button onClick={closeNewTask}>Cancel</Button>
-          <Button variant="primary" disabled={!title.trim() || !assigneeId} loading={create.isPending} onClick={submit}>
+          <Button variant="primary" why={!title.trim() ? "Say what needs to be done first." : !assigneeId && "Pick who should do it first."} loading={create.isPending} onClick={submit}>
             {assignee?.assign === "APPROVAL" ? "Send for approval" : assigneeId === me?.id ? "Add task" : "Give task"}
           </Button>
         </>
@@ -1071,14 +1072,14 @@ export function TaskDrawer() {
                 ))}
               </div>
               <form
-                className="mt-3 flex items-end gap-2"
+                className="mt-3 flex flex-wrap items-end gap-2"
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (comment.trim()) addComment.mutate({ id: task.id, body: comment.trim() });
                 }}
               >
-                <Textarea rows={1} value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Write a comment" className="min-h-10" />
-                <Button type="submit" variant="secondary" disabled={!comment.trim()} loading={addComment.isPending}>
+                <Textarea rows={1} value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Write a comment" aria-label="Write a comment" className="w-auto min-h-10 min-w-0 flex-1" />
+                <Button type="submit" variant="secondary" why={!comment.trim() && "Write something first."} loading={addComment.isPending}>
                   Send
                 </Button>
               </form>
@@ -1108,7 +1109,9 @@ function HelpForm({ taskId, alreadyBlocked, onClose, onBlockOnly }: { taskId: st
         <p className="text-[13px] text-zinc-600">Anyone in the company. They'll be told straight away.</p>
       </div>
       <PersonPicker mode="help" value={helperId} onChange={setHelperId} />
-      <Textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="e.g. I need to know how many floors there are before I can draw the map" />
+      <Field label="What do you need from them?">
+        <Textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="e.g. I need to know how many floors there are before I can draw the map" />
+      </Field>
       <div className="flex flex-wrap justify-end gap-2">
         <Button size="sm" variant="ghost" onClick={onClose}>
           Cancel
@@ -1118,7 +1121,7 @@ function HelpForm({ taskId, alreadyBlocked, onClose, onBlockOnly }: { taskId: st
             Just mark me stuck
           </Button>
         )}
-        <Button size="sm" variant="primary" disabled={!helperId || !message.trim()} loading={ask.isPending} onClick={() => ask.mutate({ id: taskId, helperId: helperId!, message: message.trim() })}>
+        <Button size="sm" variant="primary" why={!helperId ? "Pick who can help you first." : !message.trim() && "Say what you need from them first."} loading={ask.isPending} onClick={() => ask.mutate({ id: taskId, helperId: helperId!, message: message.trim() })}>
           Ask for help
         </Button>
       </div>
@@ -1144,8 +1147,12 @@ function EditTask({ task, onDone }: { task: TaskDetail; onDone: () => void }) {
   });
   return (
     <div className="space-y-3">
-      <Input value={title} onChange={(e) => setTitle(e.target.value)} className="text-base font-medium" />
-      <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={5} placeholder="Instructions" />
+      <Field label="What needs to be done?">
+        <Input value={title} onChange={(e) => setTitle(e.target.value)} className="text-base font-medium" />
+      </Field>
+      <Field label="Instructions (optional)">
+        <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={5} />
+      </Field>
       <Field label="Due">
         <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="w-auto" />
       </Field>
@@ -1158,7 +1165,7 @@ function EditTask({ task, onDone }: { task: TaskDetail; onDone: () => void }) {
           size="sm"
           variant="primary"
           loading={update.isPending}
-          disabled={!title.trim()}
+          why={!title.trim() && "A task needs a name."}
           onClick={() =>
             update.mutate({
               id: task.id,

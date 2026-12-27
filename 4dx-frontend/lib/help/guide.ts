@@ -224,6 +224,7 @@ export const ALWAYS: [icon: string, name: string, does: string][] = [
   ["help", "Help", "Walks you through the page you're on. Lost? Press this."],
   ["notifications", "The bell", "Shows your messages."],
   ["account_circle", "Your name", "Opens this guide, your password, the app, and “Sign out”."],
+  ["swipe", "On a phone", "Swipe left or right to change pages. Swipe a task right to close it. Hold a button at the bottom for shortcuts."],
 ];
 
 export const WHO: [string, string][] = [

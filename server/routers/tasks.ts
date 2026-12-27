@@ -79,7 +79,7 @@ async function linkableGoals(db: PrismaClient, actor: Actor, assigneeId: string)
 async function assertGoalLinkable(db: PrismaClient, actor: Actor, assigneeId: string, wigId: string | null | undefined) {
   if (!wigId) return;
   const allowed = await linkableGoals(db, actor, assigneeId);
-  if (!allowed.some((g) => g.id === wigId)) throw new TRPCError({ code: "BAD_REQUEST", message: "This person's task can't count toward that goal." });
+  if (!allowed.some((g) => g.id === wigId)) throw new TRPCError({ code: "BAD_REQUEST", message: "This person's task can't count toward that goal. Pick one of their own team's goals." });
 }
 
 async function assertLinkable(db: PrismaClient, actor: Actor, assigneeId: string, leadMeasureId: string | null | undefined) {
@@ -88,7 +88,7 @@ async function assertLinkable(db: PrismaClient, actor: Actor, assigneeId: string
   if (!allowed.some((lm) => lm.id === leadMeasureId)) {
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: "That weekly target isn't available for this person's task.",
+      message: "This person's task can't count toward that weekly target. Pick one of their own team's.",
     });
   }
 }
@@ -333,7 +333,7 @@ export const tasksRouter = router({
 
       const mode = assignMode(actor, target);
       if (!mode) {
-        throw new TRPCError({ code: "FORBIDDEN", message: "You can't assign tasks to this person." });
+        throw new TRPCError({ code: "FORBIDDEN", message: "You can't give this person a task. Pick someone else, or ask their Team Lead." });
       }
 
       if (input.parentTaskId) {

@@ -85,7 +85,7 @@ export const adminRouter = router({
     .mutation(async ({ ctx, input }) => {
       requireAdmin(ctx.actor);
       if (input.timezone && safeTimeZone(input.timezone) !== input.timezone) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Unknown timezone." });
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Pick a time zone from the list." });
       }
       return ctx.db.organization.update({
         where: { id: ctx.actor.orgId },
@@ -108,7 +108,7 @@ export const adminRouter = router({
       const { actor, db } = ctx;
       requireAdmin(actor);
       if (await db.user.findUnique({ where: { email: input.email } })) {
-        throw new TRPCError({ code: "CONFLICT", message: "Someone already has an account with this email." });
+        throw new TRPCError({ code: "CONFLICT", message: "Someone already uses this email. Look for them in the list, or type another email." });
       }
       await assertRoleFree(db, actor.orgId, input.orgRole);
       if (input.teamId && (input.orgRole === "MD" || input.orgRole === "MD_ASSISTANT")) {

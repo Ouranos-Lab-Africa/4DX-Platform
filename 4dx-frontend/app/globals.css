@@ -782,3 +782,52 @@ input[type="search"]::-webkit-search-cancel-button {
     margin-top: 28px;
   }
 }
+
+/* Things that can't be taken back sit apart from the rest of a menu. */
+:not(.menu-danger) + .menu-danger {
+  margin-top: 4px;
+  border-top: 1px solid var(--color-zinc-100);
+  padding-top: 10px;
+}
+
+/* The bar at the bottom of a phone (lib/components/phone-nav.tsx). */
+.phone-tab {
+  height: 50px;
+  transition: height 0.2s cubic-bezier(0.2, 0.9, 0.25, 1), padding 0.2s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.phone-label {
+  max-height: 16px;
+  line-height: 16px;
+  overflow: hidden;
+  transition: max-height 0.2s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.12s;
+}
+.phone-nav[data-small] .phone-tab {
+  height: 44px;
+}
+.phone-nav[data-small] .phone-label {
+  max-height: 0;
+  opacity: 0;
+}
+.tab-pop {
+  animation: tab-pop 0.36s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+@keyframes tab-pop {
+  0% {
+    transform: translateY(0) scale(0.8);
+  }
+  45% {
+    transform: translateY(-4px) scale(1.14) rotate(-7deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phone-tab,
+  .phone-label {
+    transition: none;
+  }
+  .tab-pop {
+    animation: none;
+  }
+}
