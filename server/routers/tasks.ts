@@ -14,6 +14,7 @@ import {
 } from "../access";
 import { markSeen, notify, settleNotifications } from "../notify";
 import { keepForUndo, putBack } from "../undo";
+import { syncRepeat } from "../repeat";
 import { tellAboutTask } from "../tellApps";
 import { localParts, zonedTime } from "../time";
 import { settleQuestions, askAboutNumber, confirmTask, mayCheckResult, resultCheckers, syncTaskResult, takeBackBeforeDelete, tellTakenBack } from "../goalNumbers";
@@ -128,9 +129,11 @@ async function syncParent(db: PrismaClient, parentTaskId: string | null) {
       payload: { title: `Done: ${parent.title}`, body: "All sub-tasks are complete.", link: taskLink(parent.id) },
     });
     await tellAboutTask(db, parent.orgId, "task.done", parent.id);
+    await syncRepeat(db, parent.id);
   } else if (!allDone && parent.status === "DONE") {
     await db.task.update({ where: { id: parent.id }, data: { status: "IN_PROGRESS", completedAt: null } });
     await syncTaskResult(db, parent.id);
+    await syncRepeat(db, parent.id);
   }
 }
 
@@ -164,7 +167,15 @@ const taskInput = {
   leadMeasureId: z.string().optional().nullable(),
   wigId: z.string().optional().nullable(),
   countValue: z.number().positive().max(100000).optional(),
+  repeat: z.enum(["WORKDAY", "WEEK", "MONTH"]).optional().nullable(),
 };
+
+/** Why a task can't repeat. A result for a goal happens once, and a smaller task comes back with its big one. */
+function assertCanRepeat(t: { repeat: unknown; deadline: unknown; wigId: unknown; parentTaskId: unknown }) {
+  if (!t.repeat) return;
+  const why = t.parentTaskId ? "A smaller task comes back with its big task. Make the big one repeat." : t.wigId ? "A result for a goal happens once, so it can't repeat." : !t.deadline ? "Pick a date first, so 4DX knows when it's due next." : null;
+  if (why) throw new TRPCError({ code: "BAD_REQUEST", message: why });
+}
 
 export const tasksRouter = router({
   /** How many of the tasks behind "My team" / "Everyone" are late or stuck, other than your own. */
@@ -351,6 +362,7 @@ export const tasksRouter = router({
 
       await assertLinkable(db, actor, assigneeId, input.leadMeasureId);
       await assertGoalLinkable(db, actor, assigneeId, input.wigId);
+      assertCanRepeat({ repeat: input.repeat, deadline: input.deadline, wigId: input.wigId, parentTaskId: input.parentTaskId });
 
       const status: TaskStatus = mode === "APPROVAL" ? "AWAITING_APPROVAL" : "TODO";
       const task = await db.task.create({
@@ -363,6 +375,7 @@ export const tasksRouter = router({
           leadMeasureId: input.wigId ? null : input.leadMeasureId || null,
           wigId: input.wigId || null,
           countValue: input.countValue ?? 1,
+          repeat: input.repeat ?? null,
           assigneeId,
           createdById: actor.userId,
           parentTaskId: input.parentTaskId ?? null,
@@ -419,6 +432,7 @@ export const tasksRouter = router({
         leadMeasureId: taskInput.leadMeasureId,
         wigId: taskInput.wigId,
         countValue: taskInput.countValue,
+        repeat: taskInput.repeat,
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -433,6 +447,7 @@ export const tasksRouter = router({
       if (input.wigId !== undefined && input.wigId !== task.wigId) await assertGoalLinkable(ctx.db, ctx.actor, task.assigneeId, input.wigId);
       // Changing what a counted result is worth means it has to be looked at again.
       const goalId = input.leadMeasureId ? null : input.wigId === undefined ? task.wigId : input.wigId || null;
+      assertCanRepeat({ repeat: input.repeat === undefined ? task.repeat : input.repeat, deadline: input.deadline === undefined ? task.deadline : input.deadline, wigId: goalId, parentTaskId: task.parentTaskId });
       const goal = goalId ? await ctx.db.wIG.findUnique({ where: { id: goalId } }) : null;
       const changed = goalId !== task.wigId || (input.countValue !== undefined && input.countValue !== task.countValue);
       const recheck = Boolean(goal) && task.status === "DONE" && task.outcome !== "LOST" && changed;
@@ -448,6 +463,7 @@ export const tasksRouter = router({
           leadMeasureId: input.wigId ? null : input.leadMeasureId === undefined ? undefined : input.leadMeasureId || null,
           wigId: input.leadMeasureId ? null : input.wigId === undefined ? undefined : input.wigId || null,
           countValue: input.countValue,
+          repeat: input.repeat,
         },
       });
       await syncTaskResult(ctx.db, task.id, ctx.actor);
@@ -528,6 +544,7 @@ export const tasksRouter = router({
       if (input.status === "DONE" || task.status === "DONE") {
         await syncTaskResult(db, task.id, actor);
         await syncParent(db, task.parentTaskId);
+        await syncRepeat(db, task.id);
       }
       if (wig && task.status !== "DONE") await askAfter(db, actor, updated.outcome, wig);
       if (input.status !== "DONE") {
@@ -691,7 +708,10 @@ export const tasksRouter = router({
         await syncTaskResult(db, task.id, actor);
         await tellTakenBack(db, actor, task);
         await settleQuestions(db, actor, task.wigId, false);
-        if (task.status === "DONE") await syncParent(db, task.parentTaskId);
+        if (task.status === "DONE") {
+          await syncParent(db, task.parentTaskId);
+          await syncRepeat(db, task.id);
+        }
         await tellAboutTask(db, actor.orgId, "task.stuck", task.id);
       }
       return createHelpRequest(db, actor, task, input.helperId, input.message);

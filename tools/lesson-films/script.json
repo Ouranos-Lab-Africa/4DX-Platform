@@ -1022,5 +1022,41 @@
    ]
   ],
   "remember": "Get your own. Don't share it."
+ },
+ "repeat": {
+  "idea": [
+   "The bin truck comes every Monday.",
+   "Does anybody have to ask it? No.",
+   "T: Thank you, bin truck.",
+   "A job that always comes back should come back by itself."
+  ],
+  "steps": [
+   [
+    "The report goes out every Friday. Type it in, one last time."
+   ],
+   [
+    "Say what the job is."
+   ],
+   [
+    "Pick the first day."
+   ],
+   [
+    "Now press Repeat."
+   ],
+   [
+    "Every week. That's it. Press Add task."
+   ],
+   [
+    "Friday. The report is sent. Tick it off."
+   ],
+   [
+    [
+     "And here's next Friday's. Already on the list.",
+     "Send the sales report"
+    ],
+    "T: I didn't even type!"
+   ]
+  ],
+  "remember": "If a job comes back, let 4DX bring it back."
  }
 }

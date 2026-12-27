@@ -94,7 +94,7 @@ type Kind<I> = {
   apply: (input: I, k: Kept) => unknown;
 };
 
-function makeTask(input: { id?: string; title: string; description?: string | null; deadline?: unknown; assigneeId?: string; parentTaskId?: string; leadMeasureId?: string | null; wigId?: string | null; countValue?: number }, k: Kept, status: TaskItem["status"]): TaskItem {
+function makeTask(input: { id?: string; title: string; description?: string | null; deadline?: unknown; assigneeId?: string; parentTaskId?: string; leadMeasureId?: string | null; wigId?: string | null; countValue?: number; repeat?: TaskItem["repeat"] }, k: Kept, status: TaskItem["status"]): TaskItem {
   const me = k.me!;
   const now = new Date();
   const who = input.assigneeId ?? me.id;
@@ -128,6 +128,8 @@ function makeTask(input: { id?: string; title: string; description?: string | nu
     outcome: null,
     resultNote: null,
     outcomeCheckedBy: null,
+    repeat: input.repeat ?? null,
+    repeatOf: null,
     parentTaskId: input.parentTaskId ?? null,
     parentTask: parent ? { id: parent.id, title: parent.title } : null,
     subTasks: [],
@@ -194,7 +196,7 @@ export const CAN_WAIT: Record<string, Kind<unknown>> = {
     apply: (i, k) => {
       const was = k.task(i.id);
       if (!was) return { id: i.id };
-      const now = { ...was, title: i.title ?? was.title, description: i.description === undefined ? was.description : i.description, deadline: i.deadline === undefined ? was.deadline : i.deadline ? new Date(i.deadline as string) : null, countValue: i.countValue ?? was.countValue } as TaskItem;
+      const now = { ...was, title: i.title ?? was.title, description: i.description === undefined ? was.description : i.description, deadline: i.deadline === undefined ? was.deadline : i.deadline ? new Date(i.deadline as string) : null, countValue: i.countValue ?? was.countValue, repeat: i.repeat === undefined ? was.repeat : i.repeat } as TaskItem;
       k.place(now);
       return now;
     },

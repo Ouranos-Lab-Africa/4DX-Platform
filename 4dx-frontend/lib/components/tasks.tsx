@@ -39,6 +39,25 @@ function dateInputToDeadline(value: string) {
   return value ? new Date(`${value}T23:59:00`) : null;
 }
 
+const REPEATS = { WORKDAY: "Every work day", WEEK: "Every week", MONTH: "Every month" } as const;
+type Repeat = keyof typeof REPEATS | "";
+
+function RepeatField({ value, onChange, tour }: { value: Repeat; onChange: (v: Repeat) => void; tour?: string }) {
+  return (
+    <Field label="Does it repeat?" tour={tour} hint={value ? "When this one is done, the next one goes on the list." : undefined}>
+      <Select value={value} onChange={(e) => onChange(e.target.value as Repeat)}>
+        <option value="">No, just once</option>
+        {Object.entries(REPEATS).map(([k, label]) => (
+          <option key={k} value={k}>
+            {label}
+          </option>
+        ))}
+      </Select>
+    </Field>
+  );
+}
+const NEEDS_DATE = "Pick a date first, so 4DX knows when it's due next.";
+
 function deadlineToDateInput(date: Date | string | null | undefined) {
   if (!date) return "";
   const d = new Date(date);
@@ -136,6 +155,12 @@ export function TaskRow({
             </Badge>
           )}
           {due && <Badge tone={due.tone}>{due.text}</Badge>}
+          {task.repeat && (
+            <span className="inline-flex items-center gap-1">
+              <Icon name="repeat" className="text-[14px]" />
+              {REPEATS[task.repeat]}
+            </span>
+          )}
           {task.leadMeasure && (
             <span title={`Finishing this adds ${fmtNumber(task.countValue)} to “${task.leadMeasure.name}”`}>
               +{fmtNumber(task.countValue)} {fmtUnit(task.countValue, task.leadMeasure.unit)}
@@ -552,6 +577,8 @@ export function NewTaskDialog() {
   const [picking, setPicking] = useState(false);
   const [showDescription, setShowDescription] = useState(false);
   const [showTarget, setShowTarget] = useState(false);
+  const [repeat, setRepeat] = useState<Repeat>("");
+  const [showRepeat, setShowRepeat] = useState(false);
 
   useEffect(() => {
     if (!newTask) return;
@@ -564,6 +591,8 @@ export function NewTaskDialog() {
     setPicking(false);
     setShowDescription(false);
     setShowTarget(Boolean(newTask.leadMeasureId || newTask.wigId));
+    setRepeat("");
+    setShowRepeat(false);
   }, [newTask, me?.id]);
 
   const canAssignOthers = (peopleData?.people ?? []).some((p) => p.assign === "DIRECT" || p.assign === "APPROVAL");
@@ -590,6 +619,11 @@ export function NewTaskDialog() {
     onError: action.onError,
   });
 
+  // A result for a goal happens once, and a smaller task comes back with its big one.
+  const mayRepeat = !newTask?.parentTaskId && !link.chosen?.isGoal;
+  const repeats = mayRepeat && showRepeat ? repeat : "";
+  const missing = !title.trim() ? "Say what needs to be done first." : !assigneeId ? "Pick who should do it first." : repeats && !deadline && NEEDS_DATE;
+
   const submit = () =>
     create.mutate({
       title: title.trim(),
@@ -599,6 +633,7 @@ export function NewTaskDialog() {
       ...link.ids,
       countValue: countsFor ? Number(countValue) || 1 : undefined,
       parentTaskId: newTask?.parentTaskId,
+      repeat: repeats || null,
     });
 
   return (
@@ -610,7 +645,7 @@ export function NewTaskDialog() {
       footer={
         <>
           <Button onClick={closeNewTask}>Cancel</Button>
-          <Button variant="primary" why={!title.trim() ? "Say what needs to be done first." : !assigneeId && "Pick who should do it first."} loading={create.isPending} onClick={submit}>
+          <Button variant="primary" why={missing} loading={create.isPending} onClick={submit}>
             {assignee?.assign === "APPROVAL" ? "Send for approval" : assigneeId === me?.id ? "Add task" : "Give task"}
           </Button>
         </>
@@ -620,7 +655,7 @@ export function NewTaskDialog() {
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
-          if (title.trim() && assigneeId) submit();
+          if (!missing) submit();
         }}
       >
         {newTask?.parentTitle && (
@@ -666,6 +701,7 @@ export function NewTaskDialog() {
           <DeadlinePicker value={deadline} onChange={setDeadline} />
         </div>
 
+        {mayRepeat && showRepeat && <RepeatField value={repeat} onChange={setRepeat} />}
         {showDescription && (
           <Field label="Instructions" hint="Links, details, what “done” looks like.">
             <Textarea autoFocus value={description} onChange={(e) => setDescription(e.target.value)} rows={4} />
@@ -674,11 +710,24 @@ export function NewTaskDialog() {
         {showTarget && (
           <CountsForFields link={link} value={countsFor} onChange={setCountsFor} amount={countValue} onAmount={setCountValue} />
         )}
-        {(!showDescription || !showTarget) && (
+        {(!showDescription || !showTarget || (mayRepeat && !showRepeat)) && (
           <div data-tour="nt-more" className="flex flex-wrap gap-2">
             {!showDescription && (
               <Button size="sm" variant="ghost" icon="add" onClick={() => setShowDescription(true)}>
                 Instructions
+              </Button>
+            )}
+            {mayRepeat && !showRepeat && (
+              <Button
+                size="sm"
+                variant="ghost"
+                icon="add"
+                onClick={() => {
+                  setRepeat("WEEK");
+                  setShowRepeat(true);
+                }}
+              >
+                Repeat
               </Button>
             )}
             {!showTarget && (
@@ -950,6 +999,15 @@ export function TaskDrawer() {
                   </dd>
                 </>
               )}
+              {task.repeat && (
+                <>
+                  <dt className="text-zinc-500">Repeats</dt>
+                  <dd className="text-zinc-900">
+                    {REPEATS[task.repeat]}
+                    <span className="block text-xs text-zinc-500">{task.status === "DONE" ? "The next one is on the list." : "When this one is done, the next one goes on the list."}</span>
+                  </dd>
+                </>
+              )}
               {task.wig && (
                 <>
                   <dt className="text-zinc-500">Result for</dt>
@@ -1137,6 +1195,9 @@ function EditTask({ task, onDone }: { task: TaskDetail; onDone: () => void }) {
   const [countsFor, setCountsFor] = useState(was);
   const [countValue, setCountValue] = useState(String(task.countValue));
   const link = useCountsFor(task.assigneeId, countsFor, true);
+  const [repeat, setRepeat] = useState<Repeat>(task.repeat ?? "");
+  const mayRepeat = !task.parentTask && !link.chosen?.isGoal && !countsFor.startsWith("goal:");
+  const repeats = mayRepeat ? repeat : "";
   const action = useAction();
   const update = trpc.tasks.update.useMutation({
     onSuccess: () => {
@@ -1156,6 +1217,7 @@ function EditTask({ task, onDone }: { task: TaskDetail; onDone: () => void }) {
       <Field label="Due">
         <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="w-auto" />
       </Field>
+      {mayRepeat && <RepeatField value={repeat} onChange={setRepeat} />}
       <CountsForFields link={link} value={countsFor} onChange={setCountsFor} amount={countValue} onAmount={setCountValue} />
       <div className="flex justify-end gap-2">
         <Button size="sm" variant="ghost" onClick={onDone}>
@@ -1165,7 +1227,7 @@ function EditTask({ task, onDone }: { task: TaskDetail; onDone: () => void }) {
           size="sm"
           variant="primary"
           loading={update.isPending}
-          why={!title.trim() && "A task needs a name."}
+          why={!title.trim() ? "A task needs a name." : repeats && !deadline && NEEDS_DATE}
           onClick={() =>
             update.mutate({
               id: task.id,
@@ -1175,6 +1237,7 @@ function EditTask({ task, onDone }: { task: TaskDetail; onDone: () => void }) {
               // Only send the link when it changed, so a target that has since closed isn't lost.
               ...(countsFor === was ? {} : link.ids),
               countValue: countsFor ? Number(countValue) || 1 : undefined,
+              repeat: repeats || null,
             })
           }
         >

@@ -456,6 +456,43 @@ html, body {
   }
 }
 
+/* ─── Numbers that roll to their new value (lib/roll.tsx) ───────────────── */
+
+.roll {
+  display: inline-block;
+  overflow: clip;
+  white-space: pre;
+}
+.roll-one {
+  position: relative;
+  display: inline-block;
+  animation: roll-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.roll-one::before {
+  content: attr(data-was);
+  position: absolute;
+  inset-inline: 0;
+  top: -100%;
+  text-align: center;
+}
+.roll-down {
+  animation-name: roll-down;
+}
+.roll-down::before {
+  top: 100%;
+}
+@keyframes roll-up {
+  from { transform: translateY(100%); }
+}
+@keyframes roll-down {
+  from { transform: translateY(-100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roll-one {
+    animation: none;
+  }
+}
+
 /* ─── Small movements (lib/motion.tsx) ───────────────────────────────────── */
 
 .btn {

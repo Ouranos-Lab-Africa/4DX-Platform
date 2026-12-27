@@ -13,6 +13,7 @@ A tool for running *The 4 Disciplines of Execution*: company and team goals (WIG
 | `scripts/meeting-reminders.ts` | Cron job: reminds people 15 minutes before their weekly meeting |
 | `scripts/start-live.sh` | Starts the live site: tables, first Admin, then the app |
 | `tools/lesson-films/` | Makes the lesson videos |
+| `docs/wiki/` | How 4DX fits together, its rules and why things are as they are. Start here |
 | `docs/HANDOVER.md` | Where it all runs, and how to move it to another account |
 | `tests/` | Unit tests for permissions and time maths |
 

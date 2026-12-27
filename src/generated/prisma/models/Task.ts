@@ -55,6 +55,8 @@ export type TaskMinAggregateOutputType = {
   resultNote: string | null
   outcomeCheckedBy: string | null
   wigId: string | null
+  repeat: $Enums.TaskRepeat | null
+  repeatOf: string | null
   parentTaskId: string | null
 }
 
@@ -79,6 +81,8 @@ export type TaskMaxAggregateOutputType = {
   resultNote: string | null
   outcomeCheckedBy: string | null
   wigId: string | null
+  repeat: $Enums.TaskRepeat | null
+  repeatOf: string | null
   parentTaskId: string | null
 }
 
@@ -103,6 +107,8 @@ export type TaskCountAggregateOutputType = {
   resultNote: number
   outcomeCheckedBy: number
   wigId: number
+  repeat: number
+  repeatOf: number
   parentTaskId: number
   _all: number
 }
@@ -137,6 +143,8 @@ export type TaskMinAggregateInputType = {
   resultNote?: true
   outcomeCheckedBy?: true
   wigId?: true
+  repeat?: true
+  repeatOf?: true
   parentTaskId?: true
 }
 
@@ -161,6 +169,8 @@ export type TaskMaxAggregateInputType = {
   resultNote?: true
   outcomeCheckedBy?: true
   wigId?: true
+  repeat?: true
+  repeatOf?: true
   parentTaskId?: true
 }
 
@@ -185,6 +195,8 @@ export type TaskCountAggregateInputType = {
   resultNote?: true
   outcomeCheckedBy?: true
   wigId?: true
+  repeat?: true
+  repeatOf?: true
   parentTaskId?: true
   _all?: true
 }
@@ -296,6 +308,8 @@ export type TaskGroupByOutputType = {
   resultNote: string | null
   outcomeCheckedBy: string | null
   wigId: string | null
+  repeat: $Enums.TaskRepeat | null
+  repeatOf: string | null
   parentTaskId: string | null
   _count: TaskCountAggregateOutputType | null
   _avg: TaskAvgAggregateOutputType | null
@@ -343,6 +357,8 @@ export type TaskWhereInput = {
   resultNote?: Prisma.StringNullableFilter<"Task"> | string | null
   outcomeCheckedBy?: Prisma.StringNullableFilter<"Task"> | string | null
   wigId?: Prisma.StringNullableFilter<"Task"> | string | null
+  repeat?: Prisma.EnumTaskRepeatNullableFilter<"Task"> | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.StringNullableFilter<"Task"> | string | null
   parentTaskId?: Prisma.StringNullableFilter<"Task"> | string | null
   org?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   assignee?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -378,6 +394,8 @@ export type TaskOrderByWithRelationInput = {
   resultNote?: Prisma.SortOrderInput | Prisma.SortOrder
   outcomeCheckedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   wigId?: Prisma.SortOrderInput | Prisma.SortOrder
+  repeat?: Prisma.SortOrderInput | Prisma.SortOrder
+  repeatOf?: Prisma.SortOrderInput | Prisma.SortOrder
   parentTaskId?: Prisma.SortOrderInput | Prisma.SortOrder
   org?: Prisma.OrganizationOrderByWithRelationInput
   assignee?: Prisma.UserOrderByWithRelationInput
@@ -394,6 +412,7 @@ export type TaskOrderByWithRelationInput = {
 
 export type TaskWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  repeatOf?: string
   AND?: Prisma.TaskWhereInput | Prisma.TaskWhereInput[]
   OR?: Prisma.TaskWhereInput[]
   NOT?: Prisma.TaskWhereInput | Prisma.TaskWhereInput[]
@@ -416,6 +435,7 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   resultNote?: Prisma.StringNullableFilter<"Task"> | string | null
   outcomeCheckedBy?: Prisma.StringNullableFilter<"Task"> | string | null
   wigId?: Prisma.StringNullableFilter<"Task"> | string | null
+  repeat?: Prisma.EnumTaskRepeatNullableFilter<"Task"> | $Enums.TaskRepeat | null
   parentTaskId?: Prisma.StringNullableFilter<"Task"> | string | null
   org?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   assignee?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -428,7 +448,7 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   subTasks?: Prisma.TaskListRelationFilter
   comments?: Prisma.TaskCommentListRelationFilter
   helpRequests?: Prisma.HelpRequestListRelationFilter
-}, "id">
+}, "id" | "repeatOf">
 
 export type TaskOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -451,6 +471,8 @@ export type TaskOrderByWithAggregationInput = {
   resultNote?: Prisma.SortOrderInput | Prisma.SortOrder
   outcomeCheckedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   wigId?: Prisma.SortOrderInput | Prisma.SortOrder
+  repeat?: Prisma.SortOrderInput | Prisma.SortOrder
+  repeatOf?: Prisma.SortOrderInput | Prisma.SortOrder
   parentTaskId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.TaskCountOrderByAggregateInput
   _avg?: Prisma.TaskAvgOrderByAggregateInput
@@ -483,6 +505,8 @@ export type TaskScalarWhereWithAggregatesInput = {
   resultNote?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
   outcomeCheckedBy?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
   wigId?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
+  repeat?: Prisma.EnumTaskRepeatNullableWithAggregatesFilter<"Task"> | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
   parentTaskId?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
 }
 
@@ -501,6 +525,8 @@ export type TaskCreateInput = {
   outcome?: $Enums.ResultOutcome | null
   resultNote?: string | null
   outcomeCheckedBy?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   org: Prisma.OrganizationCreateNestedOneWithoutTasksInput
   assignee: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
@@ -535,6 +561,8 @@ export type TaskUncheckedCreateInput = {
   resultNote?: string | null
   outcomeCheckedBy?: string | null
   wigId?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   parentTaskId?: string | null
   goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
@@ -557,6 +585,8 @@ export type TaskUpdateInput = {
   outcome?: Prisma.NullableEnumResultOutcomeFieldUpdateOperationsInput | $Enums.ResultOutcome | null
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   org?: Prisma.OrganizationUpdateOneRequiredWithoutTasksNestedInput
   assignee?: Prisma.UserUpdateOneRequiredWithoutAssignedTasksNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
@@ -591,6 +621,8 @@ export type TaskUncheckedUpdateInput = {
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
@@ -619,6 +651,8 @@ export type TaskCreateManyInput = {
   resultNote?: string | null
   outcomeCheckedBy?: string | null
   wigId?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   parentTaskId?: string | null
 }
 
@@ -637,6 +671,8 @@ export type TaskUpdateManyMutationInput = {
   outcome?: Prisma.NullableEnumResultOutcomeFieldUpdateOperationsInput | $Enums.ResultOutcome | null
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TaskUncheckedUpdateManyInput = {
@@ -660,6 +696,8 @@ export type TaskUncheckedUpdateManyInput = {
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -699,6 +737,8 @@ export type TaskCountOrderByAggregateInput = {
   resultNote?: Prisma.SortOrder
   outcomeCheckedBy?: Prisma.SortOrder
   wigId?: Prisma.SortOrder
+  repeat?: Prisma.SortOrder
+  repeatOf?: Prisma.SortOrder
   parentTaskId?: Prisma.SortOrder
 }
 
@@ -727,6 +767,8 @@ export type TaskMaxOrderByAggregateInput = {
   resultNote?: Prisma.SortOrder
   outcomeCheckedBy?: Prisma.SortOrder
   wigId?: Prisma.SortOrder
+  repeat?: Prisma.SortOrder
+  repeatOf?: Prisma.SortOrder
   parentTaskId?: Prisma.SortOrder
 }
 
@@ -751,6 +793,8 @@ export type TaskMinOrderByAggregateInput = {
   resultNote?: Prisma.SortOrder
   outcomeCheckedBy?: Prisma.SortOrder
   wigId?: Prisma.SortOrder
+  repeat?: Prisma.SortOrder
+  repeatOf?: Prisma.SortOrder
   parentTaskId?: Prisma.SortOrder
 }
 
@@ -1059,6 +1103,10 @@ export type NullableEnumResultOutcomeFieldUpdateOperationsInput = {
   set?: $Enums.ResultOutcome | null
 }
 
+export type NullableEnumTaskRepeatFieldUpdateOperationsInput = {
+  set?: $Enums.TaskRepeat | null
+}
+
 export type TaskUpdateOneWithoutSubTasksNestedInput = {
   create?: Prisma.XOR<Prisma.TaskCreateWithoutSubTasksInput, Prisma.TaskUncheckedCreateWithoutSubTasksInput>
   connectOrCreate?: Prisma.TaskCreateOrConnectWithoutSubTasksInput
@@ -1140,6 +1188,8 @@ export type TaskCreateWithoutOrgInput = {
   outcome?: $Enums.ResultOutcome | null
   resultNote?: string | null
   outcomeCheckedBy?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   assignee: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedTasksInput
@@ -1172,6 +1222,8 @@ export type TaskUncheckedCreateWithoutOrgInput = {
   resultNote?: string | null
   outcomeCheckedBy?: string | null
   wigId?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   parentTaskId?: string | null
   goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
@@ -1229,6 +1281,8 @@ export type TaskScalarWhereInput = {
   resultNote?: Prisma.StringNullableFilter<"Task"> | string | null
   outcomeCheckedBy?: Prisma.StringNullableFilter<"Task"> | string | null
   wigId?: Prisma.StringNullableFilter<"Task"> | string | null
+  repeat?: Prisma.EnumTaskRepeatNullableFilter<"Task"> | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.StringNullableFilter<"Task"> | string | null
   parentTaskId?: Prisma.StringNullableFilter<"Task"> | string | null
 }
 
@@ -1247,6 +1301,8 @@ export type TaskCreateWithoutAssigneeInput = {
   outcome?: $Enums.ResultOutcome | null
   resultNote?: string | null
   outcomeCheckedBy?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   org: Prisma.OrganizationCreateNestedOneWithoutTasksInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedTasksInput
@@ -1279,6 +1335,8 @@ export type TaskUncheckedCreateWithoutAssigneeInput = {
   resultNote?: string | null
   outcomeCheckedBy?: string | null
   wigId?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   parentTaskId?: string | null
   goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
@@ -1311,6 +1369,8 @@ export type TaskCreateWithoutCreatedByInput = {
   outcome?: $Enums.ResultOutcome | null
   resultNote?: string | null
   outcomeCheckedBy?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   org: Prisma.OrganizationCreateNestedOneWithoutTasksInput
   assignee: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedTasksInput
@@ -1343,6 +1403,8 @@ export type TaskUncheckedCreateWithoutCreatedByInput = {
   resultNote?: string | null
   outcomeCheckedBy?: string | null
   wigId?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   parentTaskId?: string | null
   goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
@@ -1375,6 +1437,8 @@ export type TaskCreateWithoutApprovedByInput = {
   outcome?: $Enums.ResultOutcome | null
   resultNote?: string | null
   outcomeCheckedBy?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   org: Prisma.OrganizationCreateNestedOneWithoutTasksInput
   assignee: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
@@ -1407,6 +1471,8 @@ export type TaskUncheckedCreateWithoutApprovedByInput = {
   resultNote?: string | null
   outcomeCheckedBy?: string | null
   wigId?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   parentTaskId?: string | null
   goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
@@ -1487,6 +1553,8 @@ export type TaskCreateWithoutWigInput = {
   outcome?: $Enums.ResultOutcome | null
   resultNote?: string | null
   outcomeCheckedBy?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   org: Prisma.OrganizationCreateNestedOneWithoutTasksInput
   assignee: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
@@ -1519,6 +1587,8 @@ export type TaskUncheckedCreateWithoutWigInput = {
   outcome?: $Enums.ResultOutcome | null
   resultNote?: string | null
   outcomeCheckedBy?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   parentTaskId?: string | null
   goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
@@ -1567,6 +1637,8 @@ export type TaskCreateWithoutGoalEntriesInput = {
   outcome?: $Enums.ResultOutcome | null
   resultNote?: string | null
   outcomeCheckedBy?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   org: Prisma.OrganizationCreateNestedOneWithoutTasksInput
   assignee: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
@@ -1600,6 +1672,8 @@ export type TaskUncheckedCreateWithoutGoalEntriesInput = {
   resultNote?: string | null
   outcomeCheckedBy?: string | null
   wigId?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   parentTaskId?: string | null
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   comments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutTaskInput
@@ -1637,6 +1711,8 @@ export type TaskUpdateWithoutGoalEntriesInput = {
   outcome?: Prisma.NullableEnumResultOutcomeFieldUpdateOperationsInput | $Enums.ResultOutcome | null
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   org?: Prisma.OrganizationUpdateOneRequiredWithoutTasksNestedInput
   assignee?: Prisma.UserUpdateOneRequiredWithoutAssignedTasksNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
@@ -1670,6 +1746,8 @@ export type TaskUncheckedUpdateWithoutGoalEntriesInput = {
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   comments?: Prisma.TaskCommentUncheckedUpdateManyWithoutTaskNestedInput
@@ -1691,6 +1769,8 @@ export type TaskCreateWithoutLeadMeasureInput = {
   outcome?: $Enums.ResultOutcome | null
   resultNote?: string | null
   outcomeCheckedBy?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   org: Prisma.OrganizationCreateNestedOneWithoutTasksInput
   assignee: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
@@ -1723,6 +1803,8 @@ export type TaskUncheckedCreateWithoutLeadMeasureInput = {
   resultNote?: string | null
   outcomeCheckedBy?: string | null
   wigId?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   parentTaskId?: string | null
   goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
@@ -1771,6 +1853,8 @@ export type TaskCreateWithoutSubTasksInput = {
   outcome?: $Enums.ResultOutcome | null
   resultNote?: string | null
   outcomeCheckedBy?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   org: Prisma.OrganizationCreateNestedOneWithoutTasksInput
   assignee: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
@@ -1804,6 +1888,8 @@ export type TaskUncheckedCreateWithoutSubTasksInput = {
   resultNote?: string | null
   outcomeCheckedBy?: string | null
   wigId?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   parentTaskId?: string | null
   goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutTaskInput
@@ -1830,6 +1916,8 @@ export type TaskCreateWithoutParentTaskInput = {
   outcome?: $Enums.ResultOutcome | null
   resultNote?: string | null
   outcomeCheckedBy?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   org: Prisma.OrganizationCreateNestedOneWithoutTasksInput
   assignee: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
@@ -1863,6 +1951,8 @@ export type TaskUncheckedCreateWithoutParentTaskInput = {
   resultNote?: string | null
   outcomeCheckedBy?: string | null
   wigId?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   comments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutTaskInput
@@ -1905,6 +1995,8 @@ export type TaskUpdateWithoutSubTasksInput = {
   outcome?: Prisma.NullableEnumResultOutcomeFieldUpdateOperationsInput | $Enums.ResultOutcome | null
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   org?: Prisma.OrganizationUpdateOneRequiredWithoutTasksNestedInput
   assignee?: Prisma.UserUpdateOneRequiredWithoutAssignedTasksNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
@@ -1938,6 +2030,8 @@ export type TaskUncheckedUpdateWithoutSubTasksInput = {
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.TaskCommentUncheckedUpdateManyWithoutTaskNestedInput
@@ -1975,6 +2069,8 @@ export type TaskCreateWithoutCommentsInput = {
   outcome?: $Enums.ResultOutcome | null
   resultNote?: string | null
   outcomeCheckedBy?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   org: Prisma.OrganizationCreateNestedOneWithoutTasksInput
   assignee: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
@@ -2008,6 +2104,8 @@ export type TaskUncheckedCreateWithoutCommentsInput = {
   resultNote?: string | null
   outcomeCheckedBy?: string | null
   wigId?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   parentTaskId?: string | null
   goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
@@ -2045,6 +2143,8 @@ export type TaskUpdateWithoutCommentsInput = {
   outcome?: Prisma.NullableEnumResultOutcomeFieldUpdateOperationsInput | $Enums.ResultOutcome | null
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   org?: Prisma.OrganizationUpdateOneRequiredWithoutTasksNestedInput
   assignee?: Prisma.UserUpdateOneRequiredWithoutAssignedTasksNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
@@ -2078,6 +2178,8 @@ export type TaskUncheckedUpdateWithoutCommentsInput = {
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
@@ -2099,6 +2201,8 @@ export type TaskCreateWithoutHelpRequestsInput = {
   outcome?: $Enums.ResultOutcome | null
   resultNote?: string | null
   outcomeCheckedBy?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   org: Prisma.OrganizationCreateNestedOneWithoutTasksInput
   assignee: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
@@ -2132,6 +2236,8 @@ export type TaskUncheckedCreateWithoutHelpRequestsInput = {
   resultNote?: string | null
   outcomeCheckedBy?: string | null
   wigId?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   parentTaskId?: string | null
   goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutTaskInput
   subTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
@@ -2169,6 +2275,8 @@ export type TaskUpdateWithoutHelpRequestsInput = {
   outcome?: Prisma.NullableEnumResultOutcomeFieldUpdateOperationsInput | $Enums.ResultOutcome | null
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   org?: Prisma.OrganizationUpdateOneRequiredWithoutTasksNestedInput
   assignee?: Prisma.UserUpdateOneRequiredWithoutAssignedTasksNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
@@ -2202,6 +2310,8 @@ export type TaskUncheckedUpdateWithoutHelpRequestsInput = {
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
@@ -2228,6 +2338,8 @@ export type TaskCreateManyOrgInput = {
   resultNote?: string | null
   outcomeCheckedBy?: string | null
   wigId?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   parentTaskId?: string | null
 }
 
@@ -2246,6 +2358,8 @@ export type TaskUpdateWithoutOrgInput = {
   outcome?: Prisma.NullableEnumResultOutcomeFieldUpdateOperationsInput | $Enums.ResultOutcome | null
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignee?: Prisma.UserUpdateOneRequiredWithoutAssignedTasksNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedTasksNestedInput
@@ -2278,6 +2392,8 @@ export type TaskUncheckedUpdateWithoutOrgInput = {
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
@@ -2305,6 +2421,8 @@ export type TaskUncheckedUpdateManyWithoutOrgInput = {
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -2328,6 +2446,8 @@ export type TaskCreateManyAssigneeInput = {
   resultNote?: string | null
   outcomeCheckedBy?: string | null
   wigId?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   parentTaskId?: string | null
 }
 
@@ -2351,6 +2471,8 @@ export type TaskCreateManyCreatedByInput = {
   resultNote?: string | null
   outcomeCheckedBy?: string | null
   wigId?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   parentTaskId?: string | null
 }
 
@@ -2374,6 +2496,8 @@ export type TaskCreateManyApprovedByInput = {
   resultNote?: string | null
   outcomeCheckedBy?: string | null
   wigId?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   parentTaskId?: string | null
 }
 
@@ -2392,6 +2516,8 @@ export type TaskUpdateWithoutAssigneeInput = {
   outcome?: Prisma.NullableEnumResultOutcomeFieldUpdateOperationsInput | $Enums.ResultOutcome | null
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   org?: Prisma.OrganizationUpdateOneRequiredWithoutTasksNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedTasksNestedInput
@@ -2424,6 +2550,8 @@ export type TaskUncheckedUpdateWithoutAssigneeInput = {
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
@@ -2451,6 +2579,8 @@ export type TaskUncheckedUpdateManyWithoutAssigneeInput = {
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -2469,6 +2599,8 @@ export type TaskUpdateWithoutCreatedByInput = {
   outcome?: Prisma.NullableEnumResultOutcomeFieldUpdateOperationsInput | $Enums.ResultOutcome | null
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   org?: Prisma.OrganizationUpdateOneRequiredWithoutTasksNestedInput
   assignee?: Prisma.UserUpdateOneRequiredWithoutAssignedTasksNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedTasksNestedInput
@@ -2501,6 +2633,8 @@ export type TaskUncheckedUpdateWithoutCreatedByInput = {
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
@@ -2528,6 +2662,8 @@ export type TaskUncheckedUpdateManyWithoutCreatedByInput = {
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -2546,6 +2682,8 @@ export type TaskUpdateWithoutApprovedByInput = {
   outcome?: Prisma.NullableEnumResultOutcomeFieldUpdateOperationsInput | $Enums.ResultOutcome | null
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   org?: Prisma.OrganizationUpdateOneRequiredWithoutTasksNestedInput
   assignee?: Prisma.UserUpdateOneRequiredWithoutAssignedTasksNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
@@ -2578,6 +2716,8 @@ export type TaskUncheckedUpdateWithoutApprovedByInput = {
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
@@ -2605,6 +2745,8 @@ export type TaskUncheckedUpdateManyWithoutApprovedByInput = {
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -2628,6 +2770,8 @@ export type TaskCreateManyWigInput = {
   outcome?: $Enums.ResultOutcome | null
   resultNote?: string | null
   outcomeCheckedBy?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   parentTaskId?: string | null
 }
 
@@ -2646,6 +2790,8 @@ export type TaskUpdateWithoutWigInput = {
   outcome?: Prisma.NullableEnumResultOutcomeFieldUpdateOperationsInput | $Enums.ResultOutcome | null
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   org?: Prisma.OrganizationUpdateOneRequiredWithoutTasksNestedInput
   assignee?: Prisma.UserUpdateOneRequiredWithoutAssignedTasksNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
@@ -2678,6 +2824,8 @@ export type TaskUncheckedUpdateWithoutWigInput = {
   outcome?: Prisma.NullableEnumResultOutcomeFieldUpdateOperationsInput | $Enums.ResultOutcome | null
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
@@ -2705,6 +2853,8 @@ export type TaskUncheckedUpdateManyWithoutWigInput = {
   outcome?: Prisma.NullableEnumResultOutcomeFieldUpdateOperationsInput | $Enums.ResultOutcome | null
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -2728,6 +2878,8 @@ export type TaskCreateManyLeadMeasureInput = {
   resultNote?: string | null
   outcomeCheckedBy?: string | null
   wigId?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
   parentTaskId?: string | null
 }
 
@@ -2746,6 +2898,8 @@ export type TaskUpdateWithoutLeadMeasureInput = {
   outcome?: Prisma.NullableEnumResultOutcomeFieldUpdateOperationsInput | $Enums.ResultOutcome | null
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   org?: Prisma.OrganizationUpdateOneRequiredWithoutTasksNestedInput
   assignee?: Prisma.UserUpdateOneRequiredWithoutAssignedTasksNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
@@ -2778,6 +2932,8 @@ export type TaskUncheckedUpdateWithoutLeadMeasureInput = {
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
@@ -2805,6 +2961,8 @@ export type TaskUncheckedUpdateManyWithoutLeadMeasureInput = {
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -2829,6 +2987,8 @@ export type TaskCreateManyParentTaskInput = {
   resultNote?: string | null
   outcomeCheckedBy?: string | null
   wigId?: string | null
+  repeat?: $Enums.TaskRepeat | null
+  repeatOf?: string | null
 }
 
 export type TaskUpdateWithoutParentTaskInput = {
@@ -2846,6 +3006,8 @@ export type TaskUpdateWithoutParentTaskInput = {
   outcome?: Prisma.NullableEnumResultOutcomeFieldUpdateOperationsInput | $Enums.ResultOutcome | null
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   org?: Prisma.OrganizationUpdateOneRequiredWithoutTasksNestedInput
   assignee?: Prisma.UserUpdateOneRequiredWithoutAssignedTasksNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
@@ -2879,6 +3041,8 @@ export type TaskUncheckedUpdateWithoutParentTaskInput = {
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutTaskNestedInput
   subTasks?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   comments?: Prisma.TaskCommentUncheckedUpdateManyWithoutTaskNestedInput
@@ -2906,6 +3070,8 @@ export type TaskUncheckedUpdateManyWithoutParentTaskInput = {
   resultNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   outcomeCheckedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   wigId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repeat?: Prisma.NullableEnumTaskRepeatFieldUpdateOperationsInput | $Enums.TaskRepeat | null
+  repeatOf?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -2987,6 +3153,8 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   resultNote?: boolean
   outcomeCheckedBy?: boolean
   wigId?: boolean
+  repeat?: boolean
+  repeatOf?: boolean
   parentTaskId?: boolean
   org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   assignee?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -3023,6 +3191,8 @@ export type TaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   resultNote?: boolean
   outcomeCheckedBy?: boolean
   wigId?: boolean
+  repeat?: boolean
+  repeatOf?: boolean
   parentTaskId?: boolean
   org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   assignee?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -3054,6 +3224,8 @@ export type TaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   resultNote?: boolean
   outcomeCheckedBy?: boolean
   wigId?: boolean
+  repeat?: boolean
+  repeatOf?: boolean
   parentTaskId?: boolean
   org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   assignee?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -3085,10 +3257,12 @@ export type TaskSelectScalar = {
   resultNote?: boolean
   outcomeCheckedBy?: boolean
   wigId?: boolean
+  repeat?: boolean
+  repeatOf?: boolean
   parentTaskId?: boolean
 }
 
-export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "deadline" | "status" | "countValue" | "createdAt" | "updatedAt" | "completedAt" | "approvedAt" | "declineReason" | "orgId" | "assigneeId" | "createdById" | "approvedById" | "leadMeasureId" | "outcome" | "resultNote" | "outcomeCheckedBy" | "wigId" | "parentTaskId", ExtArgs["result"]["task"]>
+export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "deadline" | "status" | "countValue" | "createdAt" | "updatedAt" | "completedAt" | "approvedAt" | "declineReason" | "orgId" | "assigneeId" | "createdById" | "approvedById" | "leadMeasureId" | "outcome" | "resultNote" | "outcomeCheckedBy" | "wigId" | "repeat" | "repeatOf" | "parentTaskId", ExtArgs["result"]["task"]>
 export type TaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   assignee?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -3165,6 +3339,14 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
      * The goal this task's result moves, by countValue. Instead of a lead measure, never both.
      */
     wigId: string | null
+    /**
+     * Finishing it puts the next one on the list (server/repeat.ts). Needs a deadline.
+     */
+    repeat: $Enums.TaskRepeat | null
+    /**
+     * The finished task this one followed. One each, so it can't come back twice.
+     */
+    repeatOf: string | null
     parentTaskId: string | null
   }, ExtArgs["result"]["task"]>
   composites: {}
@@ -3620,6 +3802,8 @@ export interface TaskFieldRefs {
   readonly resultNote: Prisma.FieldRef<"Task", 'String'>
   readonly outcomeCheckedBy: Prisma.FieldRef<"Task", 'String'>
   readonly wigId: Prisma.FieldRef<"Task", 'String'>
+  readonly repeat: Prisma.FieldRef<"Task", 'TaskRepeat'>
+  readonly repeatOf: Prisma.FieldRef<"Task", 'String'>
   readonly parentTaskId: Prisma.FieldRef<"Task", 'String'>
 }
     

@@ -55,6 +55,15 @@ export const TargetType = {
 export type TargetType = (typeof TargetType)[keyof typeof TargetType]
 
 
+export const TaskRepeat = {
+  WORKDAY: 'WORKDAY',
+  WEEK: 'WEEK',
+  MONTH: 'MONTH'
+} as const
+
+export type TaskRepeat = (typeof TaskRepeat)[keyof typeof TaskRepeat]
+
+
 export const ResultOutcome = {
   CLAIMED: 'CLAIMED',
   CONFIRMED: 'CONFIRMED',
