@@ -74,7 +74,8 @@ $env:DIRECT_URL = $env:DATABASE_URL
 if (-not $StartOnly) {
   if (NeedsPackages $root) { Run 'Install packages (root)' 'npm install --no-audit --no-fund' $root }
   if (NeedsPackages $fe) { Run 'Install packages (frontend)' 'npm install --no-audit --no-fund' $fe }
-  Run 'Create tables' 'prisma db push' $root
+  # Only the demo company is in here, and it's loaded again below
+  Run 'Create tables' 'prisma db push --accept-data-loss' $root
   Run 'Generate database client' 'prisma generate' $root
   Run 'Load demo company' 'prisma db seed' $root
   Run 'Build the app (a few minutes)' 'npm run build' $fe
