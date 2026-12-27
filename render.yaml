@@ -5,7 +5,7 @@
 # Connect in Neon into DATABASE_URL, on Render's Environment page. See docs/HANDOVER.md.
 #
 # Free means the site sleeps after 15 quiet minutes and takes about a minute to wake up, and no
-# reminders go out while it sleeps.
+# reminders go out while it sleeps. On work days it's kept awake: see server/keepAwake.ts.
 services:
   - type: web
     name: 4dx-app

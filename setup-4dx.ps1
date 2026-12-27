@@ -21,6 +21,12 @@ function Run($label, $cmd, $dir) {
   Pop-Location
   if ($code -ne 0) { Fail "$label failed (see above)." }
 }
+# Missing, or older than the list of packages the code asks for
+function NeedsPackages($dir) {
+  $have = Join-Path $dir 'node_modules\.package-lock.json'
+  if (-not (Test-Path $have)) { return $true }
+  return (Get-Item (Join-Path $dir 'package-lock.json')).LastWriteTime -gt (Get-Item $have).LastWriteTime
+}
 Write-Host '=== 4DX rebuild: setup ===' -ForegroundColor Cyan
 
 # Stop an old 4DX server on port 3000 (only if it belongs to a 4DX folder)
@@ -66,8 +72,8 @@ $env:DATABASE_URL = "postgresql://postgres:fourdx_local_dev@localhost:$port/four
 $env:DIRECT_URL = $env:DATABASE_URL
 
 if (-not $StartOnly) {
-  if (-not (Test-Path (Join-Path $root 'node_modules\.package-lock.json'))) { Run 'Install packages (root)' 'npm install --no-audit --no-fund' $root }
-  if (-not (Test-Path (Join-Path $fe 'node_modules\.package-lock.json'))) { Run 'Install packages (frontend)' 'npm install --no-audit --no-fund' $fe }
+  if (NeedsPackages $root) { Run 'Install packages (root)' 'npm install --no-audit --no-fund' $root }
+  if (NeedsPackages $fe) { Run 'Install packages (frontend)' 'npm install --no-audit --no-fund' $fe }
   Run 'Create tables' 'prisma db push' $root
   Run 'Generate database client' 'prisma generate' $root
   Run 'Load demo company' 'prisma db seed' $root
