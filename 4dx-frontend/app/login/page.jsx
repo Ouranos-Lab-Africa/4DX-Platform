@@ -69,6 +69,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [why, setWhy] = useState("");
   const [loading, setLoading] = useState(false);
+  const [inside, setInside] = useState(false);
   const [outlookEnabled, setOutlookEnabled] = useState(false);
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -149,6 +150,9 @@ export default function LoginPage() {
 
       // Whoever used this device before, their pages aren't for this person.
       await forget();
+      // Long enough to see the dots turn into a tick.
+      setInside(true);
+      await new Promise((done) => setTimeout(done, 550));
       window.location.assign("/dashboard");
     } catch (err) {
       console.error("Login error:", err);
@@ -164,7 +168,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthFrame title="Sign in" subtitle="Pick up where your team left off" foot="No account yet? Ask your Admin to add you.">
+    <AuthFrame mood={inside ? "in" : loading ? "busy" : error ? "wrong" : "ready"} title="Sign in" subtitle="Pick up where your team left off" foot="No account yet? Ask your Admin to add you.">
       {why && !error && <AuthNote>{why}</AuthNote>}
       {error && <AuthNote tone="bad">{error}</AuthNote>}
 
