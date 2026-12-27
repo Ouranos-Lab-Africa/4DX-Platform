@@ -34,6 +34,7 @@ The address is your 4DX site followed by `/api/v1`. Bodies and answers are JSON.
 | `GET /teams` | Teams |
 | `GET /goals` | Open goals: `now`, `target`, `movedBy`, and their weekly targets |
 | `POST /goals/:id/progress` | Move a goal: `{ "add": 1, "note": "Zenith Bank signed" }`, or `{ "set": 12 }` |
+| `POST /work` | Write down something a person has already done, see below |
 | `GET /tasks` | Unfinished tasks. Add `?person=email` for one person, `?done=true` for finished ones |
 | `POST /tasks` | Make a task |
 | `GET /tasks/:id` | One task |
@@ -52,6 +53,14 @@ curl -X POST https://YOUR-4DX-SITE/api/v1/tasks \
 ```
 
 **Sending twice by accident.** Put an `Idempotency-Key` header on every `POST` and `PATCH`, made from something that stays the same, such as the deal's number and what happened to it. If the same call arrives again, nothing is done twice and the answer is `{ "data": null, "alreadyDone": true }`.
+
+**Work already done.** When the CRM sees that someone held a meeting or closed a deal, send `POST /work`:
+
+```json
+{ "title": "Deal won: Zenith Bank", "person": "ada@example.com", "goalId": "...", "amount": 1, "day": "2027-01-15" }
+```
+
+Use `weeklyTargetId` in place of `goalId` for everyday work, like meetings. It shows up as finished work under that person's name. The key's person must be someone who can give them tasks, such as the MD. A goal's lead is always asked "Is that right?".
 
 **Moving a goal.** How `add` works depends on the goal's `movedBy`:
 
@@ -89,5 +98,13 @@ const [t, v1] = req.headers["x-4dx-signature"].split(",").map((p) => p.split("="
 const good = crypto.createHmac("sha256", SECRET).update(`${t}.${rawBody}`).digest("hex");
 const real = crypto.timingSafeEqual(Buffer.from(v1), Buffer.from(good)) && Math.abs(Date.now() / 1000 - t) < 300;
 ```
+
+## Horizon, our CRM
+
+Horizon has the other half: `apps/integrations/fourdx.py`. A deal marked won adds 1 to a goal, and logged meetings, demos and calls count toward weekly targets, each under the rep who did it (matched by email). To switch it on:
+
+1. In 4DX, Admin > Connections > Make a key. Pick the MD.
+2. In Horizon's settings, for the core service and its worker: `FOURDX_URL` (this site), `FOURDX_API_KEY` (**secret**), `FOURDX_WON_GOAL_ID`, and `FOURDX_ACTIVITY_TARGETS`, such as `meeting:TARGET_ID,demo:TARGET_ID`.
+3. Run `python manage.py fourdx_check` there. It lists the goals and targets with their ids, and says what's missing.
 
 If the CRM both sends to 4DX and listens to it, make sure it doesn't answer its own changes: tasks it made have the key's person in `createdBy`.

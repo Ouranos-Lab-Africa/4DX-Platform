@@ -757,19 +757,31 @@ export const tasksRouter = router({
         wigId: z.string().optional(),
         amount: z.number().positive().max(100000),
         note: z.string().trim().max(500).optional(),
+        /** Another app writing down what someone did, like the CRM when a rep closes a deal. */
+        personId: z.string().optional(),
+        doneAt: z.date().optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
       const { actor, db } = ctx;
       if (Boolean(input.leadMeasureId) === Boolean(input.wigId)) throw new TRPCError({ code: "BAD_REQUEST", message: "Pick one thing for it to count toward." });
-      await assertLinkable(db, actor, actor.userId, input.leadMeasureId);
-      await assertGoalLinkable(db, actor, actor.userId, input.wigId);
+      const assigneeId = input.personId ?? actor.userId;
+      const forOther = assigneeId !== actor.userId;
+      if (forOther) {
+        const target = await loadProfile(db, actor.orgId, assigneeId);
+        if (!target) throw new TRPCError({ code: "NOT_FOUND", message: "That person isn't in your organization." });
+        if (assignMode(actor, target) !== "DIRECT") throw new TRPCError({ code: "FORBIDDEN", message: "You can only write down work for people you can give tasks to." });
+      }
+      await assertLinkable(db, actor, assigneeId, input.leadMeasureId);
+      await assertGoalLinkable(db, actor, assigneeId, input.wigId);
       const lm = input.leadMeasureId
         ? await db.leadMeasure.findUniqueOrThrow({ where: { id: input.leadMeasureId }, select: { unit: true } })
         : await db.wIG.findUniqueOrThrow({ where: { id: input.wigId! }, select: { unit: true } });
       const now = new Date();
+      if (input.doneAt && (input.doneAt > now || now.getTime() - input.doneAt.getTime() > 62 * 86400000)) throw new TRPCError({ code: "BAD_REQUEST", message: "The day must be in the last two months, and not later than today." });
       const wig = input.wigId ? await db.wIG.findUniqueOrThrow({ where: { id: input.wigId } }) : null;
-      const trusted = Boolean(wig && mayCheckResult(actor, wig));
+      // Said about someone else by an app, so a person still has to say it's right.
+      const trusted = Boolean(wig && !forOther && mayCheckResult(actor, wig));
       const task = await db.task.create({
         data: {
           id: input.id,
@@ -778,15 +790,15 @@ export const tasksRouter = router({
           leadMeasureId: input.leadMeasureId ?? null,
           wigId: input.wigId ?? null,
           countValue: input.amount,
-          assigneeId: actor.userId,
+          assigneeId,
           createdById: actor.userId,
           status: "DONE",
-          completedAt: now,
+          completedAt: input.doneAt ?? now,
           outcome: wig ? (trusted ? "CONFIRMED" : "CLAIMED") : null,
           outcomeCheckedBy: trusted ? actor.name : null,
         },
       });
-      await syncTaskResult(db, task.id, actor);
+      await syncTaskResult(db, task.id, forOther ? undefined : actor);
       if (wig) await askAfter(db, actor, task.outcome, wig);
       await tellAboutTask(db, actor.orgId, "task.done", task.id);
       return task;
