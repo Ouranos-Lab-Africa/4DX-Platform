@@ -429,7 +429,7 @@ function Playing({ name, me, startWatching }: { name: LessonKey; me: Me; startWa
 
   return (
     <div className="fixed inset-0 z-[72] flex items-end justify-center bg-shade/60 sm:items-center sm:p-5" role="dialog" aria-modal aria-label={`Practice: ${lesson.title}`}>
-      <div ref={box} tabIndex={-1} className={cn("flex max-h-[96dvh] w-full flex-col rounded-t-2xl bg-white shadow-2xl outline-none sm:rounded-2xl", watching ? "max-w-[min(56rem,calc((100dvh-13rem)*16/9))]" : "max-w-2xl")}>
+      <div ref={box} tabIndex={-1} className={cn("flex max-h-[96dvh] w-full flex-col rounded-t-2xl bg-white shadow-2xl outline-none sm:rounded-2xl", watching ? "max-w-[min(80rem,calc((100dvh-10rem)*16/9))]" : "max-w-2xl")}>
         <Grow name="practice" />
         <div className="flex items-center justify-between gap-3 px-5 pt-3.5">
           <p className="text-[13px] text-zinc-600">

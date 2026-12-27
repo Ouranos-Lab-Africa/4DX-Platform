@@ -77,7 +77,10 @@ function People({ data, meId }: { data: Overview; meId: string }) {
   const del = trpc.admin.deleteUser.useMutation({ onSuccess: () => action.onSuccess("Person removed"), onError: action.onError });
   const [leaving, setLeaving] = useState<Overview["users"][number] | null>(null);
   const switchOn = trpc.admin.switchOn.useMutation({ onSuccess: () => action.onSuccess("They can sign in again. Put them back on a team if you need to"), onError: action.onError });
+  const [find, setFind] = useState("");
   const here = data.users.filter((u) => !u.deactivatedAt);
+  const words = find.toLowerCase().split(/\s+/).filter(Boolean);
+  const found = here.filter((u) => words.every((w) => `${u.name} ${u.email} ${u.teams.map((t) => t.team.name).join(" ")}`.toLowerCase().includes(w)));
   const gone = data.users.filter((u) => u.deactivatedAt);
   const hasMd = here.some((u) => u.orgRole === "MD");
 
@@ -92,6 +95,7 @@ function People({ data, meId }: { data: Overview; meId: string }) {
           Add person
         </Button>
       </div>
+      {here.length > 8 && <Input type="search" aria-label="Find a person" placeholder="Find a person or a team" value={find} onChange={(e) => setFind(e.target.value)} className="w-full sm:w-80" />}
       <Card data-tour="admin-people">
         <table className="w-full text-sm max-lg:block">
           <thead className="max-lg:hidden">
@@ -103,7 +107,14 @@ function People({ data, meId }: { data: Overview; meId: string }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100 max-lg:block">
-            {here.map((u) => (
+            {found.length === 0 && (
+              <tr className="max-lg:block">
+                <td colSpan={4} className="px-5 py-8 text-center text-[13px] text-zinc-600 max-lg:block">
+                  Nobody here is called “{find.trim()}”.
+                </td>
+              </tr>
+            )}
+            {found.map((u) => (
               // On small screens each person is a little block instead of a row.
               <tr key={u.id} className="max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_auto] max-lg:items-center max-lg:gap-x-3 max-lg:gap-y-2.5 max-lg:px-4 max-lg:py-3.5 lg:[&>td]:py-3">
                 <td className="lg:px-5">

@@ -1,5 +1,8 @@
 {
  "look": {
+  "open": [
+   "This is your Tasks page. It's the first page you see. Let's learn to read it."
+  ],
   "idea": [
    "At the airport, there's one big board.",
    "T: I missed my flight once. I didn't look at the board.",
@@ -12,23 +15,30 @@
    ],
    [
     [
-     "At the top is your target. Fifteen devices this week. You've done six.",
+     "At the top is your target. That's how much you should do this week. Fifteen devices. You've done six.",
      "Set up devices"
     ],
     "T: Six? I thought I did more!"
    ],
    [
     [
-     "Below it are your jobs. This one is due today, and it moves your target. Two good reasons to start here.",
+     "Below it are your jobs. The first one is due today. So start there.",
      "Set up the front desk router"
     ]
    ],
-   null,
-   null
+   [
+    "Want to know more? Press its name."
+   ],
+   [
+    "Here's the whole job. Who gave it to you, and when to do it."
+   ]
   ],
   "remember": "Start at the top. One look, and you know your day."
  },
  "finish": {
+  "open": [
+   "You finished a job. Here's how to tell 4DX."
+  ],
   "idea": [
    "You know that good feeling, when you cross something off a list?",
    "T: I add jobs I already did, just to cross them off.",
@@ -37,7 +47,7 @@
   ],
   "steps": [
    [
-    "Job done? Press the circle."
+    "Job done? Press the circle next to it."
    ],
    [
     [
@@ -45,36 +55,40 @@
      "Set up devices"
     ],
     "T: Wait. It counts for me?",
-    "Yes. So nobody has to ask you, how far are you?"
+    "Yes. And the person who gave you the job gets a message."
    ],
    [
-    "Pressed it by mistake? Look under Done."
+    "Pressed it by mistake? No problem. Press Done, to see finished jobs."
    ],
    [
-    "Press the circle again."
+    "Press the green circle."
    ],
    [
-    "And it's back."
+    "And it's back on your list."
    ]
   ],
   "remember": "Press the circle when it's done."
  },
  "add": {
+  "open": [
+   "You have something to do. Here's how to put it on your list."
+  ],
   "idea": [
    "Your head is like a bucket with holes in it.",
    "You put a job in. And later, it's gone.",
    "T: What were we talking about?",
    "So don't keep jobs in your head. Put them somewhere with no holes."
   ],
+  "bridge": "So put them in 4DX. Like this.",
   "steps": [
    [
-    "Fast job? Type it here."
+    "Is it a quick one? Type it here."
    ],
    [
-    "Press Enter. Done."
+    "Press Enter. It's on your list."
    ],
    [
-    "Job with a day? Press New task."
+    "Does it have to be done by a day? Then press New task."
    ],
    [
     "Say what the job is."
@@ -87,7 +101,7 @@
    ],
    [
     [
-     "And it's safe. A small job you forget can hold up a big one.",
+     "And there it is, with its day. Now you can't forget it.",
      "Buy ink"
     ],
     "T: My head feels lighter already."
@@ -96,48 +110,61 @@
   "remember": "Don't keep it in your head. Write it down."
  },
  "stuck": {
+  "open": [
+   "You can't go on with a job. Here's how to get help."
+  ],
   "idea": [
    "Your car is stuck in the mud.",
    "You can push it alone, all day long.",
    "T: I'm fine! I'm fine. I'm not fine.",
    "Or, you can call some friends, and be out in one minute."
   ],
+  "bridge": "In 4DX, one button calls your friends. It says, I'm stuck.",
   "steps": [
    [
-    "You don't know how many floors the bank has. Open the job."
+    "You have to draw a map. But how many floors does the bank have? You don't know. So open the job."
    ],
    [
     "Press, I'm stuck."
    ],
    [
-    "Pick who can help."
+    "Pick who can help. Ngozi knows the bank."
    ],
    [
-    "Say what you need."
+    "Say what you need to know."
    ],
    [
     "Press Ask for help."
    ],
    [
     [
-     "Now it's red. That's not a bad mark. It's a flag, so people can find you.",
+     "Now it's red, and Ngozi gets a message. Red isn't bad. It's a flag, so people can find you.",
      "Draw the network map"
-    ],
-    "One hour of hiding it can cost the team a day."
+    ]
    ],
-   null,
-   null,
-   null
+   [
+    "She told you! You can go on. Open the job."
+   ],
+   [
+    "Press, I'm moving again."
+   ],
+   [
+    "And the red is gone."
+   ]
   ],
   "remember": "Stuck is fine. Stuck and quiet is not."
  },
  "help": {
+  "open": [
+   "Someone is stuck, and they asked you for help. Here's what to do."
+  ],
   "idea": [
    "Someone throws you a ball.",
    "If you just hold it, the whole game stops.",
    "T: But it's a nice ball.",
    "Throw it back, and everybody can play."
   ],
+  "bridge": "When someone asks you in 4DX, answer them. That's the ball.",
   "steps": [
    [
     "Amaka is stuck, and she's asking you. Press Reply."
@@ -152,13 +179,16 @@
     "Then press Sorted."
    ],
    [
-    "She can go on. Two minutes from you just saved her whole day.",
+    "She gets a message, and she can go on. Two minutes from you saved her whole day.",
     "T: That was fast!"
    ]
   ],
   "remember": "Answer. Then press Sorted."
  },
  "bell": {
+  "open": [
+   "There's a little bell at the top of 4DX. Here's what it's for."
+  ],
   "idea": [
    "Knock, knock. Someone's at your door.",
    "You don't guess who it is. You open it, and look.",
@@ -167,7 +197,7 @@
   ],
   "steps": [
    [
-    "Two new messages. Press the bell."
+    "This red two means, two new messages. Press the bell."
    ],
    [
     "Press a message."
@@ -182,15 +212,19 @@
   "remember": "Press a message, and it takes you there."
  },
  "extra": {
+  "open": [
+   "You did some work that wasn't on your list. Here's how to make it count."
+  ],
   "idea": [
    "You go to the market to buy rice.",
    "On the way, you pick up tomatoes, and oil.",
    "T: And meat pie.",
    "They weren't on your list. But they're in your bag. So count them!"
   ],
+  "bridge": "Extra work is the same. Tell 4DX, and it counts.",
   "steps": [
    [
-    "You set up three more devices. Press the plus."
+    "You set up three more devices. Nobody gave you a task for them. So press the plus, next to your target."
    ],
    [
     "How many? Three."
@@ -199,60 +233,68 @@
     "Press Add."
    ],
    [
-    "Now you're on track. If you don't count it, you look behind when you're not."
+    "Six, to nine. Now you're on track. If you don't count it, you look behind when you're not."
    ]
   ],
   "remember": "Did more? Press the plus."
  },
  "split": {
+  "open": [
+   "You have a very big job. Here's how to make it easy to start."
+  ],
   "idea": [
    "Can you eat a whole cake in one bite? No.",
    "T: Watch me.",
    "So cut it. One slice. Then the next.",
    "And before you know it, the cake is gone."
   ],
+  "bridge": "A big task is a cake. Cut it into small tasks.",
   "steps": [
    [
-    "This job is a whole cake. Open it."
+    "This job is too big. Open it."
    ],
    [
     "Press, Break into smaller tasks."
    ],
    [
-    "Write the first slice."
+    "Write the first small job."
    ],
    [
     "Press Add task."
    ],
    [
-    "Now people can see, one of three is done. That says more than, I'm working on it."
+    "Do that for each part. Then finish them, one by one. When the last one is done, the big job is done too."
    ]
   ],
   "remember": "Big job? Cut it into slices."
  },
  "result": {
+  "open": [
+   "Your team just finished one of its big steps. Here's how to tell everyone."
+  ],
   "idea": [
    "Climbing a mountain takes many small steps.",
    "T: Are we there yet?",
    "But at each camp, you stop, and put down a flag.",
    "That flag tells everyone, we made it this far."
   ],
+  "bridge": "The top is your goal. Each camp is one big step.",
   "steps": [
    [
-    "The firewall came! That's a big step. Open the job."
+    "See the little flag? It means this job is one of the big steps. The firewall came! So open it."
    ],
    [
     "Press, We got it."
    ],
    [
-    "Then press, Yes, we got it."
+    "4DX asks, did it happen? Press, Yes, we got it."
    ],
    [
     [
      "And the goal moves. Three steps, to four.",
      "Get the bank online"
     ],
-    "Paying for it was work. Having it is a step. Only real steps move the goal."
+    "Your Team Lead gets a message, to check that it's right."
    ],
    null,
    null
@@ -260,6 +302,9 @@
   "remember": "Big step done? Say so."
  },
  "progress": {
+  "open": [
+   "Is the team winning? This page tells you."
+  ],
   "idea": [
    "When you drive, you watch the lights.",
    "Green, keep going. Yellow, be careful. Red, stop and look.",
@@ -272,32 +317,36 @@
    ],
    [
     [
-     "This is the big goal. It's green, so all is well.",
+     "At the top is the big goal. Three of eight steps are done. It's green, so all is well.",
      "Get the bank online"
     ]
    ],
    [
-    "This is the week's work. Press it."
+    "Below it is this week's work. It's yellow. So the team is a little behind. Press it, to see why."
    ],
    [
     [
-     "Bola did four of fifteen.",
+     "Here's each person. Bola did four of fifteen.",
      "Bola"
     ],
     "T: Work faster, Bola!",
-    "No, Tobi. Ask him, what's in your way? There's often a reason."
+    "No, Tobi. Ask him, what's in your way? Then help him."
    ],
    null
   ],
   "remember": "Green, go. Yellow, watch. Red, go and help."
  },
  "give": {
+  "open": [
+   "You need someone else to do a job. Here's how to give it to them, so it's clear."
+  ],
   "idea": [
    "Go that way. Would you get there? Maybe not.",
    "T: I've been walking for two hours.",
    "Turn left at the church, and be there by five. Now you know.",
    "Giving someone a job works the same way."
   ],
+  "bridge": "Tell them what to do, and by when.",
   "steps": [
    [
     "Press New task."
@@ -306,7 +355,7 @@
     "Say what the job is."
    ],
    [
-    "Press here, to choose who."
+    "Right now, it's for you. Press here, to choose someone else."
    ],
    [
     "Pick Bola."
@@ -319,49 +368,57 @@
     "Press Give task."
    ],
    [
-    "And Bola gets a message. A job with no name on it belongs to nobody."
+    "Bola gets a message, and it's on his list. When he's done, you get a message too."
    ],
    null
   ],
   "remember": "What, who, and by when."
  },
  "late": {
+  "open": [
+   "You lead a team. Here's how to see who needs your help today."
+  ],
   "idea": [
    "A doctor walks into a room full of people.",
    "T: I have a tiny cough.",
    "Who does she see first? Not the one who's fine.",
    "She goes to the one who needs her most."
   ],
+  "bridge": "You're the doctor. Red shows you who needs you.",
   "steps": [
    [
-    "The red two means, two jobs need you. Press it."
+    "The red two means, two jobs are late, or stuck. Press it."
    ],
    [
-    "Press Stuck."
+    "Press Stuck, to see only those."
    ],
    [
     "Open the job, to see why."
    ],
    [
-    "He's waiting to know which cable to use. So Bola isn't slow. He's blocked. One call from you, and he can go on.",
+    "Bola needs to know which cable to use. So he isn't slow. He's waiting. Call him, or write to him here.",
     "T: That's all it was?"
    ]
   ],
   "remember": "Go to red first. Ask why, then help."
  },
  "check": {
+  "open": [
+   "Someone says a big step is done. 4DX asks you, is that right?"
+  ],
   "idea": [
    "The kitchen says, the food is ready!",
    "T: It looks ready to me!",
    "But a good cook tastes it first.",
    "One small taste, before it goes to the table."
   ],
+  "bridge": "You're the cook. Check that it's true, then say yes.",
   "steps": [
    [
-    "The firewall is here. You saw it. Press Yes."
+    "Amaka says the firewall is here. You saw it. So press Yes."
    ],
    [
-    "But nobody showed a demo. Press No.",
+    "Bola says he showed the bank a demo. But he didn't. Press No.",
     "T: Can't I say yes, to be nice?",
     "No, Tobi. Press No."
    ],
@@ -372,12 +429,15 @@
     "Say what's missing, and send it back."
    ],
    [
-    "The number goes back. One false number, and nobody believes the next one."
+    "The number goes back, and Bola gets the job back, with your note. Now everyone can trust the number."
    ]
   ],
   "remember": "Yes if it's true. No if it's not."
  },
  "goal": {
+  "open": [
+   "You lead a team. Here's how to tell 4DX what you all want to reach."
+  ],
   "idea": [
    "You get into a taxi. The driver asks, where to?",
    "You say, just drive. So he drives, all day, and you get nowhere.",
@@ -392,56 +452,64 @@
     "Where do you want to be? Get the bank online."
    ],
    [
-    "Is it a number, or a thing you finish? This one, you finish."
+    "Is it a number, or a thing you finish? A bank is online, or it isn't. So, it's finished."
    ],
    [
-    "Write the big steps."
+    "Write the big steps to get there."
    ],
    [
     "Pick the last day, and press Set goal."
    ],
    [
-    "Now you can all say, we did it, or we didn't. With, work harder, you never can."
+    "Done. Everyone in your team can see it. Each time a step is done, the bar moves."
    ]
   ],
   "remember": "A goal is a place, and a day."
  },
  "target": {
+  "open": [
+   "You have a big goal. Now pick what people will do for it, every week."
+  ],
   "idea": [
    "You want a mango tree. Can you pull it up out of the ground? No.",
    "T: It won't move!",
    "But you can water it. Today. And tomorrow. And the day after.",
    "A weekly target is the water."
   ],
+  "bridge": "It's a small thing people do each week, so the big goal grows.",
   "steps": [
    [
     "Press Add weekly target."
    ],
    [
-    "What will people do? Set up devices."
+    "What will people do each week? Set up devices."
    ],
    [
-    "How many each week? Fifteen."
+    "How many? Fifteen."
    ],
    [
-    "Press Add."
+    "That's for each person. Press Add."
    ],
    [
-    "Now everyone sees it. You can't make a bank say yes. But this, you can just do."
+    "Now it's on everyone's Tasks page. And every Monday, it starts again from zero."
    ]
   ],
   "remember": "Water the tree, every week."
  },
  "approve": {
+  "open": [
+   "Another team wants to give your people a job. You get to say yes or no."
+  ],
   "idea": [
    "Your neighbour needs a ladder.",
    "T: I only need it for one year.",
    "He doesn't just take it. He asks you first.",
    "You can say yes. Or, sorry, not today, and here's why."
   ],
+  "bridge": "In 4DX, other teams ask you first, too.",
   "steps": [
    [
-    "Tunde wants Ngozi's help. She has time. Press Approve."
+    "Tunde, from the network team, wants Ngozi's help. She has time. Press Approve."
    ],
    [
     "He asks again. Now she's too busy. Press Decline."
@@ -452,26 +520,30 @@
     "A real reason, Tobi."
    ],
    [
-    "And Tunde can make another plan. A fast no is better than a slow maybe."
+    "Tunde gets your answer, so he can ask someone else."
    ]
   ],
   "remember": "Yes. Or no, and why."
  },
  "meeting": {
+  "open": [
+   "Once a week, your team has a short call. Here's how to run it."
+  ],
   "idea": [
    "It's half time. The team sits down, for just a few minutes.",
    "What's the score? Who's hurt? What do we do next?",
    "T: I need a banana.",
    "And then, back on the field."
   ],
+  "bridge": "Your weekly call is half time.",
   "steps": [
    null,
    null,
    [
-    "It's time. Press Open meeting."
+    "It's Monday. Get on the call. Then press Open meeting."
    ],
    [
-    "Press Start meeting."
+    "Press Start meeting. Everyone gets a message to join."
    ],
    [
     [
@@ -480,13 +552,13 @@
     ]
    ],
    [
-    "Two. Who is stuck? Help them now."
+    "Two. Who is stuck? Bola is. Help him now, while you're all here."
    ],
    [
-    "Three. What will each of us do? Write it down."
+    "Three. What will each of us do next? Write it down."
    ],
    [
-    "That's it. No long reports. Just the score, the problem, and the next move."
+    "That's it. Press End meeting. Same time, next week."
    ],
    null,
    null
@@ -494,12 +566,16 @@
   "remember": "Three questions. Every week."
  },
  "person": {
+  "open": [
+   "Someone new starts today. Here's how to let them into 4DX."
+  ],
   "idea": [
    "A friend is moving into your house.",
    "What do they need? Their name on the door. Their own room.",
    "T: And the wifi password!",
    "And a key."
   ],
+  "bridge": "In 4DX, they need a name, a team, and a password.",
   "steps": [
    [
     "In Admin, press Add person."
@@ -508,24 +584,28 @@
     "Type their name."
    ],
    [
-    "Then their email, and a first password."
+    "Then their email, and a first password. You make it up."
    ],
    [
-    "Pick their team, and press Add."
+    "Pick what they can do. Most people are Members. Pick their team, and press Add."
    ],
    [
-    "Now call them, and tell them the password. 4DX doesn't send it."
+    "Now tell them the email and the password yourself. 4DX doesn't send it."
    ]
   ],
   "remember": "A name, a team, and a key."
  },
  "team": {
+  "open": [
+   "You want to put some people in a team. Here's how to make one."
+  ],
   "idea": [
    "Every boat needs a captain.",
    "But even a captain has to sleep.",
    "T: Zzz. Who, me? I'm awake!",
    "So there's a second one, ready to take the wheel."
   ],
+  "bridge": "In 4DX, they are the Team Lead, and the Deputy.",
   "steps": [
    [
     "In Admin, press Teams."
@@ -540,19 +620,23 @@
     "Pick a Team Lead, and a Deputy. Press Create team."
    ],
    [
-    "And your team is ready. When one of them is away, the work goes on."
+    "And your team is ready. Want to change it later? Press Manage."
    ],
    null
   ],
   "remember": "One Team Lead. One Deputy."
  },
  "leaves": {
+  "open": [
+   "Someone leaves the company. Here's what to do with their account."
+  ],
   "idea": [
    "Someone is moving out of the house.",
    "You take back the key.",
    "T: Can I keep the fridge?",
    "But you don't throw away the photos on the wall."
   ],
+  "bridge": "So close the account. But keep the work.",
   "steps": [
    [
     "Bola has left. Press the three dots."
@@ -561,7 +645,7 @@
     "Press Switch account off."
    ],
    [
-    "Who takes his jobs? Tunde. Press Switch off."
+    "He still has three jobs to do. Who takes them? Tunde. Press Switch off."
    ],
    [
     "He can't sign in now. But his work is still here, and every job has a new owner."
@@ -571,6 +655,9 @@
   "remember": "Take back the key. Keep the work."
  },
  "link": {
+  "open": [
+   "This task will help your team's big goal. Here's how to join the two."
+  ],
   "idea": [
    "The train is leaving. This wagon is full. But it isn't hooked on.",
    "T: Why isn't it moving? I packed it so well!",
@@ -585,28 +672,30 @@
     "Say what the job is."
    ],
    [
-    "Now the hook. Press, Count toward a target or goal."
+    "Now join it to the goal. Press, Count toward a target or goal."
    ],
    [
-    "Press the box."
+    "Right now, it counts for nothing. Press the box."
    ],
    [
-    "And pick your goal."
+    "Pick your goal."
    ],
    [
     "It's one big step. Press Add task."
    ],
    [
     [
-     "See the little flag? When this job is done, the goal moves.",
+     "See the little flag? It means this job moves the goal. Finish it, and the goal goes up by one.",
      "Show the bank a demo"
-    ],
-    "That's for a big step. For everyday work, pick the weekly target."
+    ]
    ]
   ],
   "remember": "Hook the task to the goal."
  },
  "undo": {
+  "open": [
+   "You said a job was done. But it isn't. Here's how to put it back."
+  ],
   "idea": [
    "You switch off the light. But you're still reading.",
    "T: Hey! Who turned off the sun?",
@@ -615,18 +704,21 @@
   ],
   "steps": [
    [
-    "Finished it too soon? Press Done."
+    "Press Done, to see finished jobs."
    ],
    [
     "Press the green circle."
    ],
    [
-    "And it's back. The target goes back too, because the job isn't done yet."
+    "And it's back on your list. Your target goes back too."
    ]
   ],
   "remember": "Press the green circle, and it's back."
  },
  "start": {
+  "open": [
+   "You're starting a job today. Here's how to let people know."
+  ],
   "idea": [
    "You order food. Then nobody says a word.",
    "T: Did they forget me? I'm so hungry.",
@@ -642,7 +734,7 @@
    ],
    [
     [
-     "The circle is blue. Now nobody has to ask, did you start?",
+     "The circle turns blue. Everyone can see you're on it. So nobody has to ask.",
      "Draw the network map"
     ]
    ]
@@ -650,6 +742,9 @@
   "remember": "Started? Say so on day one."
  },
  "comment": {
+  "open": [
+   "You want to say something about a job. Here's where to write it."
+  ],
   "idea": [
    "There's a cake in the fridge.",
    "T: It was very good.",
@@ -658,17 +753,17 @@
   ],
   "steps": [
    [
-    "Open the job."
+    "Open the job you want to talk about."
    ],
    [
-    "Tunde wrote to you. Press the box, to answer."
+    "Tunde wrote to you, here. Press the box, to answer him."
    ],
    [
     "Press Send."
    ],
    [
     [
-     "Now it stays with the job. If someone takes over next week, they can read it too.",
+     "Tunde gets a message. And it stays with the job, so anyone who opens it can read it.",
      "Amaka Obi"
     ]
    ]
@@ -676,6 +771,9 @@
   "remember": "Put the note on the job."
  },
  "change": {
+  "open": [
+   "The day moved, or the plan changed. Here's how to change a task."
+  ],
   "idea": [
    "Plans change. All the time.",
    "T: I wrote my plan on a rock.",
@@ -687,21 +785,24 @@
     "Open the task."
    ],
    [
-    "Press the three dots."
+    "Press the three dots, at the top."
    ],
    [
-    "Press Edit."
+    "Press Edit. Delete would take it away."
    ],
    [
     "Pick the new day, and press Save."
    ],
    [
-    "One job, one task. So don't make a second one, just change it."
+    "It says Friday now. That's all."
    ]
   ],
   "remember": "Plan changed? Change the task."
  },
  "restore": {
+  "open": [
+   "You deleted the wrong task. Don't worry. Here's how to get it back."
+  ],
   "idea": [
    "You throw some paper in the bin.",
    "T: Wait! That was my plane ticket!",
@@ -710,18 +811,21 @@
   ],
   "steps": [
    [
-    "Say you press Delete."
+    "You press Delete."
    ],
    [
     "Wrong one! Look down here. Press Undo."
    ],
    [
-    "It's back. But be quick. Undo only stays for a few seconds."
+    "It's back. But be quick. Undo goes away after a few seconds."
    ]
   ],
   "remember": "Wrong one? Press Undo, fast."
  },
  "find": {
+  "open": [
+   "You're looking for a task, and you can't see it. Here's the fast way."
+  ],
   "idea": [
    "Your keys are somewhere in this room.",
    "T: I looked under the chair. Twice.",
@@ -730,7 +834,7 @@
   ],
   "steps": [
    [
-    "Press the magnifying glass."
+    "Press the magnifying glass, at the top."
    ],
    [
     "Type one word, or a name."
@@ -739,12 +843,15 @@
     "Pick the one you want."
    ],
    [
-    "Here it is. Finished jobs show up too. So nothing is ever lost."
+    "And here it is. It finds finished jobs, too."
    ]
   ],
   "remember": "One word, and it's in your hand."
  },
  "months": {
+  "open": [
+   "Some jobs take months. Here's how to keep them moving."
+  ],
   "idea": [
    "You can't build a house in one day.",
    "T: Can I move in now?",
@@ -753,27 +860,30 @@
   ],
   "steps": [
    [
-    "This one takes months. Open it."
+    "Getting the firewall takes months. Open the job."
    ],
    [
     "Press, Break into smaller tasks."
    ],
    [
-    "Add the first part."
+    "Add the first part. Then the next."
    ],
    [
-    "Do the parts, week by week. The big one stays open, so nobody asks, what's going on?"
+    "Do the parts, week by week. The big job stays open, and everyone can see how far you are."
    ],
    [
-    "It came! Now press, We got it."
+    "Months later, it came! Now press, We got it."
    ],
    [
-    "The parts are your work. This is the real thing. So now the goal moves."
+    "And only now, the goal moves. Three, to four."
    ]
   ],
   "remember": "Do the parts. Close it when it's real."
  },
  "join": {
+  "open": [
+   "It's time for your weekly call. Here's how to get in."
+  ],
   "idea": [
    "The bus comes right to your door.",
    "T: One minute! I can't find my shoe!",
@@ -782,61 +892,72 @@
   ],
   "steps": [
    [
-    "When you see the bar, press Join call."
+    "This black bar shows up when it's time. Press Join call."
    ],
    [
-    "Then come back, and press Open meeting."
+    "Your video call opens. Come back here, and press Open meeting."
    ],
    [
-    "Now you all look at the same page. It's a short talk, not a long show."
+    "Now you all look at the same page, while you talk."
    ]
   ],
   "remember": "See the black bar? Press Join call."
  },
  "given": {
+  "open": [
+   "You gave jobs to other people. Here's how to see how they're going."
+  ],
   "idea": [
    "You can let a kite fly high, and still hold the string.",
    "T: Mine is in a tree.",
    "You don't have to pull all day. Just look up, now and then.",
-   "I gave out, is your string."
+   "Giving out a job is like that. Let them do it. Just look, now and then."
   ],
+  "bridge": "In 4DX, the string is a button. It says, I gave out.",
   "steps": [
    [
     "Press, I gave out."
    ],
    [
-    "One is done. One is blue, so he's on it. But this one is red. Open it."
+    "Here are the jobs you gave out. One is done. One is blue, so he started. But this one is red. Open it."
    ],
    [
-    "She's waiting for an answer. Blue can wait. Red is where you help."
+    "She's stuck, and now you know why. One call from you, and she can go on."
    ]
   ],
   "remember": "Let it fly. Hold the string."
  },
  "close": {
+  "open": [
+   "Your goal is over. You reached it, or you missed it. Here's how to close it."
+  ],
   "idea": [
    "The race is over. But this man is still running.",
    "T: Nobody told me to stop!",
    "So stop the clock. Say, we won. Or, we lost.",
    "Then everyone can get ready for the next race."
   ],
+  "bridge": "A goal is a race. When it's over, close it.",
   "steps": [
    [
-    "All the steps are done. Press the three dots."
+    "All eight steps are done. The bank is online! Press the three dots, on the goal."
    ],
    [
     "Press, We reached it."
    ],
    [
-    "Press Close goal."
+    "4DX asks, are you sure? Press Close goal."
    ],
    [
-    "If you missed it, say that too. The truth is how you do better next time."
+    "Well done! Now you can set the next goal. If you missed it, say that too. That's how you do better next time."
    ]
   ],
   "remember": "Say how it ended. Then start again."
  },
  "retarget": {
+  "open": [
+   "Your weekly target is too hard, or too easy. Here's how to change it."
+  ],
   "idea": [
    "This one is too light. You can lift it all day, and nothing happens.",
    "T: Look at me! I'm so strong!",
@@ -845,44 +966,50 @@
   ],
   "steps": [
    [
-    "Nobody can get to fifteen. Press the target."
+    "Fifteen each week is too much. Nobody gets there. Press the target."
    ],
    [
     "Press Edit target."
    ],
    [
-    "Press the box."
+    "How many is right? Press the box."
    ],
    [
     "Ten is hard, but it can be done. Press Save."
    ],
    [
-    "If everyone hits it by Tuesday, it's too light. If nobody does, it's too heavy."
+    "Everyone sees the new number right away."
    ]
   ],
   "remember": "Not too light. Not too heavy."
  },
  "guest": {
+  "open": [
+   "Your team needs help from someone in another team. Here's how to bring them to your call."
+  ],
   "idea": [
    "Water is coming out of the pipe. Nobody at home can fix it.",
    "T: I put my finger in it.",
    "So call the plumber. She comes in, fixes it, and goes home.",
-   "You can bring someone into a meeting, just like that."
+   "You can bring someone into your meeting, just like that."
   ],
   "steps": [
    [
-    "In Team, press, Add someone to the next meeting."
+    "Open Team. Press, Add someone to the next meeting."
    ],
    [
     "Pick the one who knows the answer."
    ],
    [
-    "She gets a message. It's for one meeting only, so you don't waste her time."
+    "She gets a message, and a button to join. It's for this one meeting only."
    ]
   ],
   "remember": "Borrow the one who knows."
  },
  "addmember": {
+  "open": [
+   "Someone new joins your team. Here's how to add them."
+  ],
   "idea": [
    "One seat in this boat is empty. So it goes round and round.",
    "T: I'm getting dizzy!",
@@ -900,12 +1027,15 @@
     "Press Add."
    ],
    [
-    "He can see your goal now. So give him a first job today. An empty list doesn't feel like a welcome."
+    "He's in. He can see your goal, and your targets. Now give him a first job."
    ]
   ],
   "remember": "New person? Give them a seat, and a job."
  },
  "role": {
+  "open": [
+   "Someone got a new job in the company. Here's how to change what they can see and do in 4DX."
+  ],
   "idea": [
    "With this hat, she cooks.",
    "T: With this hat, I look amazing.",
@@ -914,21 +1044,24 @@
   ],
   "steps": [
    [
-    "In Admin, press the role next to the name."
+    "You're an Admin. Press the box next to the name. It says what she can do now."
    ],
    [
-    "Pick the new one."
+    "She'll help the MD. So pick MD Assistant."
    ],
    [
     "Press Change role."
    ],
    [
-    "What she sees changes right away. So only give the big hat to someone who needs it."
+    "Done. She can see every team, right away."
    ]
   ],
   "remember": "The right hat for the right job."
  },
  "reset": {
+  "open": [
+   "Someone forgot their password. Here's how to help them."
+  ],
   "idea": [
    "Bola is standing outside. He lost his key.",
    "T: He can use my window!",
@@ -937,7 +1070,7 @@
   ],
   "steps": [
    [
-    "In Admin, press the three dots by his name."
+    "You're an Admin. Press the three dots by his name."
    ],
    [
     "Press, Set a new password."
@@ -949,12 +1082,15 @@
     "Press Set password."
    ],
    [
-    "Now call him, and tell him. Never write it in a group. Then anyone can walk in."
+    "Now call him, and tell him. 4DX doesn't send it. He can change it later, to his own."
    ]
   ],
   "remember": "New key. Tell only him."
  },
  "org": {
+  "open": [
+   "4DX needs to know what time it is where you work. Here's how to set it."
+  ],
   "idea": [
    "In Lagos, it's Monday morning. In New York, it's still night.",
    "T: So I can go back to bed?",
@@ -966,18 +1102,21 @@
     "In Admin, press Organization."
    ],
    [
-    "This says London. Press the box."
+    "The clock says London. But you're in Lagos. Press the box."
    ],
    [
     "Pick Lagos, and press Save."
    ],
    [
-    "Now each week starts on time for you, and so does every meeting."
+    "Now each week starts on Monday, your time. And so does every meeting."
    ]
   ],
   "remember": "One company, one clock."
  },
  "theme": {
+  "open": [
+   "The screen is too bright, or too dark. Here's how to change it."
+  ],
   "idea": [
    "At night, a bright screen is like a torch in your eyes.",
    "T: I can see my own brain!",
@@ -995,12 +1134,15 @@
     "Press Dark."
    ],
    [
-    "Much better. It stays like this on this device only, so your phone can be dark, and your computer light."
+    "Much better. Want it light again? Press Light."
    ]
   ],
   "remember": "Your eyes. Your choice."
  },
  "newpass": {
+  "open": [
+   "Someone gave you your first password. Here's how to make your own."
+  ],
   "idea": [
    "Someone gave you this toothbrush.",
    "T: Why is it wet?",
@@ -1018,36 +1160,40 @@
     "Type the old one. Then the new one, two times. Press Change password."
    ],
    [
-    "The first one came from someone else. So two people knew it. Now it's only you."
+    "Done. Next time, sign in with the new one."
    ]
   ],
   "remember": "Get your own. Don't share it."
  },
  "repeat": {
+  "open": [
+   "Some jobs come back every week. Here's how to type them only once."
+  ],
   "idea": [
    "The bin truck comes every Monday.",
    "Does anybody have to ask it? No.",
    "T: Thank you, bin truck.",
    "A job that always comes back should come back by itself."
   ],
+  "bridge": "In 4DX, it can. Watch.",
   "steps": [
    [
-    "The report goes out every Friday. Type it in, one last time."
+    "You send a report every Friday. Press New task, one last time."
    ],
    [
     "Say what the job is."
    ],
    [
-    "Pick the first day."
+    "Pick the first day. Friday."
    ],
    [
     "Now press Repeat."
    ],
    [
-    "Every week. That's it. Press Add task."
+    "It says, every week. That's right. Press Add task."
    ],
    [
-    "Friday. The report is sent. Tick it off."
+    "Now it's Friday. You sent the report. Press the circle."
    ],
    [
     [

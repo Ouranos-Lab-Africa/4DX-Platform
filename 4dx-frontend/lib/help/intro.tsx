@@ -47,6 +47,14 @@ function Job({ done, children }: { done?: boolean; children: string }) {
   );
 }
 
+const Lines = ({ of }: { of: string[][] }) =>
+  of.map(([icon, text]) => (
+    <p key={text} className="flex items-center gap-2.5">
+      <Icon name={icon} className="text-[20px] text-zinc-500" />
+      {text}
+    </p>
+  ));
+
 const Up = () => <Icon name="arrow_upward" className="text-[20px] text-emerald-600" />;
 
 function yourPart(me: Me): { title: string; lines: string[] } {
@@ -60,8 +68,30 @@ function slides(me: Me): { title: string; body: string; picture: React.ReactNode
   const part = yourPart(me);
   return [
     {
-      title: "Welcome to 4DX",
-      body: "4DX helps a team reach a big goal. Everyone does small jobs. The app keeps count, so you can all see if you're winning.",
+      title: "What is 4DX?",
+      body: "It's an app that helps our team finish big things. It answers three questions.",
+      picture: (
+        <Picture>
+          <Box className="space-y-1.5 text-sm text-zinc-800">
+            <Lines of={[["flag", "What is our big goal?"], ["checklist", "What do I do today?"], ["trending_up", "Are we winning?"]]} />
+          </Box>
+        </Picture>
+      ),
+    },
+    {
+      title: "Think about getting fit",
+      body: "You want to be fit by June. You can't do that today. But today, you can do 20 push-ups. You tick off each day. And every Sunday, you talk about it with a friend.",
+      picture: (
+        <Picture>
+          <Box className="space-y-1.5 text-sm text-zinc-800">
+            <Lines of={[["flag", "The goal: be fit by June"], ["checklist", "The weekly work: push-ups"], ["trending_up", "The score: 6 of 7 days"], ["groups", "The talk: every Sunday"]]} />
+          </Box>
+        </Picture>
+      ),
+    },
+    {
+      title: "4DX is the same four things",
+      body: "A goal. Weekly work. A score. And a short talk. Four good habits, for a team at work. That's the four in the name. Now let's see each one.",
       picture: (
         <Picture>
           <span className="flex h-20 w-20 items-center justify-center rounded-2xl bg-zinc-900 text-3xl font-black text-white">4DX</span>
@@ -69,38 +99,8 @@ function slides(me: Me): { title: string; body: string; picture: React.ReactNode
       ),
     },
     {
-      title: "Small things do it",
-      body: "Say you want to get fit. You can't just wake up fit. But you can do 20 push-ups today. Count them. Do it again tomorrow. One day, you are fit.",
-      picture: (
-        <Picture>
-          <Box>
-            <Bar name="Get fit" value={7} of={10} text="Day 20" />
-          </Box>
-          <Up />
-          <Box className="py-1.5">
-            <Job done>20 push-ups</Job>
-            <Job done>10,000 steps</Job>
-          </Box>
-        </Picture>
-      ),
-    },
-    {
-      title: "Break it down",
-      body: "Now think of a sink full of dishes. Sort it. Then wash one pile at a time. When the last pile is done, the sink is clear. It has to be.",
-      picture: (
-        <Picture>
-          <Box className="py-1.5">
-            <Job done>Spoons</Job>
-            <Job done>Plates</Job>
-            <Job done>Pots</Job>
-            <Job>Cups</Job>
-          </Box>
-        </Picture>
-      ),
-    },
-    {
       title: "1. The goal",
-      body: "A goal is the big thing you want. It can be a number to reach, or a thing to finish. This team wants to get a bank online. It takes 8 big steps. They did 3.",
+      body: "It's the big thing you all want, and it has a last day. This team wants to get a bank online by 10 July. It takes 8 big steps. They did 3.",
       picture: (
         <Picture>
           <Box>
@@ -110,19 +110,23 @@ function slides(me: Me): { title: string; body: string; picture: React.ReactNode
       ),
     },
     {
-      title: "2. The weekly target",
-      body: "A big goal takes months. So ask: what can we do this week? In this team, each person sets up 15 devices a week.",
+      title: "2. The weekly work",
+      body: "8 steps take months. So what can they do this week? Each person sets up 15 devices. When they all do that, the next big step is done.",
       picture: (
         <Picture>
           <Box>
-            <Bar name="Set up devices" value={6} of={15} text="6 of 15 this week" />
+            <Bar name="Get the bank online" value={4} of={8} text="4 of 8 steps" />
+          </Box>
+          <Up />
+          <Box>
+            <Bar name="Set up devices" value={15} of={15} text="15 of 15 this week" />
           </Box>
         </Picture>
       ),
     },
     {
-      title: "3. The task",
-      body: "A task is one job. When you finish it, press the circle. The weekly target goes up by itself. You don't have to count anything.",
+      title: "3. The score",
+      body: "Your jobs are on your Tasks page. Your Team Lead gives them to you, and you can add your own. When one is done, press the circle. 4DX counts it, and everyone can see if you're winning.",
       picture: (
         <Picture>
           <Box>
@@ -136,21 +140,12 @@ function slides(me: Me): { title: string; body: string; picture: React.ReactNode
       ),
     },
     {
-      title: "4. The weekly meeting",
-      body: "Once a week the team has a short call. You ask three things. How are we doing? Who is stuck? What will we each do next?",
+      title: "4. The short talk",
+      body: "Once a week, the team gets on a call. You ask three things. How are we doing? Who is stuck? What will we each do next?",
       picture: (
         <Picture>
           <Box className="space-y-1.5 text-sm text-zinc-800">
-            {[
-              ["trending_up", "How are we doing?"],
-              ["front_hand", "Who is stuck?"],
-              ["checklist", "What will we each do?"],
-            ].map(([icon, text]) => (
-              <p key={text} className="flex items-center gap-2.5">
-                <Icon name={icon} className="text-[20px] text-zinc-500" />
-                {text}
-              </p>
-            ))}
+            <Lines of={[["trending_up", "How are we doing?"], ["front_hand", "Who is stuck?"], ["checklist", "What will we each do next?"]]} />
           </Box>
         </Picture>
       ),
