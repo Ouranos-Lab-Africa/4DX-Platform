@@ -271,15 +271,19 @@ html, body {
   min-height: 100dvh;
   background: var(--color-white);
 }
-/* The dark side stays dark in both themes, so its colours are fixed. */
+/* The picture keeps its own colours in both themes. */
 .auth-story {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 48px 56px 0;
-  background: #101012;
-  border-right: 1px solid rgb(237 237 237 / 0.08);
-  color: #ededed;
+  margin: 12px 0 12px 12px;
+  padding: 44px 56px 0;
+  height: calc(100dvh - 24px);
+  position: sticky;
+  top: 12px;
+  border-radius: 20px;
+  background: #12261f;
+  color: #f1f4ef;
 }
 .auth-mark {
   font-size: 24px;
@@ -287,54 +291,90 @@ html, body {
   line-height: 1;
 }
 .auth-line {
-  margin: 64px 0 56px;
-  max-width: 12em;
-  font-size: clamp(40px, 4.4vw, 64px);
+  margin: auto 0;
+  max-width: 8em;
+  font-size: clamp(44px, 4.8vw, 72px);
   font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
-.climb {
+.auth-line span {
   display: block;
-  width: 100%;
-  max-width: 760px;
-  margin-top: auto;
 }
-.climb-goal {
-  stroke: rgb(237 237 237 / 0.28);
-  stroke-dasharray: 2 6;
-  stroke-linecap: round;
-}
-.climb text {
-  font-size: 14px;
+.moving {
+  padding-bottom: 48px;
   font-variant-numeric: tabular-nums;
 }
-.climb-name {
-  fill: #ededed;
-  font-weight: 500;
+.moving-task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+  line-height: 28px;
+  animation: moving-in 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.climb-count {
-  fill: #a1a1a6;
-}
-.climb-done {
-  fill: #ededed;
-}
-.climb-fresh {
-  fill: #4cc38a;
-}
-.climb-ahead {
-  fill: none;
-  stroke: rgb(237 237 237 / 0.14);
-}
-.climb-week {
-  animation: climb-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-@keyframes climb-in {
+@keyframes moving-in {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(8px);
   }
+}
+.moving circle {
+  stroke: rgb(241 244 239 / 0.45);
+  stroke-width: 1.5;
+  transition: fill 0.25s, stroke 0.25s;
+}
+.moving path {
+  stroke: #12261f;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke-dashoffset 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+.moving-task[data-done] circle {
+  fill: #5fd39b;
+  stroke: #5fd39b;
+}
+.moving-task[data-done] path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+.moving-bar {
+  display: flex;
+  gap: 6px;
+  margin: 20px 0 16px;
+}
+.moving-bar i {
+  position: relative;
+  height: 8px;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgb(241 244 239 / 0.14);
+}
+.moving-bar i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #5fd39b;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+.moving-bar i[data-on]::after {
+  transform: none;
+}
+.moving-goal {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 15px;
+  line-height: 24px;
+  color: #aebbb2;
 }
 .auth-side {
   display: flex;
@@ -483,19 +523,6 @@ html, body {
   font-size: 14px;
   line-height: 20px;
   color: var(--color-zinc-600);
-}
-/* A short, wide window: keep the picture inside it. */
-@media (min-width: 1024px) and (max-height: 800px) {
-  .auth-story {
-    padding-top: 40px;
-  }
-  .auth-line {
-    margin: 40px 0 32px;
-    font-size: clamp(36px, 3.6vw, 48px);
-  }
-  .climb {
-    max-width: 620px;
-  }
 }
 }
 
@@ -796,7 +823,7 @@ input[type="search"]::-webkit-search-cancel-button {
     scale: none;
   }
   .rise-in,
-  .climb-week,
+  .moving-task,
   .shimmer,
   .poured * {
     animation: none;
@@ -808,36 +835,43 @@ input[type="search"]::-webkit-search-cancel-button {
   .auth {
     display: flex;
     flex-direction: column;
-    background: #101012;
+    background: #12261f;
   }
   .auth-story {
-    height: 296px;
+    position: static;
+    height: 272px;
     flex: none;
-    border: 0;
+    margin: 0;
     padding: calc(24px + env(safe-area-inset-top)) 24px 0;
+    border-radius: 0;
   }
   .auth-mark {
     font-size: 20px;
   }
   .auth-line {
-    margin: 24px 0 24px;
-    font-size: 32px;
-    line-height: 1.1;
+    max-width: none;
+    font-size: 28px;
+    line-height: 1.15;
     letter-spacing: -0.02em;
   }
-  .climb {
-    flex: none;
-    margin-top: 0;
+  .moving {
+    padding-bottom: 28px;
   }
-  .climb text {
-    font-size: 22px;
+  .moving-task {
+    display: none;
+  }
+  .moving-bar {
+    gap: 4px;
+    margin: 0 0 12px;
+  }
+  .moving-goal {
+    font-size: 14px;
+    line-height: 20px;
   }
   .auth-side {
-    position: relative;
     flex: 1;
     align-items: flex-start;
     padding: 32px 24px calc(32px + env(safe-area-inset-bottom));
-    border-top: 1px solid rgb(237 237 237 / 0.08);
     border-radius: 20px 20px 0 0;
   }
   .auth-form {
@@ -852,15 +886,20 @@ input[type="search"]::-webkit-search-cancel-button {
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   .auth-story {
-    height: 560px;
+    height: 400px;
     padding: 40px 48px 0;
   }
   .auth-line {
-    margin: 40px 0;
-    font-size: 48px;
+    font-size: 52px;
   }
-  .climb text {
-    font-size: 14px;
+  .moving {
+    padding-bottom: 48px;
+  }
+  .moving-task {
+    display: flex;
+  }
+  .moving-bar {
+    margin-top: 20px;
   }
   .auth-side {
     padding-top: 56px;
@@ -869,11 +908,14 @@ input[type="search"]::-webkit-search-cancel-button {
 /* A small phone: less picture, so the form starts higher. */
 @media (max-width: 767px) and (max-height: 700px) {
   .auth-story {
-    height: 204px;
+    height: 188px;
+    padding-top: 20px;
   }
   .auth-line {
-    margin: 16px 0;
-    font-size: 26px;
+    font-size: 22px;
+  }
+  .moving {
+    padding-bottom: 20px;
   }
   .auth-side {
     padding-top: 24px;

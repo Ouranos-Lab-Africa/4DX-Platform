@@ -75,7 +75,7 @@ export default function LoginPage() {
   useEffect(() => {
     let cancelled = false;
     const query = new URLSearchParams(window.location.search);
-    setWhy(query.has("registered") ? "Your account is ready. Sign in to start." : WHY[query.get("why")] ?? "");
+    setWhy(WHY[query.get("why")] ?? "");
 
     async function loadProviders() {
       try {
@@ -164,7 +164,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthFrame title="Sign in" subtitle="Pick up where your team left off" foot="No account yet? Ask your Admin to add you or send you an invite.">
+    <AuthFrame title="Sign in" subtitle="Pick up where your team left off" foot="No account yet? Ask your Admin to add you.">
       {why && !error && <AuthNote>{why}</AuthNote>}
       {error && <AuthNote tone="bad">{error}</AuthNote>}
 
