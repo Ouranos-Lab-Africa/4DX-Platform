@@ -20,6 +20,7 @@
 | Numbers that roll | `4dx-frontend/lib/roll.tsx` |
 | Phone bar and swipes | `4dx-frontend/lib/components/phone-nav.tsx`, `lib/swipe.ts` |
 | Guide, walkthroughs, practice | `4dx-frontend/lib/help/` (`guide.ts`, `tours.ts`, `lessons.ts`) |
+| The demo company (add, remove, refresh) | `scripts/demo-data.ts` |
 | Lesson videos | `tools/lesson-films/` |
 | Icons | Use one, then run `python3 scripts/icons.py` |
 
