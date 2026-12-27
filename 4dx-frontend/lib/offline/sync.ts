@@ -56,7 +56,7 @@ async function probe() {
   if (!navigator.onLine) return;
   try {
     const res = await fetch("/api/auth/csrf", { cache: "no-store" });
-    if (res.status < 500) await comeBack();
+    if (res.status < 500 && from4dx(res)) await comeBack();
   } catch {
     // Still away.
   }
@@ -73,11 +73,28 @@ async function comeBack() {
   void client.invalidateQueries();
 }
 
+/** While the free server wakes up, its host answers with a page of its own. */
+const from4dx = (res: Response) => process.env.NODE_ENV !== "production" || res.headers.has("X-4DX");
+
+const BLIP_MS = 700;
+/** Moving between networks breaks one request and the next one works. That isn't being offline, so it's tried once more, if that's safe. */
+async function steady(input: RequestInfo | URL, init: RequestInit) {
+  try {
+    return await fetch(input, init);
+  } catch (error) {
+    const safe = !init.method || init.method === "GET" || new Headers(init.headers).has("x-change-id");
+    if (!safe || !navigator.onLine || init.signal?.aborted) throw error;
+    await new Promise((resolve) => setTimeout(resolve, BLIP_MS));
+    if (!navigator.onLine) throw error;
+    return fetch(input, init);
+  }
+}
+
 /** Used for every request, so the app notices straight away when the server can't be reached. */
 export async function reach(input: RequestInfo | URL, init?: RequestInit) {
   try {
-    const res = await fetch(input, { ...init, credentials: "include" });
-    if (res.status >= 502 && res.status <= 504) throw new TypeError("Server can't be reached");
+    const res = await steady(input, { ...init, credentials: "include" });
+    if ((res.status >= 502 && res.status <= 504) || !from4dx(res)) throw new TypeError("Server can't be reached");
     return res;
   } catch (error) {
     if (!(error instanceof DOMException && error.name === "AbortError")) goOffline();

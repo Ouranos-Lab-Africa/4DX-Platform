@@ -163,6 +163,12 @@ export async function sendDueMessages() {
   return due.length;
 }
 
+/** When the next message has to be sent, or sent again. */
+export async function nextMessageAt() {
+  const next = await db.webhookMessage.findFirst({ where: { doneAt: null, nextTryAt: { not: null } }, orderBy: { nextTryAt: "asc" }, select: { nextTryAt: true } });
+  return next?.nextTryAt?.getTime() ?? Infinity;
+}
+
 let soon: ReturnType<typeof setTimeout> | null = null;
 /** A moment later, so the change has been saved by then. Anything missed goes with the next five-minute round. */
 function sendSoon() {

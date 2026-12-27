@@ -62,6 +62,12 @@ function Shell({ children }: { children: React.ReactNode }) {
   const openNewTask = useTaskUi((s) => s.openNewTask);
   const openGoal = useGoalUi((s) => s.openGoal);
 
+  // Asked for together with who's signed in, not after it.
+  const utils = trpc.useUtils();
+  useEffect(() => {
+    if (window.location.pathname === "/dashboard") void utils.home.get.prefetch();
+  }, [utils]);
+
   useKeepPlace();
   const searching = useSearch((s) => s.open);
   const tucked = useTuckedTitle((s) => s.title);

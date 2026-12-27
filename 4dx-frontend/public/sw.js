@@ -4,7 +4,8 @@
  */
 const PAGES = "4dx-pages-1";
 const FILES = "4dx-files-1";
-const SLOW_MS = 5000;
+// The page itself holds nobody's data, so the kept one is as good. The app then brings in what's new.
+const SLOW_MS = 600;
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => {
@@ -42,14 +43,17 @@ async function file(request) {
   return kept ?? fresh();
 }
 
+/** While the free server wakes up, its host answers with a page of its own. */
+const from4dx = (res) => res.headers.has("X-4DX");
+
 /** The page as it is now if the network answers in time, else the one kept on the device. */
 async function page(request, url) {
   const cache = await caches.open(PAGES);
   const kept = await cache.match(url.pathname);
   const live = fetch(request).then((res) => {
     // The server or something in front of it is down.
-    if (kept && res.status >= 502 && res.status <= 504) return kept;
-    if (res.ok && !res.redirected && url.pathname.startsWith("/dashboard")) cache.put(url.pathname, res.clone());
+    if (kept && ((res.status >= 502 && res.status <= 504) || !from4dx(res))) return kept;
+    if (res.ok && from4dx(res) && !res.redirected && url.pathname.startsWith("/dashboard")) cache.put(url.pathname, res.clone());
     return res;
   });
   if (!kept) return live.catch(async () => (await cache.match("/dashboard")) ?? new Response(NOT_KEPT, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } }));
@@ -78,7 +82,7 @@ async function keep(paths) {
   const wanted = new Set(["/icons/icon-192.png"]);
   for (const path of paths) {
     const res = await fetch(path, { credentials: "same-origin" });
-    if (!res.ok || res.redirected) continue;
+    if (!res.ok || !from4dx(res) || res.redirected) continue;
     await pages.put(path, res.clone());
     for (const [, asset] of (await res.text()).matchAll(/(static\/(?:chunks|css|media)\/[\w.~@()/-]+\.(?:js|css|woff2))/g)) wanted.add(`/_next/${asset}`);
   }
@@ -93,7 +97,8 @@ async function keep(paths) {
   }
   // Fonts found inside the styles.
   for (const path of wanted) if (path.endsWith(".woff2") && !(await files.match(path))) await fetch(path).then((r) => r.ok && files.put(path, r));
-  // Code from older versions isn't needed any more.
+  // Pages and code from older versions aren't needed any more. They go together: one doesn't work without the other.
+  for (const old of await pages.keys()) if (!paths.includes(new URL(old.url).pathname)) await pages.delete(old);
   for (const old of await files.keys()) {
     const { pathname } = new URL(old.url);
     if (pathname.startsWith("/_next/static/") && !wanted.has(pathname)) await files.delete(old);

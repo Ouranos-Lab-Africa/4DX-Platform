@@ -30,6 +30,8 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  // Tells the app that an answer really came from 4DX, not from a "waking up" page put in front of it.
+  { key: "X-4DX", value: "1" },
   // Only this site may read its own answers.
   { key: "Access-Control-Allow-Origin", value: siteOrigin },
 ];

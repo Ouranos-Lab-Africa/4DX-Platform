@@ -8,7 +8,9 @@ function getDatabaseUrl() {
   return url.toString();
 }
 
-const adapter = new PrismaPg(getDatabaseUrl());
+// Kept open between page loads: the default closes them after 10 quiet seconds, and opening
+// several secure connections again made the next page wait. Neon hangs up after 5 minutes.
+const adapter = new PrismaPg({ connectionString: getDatabaseUrl(), idleTimeoutMillis: 4 * 60_000, keepAlive: true });
 
 type PrismaClientOptions = Omit<
   Prisma.PrismaClientOptions,
