@@ -10,9 +10,10 @@ import { WelcomeCard } from "@/lib/help/welcome";
 import { fmtDate, ORG_ROLE_LABEL, TEAM_ROLE_LABEL } from "@/lib/format";
 import type { RouterOutputs } from "@/lib/types";
 import { ask, Avatar, Badge, Button, Card, EmptyState, ErrorNote, Field, Icon, IconButton, Input, Menu, MenuItem, Modal, PageHeader, PageLoading, Segmented, Select } from "@/lib/ui";
+import { Connections } from "./connections";
 
 type Overview = RouterOutputs["admin"]["overview"];
-type Tab = "people" | "teams" | "org";
+type Tab = "people" | "teams" | "org" | "connections";
 
 const ORG_ROLES = ["MEMBER", "MD", "MD_ASSISTANT", "ADMIN"] as const;
 const TEAM_ROLES = ["MEMBER", "DEPUTY", "LEAD"] as const;
@@ -31,7 +32,7 @@ function Admin() {
   const { data: me } = useMe();
   const params = useSearchParams();
   const tab = (params.get("tab") as Tab) || "people";
-  useHelpPage(tab === "teams" ? "adminTeams" : tab === "org" ? "adminOrg" : "adminPeople");
+  useHelpPage(tab === "teams" ? "adminTeams" : tab === "org" ? "adminOrg" : tab === "connections" ? "adminConnections" : "adminPeople");
   const { data, isLoading } = trpc.admin.overview.useQuery(undefined, { enabled: Boolean(me?.isAdmin) });
 
   if (!me) return <PageLoading />;
@@ -52,6 +53,7 @@ function Admin() {
               { value: "people", label: "People" },
               { value: "teams", label: "Teams" },
               { value: "org", label: "Organization" },
+              { value: "connections", label: "Connections" },
             ]}
           />
         }
@@ -60,6 +62,7 @@ function Admin() {
       {tab === "people" && <People data={data} meId={me.id} />}
       {tab === "teams" && <Teams data={data} />}
       {tab === "org" && <Org data={data} />}
+      {tab === "connections" && <Connections people={data.users} />}
     </div>
   );
 }

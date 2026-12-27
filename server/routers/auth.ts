@@ -78,7 +78,7 @@ export const authRouter = router({
       });
 
       // Said before looking anyone up, so it gives nothing away about who has an account.
-      if (!emailWorks() && process.env.NODE_ENV === "production") {
+      if (!(await emailWorks()) && process.env.NODE_ENV === "production") {
         return { success: false, emailSent: false, message: "We can't send emails yet. Ask your Admin to set a new password for you. It takes them a few seconds." };
       }
 

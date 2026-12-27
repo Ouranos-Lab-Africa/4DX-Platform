@@ -143,9 +143,24 @@ export type Notification = Prisma.NotificationModel
 export type AuditLog = Prisma.AuditLogModel
 /**
  * Model ApiKey
- * 
+ * Lets another app in. It can do what one person can do, and nothing more.
  */
 export type ApiKey = Prisma.ApiKeyModel
+/**
+ * Model Mailbox
+ * The Outlook mailbox 4DX sends its emails from.
+ */
+export type Mailbox = Prisma.MailboxModel
+/**
+ * Model Webhook
+ * Another app that wants to hear when something happens here.
+ */
+export type Webhook = Prisma.WebhookModel
+/**
+ * Model WebhookMessage
+ * One message on its way out. Kept until it arrives, so nothing is lost while the other app is down.
+ */
+export type WebhookMessage = Prisma.WebhookMessageModel
 /**
  * Model InviteToken
  * 

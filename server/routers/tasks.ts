@@ -14,6 +14,7 @@ import {
 } from "../access";
 import { markSeen, notify, settleNotifications } from "../notify";
 import { keepForUndo, putBack } from "../undo";
+import { tellAboutTask } from "../tellApps";
 import { localParts, zonedTime } from "../time";
 import { settleQuestions, askAboutNumber, confirmTask, mayCheckResult, resultCheckers, syncTaskResult, takeBackBeforeDelete, tellTakenBack } from "../goalNumbers";
 
@@ -126,6 +127,7 @@ async function syncParent(db: PrismaClient, parentTaskId: string | null) {
       type: "TASK_DONE",
       payload: { title: `Done: ${parent.title}`, body: "All sub-tasks are complete.", link: taskLink(parent.id) },
     });
+    await tellAboutTask(db, parent.orgId, "task.done", parent.id);
   } else if (!allDone && parent.status === "DONE") {
     await db.task.update({ where: { id: parent.id }, data: { status: "IN_PROGRESS", completedAt: null } });
     await syncTaskResult(db, parent.id);
@@ -402,6 +404,7 @@ export const tasksRouter = router({
           },
         });
       }
+      await tellAboutTask(db, actor.orgId, "task.created", task.id);
 
       return task;
     }),
@@ -530,6 +533,9 @@ export const tasksRouter = router({
       if (input.status !== "DONE") {
         await tellTakenBack(db, actor, task);
         if (task.status === "DONE") await settleQuestions(db, actor, task.wigId, false);
+      }
+      if (input.status !== task.status && (input.status === "DONE" || input.status === "BLOCKED")) {
+        await tellAboutTask(db, actor.orgId, input.status === "DONE" ? "task.done" : "task.stuck", task.id);
       }
 
       return updated;
@@ -686,6 +692,7 @@ export const tasksRouter = router({
         await tellTakenBack(db, actor, task);
         await settleQuestions(db, actor, task.wigId, false);
         if (task.status === "DONE") await syncParent(db, task.parentTaskId);
+        await tellAboutTask(db, actor.orgId, "task.stuck", task.id);
       }
       return createHelpRequest(db, actor, task, input.helperId, input.message);
     }),
@@ -761,6 +768,7 @@ export const tasksRouter = router({
       });
       await syncTaskResult(db, task.id, actor);
       if (wig) await askAfter(db, actor, task.outcome, wig);
+      await tellAboutTask(db, actor.orgId, "task.done", task.id);
       return task;
     }),
 });

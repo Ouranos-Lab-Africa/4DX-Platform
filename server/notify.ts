@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@/generated/prisma/client";
+import { appUrl } from "./appUrl";
 import { escapeHtml, sendEmail } from "./email";
 
 export type NotificationType =
@@ -24,14 +25,9 @@ export type NotificationPayload = {
   link?: string;
 };
 
-export function appUrl() {
-  return (
-    process.env.NEXT_PUBLIC_APP_URL ||
-    process.env.NEXTAUTH_URL ||
-    process.env.NEXT_PUBLIC_NEXTAUTH_URL ||
-    "http://localhost:3000"
-  ).replace(/\/$/, "");
-}
+const onTheWay = new Set<Promise<unknown>>();
+/** Emails go out in the background, so nobody waits for them. A script that is about to stop waits here first. */
+export const emailsSent = () => Promise.all(onTheWay);
 
 /**
  * In-app notification for each user; optionally an email too. Never throws:
@@ -74,7 +70,7 @@ export async function notify(
       select: { email: true, name: true },
     });
     const href = `${appUrl()}${payload.link ?? "/dashboard"}`;
-    await Promise.all(
+    const sending = Promise.all(
       users.map((user) =>
         sendEmail({
           to: user.email,
@@ -88,6 +84,8 @@ export async function notify(
         }).catch((error) => console.error("[notify] email failed", error)),
       ),
     );
+    onTheWay.add(sending);
+    void sending.finally(() => onTheWay.delete(sending));
   } catch (error) {
     console.error("[notify] email lookup failed", error);
   }

@@ -5,24 +5,18 @@ import { type JWT } from "next-auth/jwt";
 import { type Session } from "next-auth";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
+import { microsoftApp } from "./outlook";
 import { checkBooleanRateLimit, clearRateLimit, getRequestIp } from "./rateLimit";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/**
+ * Only with the company's own tenant. Someone from outside can put any address on
+ * a Microsoft account of theirs, and people are matched by address.
+ */
 function microsoftProvider() {
-  const clientId = process.env.MICROSOFT_CLIENT_ID || process.env.AZURE_AD_CLIENT_ID;
-  const clientSecret = process.env.MICROSOFT_CLIENT_SECRET || process.env.AZURE_AD_CLIENT_SECRET;
-  const tenantId = process.env.MICROSOFT_TENANT_ID || process.env.AZURE_AD_TENANT_ID || "common";
-
-  if (!clientId || !clientSecret) {
-    return null;
-  }
-
-  return AzureADProvider({
-    clientId,
-    clientSecret,
-    tenantId,
-  });
+  const app = microsoftApp();
+  return app && /^[\w.-]+$/.test(app.tenantId) && !["common", "organizations", "consumers"].includes(app.tenantId) ? AzureADProvider(app) : null;
 }
 
 const providers: NextAuthOptions["providers"] = [
@@ -114,8 +108,9 @@ export const authOptions: NextAuthOptions = {
       const existingUser = await db.user.findUnique({ where: { email } });
       return Boolean(existingUser && !existingUser.deactivatedAt);
     },
-    async jwt({ token, user }) {
-      if (user?.id) token.id = user.id;
+    async jwt({ token, user, account }) {
+      // Microsoft's own id means nothing here; that person is found by address below.
+      if (user?.id && account?.provider !== "azure-ad") token.id = user.id;
       if (!token.id && token.email) {
         const existingUser = await db.user.findUnique({
           where: { email: token.email.toLowerCase() },

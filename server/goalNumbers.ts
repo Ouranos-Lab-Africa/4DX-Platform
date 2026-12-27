@@ -9,6 +9,7 @@
  * the team goal, then the MD or Assistant for the company goal it adds to.
  */
 import { notify, settleNotifications } from "./notify";
+import { tellAboutGoal } from "./tellApps";
 import type { GoalSource, Prisma, PrismaClient, TeamRole } from "@/generated/prisma/client";
 
 type Tx = Prisma.TransactionClient;
@@ -29,6 +30,7 @@ export const towardTarget = (goal: GoalLike, amount: number) => (goal.toValue < 
 async function addEntry(tx: Tx, wigId: string, delta: number, by: By, needsCheck: boolean, checkedBy?: string | null) {
   await tx.goalEntry.create({ data: { wigId, delta, ...by, needsCheck, checkedBy: needsCheck ? null : checkedBy } });
   await tx.wIG.update({ where: { id: wigId }, data: { currentValue: { increment: delta }, valueUpdatedAt: new Date() } });
+  await tellAboutGoal(tx, "goal.moved", wigId, delta);
 }
 
 async function move(tx: Tx, wigId: string, delta: number, by: By, checks: Checks) {
@@ -92,6 +94,7 @@ async function takeBack(tx: Tx, taskId: string) {
     if (e.wig.status !== "ACTIVE") continue;
     await tx.goalEntry.delete({ where: { id: e.id } });
     await tx.wIG.update({ where: { id: e.wigId }, data: { currentValue: { decrement: e.delta }, valueUpdatedAt: new Date() } });
+    await tellAboutGoal(tx, "goal.moved", e.wigId, -e.delta);
   }
 }
 

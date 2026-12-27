@@ -2,6 +2,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { router, actorProcedure } from "../trpc";
+import { tellAboutGoal } from "../tellApps";
 import { type Actor, canViewTeam, isOrgLeader, managesTeam, visibleTaskWhere } from "../access";
 import { settleQuestions, askAboutNumber, companyConfirmers, confirmChanges, fromAndTo, mayCheckResult, passesUp, readyToCheck, setGoalValue, teamConfirmer } from "../goalNumbers";
 import { auditLog } from "../audit";
@@ -344,6 +345,7 @@ export const goalsRouter = router({
         data: { status: input.status, closedAt: new Date() },
       });
       await auditLog({ db, actorUserId: actor.userId, entityType: "WIG", entityId: wig.id, action: "WIG_CLOSED", after: { status: input.status } });
+      await tellAboutGoal(db, "goal.closed", wig.id).catch((error) => console.error("[apps] failed to note a goal", error));
       return closed;
     }),
 

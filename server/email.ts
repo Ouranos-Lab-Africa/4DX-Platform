@@ -1,18 +1,14 @@
 import { Resend } from "resend";
+import { db } from "./db";
+import { sendFromOutlook } from "./outlook";
 
 const resendApiKey = process.env.RESEND_API_KEY;
-const hasResendApiKey = Boolean(resendApiKey && resendApiKey !== "undefined");
-const resend = hasResendApiKey ? new Resend(resendApiKey as string) : null;
+const resend = resendApiKey && resendApiKey !== "undefined" ? new Resend(resendApiKey) : null;
 const emailFrom = process.env.EMAIL_FROM || "4DX Platform <onboarding@resend.dev>";
 
-/** Without a key nothing can be sent, and people should be told so. */
-export const emailWorks = () => hasResendApiKey;
-
-function getEmailClient() {
-  if (!resend) {
-    console.warn("Resend API key not configured. Email sends are disabled.");
-  }
-  return resend;
+/** Emails go out once an Outlook mailbox is linked, or a Resend key is set. Until then, people should be told they don't. */
+export async function emailWorks() {
+  return Boolean(resend) || (await db.mailbox.count()) > 0;
 }
 
 export function escapeHtml(value: string) {
@@ -24,111 +20,14 @@ export function escapeHtml(value: string) {
     .replace(/'/g, "&#039;");
 }
 
-export async function sendEmail({
-  to,
-  subject,
-  html,
-}: {
-  to: string;
-  subject: string;
-  html: string;
-}): Promise<boolean> {
-  const client = getEmailClient();
-  if (!client) return false;
-
-  await client.emails.send({
-    from: emailFrom,
-    to,
-    subject,
-    html,
-  });
-  return true;
-}
-
-export async function sendSessionReadyEmail({
-  to,
-  name,
-  teamName,
-}: {
-  to: string;
-  name: string;
-  teamName: string;
-}) {
-  try {
-    const client = getEmailClient();
-    if (!client) return;
-
-    await client.emails.send({
-      from: emailFrom,
-      to,
-      subject: "Your weekly session is ready",
-      html: `
-        <h2>Hi ${name},</h2>
-        <p>Your weekly 4DX session for <strong>${teamName}</strong> is ready.</p>
-        <p>Complete your Account, Review, and Commit steps before the end of the week.</p>
-      `,
-    });
-  } catch (error) {
-    // Don't block the request if email fails
-    console.error("Email send failed:", error);
-  }
-}
-
-export async function sendSessionOverdueEmail({
-  to,
-  name,
-  teamName,
-}: {
-  to: string;
-  name: string;
-  teamName: string;
-}) {
-  try {
-    const client = getEmailClient();
-    if (!client) return;
-
-    await client.emails.send({
-      from: emailFrom,
-      to,
-      subject: "You have an overdue session",
-      html: `
-        <h2>Hi ${name},</h2>
-        <p>Your weekly 4DX session for <strong>${teamName}</strong> is overdue.</p>
-        <p>Please complete it as soon as possible.</p>
-      `,
-    });
-  } catch (error) {
-    console.error("Email send failed:", error);
-  }
-}
-
-export async function sendWigClosedEmail({
-  to,
-  name,
-  wigTitle,
-  status,
-}: {
-  to: string;
-  name: string;
-  wigTitle: string;
-  status: string;
-}) {
-  try {
-    const client = getEmailClient();
-    if (!client) return;
-
-    await client.emails.send({
-      from: emailFrom,
-      to,
-      subject: `WIG "${wigTitle}" has been closed`,
-      html: `
-        <h2>Hi ${name},</h2>
-        <p>The WIG <strong>"${wigTitle}"</strong> has been marked as <strong>${status}</strong>.</p>
-      `,
-    });
-  } catch (error) {
-    console.error("Email send failed:", error);
-  }
+/** From the linked Outlook mailbox of the person's company; from Resend when there is none, or when Outlook fails. */
+export async function sendEmail({ to, subject, html }: { to: string; subject: string; html: string }): Promise<boolean> {
+  const box = await db.mailbox.findFirst({ where: { org: { memberships: { some: { user: { email: to } } } } } });
+  if (box && (await sendFromOutlook(box, { to, subject, html }))) return true;
+  if (!resend) return false;
+  const { error } = await resend.emails.send({ from: emailFrom, to, subject, html });
+  if (error) console.error("[email] Resend said:", error.message);
+  return !error;
 }
 
 export async function sendPasswordResetEmail({
@@ -154,57 +53,5 @@ export async function sendPasswordResetEmail({
   } catch (error) {
     console.error("Password reset email failed:", error);
     return false;
-  }
-}
-
-export async function sendTeamMembershipEmail({
-  to,
-  name,
-  teamName,
-  action,
-}: {
-  to: string;
-  name: string;
-  teamName: string;
-  action: "added" | "removed";
-}) {
-  try {
-    await sendEmail({
-      to,
-      subject: action === "added" ? `You were added to ${teamName}` : `You were removed from ${teamName}`,
-      html: `
-        <h2>Hi ${escapeHtml(name)},</h2>
-        <p>You were ${action} ${action === "added" ? "to" : "from"} <strong>${escapeHtml(teamName)}</strong>.</p>
-        <p>Sign in to 4DX Platform to view your current teams and role-specific actions.</p>
-      `,
-    });
-  } catch (error) {
-    console.error("Team membership email failed:", error);
-  }
-}
-
-export async function sendWigAtRiskEmail({
-  to,
-  name,
-  teamName,
-  wigTitle,
-}: {
-  to: string;
-  name: string;
-  teamName: string;
-  wigTitle: string;
-}) {
-  try {
-    await sendEmail({
-      to,
-      subject: `WIG at risk: ${wigTitle}`,
-      html: `
-        <h2>Hi ${escapeHtml(name)},</h2>
-        <p>The WIG <strong>${escapeHtml(wigTitle)}</strong> for <strong>${escapeHtml(teamName)}</strong> appears to be at risk.</p>
-        <p>Please review progress and activity logs in 4DX Platform.</p>
-      `,
-    });
-  } catch (error) {
-    console.error("WIG at-risk email failed:", error);
   }
 }

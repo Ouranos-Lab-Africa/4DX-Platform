@@ -71,6 +71,9 @@ export const ModelName = {
   Notification: 'Notification',
   AuditLog: 'AuditLog',
   ApiKey: 'ApiKey',
+  Mailbox: 'Mailbox',
+  Webhook: 'Webhook',
+  WebhookMessage: 'WebhookMessage',
   InviteToken: 'InviteToken',
   PasswordResetToken: 'PasswordResetToken'
 } as const
@@ -365,15 +368,60 @@ export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typ
 export const ApiKeyScalarFieldEnum = {
   id: 'id',
   key: 'key',
+  hint: 'hint',
   name: 'name',
   createdAt: 'createdAt',
   expiresAt: 'expiresAt',
   lastUsedAt: 'lastUsedAt',
   revokedAt: 'revokedAt',
-  orgId: 'orgId'
+  orgId: 'orgId',
+  userId: 'userId'
 } as const
 
 export type ApiKeyScalarFieldEnum = (typeof ApiKeyScalarFieldEnum)[keyof typeof ApiKeyScalarFieldEnum]
+
+
+export const MailboxScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  token: 'token',
+  linkedAt: 'linkedAt',
+  lastSentAt: 'lastSentAt',
+  problem: 'problem',
+  orgId: 'orgId'
+} as const
+
+export type MailboxScalarFieldEnum = (typeof MailboxScalarFieldEnum)[keyof typeof MailboxScalarFieldEnum]
+
+
+export const WebhookScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  url: 'url',
+  secret: 'secret',
+  events: 'events',
+  active: 'active',
+  createdAt: 'createdAt',
+  lastAt: 'lastAt',
+  lastResult: 'lastResult',
+  orgId: 'orgId'
+} as const
+
+export type WebhookScalarFieldEnum = (typeof WebhookScalarFieldEnum)[keyof typeof WebhookScalarFieldEnum]
+
+
+export const WebhookMessageScalarFieldEnum = {
+  id: 'id',
+  event: 'event',
+  body: 'body',
+  createdAt: 'createdAt',
+  tries: 'tries',
+  nextTryAt: 'nextTryAt',
+  doneAt: 'doneAt',
+  webhookId: 'webhookId'
+} as const
+
+export type WebhookMessageScalarFieldEnum = (typeof WebhookMessageScalarFieldEnum)[keyof typeof WebhookMessageScalarFieldEnum]
 
 
 export const InviteTokenScalarFieldEnum = {

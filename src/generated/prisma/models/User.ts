@@ -211,6 +211,7 @@ export type UserWhereInput = {
   notifications?: Prisma.NotificationListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   createdInvites?: Prisma.InviteTokenListRelationFilter
+  apiKeys?: Prisma.ApiKeyListRelationFilter
   invites?: Prisma.InviteListRelationFilter
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
   createdWigs?: Prisma.WIGListRelationFilter
@@ -242,6 +243,7 @@ export type UserOrderByWithRelationInput = {
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
   createdInvites?: Prisma.InviteTokenOrderByRelationAggregateInput
+  apiKeys?: Prisma.ApiKeyOrderByRelationAggregateInput
   invites?: Prisma.InviteOrderByRelationAggregateInput
   passwordResetTokens?: Prisma.PasswordResetTokenOrderByRelationAggregateInput
   createdWigs?: Prisma.WIGOrderByRelationAggregateInput
@@ -276,6 +278,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   notifications?: Prisma.NotificationListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   createdInvites?: Prisma.InviteTokenListRelationFilter
+  apiKeys?: Prisma.ApiKeyListRelationFilter
   invites?: Prisma.InviteListRelationFilter
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
   createdWigs?: Prisma.WIGListRelationFilter
@@ -335,6 +338,7 @@ export type UserCreateInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
@@ -366,6 +370,7 @@ export type UserUncheckedCreateInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
@@ -397,6 +402,7 @@ export type UserUpdateInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
@@ -428,6 +434,7 @@ export type UserUncheckedUpdateInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -779,6 +786,22 @@ export type UserUpdateOneRequiredWithoutAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.UserUpdateWithoutAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
 }
 
+export type UserCreateNestedOneWithoutApiKeysInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutApiKeysInput, Prisma.UserUncheckedCreateWithoutApiKeysInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutApiKeysInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutApiKeysNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutApiKeysInput, Prisma.UserUncheckedCreateWithoutApiKeysInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutApiKeysInput
+  upsert?: Prisma.UserUpsertWithoutApiKeysInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutApiKeysInput, Prisma.UserUpdateWithoutApiKeysInput>, Prisma.UserUncheckedUpdateWithoutApiKeysInput>
+}
+
 export type UserCreateNestedOneWithoutCreatedInvitesInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedInvitesInput, Prisma.UserUncheckedCreateWithoutCreatedInvitesInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedInvitesInput
@@ -820,6 +843,7 @@ export type UserCreateWithoutOrgMembershipsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
@@ -850,6 +874,7 @@ export type UserUncheckedCreateWithoutOrgMembershipsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
@@ -896,6 +921,7 @@ export type UserUpdateWithoutOrgMembershipsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
@@ -926,6 +952,7 @@ export type UserUncheckedUpdateWithoutOrgMembershipsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -957,6 +984,7 @@ export type UserCreateWithoutInvitesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
@@ -987,6 +1015,7 @@ export type UserUncheckedCreateWithoutInvitesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -1033,6 +1062,7 @@ export type UserUpdateWithoutInvitesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
@@ -1063,6 +1093,7 @@ export type UserUncheckedUpdateWithoutInvitesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -1092,6 +1123,7 @@ export type UserCreateWithoutTeamMembershipsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
@@ -1122,6 +1154,7 @@ export type UserUncheckedCreateWithoutTeamMembershipsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1168,6 +1201,7 @@ export type UserUpdateWithoutTeamMembershipsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
@@ -1198,6 +1232,7 @@ export type UserUncheckedUpdateWithoutTeamMembershipsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1229,6 +1264,7 @@ export type UserCreateWithoutCreatedWigsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
@@ -1259,6 +1295,7 @@ export type UserUncheckedCreateWithoutCreatedWigsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -1294,6 +1331,7 @@ export type UserCreateWithoutGoalsToConfirmInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
@@ -1324,6 +1362,7 @@ export type UserUncheckedCreateWithoutGoalsToConfirmInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1370,6 +1409,7 @@ export type UserUpdateWithoutCreatedWigsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
@@ -1400,6 +1440,7 @@ export type UserUncheckedUpdateWithoutCreatedWigsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -1441,6 +1482,7 @@ export type UserUpdateWithoutGoalsToConfirmInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
@@ -1471,6 +1513,7 @@ export type UserUncheckedUpdateWithoutGoalsToConfirmInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1501,6 +1544,7 @@ export type UserCreateWithoutGoalEntriesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
@@ -1531,6 +1575,7 @@ export type UserUncheckedCreateWithoutGoalEntriesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1577,6 +1622,7 @@ export type UserUpdateWithoutGoalEntriesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
@@ -1607,6 +1653,7 @@ export type UserUncheckedUpdateWithoutGoalEntriesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1637,6 +1684,7 @@ export type UserCreateWithoutAssignedTasksInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
@@ -1667,6 +1715,7 @@ export type UserUncheckedCreateWithoutAssignedTasksInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1702,6 +1751,7 @@ export type UserCreateWithoutCreatedTasksInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
@@ -1732,6 +1782,7 @@ export type UserUncheckedCreateWithoutCreatedTasksInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1767,6 +1818,7 @@ export type UserCreateWithoutApprovedTasksInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
@@ -1797,6 +1849,7 @@ export type UserUncheckedCreateWithoutApprovedTasksInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1843,6 +1896,7 @@ export type UserUpdateWithoutAssignedTasksInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
@@ -1873,6 +1927,7 @@ export type UserUncheckedUpdateWithoutAssignedTasksInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1914,6 +1969,7 @@ export type UserUpdateWithoutCreatedTasksInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
@@ -1944,6 +2000,7 @@ export type UserUncheckedUpdateWithoutCreatedTasksInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1985,6 +2042,7 @@ export type UserUpdateWithoutApprovedTasksInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
@@ -2015,6 +2073,7 @@ export type UserUncheckedUpdateWithoutApprovedTasksInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2045,6 +2104,7 @@ export type UserCreateWithoutTaskCommentsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
@@ -2075,6 +2135,7 @@ export type UserUncheckedCreateWithoutTaskCommentsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2121,6 +2182,7 @@ export type UserUpdateWithoutTaskCommentsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
@@ -2151,6 +2213,7 @@ export type UserUncheckedUpdateWithoutTaskCommentsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2181,6 +2244,7 @@ export type UserCreateWithoutHelpRequestsSentInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
@@ -2211,6 +2275,7 @@ export type UserUncheckedCreateWithoutHelpRequestsSentInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2246,6 +2311,7 @@ export type UserCreateWithoutHelpRequestsToMeInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
@@ -2276,6 +2342,7 @@ export type UserUncheckedCreateWithoutHelpRequestsToMeInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2322,6 +2389,7 @@ export type UserUpdateWithoutHelpRequestsSentInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
@@ -2352,6 +2420,7 @@ export type UserUncheckedUpdateWithoutHelpRequestsSentInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2393,6 +2462,7 @@ export type UserUpdateWithoutHelpRequestsToMeInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
@@ -2423,6 +2493,7 @@ export type UserUncheckedUpdateWithoutHelpRequestsToMeInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2453,6 +2524,7 @@ export type UserCreateWithoutMeetingsStartedInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
@@ -2483,6 +2555,7 @@ export type UserUncheckedCreateWithoutMeetingsStartedInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2529,6 +2602,7 @@ export type UserUpdateWithoutMeetingsStartedInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
@@ -2559,6 +2633,7 @@ export type UserUncheckedUpdateWithoutMeetingsStartedInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2589,6 +2664,7 @@ export type UserCreateWithoutMeetingsAttendedInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
@@ -2619,6 +2695,7 @@ export type UserUncheckedCreateWithoutMeetingsAttendedInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2665,6 +2742,7 @@ export type UserUpdateWithoutMeetingsAttendedInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
@@ -2695,6 +2773,7 @@ export type UserUncheckedUpdateWithoutMeetingsAttendedInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2725,6 +2804,7 @@ export type UserCreateWithoutMeetingGuestAtInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
@@ -2755,6 +2835,7 @@ export type UserUncheckedCreateWithoutMeetingGuestAtInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2790,6 +2871,7 @@ export type UserCreateWithoutMeetingGuestsAddedInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
@@ -2820,6 +2902,7 @@ export type UserUncheckedCreateWithoutMeetingGuestsAddedInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2866,6 +2949,7 @@ export type UserUpdateWithoutMeetingGuestAtInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
@@ -2896,6 +2980,7 @@ export type UserUncheckedUpdateWithoutMeetingGuestAtInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2937,6 +3022,7 @@ export type UserUpdateWithoutMeetingGuestsAddedInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
@@ -2967,6 +3053,7 @@ export type UserUncheckedUpdateWithoutMeetingGuestsAddedInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2996,6 +3083,7 @@ export type UserCreateWithoutNotificationsInput = {
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
@@ -3026,6 +3114,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
@@ -3072,6 +3161,7 @@ export type UserUpdateWithoutNotificationsInput = {
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
@@ -3102,6 +3192,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -3132,6 +3223,7 @@ export type UserCreateWithoutAuditLogsInput = {
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
@@ -3162,6 +3254,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
@@ -3208,6 +3301,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
@@ -3237,6 +3331,147 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
+  invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  approvedTasks?: Prisma.TaskUncheckedUpdateManyWithoutApprovedByNestedInput
+  taskComments?: Prisma.TaskCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  helpRequestsSent?: Prisma.HelpRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  helpRequestsToMe?: Prisma.HelpRequestUncheckedUpdateManyWithoutHelperNestedInput
+  meetingsStarted?: Prisma.MeetingUncheckedUpdateManyWithoutStartedByNestedInput
+  meetingsAttended?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  goalsToConfirm?: Prisma.WIGUncheckedUpdateManyWithoutConfirmerNestedInput
+  goalEntries?: Prisma.GoalEntryUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedUpdateManyWithoutAddedByNestedInput
+}
+
+export type UserCreateWithoutApiKeysInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  createdAt?: Date | string
+  defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
+  orgMemberships?: Prisma.OrgMembershipCreateNestedManyWithoutUserInput
+  teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+  approvedTasks?: Prisma.TaskCreateNestedManyWithoutApprovedByInput
+  taskComments?: Prisma.TaskCommentCreateNestedManyWithoutAuthorInput
+  helpRequestsSent?: Prisma.HelpRequestCreateNestedManyWithoutRequesterInput
+  helpRequestsToMe?: Prisma.HelpRequestCreateNestedManyWithoutHelperInput
+  meetingsStarted?: Prisma.MeetingCreateNestedManyWithoutStartedByInput
+  meetingsAttended?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  goalsToConfirm?: Prisma.WIGCreateNestedManyWithoutConfirmerInput
+  goalEntries?: Prisma.GoalEntryCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestCreateNestedManyWithoutAddedByInput
+}
+
+export type UserUncheckedCreateWithoutApiKeysInput = {
+  id?: string
+  email: string
+  name: string
+  passwordHash: string
+  createdAt?: Date | string
+  defaultTeamId?: string | null
+  deactivatedAt?: Date | string | null
+  lastSummaryFor?: string | null
+  orgMemberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutUserInput
+  teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+  approvedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutApprovedByInput
+  taskComments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutAuthorInput
+  helpRequestsSent?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutRequesterInput
+  helpRequestsToMe?: Prisma.HelpRequestUncheckedCreateNestedManyWithoutHelperInput
+  meetingsStarted?: Prisma.MeetingUncheckedCreateNestedManyWithoutStartedByInput
+  meetingsAttended?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  goalsToConfirm?: Prisma.WIGUncheckedCreateNestedManyWithoutConfirmerInput
+  goalEntries?: Prisma.GoalEntryUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestAt?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutUserInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutAddedByInput
+}
+
+export type UserCreateOrConnectWithoutApiKeysInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutApiKeysInput, Prisma.UserUncheckedCreateWithoutApiKeysInput>
+}
+
+export type UserUpsertWithoutApiKeysInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutApiKeysInput, Prisma.UserUncheckedUpdateWithoutApiKeysInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutApiKeysInput, Prisma.UserUncheckedCreateWithoutApiKeysInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutApiKeysInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutApiKeysInput, Prisma.UserUncheckedUpdateWithoutApiKeysInput>
+}
+
+export type UserUpdateWithoutApiKeysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgMemberships?: Prisma.OrgMembershipUpdateManyWithoutUserNestedInput
+  teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+  approvedTasks?: Prisma.TaskUpdateManyWithoutApprovedByNestedInput
+  taskComments?: Prisma.TaskCommentUpdateManyWithoutAuthorNestedInput
+  helpRequestsSent?: Prisma.HelpRequestUpdateManyWithoutRequesterNestedInput
+  helpRequestsToMe?: Prisma.HelpRequestUpdateManyWithoutHelperNestedInput
+  meetingsStarted?: Prisma.MeetingUpdateManyWithoutStartedByNestedInput
+  meetingsAttended?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  goalsToConfirm?: Prisma.WIGUpdateManyWithoutConfirmerNestedInput
+  goalEntries?: Prisma.GoalEntryUpdateManyWithoutUserNestedInput
+  meetingGuestAt?: Prisma.MeetingGuestUpdateManyWithoutUserNestedInput
+  meetingGuestsAdded?: Prisma.MeetingGuestUpdateManyWithoutAddedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutApiKeysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deactivatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSummaryFor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orgMemberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutUserNestedInput
+  teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -3268,6 +3503,7 @@ export type UserCreateWithoutCreatedInvitesInput = {
   teamMemberships?: Prisma.TeamMembershipCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
@@ -3298,6 +3534,7 @@ export type UserUncheckedCreateWithoutCreatedInvitesInput = {
   teamMemberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
@@ -3344,6 +3581,7 @@ export type UserUpdateWithoutCreatedInvitesInput = {
   teamMemberships?: Prisma.TeamMembershipUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
@@ -3374,6 +3612,7 @@ export type UserUncheckedUpdateWithoutCreatedInvitesInput = {
   teamMemberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -3405,6 +3644,7 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteCreateNestedManyWithoutInvitedByInput
   createdWigs?: Prisma.WIGCreateNestedManyWithoutCreatedByInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
@@ -3435,6 +3675,7 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   createdInvites?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutUserInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutInvitedByInput
   createdWigs?: Prisma.WIGUncheckedCreateNestedManyWithoutCreatedByInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -3481,6 +3722,7 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUpdateManyWithoutInvitedByNestedInput
   createdWigs?: Prisma.WIGUpdateManyWithoutCreatedByNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
@@ -3511,6 +3753,7 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   createdInvites?: Prisma.InviteTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutUserNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutInvitedByNestedInput
   createdWigs?: Prisma.WIGUncheckedUpdateManyWithoutCreatedByNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -3538,6 +3781,7 @@ export type UserCountOutputType = {
   notifications: number
   auditLogs: number
   createdInvites: number
+  apiKeys: number
   invites: number
   passwordResetTokens: number
   createdWigs: number
@@ -3561,6 +3805,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
   auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
   createdInvites?: boolean | UserCountOutputTypeCountCreatedInvitesArgs
+  apiKeys?: boolean | UserCountOutputTypeCountApiKeysArgs
   invites?: boolean | UserCountOutputTypeCountInvitesArgs
   passwordResetTokens?: boolean | UserCountOutputTypeCountPasswordResetTokensArgs
   createdWigs?: boolean | UserCountOutputTypeCountCreatedWigsArgs
@@ -3621,6 +3866,13 @@ export type UserCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Types.
  */
 export type UserCountOutputTypeCountCreatedInvitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.InviteTokenWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountApiKeysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ApiKeyWhereInput
 }
 
 /**
@@ -3743,6 +3995,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   createdInvites?: boolean | Prisma.User$createdInvitesArgs<ExtArgs>
+  apiKeys?: boolean | Prisma.User$apiKeysArgs<ExtArgs>
   invites?: boolean | Prisma.User$invitesArgs<ExtArgs>
   passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
   createdWigs?: boolean | Prisma.User$createdWigsArgs<ExtArgs>
@@ -3801,6 +4054,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   createdInvites?: boolean | Prisma.User$createdInvitesArgs<ExtArgs>
+  apiKeys?: boolean | Prisma.User$apiKeysArgs<ExtArgs>
   invites?: boolean | Prisma.User$invitesArgs<ExtArgs>
   passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
   createdWigs?: boolean | Prisma.User$createdWigsArgs<ExtArgs>
@@ -3829,6 +4083,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     createdInvites: Prisma.$InviteTokenPayload<ExtArgs>[]
+    apiKeys: Prisma.$ApiKeyPayload<ExtArgs>[]
     invites: Prisma.$InvitePayload<ExtArgs>[]
     passwordResetTokens: Prisma.$PasswordResetTokenPayload<ExtArgs>[]
     createdWigs: Prisma.$WIGPayload<ExtArgs>[]
@@ -4259,6 +4514,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   notifications<T extends Prisma.User$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdInvites<T extends Prisma.User$createdInvitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdInvitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InviteTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  apiKeys<T extends Prisma.User$apiKeysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$apiKeysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApiKeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invites<T extends Prisma.User$invitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$invitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   passwordResetTokens<T extends Prisma.User$passwordResetTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$passwordResetTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordResetTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdWigs<T extends Prisma.User$createdWigsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdWigsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WIGPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4821,6 +5077,30 @@ export type User$createdInvitesArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.InviteTokenScalarFieldEnum | Prisma.InviteTokenScalarFieldEnum[]
+}
+
+/**
+ * User.apiKeys
+ */
+export type User$apiKeysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ApiKey
+   */
+  select?: Prisma.ApiKeySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ApiKey
+   */
+  omit?: Prisma.ApiKeyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ApiKeyInclude<ExtArgs> | null
+  where?: Prisma.ApiKeyWhereInput
+  orderBy?: Prisma.ApiKeyOrderByWithRelationInput | Prisma.ApiKeyOrderByWithRelationInput[]
+  cursor?: Prisma.ApiKeyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ApiKeyScalarFieldEnum | Prisma.ApiKeyScalarFieldEnum[]
 }
 
 /**
