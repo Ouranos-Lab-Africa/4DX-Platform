@@ -1,17 +1,11 @@
-# The new 4DX on Render's free plan: one web service (the web app talks to the database itself)
-# and a Postgres database. Render links the two and makes the secrets, so nobody types or copies any.
+# 4DX on Render's free plan: one web service. The web app talks to the database itself.
 # It runs beside the first 4DX and touches neither its site nor its data.
 #
-# Free means: the site sleeps after 15 quiet minutes and takes about a minute to wake up, no reminders
-# go out while it sleeps, and the database is for trying things out: it expires 30 days after it's made.
-# Before real work goes in, move DATABASE_URL to the Neon project (see docs/HANDOVER.md).
-databases:
-  - name: 4dx-db
-    plan: free
-    region: frankfurt
-    databaseName: fourdx
-    ipAllowList: [] # only this workspace's services can reach it
-
+# The database is on Neon (free, and it doesn't expire). A person copies its pooled address from
+# Connect in Neon into DATABASE_URL, on Render's Environment page. See docs/HANDOVER.md.
+#
+# Free means the site sleeps after 15 quiet minutes and takes about a minute to wake up, and no
+# reminders go out while it sleeps.
 services:
   - type: web
     name: 4dx-app
@@ -24,12 +18,9 @@ services:
     # Free services have no separate step before a release, so the database is brought up to date here.
     startCommand: sh scripts/start-live.sh
     healthCheckPath: /login
-    # Later, if wanted: RESEND_API_KEY and EMAIL_FROM, so the app can send emails.
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: 4dx-db
-          property: connectionString
+        sync: false
       # The first Admin's password. Read it on Render's Environment page, sign in, change it, then delete it there.
       - key: ADMIN_PASSWORD
         generateValue: true
@@ -42,4 +33,12 @@ services:
       - key: ADMIN_NAME
         sync: false
       - key: ADMIN_EMAIL
+        sync: false
+      # The company's Microsoft app, for sending from Outlook and "Sign in with Outlook".
+      # Once they're in, an Admin presses "Link Outlook" on Admin > Connections.
+      - key: MICROSOFT_CLIENT_ID
+        sync: false
+      - key: MICROSOFT_CLIENT_SECRET
+        sync: false
+      - key: MICROSOFT_TENANT_ID
         sync: false

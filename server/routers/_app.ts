@@ -8,6 +8,7 @@ import { meetingsRouter } from "./meetings";
 import { teamsRouter } from "./teams";
 import { peopleRouter } from "./people";
 import { adminRouter } from "./admin";
+import { connectionsRouter } from "./connections";
 import { notificationsRouter } from "./notifications";
 
 export const appRouter = router({
@@ -20,6 +21,7 @@ export const appRouter = router({
   teams: teamsRouter,
   people: peopleRouter,
   admin: adminRouter,
+  connections: connectionsRouter,
   notifications: notificationsRouter,
 });
 

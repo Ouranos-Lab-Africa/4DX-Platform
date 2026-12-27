@@ -252,6 +252,8 @@ export type OrganizationWhereInput = {
   teams?: Prisma.TeamListRelationFilter
   invites?: Prisma.InviteListRelationFilter
   apiKeys?: Prisma.ApiKeyListRelationFilter
+  mailbox?: Prisma.XOR<Prisma.MailboxNullableScalarRelationFilter, Prisma.MailboxWhereInput> | null
+  webhooks?: Prisma.WebhookListRelationFilter
   inviteTokens?: Prisma.InviteTokenListRelationFilter
   wigs?: Prisma.WIGListRelationFilter
   tasks?: Prisma.TaskListRelationFilter
@@ -273,6 +275,8 @@ export type OrganizationOrderByWithRelationInput = {
   teams?: Prisma.TeamOrderByRelationAggregateInput
   invites?: Prisma.InviteOrderByRelationAggregateInput
   apiKeys?: Prisma.ApiKeyOrderByRelationAggregateInput
+  mailbox?: Prisma.MailboxOrderByWithRelationInput
+  webhooks?: Prisma.WebhookOrderByRelationAggregateInput
   inviteTokens?: Prisma.InviteTokenOrderByRelationAggregateInput
   wigs?: Prisma.WIGOrderByRelationAggregateInput
   tasks?: Prisma.TaskOrderByRelationAggregateInput
@@ -297,6 +301,8 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   teams?: Prisma.TeamListRelationFilter
   invites?: Prisma.InviteListRelationFilter
   apiKeys?: Prisma.ApiKeyListRelationFilter
+  mailbox?: Prisma.XOR<Prisma.MailboxNullableScalarRelationFilter, Prisma.MailboxWhereInput> | null
+  webhooks?: Prisma.WebhookListRelationFilter
   inviteTokens?: Prisma.InviteTokenListRelationFilter
   wigs?: Prisma.WIGListRelationFilter
   tasks?: Prisma.TaskListRelationFilter
@@ -350,6 +356,8 @@ export type OrganizationCreateInput = {
   teams?: Prisma.TeamCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenCreateNestedManyWithoutOrgInput
   wigs?: Prisma.WIGCreateNestedManyWithoutOrgInput
   tasks?: Prisma.TaskCreateNestedManyWithoutOrgInput
@@ -371,6 +379,8 @@ export type OrganizationUncheckedCreateInput = {
   teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxUncheckedCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutOrgInput
   wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutOrgInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutOrgInput
@@ -392,6 +402,8 @@ export type OrganizationUpdateInput = {
   teams?: Prisma.TeamUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUpdateManyWithoutOrgNestedInput
   wigs?: Prisma.WIGUpdateManyWithoutOrgNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutOrgNestedInput
@@ -413,6 +425,8 @@ export type OrganizationUncheckedUpdateInput = {
   teams?: Prisma.TeamUncheckedUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUncheckedUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUncheckedUpdateManyWithoutOrgNestedInput
   wigs?: Prisma.WIGUncheckedUpdateManyWithoutOrgNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutOrgNestedInput
@@ -641,6 +655,34 @@ export type OrganizationUpdateOneRequiredWithoutApiKeysNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutApiKeysInput, Prisma.OrganizationUpdateWithoutApiKeysInput>, Prisma.OrganizationUncheckedUpdateWithoutApiKeysInput>
 }
 
+export type OrganizationCreateNestedOneWithoutMailboxInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutMailboxInput, Prisma.OrganizationUncheckedCreateWithoutMailboxInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutMailboxInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutMailboxNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutMailboxInput, Prisma.OrganizationUncheckedCreateWithoutMailboxInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutMailboxInput
+  upsert?: Prisma.OrganizationUpsertWithoutMailboxInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutMailboxInput, Prisma.OrganizationUpdateWithoutMailboxInput>, Prisma.OrganizationUncheckedUpdateWithoutMailboxInput>
+}
+
+export type OrganizationCreateNestedOneWithoutWebhooksInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutWebhooksInput, Prisma.OrganizationUncheckedCreateWithoutWebhooksInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutWebhooksInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutWebhooksNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutWebhooksInput, Prisma.OrganizationUncheckedCreateWithoutWebhooksInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutWebhooksInput
+  upsert?: Prisma.OrganizationUpsertWithoutWebhooksInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutWebhooksInput, Prisma.OrganizationUpdateWithoutWebhooksInput>, Prisma.OrganizationUncheckedUpdateWithoutWebhooksInput>
+}
+
 export type OrganizationCreateNestedOneWithoutInviteTokensInput = {
   create?: Prisma.XOR<Prisma.OrganizationCreateWithoutInviteTokensInput, Prisma.OrganizationUncheckedCreateWithoutInviteTokensInput>
   connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutInviteTokensInput
@@ -668,6 +710,8 @@ export type OrganizationCreateWithoutMembershipsInput = {
   teams?: Prisma.TeamCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenCreateNestedManyWithoutOrgInput
   wigs?: Prisma.WIGCreateNestedManyWithoutOrgInput
   tasks?: Prisma.TaskCreateNestedManyWithoutOrgInput
@@ -688,6 +732,8 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxUncheckedCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutOrgInput
   wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutOrgInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutOrgInput
@@ -724,6 +770,8 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   teams?: Prisma.TeamUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUpdateManyWithoutOrgNestedInput
   wigs?: Prisma.WIGUpdateManyWithoutOrgNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutOrgNestedInput
@@ -744,6 +792,8 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   teams?: Prisma.TeamUncheckedUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUncheckedUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUncheckedUpdateManyWithoutOrgNestedInput
   wigs?: Prisma.WIGUncheckedUpdateManyWithoutOrgNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutOrgNestedInput
@@ -764,6 +814,8 @@ export type OrganizationCreateWithoutInvitesInput = {
   memberships?: Prisma.OrgMembershipCreateNestedManyWithoutOrgInput
   teams?: Prisma.TeamCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenCreateNestedManyWithoutOrgInput
   wigs?: Prisma.WIGCreateNestedManyWithoutOrgInput
   tasks?: Prisma.TaskCreateNestedManyWithoutOrgInput
@@ -784,6 +836,8 @@ export type OrganizationUncheckedCreateWithoutInvitesInput = {
   memberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutOrgInput
   teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxUncheckedCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutOrgInput
   wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutOrgInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutOrgInput
@@ -820,6 +874,8 @@ export type OrganizationUpdateWithoutInvitesInput = {
   memberships?: Prisma.OrgMembershipUpdateManyWithoutOrgNestedInput
   teams?: Prisma.TeamUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUpdateManyWithoutOrgNestedInput
   wigs?: Prisma.WIGUpdateManyWithoutOrgNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutOrgNestedInput
@@ -840,6 +896,8 @@ export type OrganizationUncheckedUpdateWithoutInvitesInput = {
   memberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutOrgNestedInput
   teams?: Prisma.TeamUncheckedUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUncheckedUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUncheckedUpdateManyWithoutOrgNestedInput
   wigs?: Prisma.WIGUncheckedUpdateManyWithoutOrgNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutOrgNestedInput
@@ -860,6 +918,8 @@ export type OrganizationCreateWithoutTeamsInput = {
   memberships?: Prisma.OrgMembershipCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenCreateNestedManyWithoutOrgInput
   wigs?: Prisma.WIGCreateNestedManyWithoutOrgInput
   tasks?: Prisma.TaskCreateNestedManyWithoutOrgInput
@@ -880,6 +940,8 @@ export type OrganizationUncheckedCreateWithoutTeamsInput = {
   memberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxUncheckedCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutOrgInput
   wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutOrgInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutOrgInput
@@ -916,6 +978,8 @@ export type OrganizationUpdateWithoutTeamsInput = {
   memberships?: Prisma.OrgMembershipUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUpdateManyWithoutOrgNestedInput
   wigs?: Prisma.WIGUpdateManyWithoutOrgNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutOrgNestedInput
@@ -936,6 +1000,8 @@ export type OrganizationUncheckedUpdateWithoutTeamsInput = {
   memberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUncheckedUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUncheckedUpdateManyWithoutOrgNestedInput
   wigs?: Prisma.WIGUncheckedUpdateManyWithoutOrgNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutOrgNestedInput
@@ -957,6 +1023,8 @@ export type OrganizationCreateWithoutWigsInput = {
   teams?: Prisma.TeamCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenCreateNestedManyWithoutOrgInput
   tasks?: Prisma.TaskCreateNestedManyWithoutOrgInput
   meetings?: Prisma.MeetingCreateNestedManyWithoutOrgInput
@@ -977,6 +1045,8 @@ export type OrganizationUncheckedCreateWithoutWigsInput = {
   teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxUncheckedCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutOrgInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutOrgInput
   meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutOrgInput
@@ -1013,6 +1083,8 @@ export type OrganizationUpdateWithoutWigsInput = {
   teams?: Prisma.TeamUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUpdateManyWithoutOrgNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutOrgNestedInput
   meetings?: Prisma.MeetingUpdateManyWithoutOrgNestedInput
@@ -1033,6 +1105,8 @@ export type OrganizationUncheckedUpdateWithoutWigsInput = {
   teams?: Prisma.TeamUncheckedUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUncheckedUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUncheckedUpdateManyWithoutOrgNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutOrgNestedInput
   meetings?: Prisma.MeetingUncheckedUpdateManyWithoutOrgNestedInput
@@ -1053,6 +1127,8 @@ export type OrganizationCreateWithoutTasksInput = {
   teams?: Prisma.TeamCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenCreateNestedManyWithoutOrgInput
   wigs?: Prisma.WIGCreateNestedManyWithoutOrgInput
   meetings?: Prisma.MeetingCreateNestedManyWithoutOrgInput
@@ -1073,6 +1149,8 @@ export type OrganizationUncheckedCreateWithoutTasksInput = {
   teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxUncheckedCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutOrgInput
   wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutOrgInput
   meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutOrgInput
@@ -1109,6 +1187,8 @@ export type OrganizationUpdateWithoutTasksInput = {
   teams?: Prisma.TeamUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUpdateManyWithoutOrgNestedInput
   wigs?: Prisma.WIGUpdateManyWithoutOrgNestedInput
   meetings?: Prisma.MeetingUpdateManyWithoutOrgNestedInput
@@ -1129,6 +1209,8 @@ export type OrganizationUncheckedUpdateWithoutTasksInput = {
   teams?: Prisma.TeamUncheckedUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUncheckedUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUncheckedUpdateManyWithoutOrgNestedInput
   wigs?: Prisma.WIGUncheckedUpdateManyWithoutOrgNestedInput
   meetings?: Prisma.MeetingUncheckedUpdateManyWithoutOrgNestedInput
@@ -1149,6 +1231,8 @@ export type OrganizationCreateWithoutMeetingsInput = {
   teams?: Prisma.TeamCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenCreateNestedManyWithoutOrgInput
   wigs?: Prisma.WIGCreateNestedManyWithoutOrgInput
   tasks?: Prisma.TaskCreateNestedManyWithoutOrgInput
@@ -1169,6 +1253,8 @@ export type OrganizationUncheckedCreateWithoutMeetingsInput = {
   teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxUncheckedCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutOrgInput
   wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutOrgInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutOrgInput
@@ -1205,6 +1291,8 @@ export type OrganizationUpdateWithoutMeetingsInput = {
   teams?: Prisma.TeamUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUpdateManyWithoutOrgNestedInput
   wigs?: Prisma.WIGUpdateManyWithoutOrgNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutOrgNestedInput
@@ -1225,6 +1313,8 @@ export type OrganizationUncheckedUpdateWithoutMeetingsInput = {
   teams?: Prisma.TeamUncheckedUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUncheckedUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUncheckedUpdateManyWithoutOrgNestedInput
   wigs?: Prisma.WIGUncheckedUpdateManyWithoutOrgNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutOrgNestedInput
@@ -1245,6 +1335,8 @@ export type OrganizationCreateWithoutMeetingGuestsInput = {
   teams?: Prisma.TeamCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenCreateNestedManyWithoutOrgInput
   wigs?: Prisma.WIGCreateNestedManyWithoutOrgInput
   tasks?: Prisma.TaskCreateNestedManyWithoutOrgInput
@@ -1265,6 +1357,8 @@ export type OrganizationUncheckedCreateWithoutMeetingGuestsInput = {
   teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxUncheckedCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutOrgInput
   wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutOrgInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutOrgInput
@@ -1301,6 +1395,8 @@ export type OrganizationUpdateWithoutMeetingGuestsInput = {
   teams?: Prisma.TeamUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUpdateManyWithoutOrgNestedInput
   wigs?: Prisma.WIGUpdateManyWithoutOrgNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutOrgNestedInput
@@ -1321,6 +1417,8 @@ export type OrganizationUncheckedUpdateWithoutMeetingGuestsInput = {
   teams?: Prisma.TeamUncheckedUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUncheckedUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUncheckedUpdateManyWithoutOrgNestedInput
   wigs?: Prisma.WIGUncheckedUpdateManyWithoutOrgNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutOrgNestedInput
@@ -1340,6 +1438,8 @@ export type OrganizationCreateWithoutApiKeysInput = {
   memberships?: Prisma.OrgMembershipCreateNestedManyWithoutOrgInput
   teams?: Prisma.TeamCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenCreateNestedManyWithoutOrgInput
   wigs?: Prisma.WIGCreateNestedManyWithoutOrgInput
   tasks?: Prisma.TaskCreateNestedManyWithoutOrgInput
@@ -1360,6 +1460,8 @@ export type OrganizationUncheckedCreateWithoutApiKeysInput = {
   memberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutOrgInput
   teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxUncheckedCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutOrgInput
   inviteTokens?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutOrgInput
   wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutOrgInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutOrgInput
@@ -1396,6 +1498,8 @@ export type OrganizationUpdateWithoutApiKeysInput = {
   memberships?: Prisma.OrgMembershipUpdateManyWithoutOrgNestedInput
   teams?: Prisma.TeamUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUpdateManyWithoutOrgNestedInput
   wigs?: Prisma.WIGUpdateManyWithoutOrgNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutOrgNestedInput
@@ -1416,6 +1520,216 @@ export type OrganizationUncheckedUpdateWithoutApiKeysInput = {
   memberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutOrgNestedInput
   teams?: Prisma.TeamUncheckedUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUncheckedUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutOrgNestedInput
+  inviteTokens?: Prisma.InviteTokenUncheckedUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUncheckedUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUncheckedUpdateManyWithoutOrgNestedInput
+  meetingGuests?: Prisma.MeetingGuestUncheckedUpdateManyWithoutOrgNestedInput
+}
+
+export type OrganizationCreateWithoutMailboxInput = {
+  id?: string
+  name: string
+  slug: string
+  timezone?: string
+  createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
+  memberships?: Prisma.OrgMembershipCreateNestedManyWithoutOrgInput
+  teams?: Prisma.TeamCreateNestedManyWithoutOrgInput
+  invites?: Prisma.InviteCreateNestedManyWithoutOrgInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutOrgInput
+  inviteTokens?: Prisma.InviteTokenCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingCreateNestedManyWithoutOrgInput
+  meetingGuests?: Prisma.MeetingGuestCreateNestedManyWithoutOrgInput
+}
+
+export type OrganizationUncheckedCreateWithoutMailboxInput = {
+  id?: string
+  name: string
+  slug: string
+  timezone?: string
+  createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
+  memberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutOrgInput
+  teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrgInput
+  invites?: Prisma.InviteUncheckedCreateNestedManyWithoutOrgInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutOrgInput
+  inviteTokens?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutOrgInput
+  meetingGuests?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutOrgInput
+}
+
+export type OrganizationCreateOrConnectWithoutMailboxInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutMailboxInput, Prisma.OrganizationUncheckedCreateWithoutMailboxInput>
+}
+
+export type OrganizationUpsertWithoutMailboxInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutMailboxInput, Prisma.OrganizationUncheckedUpdateWithoutMailboxInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutMailboxInput, Prisma.OrganizationUncheckedCreateWithoutMailboxInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutMailboxInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutMailboxInput, Prisma.OrganizationUncheckedUpdateWithoutMailboxInput>
+}
+
+export type OrganizationUpdateWithoutMailboxInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.OrgMembershipUpdateManyWithoutOrgNestedInput
+  teams?: Prisma.TeamUpdateManyWithoutOrgNestedInput
+  invites?: Prisma.InviteUpdateManyWithoutOrgNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutOrgNestedInput
+  inviteTokens?: Prisma.InviteTokenUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUpdateManyWithoutOrgNestedInput
+  meetingGuests?: Prisma.MeetingGuestUpdateManyWithoutOrgNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutMailboxInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutOrgNestedInput
+  teams?: Prisma.TeamUncheckedUpdateManyWithoutOrgNestedInput
+  invites?: Prisma.InviteUncheckedUpdateManyWithoutOrgNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutOrgNestedInput
+  inviteTokens?: Prisma.InviteTokenUncheckedUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUncheckedUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUncheckedUpdateManyWithoutOrgNestedInput
+  meetingGuests?: Prisma.MeetingGuestUncheckedUpdateManyWithoutOrgNestedInput
+}
+
+export type OrganizationCreateWithoutWebhooksInput = {
+  id?: string
+  name: string
+  slug: string
+  timezone?: string
+  createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
+  memberships?: Prisma.OrgMembershipCreateNestedManyWithoutOrgInput
+  teams?: Prisma.TeamCreateNestedManyWithoutOrgInput
+  invites?: Prisma.InviteCreateNestedManyWithoutOrgInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxCreateNestedOneWithoutOrgInput
+  inviteTokens?: Prisma.InviteTokenCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingCreateNestedManyWithoutOrgInput
+  meetingGuests?: Prisma.MeetingGuestCreateNestedManyWithoutOrgInput
+}
+
+export type OrganizationUncheckedCreateWithoutWebhooksInput = {
+  id?: string
+  name: string
+  slug: string
+  timezone?: string
+  createdAt?: Date | string
+  meetingDay?: number | null
+  meetingTime?: string | null
+  meetingLink?: string | null
+  meetingReminderSentFor?: Date | string | null
+  memberships?: Prisma.OrgMembershipUncheckedCreateNestedManyWithoutOrgInput
+  teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrgInput
+  invites?: Prisma.InviteUncheckedCreateNestedManyWithoutOrgInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxUncheckedCreateNestedOneWithoutOrgInput
+  inviteTokens?: Prisma.InviteTokenUncheckedCreateNestedManyWithoutOrgInput
+  wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutOrgInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutOrgInput
+  meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutOrgInput
+  meetingGuests?: Prisma.MeetingGuestUncheckedCreateNestedManyWithoutOrgInput
+}
+
+export type OrganizationCreateOrConnectWithoutWebhooksInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutWebhooksInput, Prisma.OrganizationUncheckedCreateWithoutWebhooksInput>
+}
+
+export type OrganizationUpsertWithoutWebhooksInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutWebhooksInput, Prisma.OrganizationUncheckedUpdateWithoutWebhooksInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutWebhooksInput, Prisma.OrganizationUncheckedCreateWithoutWebhooksInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutWebhooksInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutWebhooksInput, Prisma.OrganizationUncheckedUpdateWithoutWebhooksInput>
+}
+
+export type OrganizationUpdateWithoutWebhooksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.OrgMembershipUpdateManyWithoutOrgNestedInput
+  teams?: Prisma.TeamUpdateManyWithoutOrgNestedInput
+  invites?: Prisma.InviteUpdateManyWithoutOrgNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUpdateOneWithoutOrgNestedInput
+  inviteTokens?: Prisma.InviteTokenUpdateManyWithoutOrgNestedInput
+  wigs?: Prisma.WIGUpdateManyWithoutOrgNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutOrgNestedInput
+  meetings?: Prisma.MeetingUpdateManyWithoutOrgNestedInput
+  meetingGuests?: Prisma.MeetingGuestUpdateManyWithoutOrgNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutWebhooksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  meetingDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingReminderSentFor?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.OrgMembershipUncheckedUpdateManyWithoutOrgNestedInput
+  teams?: Prisma.TeamUncheckedUpdateManyWithoutOrgNestedInput
+  invites?: Prisma.InviteUncheckedUpdateManyWithoutOrgNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUncheckedUpdateOneWithoutOrgNestedInput
   inviteTokens?: Prisma.InviteTokenUncheckedUpdateManyWithoutOrgNestedInput
   wigs?: Prisma.WIGUncheckedUpdateManyWithoutOrgNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutOrgNestedInput
@@ -1437,6 +1751,8 @@ export type OrganizationCreateWithoutInviteTokensInput = {
   teams?: Prisma.TeamCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutOrgInput
   wigs?: Prisma.WIGCreateNestedManyWithoutOrgInput
   tasks?: Prisma.TaskCreateNestedManyWithoutOrgInput
   meetings?: Prisma.MeetingCreateNestedManyWithoutOrgInput
@@ -1457,6 +1773,8 @@ export type OrganizationUncheckedCreateWithoutInviteTokensInput = {
   teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrgInput
   invites?: Prisma.InviteUncheckedCreateNestedManyWithoutOrgInput
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
+  mailbox?: Prisma.MailboxUncheckedCreateNestedOneWithoutOrgInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutOrgInput
   wigs?: Prisma.WIGUncheckedCreateNestedManyWithoutOrgInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutOrgInput
   meetings?: Prisma.MeetingUncheckedCreateNestedManyWithoutOrgInput
@@ -1493,6 +1811,8 @@ export type OrganizationUpdateWithoutInviteTokensInput = {
   teams?: Prisma.TeamUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutOrgNestedInput
   wigs?: Prisma.WIGUpdateManyWithoutOrgNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutOrgNestedInput
   meetings?: Prisma.MeetingUpdateManyWithoutOrgNestedInput
@@ -1513,6 +1833,8 @@ export type OrganizationUncheckedUpdateWithoutInviteTokensInput = {
   teams?: Prisma.TeamUncheckedUpdateManyWithoutOrgNestedInput
   invites?: Prisma.InviteUncheckedUpdateManyWithoutOrgNestedInput
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
+  mailbox?: Prisma.MailboxUncheckedUpdateOneWithoutOrgNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutOrgNestedInput
   wigs?: Prisma.WIGUncheckedUpdateManyWithoutOrgNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutOrgNestedInput
   meetings?: Prisma.MeetingUncheckedUpdateManyWithoutOrgNestedInput
@@ -1529,6 +1851,7 @@ export type OrganizationCountOutputType = {
   teams: number
   invites: number
   apiKeys: number
+  webhooks: number
   inviteTokens: number
   wigs: number
   tasks: number
@@ -1541,6 +1864,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   teams?: boolean | OrganizationCountOutputTypeCountTeamsArgs
   invites?: boolean | OrganizationCountOutputTypeCountInvitesArgs
   apiKeys?: boolean | OrganizationCountOutputTypeCountApiKeysArgs
+  webhooks?: boolean | OrganizationCountOutputTypeCountWebhooksArgs
   inviteTokens?: boolean | OrganizationCountOutputTypeCountInviteTokensArgs
   wigs?: boolean | OrganizationCountOutputTypeCountWigsArgs
   tasks?: boolean | OrganizationCountOutputTypeCountTasksArgs
@@ -1584,6 +1908,13 @@ export type OrganizationCountOutputTypeCountInvitesArgs<ExtArgs extends runtime.
  */
 export type OrganizationCountOutputTypeCountApiKeysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ApiKeyWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountWebhooksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WebhookWhereInput
 }
 
 /**
@@ -1636,6 +1967,8 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   teams?: boolean | Prisma.Organization$teamsArgs<ExtArgs>
   invites?: boolean | Prisma.Organization$invitesArgs<ExtArgs>
   apiKeys?: boolean | Prisma.Organization$apiKeysArgs<ExtArgs>
+  mailbox?: boolean | Prisma.Organization$mailboxArgs<ExtArgs>
+  webhooks?: boolean | Prisma.Organization$webhooksArgs<ExtArgs>
   inviteTokens?: boolean | Prisma.Organization$inviteTokensArgs<ExtArgs>
   wigs?: boolean | Prisma.Organization$wigsArgs<ExtArgs>
   tasks?: boolean | Prisma.Organization$tasksArgs<ExtArgs>
@@ -1686,6 +2019,8 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   teams?: boolean | Prisma.Organization$teamsArgs<ExtArgs>
   invites?: boolean | Prisma.Organization$invitesArgs<ExtArgs>
   apiKeys?: boolean | Prisma.Organization$apiKeysArgs<ExtArgs>
+  mailbox?: boolean | Prisma.Organization$mailboxArgs<ExtArgs>
+  webhooks?: boolean | Prisma.Organization$webhooksArgs<ExtArgs>
   inviteTokens?: boolean | Prisma.Organization$inviteTokensArgs<ExtArgs>
   wigs?: boolean | Prisma.Organization$wigsArgs<ExtArgs>
   tasks?: boolean | Prisma.Organization$tasksArgs<ExtArgs>
@@ -1703,6 +2038,8 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     teams: Prisma.$TeamPayload<ExtArgs>[]
     invites: Prisma.$InvitePayload<ExtArgs>[]
     apiKeys: Prisma.$ApiKeyPayload<ExtArgs>[]
+    mailbox: Prisma.$MailboxPayload<ExtArgs> | null
+    webhooks: Prisma.$WebhookPayload<ExtArgs>[]
     inviteTokens: Prisma.$InviteTokenPayload<ExtArgs>[]
     wigs: Prisma.$WIGPayload<ExtArgs>[]
     tasks: Prisma.$TaskPayload<ExtArgs>[]
@@ -2117,6 +2454,8 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   teams<T extends Prisma.Organization$teamsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$teamsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TeamPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invites<T extends Prisma.Organization$invitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$invitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   apiKeys<T extends Prisma.Organization$apiKeysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$apiKeysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApiKeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  mailbox<T extends Prisma.Organization$mailboxArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$mailboxArgs<ExtArgs>>): Prisma.Prisma__MailboxClient<runtime.Types.Result.GetResult<Prisma.$MailboxPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  webhooks<T extends Prisma.Organization$webhooksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$webhooksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WebhookPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inviteTokens<T extends Prisma.Organization$inviteTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$inviteTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InviteTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   wigs<T extends Prisma.Organization$wigsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$wigsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WIGPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tasks<T extends Prisma.Organization$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2646,6 +2985,49 @@ export type Organization$apiKeysArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.ApiKeyScalarFieldEnum | Prisma.ApiKeyScalarFieldEnum[]
+}
+
+/**
+ * Organization.mailbox
+ */
+export type Organization$mailboxArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Mailbox
+   */
+  select?: Prisma.MailboxSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Mailbox
+   */
+  omit?: Prisma.MailboxOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MailboxInclude<ExtArgs> | null
+  where?: Prisma.MailboxWhereInput
+}
+
+/**
+ * Organization.webhooks
+ */
+export type Organization$webhooksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Webhook
+   */
+  select?: Prisma.WebhookSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Webhook
+   */
+  omit?: Prisma.WebhookOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WebhookInclude<ExtArgs> | null
+  where?: Prisma.WebhookWhereInput
+  orderBy?: Prisma.WebhookOrderByWithRelationInput | Prisma.WebhookOrderByWithRelationInput[]
+  cursor?: Prisma.WebhookWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WebhookScalarFieldEnum | Prisma.WebhookScalarFieldEnum[]
 }
 
 /**

@@ -26,6 +26,15 @@ export function fmtDateTime(date: Date | string | null | undefined, timeZone?: s
   return `${d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", timeZone })}, ${d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone })}`;
 }
 
+/** "just now", "5 minutes ago", and after a day the date. */
+export function fmtRelative(date: Date | string) {
+  const minutes = Math.round((Date.now() - new Date(date).getTime()) / 60000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} ${minutes === 1 ? "minute" : "minutes"} ago`;
+  const hours = Math.round(minutes / 60);
+  return hours < 24 ? `${hours} ${hours === 1 ? "hour" : "hours"} ago` : `on ${fmtDate(date)}`;
+}
+
 export function fmtTime(date: Date | string) {
   return new Date(date).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 }

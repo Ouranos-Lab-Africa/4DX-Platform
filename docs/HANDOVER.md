@@ -11,7 +11,8 @@ Everything needed to run 4DX is in this repo, except the secrets and the data.
 | Site | Render, Yaga King's Workspace, Frankfurt, free plan | `4dx-app-6j4k`, made by the Blueprint `4dx-launch` |
 | Database for the trial | Render, same workspace, free plan. **Expires 30 days after it was made (26 Dec 2026)** | `4dx-db`, made by the same Blueprint |
 | Database for real work | Neon, King's Lot Writing, Frankfurt, free plan. Empty and ready | project `4dx`, database `fourdx` |
-| Emails | Not set up yet | needs a Resend key |
+| Emails | Ready for Outlook, not linked yet | see "Linking Outlook" |
+| CRM and other apps | Ready, none connected yet | see [API.md](API.md) |
 
 The first 4DX is separate: https://4dxfrontend.vercel.app, with its own database, and a Render backend built from `main`. It has its own repos. Don't push this code to the `main` branch of `4DX-Platform`: that can redeploy the old backend.
 
@@ -23,16 +24,32 @@ Set on the Render service's Environment page. `.env.example` lists them all.
 | --- | --- | --- |
 | `DATABASE_URL` | The database's address. **Secret** | Render, for the trial. For Neon, a person copies the pooled address from Connect in Neon |
 | `ADMIN_PASSWORD` | The first Admin's password. **Secret** | Render makes it. Read it there, sign in, change it in the app, then delete it |
-| `NEXTAUTH_SECRET` | Signs people's sessions. **Secret** | Render makes it |
+| `NEXTAUTH_SECRET` | Signs people's sessions, and locks the saved Outlook permission. **Secret** | Render makes it |
 | `COMPANY_NAME`, `COMPANY_TIMEZONE`, `ADMIN_NAME`, `ADMIN_EMAIL` | Used once, when the database is empty | Already set |
 | `NEXTAUTH_URL` | Only if the site gets its own domain | A person |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Emails | A person, later |
+| `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` (**secret**), `MICROSOFT_TENANT_ID` | Outlook email, and "Sign in with Outlook" | A person, see below |
+| `RESEND_API_KEY` (**secret**), `EMAIL_FROM` | Only for sending without Outlook | A person, if wanted |
+
+## Linking Outlook
+
+Once, by someone who may add apps in the company's Microsoft account:
+
+1. Open entra.microsoft.com, then App registrations, then New registration. Name it 4DX and pick "Accounts in this organizational directory only".
+2. Under Authentication, add the platform Web with two redirect addresses: `https://YOUR-SITE/api/outlook/callback` and `https://YOUR-SITE/api/auth/callback/azure-ad`.
+3. Under API permissions, add Microsoft Graph, Delegated: `Mail.Send`, `User.Read` and `offline_access`. If the company requires it, press "Grant admin consent".
+4. Under Certificates & secrets, make a client secret. Note the day it runs out: emails stop then, until a new one is put in.
+5. On Render's Environment page, fill in the three `MICROSOFT_` settings and save.
+6. In 4DX, sign in as Admin, open Admin > Connections and press "Link Outlook". Sign in as the mailbox emails should come from, then press "Send me a test".
+
+4DX can only send from that mailbox. It can't read it. The permission is kept encrypted in the database. If `NEXTAUTH_SECRET` changes, link again.
+
+"Sign in with Outlook" shows up on the sign-in page by itself after step 5. It only lets in people an Admin has added, by their email address.
 
 ## Moving it to the main account
 
 1. **Code.** On GitHub, open the repo's Settings and choose Transfer ownership.
 2. **Database.** In Neon, transfer the project to the main account's organization. The data and address stay the same. Or start fresh with a new project: the tables and first Admin are made on the first start.
-3. **Site.** In the main account's Render, choose New, then Blueprint, pick the repo, and fill in the settings above. `render.yaml` holds the rest. If `NEXTAUTH_SECRET` changes, everyone signs in again.
+3. **Site.** In the main account's Render, choose New, then Blueprint, pick the repo, and fill in the settings above. `render.yaml` holds the rest. If `NEXTAUTH_SECRET` changes, everyone signs in again and Outlook has to be linked again.
 4. **Check** that you can sign in at the new address and that people, goals and tasks are there.
 5. **Then** remove the old Render service. Don't run both on one database for long: both would try to send the reminders.
 6. Reset the database password in Neon, so the old account's copy stops working, and update `DATABASE_URL`.
