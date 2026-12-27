@@ -58,6 +58,16 @@ Once, by someone who may add apps in the company's Microsoft account:
 
 Push to `main`, wait for the green check on GitHub, then press Manual Deploy on Render. Each start brings the database's tables up to date first.
 
+## The demo company
+
+The live site has a made-up MD, MD Assistant and five teams of ten in it, to look at 4DX with. `scripts/demo-data.ts` made them. Every id starts with `demo-`, and every address ends in `@team.ouranos.com.ng`, which can't get email.
+
+- **Take it out:** on Render, set `DEMO_DATA` to `remove` and deploy. Then delete the setting. It also takes out tasks given to or made by those people, and goals and meetings in those teams. Real people, and tasks between them, stay.
+- **Make it fresh again** (its weeks move with the calendar): the same, with `refresh`.
+- **Sign in as one of them:** as Admin, press the three dots by their name and give them a password.
+
+Take it out before real teams start, and before linking Outlook.
+
 ## Limits of free hosting
 
 - The site sleeps after 15 quiet minutes and takes about a minute to wake up. No reminders are sent while it sleeps.
