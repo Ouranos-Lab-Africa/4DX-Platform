@@ -6,6 +6,8 @@ import { replaceQuery } from "@/lib/url";
 import { trpc } from "@/lib/trpc";
 import { useAction, useMe } from "@/lib/app-state";
 import { useHelpPage } from "@/lib/help/tour";
+import { PeopleBar, SortTh } from "@/lib/components/people";
+import { findPeople, sortPeople, type SortState } from "@/lib/people";
 import { WelcomeCard } from "@/lib/help/welcome";
 import { fmtDate, ORG_ROLE_LABEL, TEAM_ROLE_LABEL } from "@/lib/format";
 import type { RouterOutputs } from "@/lib/types";
@@ -59,7 +61,7 @@ function Admin() {
         }
       />
       <WelcomeCard me={me} className="mb-6" />
-      {tab === "people" && <People data={data} meId={me.id} />}
+      {tab === "people" && <People key={params.get("find") ?? ""} data={data} meId={me.id} wanted={params.get("find") ?? ""} />}
       {tab === "teams" && <Teams data={data} />}
       {tab === "org" && <Org data={data} />}
       {tab === "connections" && <Connections people={data.users} />}
@@ -69,7 +71,7 @@ function Admin() {
 
 // ─── People ─────────────────────────────────────────────────────────────────
 
-function People({ data, meId }: { data: Overview; meId: string }) {
+function People({ data, meId, wanted }: { data: Overview; meId: string; /** From a search result: ?find= */ wanted: string }) {
   const [adding, setAdding] = useState(false);
   const [resetting, setResetting] = useState<{ id: string; name: string } | null>(null);
   const action = useAction();
@@ -77,11 +79,15 @@ function People({ data, meId }: { data: Overview; meId: string }) {
   const del = trpc.admin.deleteUser.useMutation({ onSuccess: () => action.onSuccess("Person removed"), onError: action.onError });
   const [leaving, setLeaving] = useState<Overview["users"][number] | null>(null);
   const switchOn = trpc.admin.switchOn.useMutation({ onSuccess: () => action.onSuccess("They can sign in again. Put them back on a team if you need to"), onError: action.onError });
-  const [find, setFind] = useState("");
+  const [find, setFind] = useState(wanted);
+  const [sort, setSort] = useState<SortState>({ by: "name", down: false });
+  const flat = data.users.map((u) => ({ ...u, seats: u.teams, teams: u.teams.map((t) => ({ name: t.team.name, role: t.role })) }));
+  // Looked for together, so a likely spelling slip in one list doesn't show next to a real match in the other.
+  const hits = new Map(sortPeople(findPeople(flat, find), sort).map((u, i) => [u.id, i]));
+  const inOrder = data.users.filter((u) => hits.has(u.id)).sort((a, b) => hits.get(a.id)! - hits.get(b.id)!);
   const here = data.users.filter((u) => !u.deactivatedAt);
-  const words = find.toLowerCase().split(/\s+/).filter(Boolean);
-  const found = here.filter((u) => words.every((w) => `${u.name} ${u.email} ${u.teams.map((t) => t.team.name).join(" ")}`.toLowerCase().includes(w)));
-  const gone = data.users.filter((u) => u.deactivatedAt);
+  const found = inOrder.filter((u) => !u.deactivatedAt);
+  const gone = inOrder.filter((u) => u.deactivatedAt);
   const hasMd = here.some((u) => u.orgRole === "MD");
 
   return (
@@ -95,22 +101,24 @@ function People({ data, meId }: { data: Overview; meId: string }) {
           Add person
         </Button>
       </div>
-      {here.length > 8 && <Input type="search" aria-label="Find a person" placeholder="Find a person or a team" value={find} onChange={(e) => setFind(e.target.value)} className="w-full sm:w-80" />}
+      <PeopleBar find={find} onFind={setFind} sort={sort} onSort={setSort} by={["name", "email", "role", "team", "tasks", "added"]} hint="Name, email, role, team, date…" shown={inOrder.length} total={data.users.length} />
       <Card data-tour="admin-people">
         <table className="w-full text-sm max-lg:block">
           <thead className="max-lg:hidden">
             <tr className="border-b border-zinc-100 text-left text-xs text-zinc-500">
-              <th className="px-5 py-2.5 font-medium">Person</th>
-              <th className="px-3 py-2.5 font-medium">Role</th>
-              <th className="px-3 py-2.5 font-medium">Teams</th>
+              <SortTh by="name" sort={sort} onSort={setSort} className="pl-2">Person</SortTh>
+              <SortTh by="role" sort={sort} onSort={setSort}>Role</SortTh>
+              <SortTh by="team" sort={sort} onSort={setSort}>Teams</SortTh>
+              <SortTh by="tasks" sort={sort} onSort={setSort} className="whitespace-nowrap">Unfinished</SortTh>
+              <SortTh by="added" sort={sort} onSort={setSort}>Added</SortTh>
               <th className="w-12 px-3 py-2.5" />
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100 max-lg:block">
             {found.length === 0 && (
               <tr className="max-lg:block">
-                <td colSpan={4} className="px-5 py-8 text-center text-[13px] text-zinc-600 max-lg:block">
-                  Nobody here is called “{find.trim()}”.
+                <td colSpan={6} className="px-5 py-8 text-center text-[13px] text-zinc-600 max-lg:block">
+                  {gone.length > 0 ? "Only people who are switched off match. They're below." : `Nobody matches “${find.trim()}”.`}
                 </td>
               </tr>
             )}
@@ -143,16 +151,19 @@ function People({ data, meId }: { data: Overview; meId: string }) {
                   </Select>
                 </td>
                 <td className="max-lg:col-span-2 max-lg:row-start-3 lg:px-3">
-                  <div className="flex flex-wrap gap-1">
-                    {u.teams.length === 0 && <span className="text-xs text-zinc-400">{u.orgRole === "MD" || u.orgRole === "MD_ASSISTANT" ? "Above teams" : "None"}</span>}
+                  <div className="flex flex-wrap items-center gap-1">
+                    {u.teams.length === 0 && <span className="text-xs text-zinc-400">{u.orgRole === "MD" || u.orgRole === "MD_ASSISTANT" ? "Above teams" : "No team"}</span>}
                     {u.teams.map((t) => (
                       <Badge key={t.team.id} tone={t.role === "LEAD" ? "dark" : "neutral"}>
                         {t.team.name}
                         {t.role !== "MEMBER" && ` · ${TEAM_ROLE_LABEL[t.role]}`}
                       </Badge>
                     ))}
+                    <span className="text-xs text-zinc-500 lg:hidden">{count(u.openTasks, "unfinished task", "unfinished tasks")} · added {fmtDate(u.createdAt)}</span>
                   </div>
                 </td>
+                <td className="whitespace-nowrap text-[13px] text-zinc-600 max-lg:hidden lg:px-3">{u.openTasks === 0 ? <span className="text-zinc-400">None</span> : count(u.openTasks, "task", "tasks")}</td>
+                <td className="whitespace-nowrap text-[13px] text-zinc-600 max-lg:hidden lg:px-3">{fmtDate(u.createdAt)}</td>
                 <td className="max-lg:col-start-2 max-lg:row-start-1 lg:px-3">
                   <Menu trigger={(toggle) => <IconButton icon="more_horiz" label="More" onClick={toggle} />}>
                     {(close) => (
@@ -180,7 +191,7 @@ function People({ data, meId }: { data: Overview; meId: string }) {
         </table>
       </Card>
       {gone.length > 0 && (
-        <details className="group">
+        <details className="group" open={Boolean(find.trim()) || undefined}>
           <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-zinc-600 hover:text-zinc-900 [&::-webkit-details-marker]:hidden">
             <Icon name="chevron_right" className="text-[18px] group-open:rotate-90" />
             Switched off ({gone.length})

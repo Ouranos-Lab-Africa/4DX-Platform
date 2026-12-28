@@ -206,6 +206,18 @@ export const PAGES: { name: string; icon: string; for: Role[]; about: string; ha
     href: "/dashboard/team?help=1",
   },
   {
+    name: "People",
+    icon: "person",
+    for: ALL,
+    about: "Everyone in the company.",
+    has: [
+      ["The list", "Each person's role, team and email."],
+      ["Search and sort", "Type a name, a team or a role. Sort by any of them."],
+      ["Press a name", "Send an email. Ask for help with a task. Team Leads can give a task, or add them to a meeting."],
+    ],
+    href: "/dashboard/people?help=1",
+  },
+  {
     name: "Admin",
     icon: "admin_panel_settings",
     for: ["admin"],
@@ -222,7 +234,7 @@ export const PAGES: { name: string; icon: string; for: Role[]; about: string; ha
 /** On every page. */
 export const ALWAYS: [icon: string, name: string, does: string][] = [
   ["add", "New task", "Makes a new job. On a phone, it's the round + button."],
-  ["search", "Search", "Finds any task you can see. Finished ones too."],
+  ["search", "Search", "Finds anything: tasks, people, goals, teams, messages, settings and help."],
   ["help", "Help", "Walks you through the page you're on. Lost? Press this."],
   ["notifications", "The bell", "Shows your messages."],
   ["account_circle", "Your name", "Opens this guide, your password, the app, and “Sign out”."],

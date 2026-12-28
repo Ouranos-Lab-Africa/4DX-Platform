@@ -26,7 +26,7 @@ export async function startWarmingUp() {
   }
   try {
     await visit("/api/trpc/warm-up", { "x-warm-up": shared.fourdxWarmKey });
-    for (const page of ["/dashboard", "/dashboard/scoreboard", "/dashboard/team", "/login"]) await visit(page);
+    for (const page of ["/dashboard", "/dashboard/scoreboard", "/dashboard/team", "/dashboard/people", "/login"]) await visit(page);
     console.log(`[warm-up] Ready for people after ${Date.now() - started} ms.`);
   } catch (error) {
     console.error("[warm-up] stopped", error);
@@ -45,7 +45,7 @@ export async function warmUp() {
     if (!userId) continue;
     const as = appRouter.createCaller({ db, req: { headers: new Headers() } as never, session: { user: { id: userId }, expires: "" } as never, asking: {} });
     // The first things a page asks for come first, in case someone is already waiting.
-    const looks: (() => Promise<unknown>)[] = [() => as.auth.me(), () => as.home.get(), () => as.notifications.getUnreadCount(), () => as.notifications.recent(), () => as.meetings.banner(), () => as.scoreboard.org({ weeksAgo: 0 }), () => as.people.list(), () => as.tasks.list({ view: "mine", showDone: false }), () => as.tasks.linkableGoals({ assigneeId: userId }), () => as.tasks.linkableLeadMeasures({ assigneeId: userId })];
+    const looks: (() => Promise<unknown>)[] = [() => as.auth.me(), () => as.home.get(), () => as.notifications.getUnreadCount(), () => as.notifications.recent(), () => as.meetings.banner(), () => as.scoreboard.org({ weeksAgo: 0 }), () => as.people.list(), () => as.search.all({ q: "te" }), () => as.tasks.list({ view: "mine", showDone: false }), () => as.tasks.linkableGoals({ assigneeId: userId }), () => as.tasks.linkableLeadMeasures({ assigneeId: userId })];
     if (seat && userId === seat.userId) looks.push(() => as.scoreboard.team({ teamId: seat.teamId, weeksAgo: 0 }), () => as.teams.get({ teamId: seat.teamId }), () => as.meetings.get({ teamId: seat.teamId }));
     for (const look of looks) await look().catch(() => {});
   }

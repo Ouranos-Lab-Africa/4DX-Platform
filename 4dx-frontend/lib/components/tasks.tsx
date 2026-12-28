@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { trpc } from "../trpc";
+import { showChange, trpc, wasHeld } from "../trpc";
 import { WaitingMark } from "../offline/ui";
 import { useAction, useMe, useSeen, useTaskUi } from "../app-state";
 import { HelpButton } from "../help/tour";
 import { dueLabel, fmtDate, fmtDateTime, fmtNumber, fmtUnit, ORG_ROLE_LABEL, STATUS_META, TEAM_ROLE_LABEL, timeAgo, isLate, isStuck } from "../format";
+import { findPeople } from "../people";
 import type { Person, TaskDetail, TaskItem } from "../types";
 import {
   ask,
@@ -87,8 +88,12 @@ export function TaskRow({
   const openTask = useTaskUi((s) => s.openTask);
   const action = useAction();
   const setStatus = trpc.tasks.setStatus.useMutation({
-    onSuccess: () => {
-      setTimeout(() => action.onSuccess(), pourLeft(pouredAt));
+    trpc: { context: { later: true } },
+    onSuccess: (_, input) => {
+      setTimeout(() => {
+        if (!wasHeld()) showChange("tasks.setStatus", input);
+        action.onSuccess();
+      }, pourLeft(pouredAt));
     },
     onError: (e) => {
       setPouredAt(null);
@@ -375,11 +380,11 @@ export function QuickAdd({ placeholder = "Add a task and press Enter" }: { place
   const action = useAction();
   const openNewTask = useTaskUi((s) => s.openNewTask);
   const create = trpc.tasks.create.useMutation({
-    onSuccess: () => {
-      setTitle("");
-      action.onSuccess();
+    onSuccess: () => action.onSuccess(),
+    onError: (e, input) => {
+      setTitle((now) => now || input.title);
+      action.onError(e);
     },
-    onError: action.onError,
   });
   return (
     <form
@@ -387,7 +392,9 @@ export function QuickAdd({ placeholder = "Add a task and press Enter" }: { place
       className="flex items-center gap-2 border-b border-zinc-100 px-4 py-2.5"
       onSubmit={(e) => {
         e.preventDefault();
-        if (title.trim()) create.mutate({ title: title.trim() });
+        if (!title.trim()) return;
+        create.mutate({ title: title.trim() });
+        setTitle("");
       }}
     >
       <Icon name="add" className="text-[22px] text-zinc-400" />
@@ -424,9 +431,7 @@ export function PersonPicker({
 
   const people = useMemo(() => {
     const list = (data?.people ?? []).filter((p) => (mode === "assign" ? p.assign !== null : p.id !== me?.id) && !exclude?.includes(p.id));
-    const q = query.trim().toLowerCase();
-    const filtered = q ? list.filter((p) => `${p.name} ${p.email} ${personSubtitle(p)}`.toLowerCase().includes(q)) : list;
-    return [...filtered].sort((a, b) => (a.assign === "SELF" ? -1 : b.assign === "SELF" ? 1 : 0));
+    return [...findPeople(list, query)].sort((a, b) => (a.assign === "SELF" ? -1 : b.assign === "SELF" ? 1 : 0));
   }, [data, mode, me, query, exclude]);
 
   if (isLoading) return <PageLoading kind="rows" />;

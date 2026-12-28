@@ -4,8 +4,6 @@
  */
 const PAGES = "4dx-pages-1";
 const FILES = "4dx-files-1";
-// The page itself holds nobody's data, so the kept one is as good. The app then brings in what's new.
-const SLOW_MS = 600;
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => {
@@ -24,7 +22,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
   if (isFile(url.pathname)) event.respondWith(file(request));
-  else if (request.mode === "navigate") event.respondWith(page(request, url));
+  else if (request.mode === "navigate") event.respondWith(page(event, url));
 });
 
 async function file(request) {
@@ -46,10 +44,21 @@ async function file(request) {
 /** While the free server wakes up, its host answers with a page of its own. */
 const from4dx = (res) => res.headers.has("X-4DX");
 
-/** The page as it is now if the network answers in time, else the one kept on the device. */
-async function page(request, url) {
+/** Which version of 4DX a page belongs to: the names of the code it loads. */
+const version = async (res) => [...(await res.text()).matchAll(/static\/chunks\/[\w.~-]+\.js/g)].map((m) => m[0]).sort().filter((n, i, all) => n !== all[i - 1]).join();
+
+/** For each page opened from the device: has 4DX changed since that copy? */
+const opened = new Map();
+
+/**
+ * The page kept on the device, at once: it holds nobody's data, so it's as good as the server's.
+ * The server is still asked, for next time. The open page asks if 4DX has changed since, and then starts again.
+ */
+async function page(event, url) {
+  const { request } = event;
   const cache = await caches.open(PAGES);
   const kept = await cache.match(url.pathname);
+  const old = kept?.clone();
   const live = fetch(request).then((res) => {
     // The server or something in front of it is down.
     if (kept && ((res.status >= 502 && res.status <= 504) || !from4dx(res))) return kept;
@@ -57,8 +66,10 @@ async function page(request, url) {
     return res;
   });
   if (!kept) return live.catch(async () => (await cache.match("/dashboard")) ?? new Response(NOT_KEPT, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } }));
-  const slow = new Promise((resolve) => setTimeout(() => resolve(kept), SLOW_MS));
-  return Promise.race([live.catch(() => kept), slow]);
+  const changed = live.then(async (res) => res !== kept && res.ok && !res.redirected && from4dx(res) && (await version(res)) !== (await version(old))).catch(() => false);
+  opened.set(event.resultingClientId, changed);
+  event.waitUntil(changed);
+  return kept;
 }
 
 const NOT_KEPT = `<!doctype html><meta name=viewport content="width=device-width"><title>4DX</title>
@@ -68,6 +79,12 @@ const NOT_KEPT = `<!doctype html><meta name=viewport content="width=device-width
 
 /** The app asks for its pages to be kept, with everything they need to open. */
 self.addEventListener("message", (event) => {
+  if (event.data?.type === "changed?") {
+    const answer = opened.get(event.source.id);
+    opened.delete(event.source.id);
+    if (answer) event.waitUntil(answer.then((yes) => yes && event.source.postMessage({ type: "changed" })));
+    return;
+  }
   if (event.data?.type !== "keep") return;
   event.waitUntil(
     keep(event.data.pages).then(

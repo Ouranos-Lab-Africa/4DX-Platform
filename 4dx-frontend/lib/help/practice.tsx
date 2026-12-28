@@ -316,7 +316,7 @@ export function Screen({ scene }: { scene: Scene }) {
           <p className="text-lg font-semibold text-zinc-900">{scene.title}</p>
           <span className="flex items-center">
           {scene.pressSearch && (
-            <Spot on label="Search tasks" className="mr-1 flex h-8 w-8 items-center justify-center">
+            <Spot on label="Search" className="mr-1 flex h-8 w-8 items-center justify-center">
               <Icon name="search" className="text-[21px] text-zinc-600" />
             </Spot>
           )}

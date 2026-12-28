@@ -442,8 +442,8 @@ export const LESSONS = {
     about: "One word is enough.",
     steps: [
       { say: "You need the job about cables. Press the magnifying glass at the top.", scene: mine({ pressSearch: true, body: [TODO, ROUTER, MAP] }) },
-      { say: "Type one word from the task, or a person's name. Press the box.", scene: mine({ body: [TODO, ROUTER, MAP], over: { is: "menu", title: "Find a task", body: [{ is: "field", label: "Search tasks", press: true }] } }) },
-      { say: "There are two. One is finished, and it shows up too. Press “Put in the cables”.", scene: mine({ body: [TODO, ROUTER, MAP], over: { is: "menu", title: "Find a task", body: [{ is: "field", label: "Search tasks", value: "cables" }, { is: "message", text: "Put in the cables", more: "Bola Ade", press: true }, { is: "message", text: "Buy the cables (done)", more: "Chioma Eze" }] } }) },
+      { say: "Type one word from the task, or a person's name. Press the box.", scene: mine({ body: [TODO, ROUTER, MAP], over: { is: "menu", title: "Find a task", body: [{ is: "field", label: "Search", press: true }] } }) },
+      { say: "There are two. One is finished, and it shows up too. Press “Put in the cables”.", scene: mine({ body: [TODO, ROUTER, MAP], over: { is: "menu", title: "Find a task", body: [{ is: "field", label: "Search", value: "cables" }, { is: "message", text: "Put in the cables", more: "Bola Ade", press: true }, { is: "message", text: "Buy the cables (done)", more: "Chioma Eze" }] } }) },
       { say: "And here it is. You didn't have to look at every page.", scene: mine({ body: [TODO, ROUTER, MAP], over: { is: "side", title: "Put in the cables", body: [{ is: "text", text: "For: Bola Ade" }, { is: "text", text: "Due: Friday" }] } }) },
     ],
     learned: "Press the magnifying glass. Type one word. Press the task.",

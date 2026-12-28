@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { plain } from "@/server/find";
 import { useMe } from "@/lib/app-state";
 import { ALWAYS, HOWTO, IDEA, PAGES, PROBLEMS, ROLES, ROUTINE, SIGNS, WHO, WORDS, type HowTo } from "@/lib/help/guide";
 import { openFilm, startPractice } from "@/lib/help/film";
@@ -23,9 +25,9 @@ const JUMP = [
   ["words", "Words"],
 ];
 
-function Fold({ title, children }: { title: string; children: React.ReactNode }) {
+function Fold({ title, open, children }: { title: string; open?: boolean; children: React.ReactNode }) {
   return (
-    <details className="group px-5">
+    <details className="group px-5" open={open || undefined}>
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-3 text-sm font-medium text-zinc-900 [&::-webkit-details-marker]:hidden">
         {title}
         <Icon name="expand_more" className="text-[20px] text-zinc-400 group-open:rotate-180" />
@@ -35,9 +37,9 @@ function Fold({ title, children }: { title: string; children: React.ReactNode })
   );
 }
 
-function Answer({ h, mine }: { h: HowTo; mine: boolean }) {
+function Answer({ h, mine, open }: { h: HowTo; mine: boolean; open?: boolean }) {
   return (
-    <Fold title={h.q}>
+    <Fold title={h.q} open={open}>
       <ol className="list-decimal space-y-1.5 pl-5">
         {h.steps.map((s) => (
           <li key={s}>{s}</li>
@@ -119,8 +121,8 @@ function Rows({ rows }: { rows: [string, string][] }) {
 }
 
 const has = (q: string, ...text: (string | undefined)[]) => {
-  const all = text.join(" ").toLowerCase();
-  return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => all.includes(w));
+  const all = plain(text.join(" "));
+  return plain(q).split(" ").every((w) => all.includes(w));
 };
 
 /** Looks through the whole guide, for every role: people don't know which part holds the answer. */
@@ -137,10 +139,10 @@ function Found({ q, mine }: { q: string; mine: Role }) {
   return (
     <Card className="divide-y divide-zinc-100">
       {jobs.map((h) => (
-        <Answer key={h.q} h={h} mine={h.for.includes(mine)} />
+        <Answer key={h.q} h={h} mine={h.for.includes(mine)} open={jobs.length === 1} />
       ))}
       {problems.map((p) => (
-        <Fold key={p.q} title={p.q}>
+        <Fold key={p.q} title={p.q} open={jobs.length + problems.length === 1}>
           {p.a}
         </Fold>
       ))}
@@ -150,11 +152,22 @@ function Found({ q, mine }: { q: string; mine: Role }) {
 }
 
 export default function GuidePage() {
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <Guide />
+    </Suspense>
+  );
+}
+
+function Guide() {
   useHelpPage("guide");
   const { data: me } = useMe();
   const done = useLessonsDone(me);
   const [picked, setPicked] = useState<Role | null>(null);
-  const [q, setQ] = useState("");
+  // Search leads here with a question: ?q=
+  const asked = useSearchParams().get("q") ?? "";
+  const [q, setQ] = useState(asked);
+  useEffect(() => setQ(asked), [asked]);
   if (!me) return <PageLoading />;
   const mine = roleOf(me);
   const role = picked ?? mine;

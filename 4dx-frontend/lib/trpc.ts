@@ -54,6 +54,7 @@ const offlineLink: TRPCLink<AppRouter> = () => ({ op, next }) =>
 
     const input = kind.prepare ? kind.prepare(op.input) : op.input;
     const changeId = crypto.randomUUID();
+    let shown: { data: unknown } | null = null;
     const keep = async () => {
       const kept = new Kept(queryClient);
       try {
@@ -63,7 +64,7 @@ const offlineLink: TRPCLink<AppRouter> = () => ({ op, next }) =>
         return;
       }
       heldAt = Date.now();
-      observer.next({ result: { type: "data", data: kind.apply(input, kept) } });
+      observer.next({ result: { type: "data", data: shown ? shown.data : kind.apply(input, kept) } });
       observer.complete();
     };
 
@@ -73,16 +74,33 @@ const offlineLink: TRPCLink<AppRouter> = () => ({ op, next }) =>
       void keep();
       return;
     }
+    // On screen straight away, without waiting for the server's answer. "later" is for a change that has its own moment to show.
+    if (!op.context.later) {
+      try {
+        shown = { data: kind.apply(input, new Kept(queryClient)) };
+      } catch {
+        // Then it shows when the answer comes, as before.
+      }
+    }
     return next({ ...op, input, context: { ...op.context, changeId } }).subscribe({
       next: (value) => observer.next(value),
       complete: () => observer.complete(),
       error: (error) => {
         // Either it never arrived or the answer got lost. Sending it again is safe: it carries its own id.
         if (!useSync.getState().online || error.message === ALREADY_SAVED) void keep();
-        else observer.error(error);
+        else {
+          // It didn't happen after all, so show things as they really are.
+          if (shown) void queryClient.invalidateQueries();
+          observer.error(error);
+        }
       },
     });
   });
+
+/** For a change sent with "later": show it now. */
+export function showChange(path: string, input: unknown) {
+  CAN_WAIT[path]?.apply(input, new Kept(queryClient));
+}
 
 const url = "/api/trpc";
 const transformer = superjson;
