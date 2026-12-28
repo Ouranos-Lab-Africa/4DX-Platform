@@ -12,6 +12,7 @@ import { MeetingGuests } from "@/lib/components/meeting-guests";
 import { ScheduleForm } from "@/lib/components/schedule-form";
 import { fmtDate, fmtDateTime, TEAM_ROLE_LABEL, WEEKDAYS } from "@/lib/format";
 import type { RouterOutputs } from "@/lib/types";
+import { TeamTabs } from "@/lib/components/people";
 import { ask, Avatar, Badge, Button, Card, cn, EmptyState, Icon, IconButton, PageHeader, PageLoading, SectionTitle, Select } from "@/lib/ui";
 
 export default function TeamPage() {
@@ -39,7 +40,10 @@ function Team() {
 
   const teams = me.isOrgLeader ? (org?.teams ?? []) : me.teams;
   const options = [...(leadership ? [{ id: "leadership", name: "Leadership" }] : []), ...teams.map((t) => ({ id: t.id, name: t.name }))];
-  const picker = options.length > 1 && (
+  const picker = (
+    <>
+    <TeamTabs on="team" />
+    {options.length > 1 && (
     <Select
       aria-label="Which team"
       value={scope}
@@ -55,6 +59,8 @@ function Team() {
         </option>
       ))}
     </Select>
+    )}
+    </>
   );
   return scope === "leadership" ? <Leadership picker={picker} /> : <OneTeam key={scope} teamId={scope} picker={picker} attends={me.teams.some((t) => t.id === scope)} />;
 }

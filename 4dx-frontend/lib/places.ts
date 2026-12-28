@@ -4,6 +4,7 @@ import { HOWTO, PROBLEMS, WORDS } from "./help/guide";
 import { openFilm } from "./help/film";
 import { roleOf } from "./help/lessons";
 import { leave4dx, useInstall } from "./offline/ui";
+import { seesTeam } from "./people";
 import type { Me } from "./types";
 
 /** A page, a setting or a button that search can take you to. */
@@ -22,8 +23,8 @@ export function placesFor(me: Me): Place[] {
     givesTasks && { name: "Tasks I gave out", about: "Tasks", icon: "outbox", also: "given assigned sent delegated", go: "/dashboard?who=given" },
     { name: "Progress", about: "Are we winning?", icon: "trending_up", also: "scoreboard goals targets score numbers dashboard report this week", go: "/dashboard/scoreboard" },
     { name: "Last week", about: "Progress", icon: "history", also: "previous week scoreboard past progress", go: "/dashboard/scoreboard?week=last" },
-    (me.teams.length > 0 || me.isOrgLeader) && { name: "Team", about: "Who you work with", icon: "groups", also: "my team teammates members past meetings notes", go: "/dashboard/team" },
-    (me.teams.length > 0 || me.isOrgLeader) && { name: "Weekly meeting", about: "Team", icon: "event", also: "call join video link schedule start agenda", go: "/dashboard/meeting" },
+    seesTeam(me) && { name: "Team", about: "Who you work with", icon: "groups", also: "my team teammates members past meetings notes", go: "/dashboard/team" },
+    seesTeam(me) && { name: "Weekly meeting", about: "Team", icon: "event", also: "call join video link schedule start agenda", go: "/dashboard/meeting" },
     (me.isOrgLeader || me.leadsATeam) && { name: "Leadership meeting", about: "Team", icon: "event", also: "md leads weekly call", go: "/dashboard/meeting?scope=leadership" },
     { name: "People", about: "Everyone in the company", icon: "person", also: "users staff colleagues teammates directory contacts emails roles members", go: "/dashboard/people" },
     me.isAdmin && { name: "Admin: People", about: "Add people, change roles, set passwords", icon: "admin_panel_settings", also: "users accounts add person role reset password switch off remove staff", go: "/dashboard/admin" },

@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { useMe } from "@/lib/app-state";
-import { openPerson, PeopleBar, SortTh, TeamBadges } from "@/lib/components/people";
+import { openPerson, PeopleBar, SortTh, TeamBadges, TeamTabs } from "@/lib/components/people";
 import { useHelpPage } from "@/lib/help/tour";
-import { findPeople, roleLabel, sortPeople, type SortState } from "@/lib/people";
+import { findPeople, roleLabel, seesTeam, sortPeople, type SortState } from "@/lib/people";
 import { Avatar, Card, EmptyState, PageHeader, PageLoading } from "@/lib/ui";
 
 /** Everyone in the company, for everyone. Press a person to see what you can do together. */
@@ -21,7 +21,7 @@ export default function PeoplePage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="People" subtitle={`Everyone at ${me.org?.name ?? "your company"}`} />
+      <PageHeader title="People" subtitle={`Everyone at ${me.org?.name ?? "your company"}`} actions={seesTeam(me) && <TeamTabs on="people" />} />
       <PeopleBar find={find} onFind={setFind} sort={sort} onSort={setSort} by={["name", "role", "team", "email"]} hint="Name, role, team or email" shown={found.length} total={data.people.length} />
       <Card data-tour="people-list">
         {found.length === 0 ? (

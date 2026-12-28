@@ -1,4 +1,5 @@
 // Writes scenes.json: every lesson's screens, as the app draws them, for film.html.
+// Run from the top folder: npx esbuild tools/lesson-films/scenes.tsx --bundle --platform=node --format=cjs --jsx=automatic --tsconfig=4dx-frontend/tsconfig.json --alias:react=$PWD/node_modules/react --alias:react-dom=$PWD/node_modules/react-dom --outfile=/tmp/sc.cjs && node /tmp/sc.cjs scenes.json
 import { writeFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";

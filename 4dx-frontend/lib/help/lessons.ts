@@ -70,6 +70,11 @@ const MAP: Item = { is: "task", name: "Draw the network map", notes: ["from Tund
 const HEAD: Item = { is: "heading", text: "My targets this week" };
 const TODO: Item = { is: "heading", text: "To do" };
 const ADD: Item = { is: "add" };
+const TUNDE: Extract<Item, { is: "person" }> = { is: "person", name: "Tunde Bakare", note: "Team Lead, Network" };
+const BOLA: Extract<Item, { is: "person" }> = { is: "person", name: "Bola Ade", note: "Member, Network" };
+const NGOZI: Extract<Item, { is: "person" }> = { is: "person", name: "Ngozi Nwosu", note: "Member, Office" };
+/** The same three, with how much each still has to do. */
+const BUSY = { tunde: { ...TUNDE, tag: ["4 tasks", "neutral"] }, bola: { ...BOLA, tag: ["9 tasks", "neutral"] }, ngozi: { ...NGOZI, tag: ["1 task", "neutral"] } } satisfies Record<string, Item>;
 const mine = (extra: Partial<Scene> & { body: Item[] }): Scene => ({ page: "Tasks", title: "My tasks", ...extra });
 /** The story in every lesson: a tech team that puts a bank on a new network. The intro video tells the same one. */
 const BANK = (now: number, more: Partial<Extract<Item, { is: "goal" }>> = {}): Item => ({ is: "goal", name: "Get the bank online", now, of: 8, unit: "steps", tag: ["On track", "green"], by: "by 10 July", ...more });
@@ -438,16 +443,45 @@ export const LESSONS = {
     quiz: { ask: "You deleted a task an hour ago. “Undo” is gone. What now?", right: "Make the task again", wrong: "Wait, it will come back", because: "“Undo” only stays for a few seconds. So read the name before you delete." },
   },
   find: {
-    title: "Find a task",
+    title: "Find anything",
     about: "One word is enough.",
     steps: [
       { say: "You need the job about cables. Press the magnifying glass at the top.", scene: mine({ pressSearch: true, body: [TODO, ROUTER, MAP] }) },
-      { say: "Type one word from the task, or a person's name. Press the box.", scene: mine({ body: [TODO, ROUTER, MAP], over: { is: "menu", title: "Find a task", body: [{ is: "field", label: "Search", press: true }] } }) },
-      { say: "There are two. One is finished, and it shows up too. Press “Put in the cables”.", scene: mine({ body: [TODO, ROUTER, MAP], over: { is: "menu", title: "Find a task", body: [{ is: "field", label: "Search", value: "cables" }, { is: "message", text: "Put in the cables", more: "Bola Ade", press: true }, { is: "message", text: "Buy the cables (done)", more: "Chioma Eze" }] } }) },
+      { say: "Type one word. It can be a job, a name, a team, anything. Press the box.", why: "Not sure how to spell it? Get close. It still finds it.", scene: mine({ body: [TODO, ROUTER, MAP], over: { is: "menu", title: "Search", body: [{ is: "field", label: "Search anything", press: true }] } }) },
+      { say: "There are two. One is finished, and it shows up too. Press “Put in the cables”.", scene: mine({ body: [TODO, ROUTER, MAP], over: { is: "menu", title: "Search", body: [{ is: "field", label: "Search anything", value: "cables" }, { is: "heading", text: "Tasks" }, { is: "message", text: "Put in the cables", more: "Bola Ade", press: true }, { is: "message", text: "Buy the cables (done)", more: "Chioma Eze" }] } }) },
       { say: "And here it is. You didn't have to look at every page.", scene: mine({ body: [TODO, ROUTER, MAP], over: { is: "side", title: "Put in the cables", body: [{ is: "text", text: "For: Bola Ade" }, { is: "text", text: "Due: Friday" }] } }) },
+      { say: "It finds settings too. Type “dark”, and there's the switch for the lights.", scene: mine({ body: [TODO, ROUTER, MAP], over: { is: "menu", title: "Search", body: [{ is: "field", label: "Search anything", value: "dark" }, { is: "heading", text: "Pages and settings" }, { is: "message", text: "Light or dark", more: "Account settings" }] } }) },
     ],
-    learned: "Press the magnifying glass. Type one word. Press the task.",
+    learned: "Press the magnifying glass. Type one word. Press what you want.",
     quiz: { ask: "A client asks about a job you finished last month. Can you find it here?", right: "Yes, finished tasks show up too", wrong: "No, finished tasks are gone", because: "Nothing you finish is lost. Just type a word from it." },
+  },
+  people: {
+    title: "Find people at work",
+    about: "See who's who, and work together.",
+    steps: [
+      { say: "You need someone from the office. Press “Team”.", scene: mine({ pressNav: "Team", body: [TODO, MAP, ROUTER] }) },
+      { say: "That's only your own team. Press “People” to see everyone.", scene: { page: "Team", title: "Network", body: [{ is: "choices", label: "Look at", list: [{ label: "Team", on: true }, { label: "People", press: true }] }, TUNDE, BOLA] } },
+      { say: "Here's everyone in the company. Type a name, a role or a team. Press the box.", scene: { page: "Team", title: "People", body: [{ is: "field", label: "Find a person", press: true }, TUNDE, BOLA, NGOZI] } },
+      { say: "You typed “office”, and there's Ngozi. Press her name.", scene: { page: "Team", title: "People", body: [{ is: "field", label: "Find a person", value: "office" }, { ...NGOZI, press: true }] } },
+      { say: "Here's her team and her email. You need a hand, so press “Ask Ngozi for help”.", why: "Do you run a team? Then you can give a task here too, or add someone to your next meeting.", scene: { page: "Team", title: "People", body: [{ is: "field", label: "Find a person", value: "office" }, NGOZI], over: { is: "window", title: "Ngozi Nwosu", body: [{ is: "text", text: "Member, Office" }, { is: "text", text: "ngozi@company.com" }, { is: "buttons", list: [{ label: "Ask Ngozi for help", icon: "front_hand", press: true }, { label: "Open Office", icon: "groups" }] }] } } },
+      { say: "4DX asks what you need. Press the box.", scene: { page: "Team", title: "People", body: [NGOZI], over: { is: "window", title: "Ngozi Nwosu", body: [{ is: "field", label: "Which task do you need help with?", value: "Draw the network map" }, { is: "field", label: "What do you need?", long: true, press: true }] } } },
+      { say: "Good. Press “Ask for help”.", scene: { page: "Team", title: "People", body: [NGOZI], over: { is: "window", title: "Ngozi Nwosu", body: [{ is: "field", label: "Which task do you need help with?", value: "Draw the network map" }, { is: "field", label: "What do you need?", value: "How many floors?", long: true }], buttons: [{ label: "Ask for help", look: "primary", press: true }] } } },
+      { say: "Ngozi gets a message. She knows which task it is, and what you need.", scene: { page: "Team", title: "People", body: [TUNDE, BOLA, NGOZI], toast: "Ngozi gets a message" } },
+    ],
+    learned: "Open Team and press “People”. Type a name, a role or a team. Press the person.",
+    quiz: { ask: "You need someone from Sales. You don't know any names. What do you type?", right: "Sales", wrong: "Every name you can think of", because: "You can look for a team or a role. You don't need the name." },
+  },
+  sortpeople: {
+    title: "Search and sort people",
+    about: "Find the right account, fast.",
+    steps: [
+      { say: "You're in Admin, on People. Type anything you know about someone. Press the box.", why: "A name, an email, a role, a team or a date. They all work.", scene: { page: "Admin", title: "Admin", body: [{ is: "field", label: "Find a person", press: true }, BUSY.tunde, BUSY.ngozi, BUSY.bola] } },
+      { say: "You typed “network”. Now you only see that team.", scene: { page: "Admin", title: "Admin", body: [{ is: "field", label: "Find a person", value: "network" }, BUSY.tunde, BUSY.bola] } },
+      { say: "Now, who has the most to do? Sort by “Unfinished tasks”.", scene: { page: "Admin", title: "Admin", body: [{ is: "choices", label: "Sort by", list: [{ label: "Name", on: true }, { label: "Role" }, { label: "Unfinished tasks", press: true }] }, BUSY.bola, BUSY.ngozi, BUSY.tunde] } },
+      { say: "Bola is at the top, with nine. Now you know who needs a hand.", why: "Press it again to turn the list upside down.", scene: { page: "Admin", title: "Admin", body: [{ is: "choices", label: "Sort by", list: [{ label: "Name" }, { label: "Role" }, { label: "Unfinished tasks", on: true }] }, BUSY.bola, BUSY.tunde, BUSY.ngozi] } },
+    ],
+    learned: "Type what you know. Then sort what you see.",
+    quiz: { ask: "Who joined the company last? How do you find out?", right: "Sort by date added", wrong: "Read every line", because: "Sort by date added puts the newest person at the top." },
   },
   months: {
     title: "Follow a job that takes months",
@@ -608,9 +642,9 @@ export const PATHS: Record<Role, LessonKey[]> = {
 };
 /** Worth knowing later. */
 export const MORE: Record<Role, LessonKey[]> = {
-  member: ["repeat", "split", "result"],
-  deputy: ["goal", "progress", "add", "extra", "repeat", "split", "result"],
-  lead: ["progress", "add", "extra", "repeat", "split", "result"],
-  md: ["stuck", "add", "repeat", "split", "result"],
-  admin: ["look", "finish", "progress"],
+  member: ["find", "people", "repeat", "split", "result"],
+  deputy: ["find", "people", "goal", "progress", "add", "extra", "repeat", "split", "result"],
+  lead: ["find", "people", "progress", "add", "extra", "repeat", "split", "result"],
+  md: ["find", "people", "stuck", "add", "repeat", "split", "result"],
+  admin: ["sortpeople", "find", "people", "look", "finish", "progress"],
 };

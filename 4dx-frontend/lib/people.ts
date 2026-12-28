@@ -58,3 +58,6 @@ export function sortPeople<T extends AnyPerson>(list: T[], { by, down }: SortSta
 }
 
 export const findPeople = <T extends AnyPerson>(list: T[], q: string) => (q.trim() ? findIn(list, q, personWords).map((h) => h.item) : list);
+
+/** Who has a Team page. People sits inside it; anyone else finds People in the menu. */
+export const seesTeam = (me: { teams: unknown[]; isOrgLeader: boolean }) => me.teams.length > 0 || me.isOrgLeader;

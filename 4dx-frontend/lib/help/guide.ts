@@ -70,7 +70,8 @@ export const HOWTO: { group: string; items: HowTo[] }[] = [
       { q: "Break a big task into small ones", for: DO, steps: ["Press one of your own tasks.", "Press “Break into smaller tasks”.", "Type the first small job. Press “Add task”.", "Do it again for the next one."], then: "When all the small ones are done, the big one is done too.", lesson: "split", href: "/dashboard" },
       { q: "Change or delete a task", for: DO, steps: ["Press the task's name.", "Press the three dots at the top.", "Press “Edit” or “Delete”."], then: "No three dots? Then someone else made the task. Ask that person to change it.", lesson: "change", href: "/dashboard" },
       { q: "Bring back a task I deleted", for: DO, steps: ["Look at the bottom of the screen right after you delete it.", "Press “Undo”. Be quick. It goes away after a few seconds."], then: "The task comes back, with its comments.", lesson: "restore" },
-      { q: "Find a task", for: DO, steps: ["Press the magnifying glass at the top. It opens into a box.", "Type a word from the task, or a person's name.", "Press the task to open it."], then: "Finished tasks show up too.", lesson: "find", href: "/dashboard" },
+      { q: "Find anything", for: ALL, steps: ["Press the magnifying glass at the top. It opens into a box.", "Type one word: a task, a name, a team or a setting.", "Press what you want."], then: "Finished tasks show up too. If you spell it a bit wrong, it still finds it.", lesson: "find", href: "/dashboard" },
+      { q: "Find someone in the company", for: ALL, steps: ["Open Team and press “People” at the top. No Team in your menu? People is there instead.", "Type a name, a role or a team.", "Press the person. You see their team and email, and what you can do together."], then: "You can ask them for help with one of your tasks. If you run a team, you can give a task too.", lesson: "people", href: "/dashboard/people" },
     ],
   },
   {
@@ -111,6 +112,7 @@ export const HOWTO: { group: string; items: HowTo[] }[] = [
   {
     group: "Setting up",
     items: [
+      { q: "Search and sort people", for: ["admin"], steps: ["Open Admin.", "Type what you know: a name, an email, a role, a team or a date.", "Press a word at the top of the list to sort by it. Press it again to turn it around."], then: "On a phone, use “Sort by”.", lesson: "sortpeople", href: "/dashboard/admin" },
       { q: "Add a new person", for: ["admin"], steps: ["Open Admin and press “Add person”.", "Type their name, their email and a first password.", "Pick their role and team. Press “Add”."], then: "4DX does not email them. Tell them the email and password yourself.", lesson: "person", href: "/dashboard/admin" },
       { q: "Change what someone can do", for: ["admin"], steps: ["Open Admin.", "Find their name. Pick a new role next to it.", "Press “Change role”."], then: "What they see changes right away. There is one MD and one MD Assistant.", lesson: "role", href: "/dashboard/admin" },
       { q: "Make a team or change who leads it", for: ["admin"], steps: ["Open Admin. Press “Teams”.", "Press “New team” to make one.", "Press “Manage” on a team to change its people."], then: "Each team has one Team Lead and one Deputy. If you pick a new one, the old one becomes a Member.", lesson: "team", href: "/dashboard/admin?tab=teams" },
@@ -201,7 +203,8 @@ export const PAGES: { name: string; icon: string; for: Role[]; about: string; ha
     has: [
       ["Weekly meeting", "The day, the time, and the link to the call."],
       ["Past meetings", "Who came, and the notes."],
-      ["People", "Everyone in the team, and who leads it."],
+      ["Who is in it", "Everyone in the team, and who leads it."],
+      ["People, at the top", "Everyone in the company."],
     ],
     href: "/dashboard/team?help=1",
   },
@@ -209,7 +212,7 @@ export const PAGES: { name: string; icon: string; for: Role[]; about: string; ha
     name: "People",
     icon: "person",
     for: ALL,
-    about: "Everyone in the company.",
+    about: "Everyone in the company. It's inside Team.",
     has: [
       ["The list", "Each person's role, team and email."],
       ["Search and sort", "Type a name, a team or a role. Sort by any of them."],

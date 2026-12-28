@@ -1,8 +1,8 @@
 # Puts each lesson's acted voices on a timeline. voice.py <folder with the readings> <out> <scenes.json> [lesson,lesson]
-# The readings were acted by Speko (google-tts gemini-3.8-flash-tts), two lessons to a file (look-bell.wav ...). The accent changes from video to video:
-#   American (Sulafat): look bell give meeting comment close    British (Autonoe): finish split goal link find guest    French (Aoede): add progress approve start given addmember
-#   Italian (Laomedeia): stuck check team change retarget newpass    Spanish (Zephyr): extra target undo join reset theme    German (Erinome): result person restore org role repeat    Akwa Ibom (Kore): help late leaves months
-# Tobi's jokes are in tobi1.wav ... (which lessons: tobi.json): 1 and 5 British, 2 Italian, 3 American, 4 French.
+# The readings were acted by Speko (google-tts gemini-3.8-flash-tts), two lessons to a file (look-bell.wav ...), or one (people.wav). The accent changes from video to video:
+#   American (Sulafat): look bell give meeting comment close    British (Autonoe): finish split goal link guest people    French (Aoede): add progress approve start given addmember sortpeople
+#   Italian (Laomedeia): stuck check team change retarget newpass    Spanish (Zephyr): extra target undo join reset theme    German (Erinome): result person restore org role repeat    Akwa Ibom (Kore): help late leaves months find
+# Tobi's jokes are in tobi1.wav ... (which lessons: tobi.json): 1 and 5 British, 2 Italian, 3 and 6 American, 4 French.
 # Writes <out>/<lesson>.wav and .json (who says what, when) and .vtt captions.
 import json,sys,os,glob,numpy as np,soundfile as sf
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H+'/..'); from cut import cut
@@ -21,7 +21,7 @@ for f,keys in order.items():
     if not set(only)&set(keys): continue
     ls=[(k,t) for k,t in allT if k in keys]; ls.sort(key=lambda z:keys.index(z[0])); o,_=cut(f'{D}/{f}.wav',[t for _,t in ls]); keep(o,[(k,'T',t) for k,t in ls],[t for _,t in ls],f)
 def ada(L): return L['open']+[x for x in L['idea'] if not x.startswith('T: ')]+([L['bridge']] if 'bridge' in L else [])+[tx(q) for s in L['steps'] if s for q in s if not tx(q).startswith('T: ')]+['Remember. '+L['remember'],'Now, you try!']
-for f in sorted(glob.glob(D+'/*-*.wav')):
+for f in sorted(x for x in glob.glob(D+'/*.wav') if 'tobi' not in x):
     ks=os.path.basename(f)[:-4].split('-')
     if not set(only)&set(ks): continue
     ls=[(k,t) for k in ks for t in ada(S[k])]; o,_=cut(f,[t for _,t in ls]); keep(o,[(k,'A',t) for k,t in ls],[t for _,t in ls],os.path.basename(f))

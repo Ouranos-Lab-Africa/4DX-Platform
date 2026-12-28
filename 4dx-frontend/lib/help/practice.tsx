@@ -287,7 +287,7 @@ const NAV = [
 ] as const;
 
 export function Screen({ scene }: { scene: Scene }) {
-  const nav = scene.page === "Admin" ? ([["Progress", "trending_up"], ["Admin", "admin_panel_settings"]] as const) : NAV;
+  const nav = scene.page === "Admin" ? ([["Progress", "trending_up"], ["People", "person"], ["Admin", "admin_panel_settings"]] as const) : NAV;
   const over = scene.over;
   return (
     <div data-theme={scene.dark && "dark"} className="relative flex min-h-[21rem] flex-col overflow-hidden rounded-xl border border-zinc-300 bg-page sm:flex-row">
