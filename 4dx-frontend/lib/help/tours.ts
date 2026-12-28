@@ -59,7 +59,7 @@ export const TOURS = {
       },
       { target: "task-filter", title: "Pick who to look at", watch: "late", body: "Choose a team or one person.\nPress “Stuck” to see who can't go on without help.", show: givesTasks },
       { target: "new-task", title: "Make a new task", watch: (me) => (givesTasks(me) ? "give" : "add"), body: (me) => (givesTasks(me) ? "Press this to give someone a job. You can give one to yourself too." : "Press this to add a job for yourself.") },
-      { target: "search", title: "Find any task", watch: "find", body: "Type a word, or a person's name. Finished tasks show up too." },
+      { target: "search", title: "Find anything", watch: "find", body: "Type a word. It finds tasks, people, goals, teams, messages and settings.\nNot sure how to spell it? Get close, and it still finds it." },
       { target: "bell", title: "The bell", watch: "bell", body: "The bell tells you when something happens. Press a message to see what it's about. The number is what you haven't seen yet.\nOn work days you also get one short message in the morning. It lists what to do that day." },
     ],
   },
@@ -108,11 +108,21 @@ export const TOURS = {
     ],
   },
 
+  people: {
+    title: "People",
+    steps: [
+      { title: "This is the People page", body: "It shows everyone in the company. You can see their role, their team and their email." },
+      { target: "people-find", title: "Find someone", body: "Type a name, a team or a role. You can sort the list too." },
+      { target: "people-list", title: "Press a name", body: "You see what you can do together. You can send an email, or ask them for help with a task." },
+    ],
+  },
+
   adminPeople: {
     title: "Admin: People",
     steps: [
       { title: "You set up 4DX", body: "Do it in this order.\nOne: add the people.\nTwo: choose who is the MD.\nThree: make the teams.\nFour: give each team a Team Lead." },
       { target: "admin-add-person", title: "Add a person", watch: "person", body: "Type their name and email. Make up a first password.\n4DX does not email them. Tell them the email and password yourself." },
+      { target: "people-find", title: "Find someone", body: "Type anything: a name, an email, a role, a team or a date.\nPress a word at the top of the list to sort by it." },
       { target: "admin-people", title: "What each person can do", watch: "role", body: "Member: does tasks. Team Leads and Deputies are Members too.\nMD: the boss. Sets the company goal and can give anyone a task.\nMD Assistant: helps the MD.\nAdmin: sets things up, like you." },
       { target: "admin-people", title: "When someone leaves", watch: "leaves", body: "Press the three dots by their name. Then press “Switch account off”.\nThey can't sign in any more. You pick who takes over their tasks." },
       { target: "admin-tabs", title: "More to set up", watch: "team", body: "Teams: make teams and choose who leads them.\nOrganization: the company name and time zone." },

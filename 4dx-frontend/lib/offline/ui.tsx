@@ -26,7 +26,7 @@ export function OfflineGate({ children }: { children: React.ReactNode }) {
   return children;
 }
 
-const PAGES = ["/dashboard", "/dashboard/admin", "/dashboard/scoreboard", "/dashboard/team", "/dashboard/meeting", "/dashboard/guide", "/dashboard/settings"];
+const PAGES = ["/dashboard", "/dashboard/people", "/dashboard/admin", "/dashboard/scoreboard", "/dashboard/team", "/dashboard/meeting", "/dashboard/guide", "/dashboard/settings"];
 const REFRESH_MS = 15 * 60_000;
 const TASKS_KEPT = 60;
 
@@ -191,6 +191,14 @@ export function watchInstall() {
   });
   window.addEventListener("appinstalled", () => useInstall.setState({ installed: true, event: null, open: false }));
   if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") void navigator.serviceWorker.register("/sw.js").catch(() => {});
+  // This opened from the copy on the device, and 4DX has changed since. Starting again shows the new one. Not once someone is busy.
+  navigator.serviceWorker?.addEventListener("message", (e) => {
+    const busy = performance.now() > 10_000 || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName ?? "") || document.querySelector("[role=dialog]");
+    if (e.data?.type !== "changed" || busy || Number(sessionStorage.getItem("4dx.restarted")) > Date.now() - 60_000) return;
+    sessionStorage.setItem("4dx.restarted", String(Date.now()));
+    window.location.reload();
+  });
+  navigator.serviceWorker?.controller?.postMessage({ type: "changed?" });
 }
 
 function device() {

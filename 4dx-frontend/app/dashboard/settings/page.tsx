@@ -43,7 +43,7 @@ export default function SettingsPage() {
           )}
         </Card>
       </section>
-      <section data-tour="settings-theme">
+      <section id="theme" className="scroll-mt-16" data-tour="settings-theme">
         <SectionTitle>Preferred theme</SectionTitle>
         <Card className="space-y-3 p-5" onPointerDown={(e) => (pressed.current = { x: e.clientX, y: e.clientY })}>
           <Segmented<Theme>
@@ -58,7 +58,7 @@ export default function SettingsPage() {
           <p className="text-[13px] text-zinc-500">Light is black on white. Dark is white on black. It&apos;s kept on this device only.</p>
         </Card>
       </section>
-      <section data-tour="settings-password">
+      <section id="password" className="scroll-mt-16" data-tour="settings-password">
         <SectionTitle>Change password</SectionTitle>
         <Card className="p-5">
           <form

@@ -11,7 +11,7 @@ export const homeRouter = router({
     const { actor, db } = ctx;
     const range = weekRange(actor.timeZone);
 
-    const [open, doneThisWeek, helpRequests, approvals, measures, goalsToConfirm, numbers] = await Promise.all([
+    const [open, doneThisWeek, helpRequests, approvals, measures, goalsToConfirm, numbers, checklist] = await Promise.all([
       db.task.findMany({
         where: { orgId: actor.orgId, assigneeId: actor.userId, status: { in: ["TODO", "IN_PROGRESS", "BLOCKED"] } },
         include: taskListInclude,
@@ -40,6 +40,7 @@ export const homeRouter = router({
       }),
       goalsWaitingFor(db, actor.orgId, actor.userId, range.start),
       numbersToCheck(db, actor),
+      setupChecklist(ctx),
     ]);
 
     return {
@@ -51,7 +52,7 @@ export const homeRouter = router({
       measures,
       goalsToConfirm,
       numbers,
-      checklist: await setupChecklist(ctx),
+      checklist,
     };
   }),
 });
@@ -96,7 +97,7 @@ async function setupChecklist({ actor, db }: { actor: import("../access").Actor;
     });
   }
 
-  for (const teamId of actor.managedTeamIds) {
+  const forTeams = await Promise.all(actor.managedTeamIds.map(async (teamId) => {
     const [team, wigs, lms, tasks, orgWigs] = await Promise.all([
       db.team.findUniqueOrThrow({ where: { id: teamId }, select: { name: true, meetingDay: true, meetingTime: true } }),
       db.wIG.count({ where: { teamId, status: "ACTIVE" } }),
@@ -104,7 +105,7 @@ async function setupChecklist({ actor, db }: { actor: import("../access").Actor;
       db.task.count({ where: { createdById: actor.userId, assigneeId: { not: actor.userId } } }),
       db.wIG.count({ where: { orgId: actor.orgId, teamId: null, status: "ACTIVE" } }),
     ]);
-    groups.push({
+    return {
       title: `Set up ${team.name}`,
       steps: [
         {
@@ -117,8 +118,8 @@ async function setupChecklist({ actor, db }: { actor: import("../access").Actor;
         { key: "meeting", label: "Choose a time for the weekly meeting", done: team.meetingDay !== null && Boolean(team.meetingTime), href: `/dashboard/team?team=${teamId}` },
         { key: "tasks", label: "Give out the first tasks", done: tasks > 0, href: "/dashboard?new=1" },
       ],
-    });
-  }
+    };
+  }));
 
-  return groups.filter((g) => g.steps.some((s) => !s.done));
+  return [...groups, ...forTeams].filter((g) => g.steps.some((s) => !s.done));
 }

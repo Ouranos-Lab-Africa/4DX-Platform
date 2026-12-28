@@ -83,6 +83,7 @@ export function PhoneNav({ tabs, onNew, hidden }: { tabs: PhoneTab[]; onNew?: ()
           <Link
             key={t.href}
             href={t.href}
+            prefetch
             aria-label={t.label}
             aria-current={t.active ? "page" : undefined}
             aria-haspopup={t.shortcuts.length ? "menu" : undefined}

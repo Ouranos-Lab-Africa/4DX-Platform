@@ -38,6 +38,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Pages hold nobody's data (the app asks for that itself), so once a page has been fetched, going back to it needn't wait for the server.
+  experimental: { staleTimes: { dynamic: 3600, static: 3600 } },
   env: { NEXT_PUBLIC_BUILD: process.env.NEXT_PUBLIC_BUILD },
   // Admins add people themselves, so there's no signing up.
   async redirects() {

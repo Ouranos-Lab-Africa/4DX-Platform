@@ -9,6 +9,8 @@ import { trpc } from "@/lib/trpc";
 import { useGoalUi, useMe, useTaskUi } from "@/lib/app-state";
 import { NewTaskDialog, TaskDrawer } from "@/lib/components/tasks";
 import { PhoneNav, type PhoneTab } from "@/lib/components/phone-nav";
+import { NoticeDialog, useOpenNotice, type Notice } from "@/lib/components/notices";
+import { PersonDialog } from "@/lib/components/people";
 import { SearchBar, useSearch } from "@/lib/components/search";
 import { useSwipePages } from "@/lib/swipe";
 import { InstallDialog, KeepReady, leave4dx, OfflineGate, SyncBar, useInstall } from "@/lib/offline/ui";
@@ -19,7 +21,7 @@ import { HelpButton, TourOverlay, useTour } from "@/lib/help/tour";
 import { GoalHistoryDialog, MeasureDetailDialog } from "@/lib/components/measures";
 import { ORG_ROLE_LABEL, TEAM_ROLE_LABEL, fmtTime, timeAgo } from "@/lib/format";
 import type { Me } from "@/lib/types";
-import { Asker, Avatar, Button, cn, Icon, Menu, MenuItem, Modal, PageLoading, Toaster, useTuckedTitle } from "@/lib/ui";
+import { Asker, Avatar, Button, cn, Icon, Menu, MenuItem, PageLoading, Toaster, useTuckedTitle } from "@/lib/ui";
 import { Glide } from "@/lib/motion";
 
 type NavItem = { href: string; label: string; icon: string; show: (me: Me) => boolean; also?: string };
@@ -30,6 +32,7 @@ const NAV: NavItem[] = [
   { href: "/dashboard", label: "Tasks", icon: "checklist", show: doesTasks },
   { href: "/dashboard/scoreboard", label: "Progress", icon: "trending_up", show: () => true },
   { href: "/dashboard/team", label: "Team", icon: "groups", show: (me) => me.teams.length > 0 || me.isOrgLeader, also: "/dashboard/meeting" },
+  { href: "/dashboard/people", label: "People", icon: "person", show: () => true },
   { href: "/dashboard/admin", label: "Admin", icon: "admin_panel_settings", show: (me) => me.isAdmin },
 ];
 
@@ -178,6 +181,8 @@ function Shell({ children }: { children: React.ReactNode }) {
             <Link
               key={n.href}
               href={n.href}
+              // Fetched ahead, so a press opens the page at once.
+              prefetch
               data-on={isActive(n) || undefined}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
@@ -217,7 +222,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           </span>
         </span>
         <div className="flex shrink-0 items-center gap-1">
-          {doesTasks(me) && <SearchBar compact />}
+          <SearchBar compact />
           <HelpButton compact />
           <Notifications />
           <UserMenu me={me} compact />
@@ -226,7 +231,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
       <div className="md:pl-60">
         <div className="sticky top-0 z-20 hidden h-12 bg-page items-center justify-end gap-2 px-8 md:flex">
-          {doesTasks(me) && <SearchBar />}
+          <SearchBar />
           <HelpButton />
           <Notifications />
         </div>
@@ -244,6 +249,8 @@ function Shell({ children }: { children: React.ReactNode }) {
       <NewTaskDialog />
       <MeasureDetailDialog />
       <GoalHistoryDialog />
+      <PersonDialog />
+      <NoticeDialog />
       <Film />
       <Intro />
       <Practice />
@@ -304,44 +311,13 @@ function UserMenu({ me, compact }: { me: Me; compact?: boolean }) {
   );
 }
 
-type Notice = { title: string; body?: string; link?: string; answered?: boolean; createdAt: Date | string };
-
-/** Text with any web address in it made clickable, such as a meeting's call link. */
-function WithLinks({ text }: { text: string }) {
-  return text.split(/(https?:\/\/\S+)/).map((part, i) =>
-    /^https?:\/\//.test(part) ? (
-      <a key={i} href={part} target="_blank" rel="noreferrer" className="break-all font-medium text-zinc-900 underline underline-offset-2">
-        {part}
-      </a>
-    ) : (
-      part
-    ),
-  );
-}
-
 function Notifications() {
-  const router = useRouter();
-  const { openTask, closeTask } = useTaskUi();
-  const { openGoal, closeGoal } = useGoalUi();
-  const [reading, setReading] = useState<Notice | null>(null);
+  const open = useOpenNotice();
   const utils = trpc.useUtils();
   const { data: count } = trpc.notifications.getUnreadCount.useQuery(undefined, { refetchInterval: 30_000 });
   const { data: items } = trpc.notifications.recent.useQuery(undefined, { refetchInterval: 60_000 });
   const markRead = trpc.notifications.markRead.useMutation({ onSuccess: () => utils.notifications.invalidate() });
   const markAll = trpc.notifications.markAllRead.useMutation({ onSuccess: () => utils.notifications.invalidate() });
-
-  /** A notification opens the very thing it's about. One that isn't about a task, goal, team or meeting opens on its own. */
-  const open = (notice: Notice) => {
-    closeTask();
-    closeGoal();
-    const url = new URL(notice.link ?? "/dashboard", window.location.origin);
-    const task = url.searchParams.get("task");
-    const goal = url.searchParams.get("goal");
-    if (task) openTask(task);
-    else if (goal) openGoal(goal, [`${notice.title} (${timeAgo(notice.createdAt)})`, notice.body].filter(Boolean).join("\n"));
-    else if (url.pathname === "/dashboard") setReading(notice);
-    else router.push(url.pathname + url.search);
-  };
 
   return (
     <>
@@ -393,22 +369,6 @@ function Notifications() {
           </div>
         )}
       </Menu>
-      <Modal open={Boolean(reading)} onClose={() => setReading(null)} title={reading?.title ?? ""} footer={
-          <>
-            <Button onClick={() => setReading(null)}>Close</Button>
-            <Button variant="primary" onClick={() => { setReading(null); router.push("/dashboard"); }}>
-              See my tasks
-            </Button>
-          </>
-        }
-      >
-        {reading?.body && (
-          <p className="whitespace-pre-line text-sm text-zinc-700">
-            <WithLinks text={reading.body} />
-          </p>
-        )}
-        <p className="mt-2 text-[13px] text-zinc-500">{reading && timeAgo(reading.createdAt)}</p>
-      </Modal>
     </>
   );
 }
@@ -437,7 +397,7 @@ function MeetingBanner() {
         return (
           <div key={m.teamId ?? "leadership"} className="flex flex-wrap items-center gap-3 rounded-xl bg-zinc-900 px-4 py-3 text-white">
             <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
             </span>
             <span className="min-w-0 flex-1 basis-48 text-sm">
