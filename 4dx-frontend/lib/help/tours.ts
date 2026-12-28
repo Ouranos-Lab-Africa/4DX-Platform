@@ -92,6 +92,7 @@ export const TOURS = {
     title: "Team",
     steps: [
       { title: "This is the Team page", body: "Here you see who is in your team, and when you meet." },
+      { target: "team-tabs", title: "Your team, or everyone", watch: "people", body: "Press “People” to see everyone in the company." },
       { target: "team-meeting", title: "Your weekly meeting", watch: "meeting", body: (me) => `Once a week the team has a short call.\nPress “Join call” to go to the video call.\nPress “Open meeting” to see what to talk about.${givesTasks(me) ? "\nYou can also change the day and the time here." : ""}` },
       { target: "team-people", title: "Who does what", watch: "team", body: "Team Lead: runs the team, sets the goal and gives out tasks.\nDeputy: helps the Team Lead do that.\nEveryone else is a Member." },
       { target: "team-add", title: "Add someone", watch: "addmember", body: "Pick a name, then press Add.\nCan't find the name? Ask an Admin to add that person to 4DX first.", show: (me) => me.managesATeam || me.isAdmin },
@@ -112,8 +113,8 @@ export const TOURS = {
     title: "People",
     steps: [
       { title: "This is the People page", body: "It shows everyone in the company. You can see their role, their team and their email." },
-      { target: "people-find", title: "Find someone", body: "Type a name, a team or a role. You can sort the list too." },
-      { target: "people-list", title: "Press a name", body: "You see what you can do together. You can send an email, or ask them for help with a task." },
+      { target: "people-find", title: "Find someone", watch: "people", body: "Type a name, a team or a role. You can sort the list too." },
+      { target: "people-list", title: "Press a name", watch: "people", body: "You see what you can do together. You can send an email, or ask them for help with a task." },
     ],
   },
 
@@ -122,7 +123,7 @@ export const TOURS = {
     steps: [
       { title: "You set up 4DX", body: "Do it in this order.\nOne: add the people.\nTwo: choose who is the MD.\nThree: make the teams.\nFour: give each team a Team Lead." },
       { target: "admin-add-person", title: "Add a person", watch: "person", body: "Type their name and email. Make up a first password.\n4DX does not email them. Tell them the email and password yourself." },
-      { target: "people-find", title: "Find someone", body: "Type anything: a name, an email, a role, a team or a date.\nPress a word at the top of the list to sort by it." },
+      { target: "people-find", title: "Find someone", watch: "sortpeople", body: "Type anything: a name, an email, a role, a team or a date.\nPress a word at the top of the list to sort by it." },
       { target: "admin-people", title: "What each person can do", watch: "role", body: "Member: does tasks. Team Leads and Deputies are Members too.\nMD: the boss. Sets the company goal and can give anyone a task.\nMD Assistant: helps the MD.\nAdmin: sets things up, like you." },
       { target: "admin-people", title: "When someone leaves", watch: "leaves", body: "Press the three dots by their name. Then press “Switch account off”.\nThey can't sign in any more. You pick who takes over their tasks." },
       { target: "admin-tabs", title: "More to set up", watch: "team", body: "Teams: make teams and choose who leads them.\nOrganization: the company name and time zone." },

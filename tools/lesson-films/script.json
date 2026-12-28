@@ -824,12 +824,13 @@
  },
  "find": {
   "open": [
-   "You're looking for a task, and you can't see it. Here's the fast way."
+   "You need something in 4DX, and you can't see it. Here's the fast way."
   ],
   "idea": [
    "Your keys are somewhere in this room.",
-   "T: I looked under the chair. Twice.",
+   "T: I checked this pocket six times. I believe in this pocket.",
    "Now, what if you just say, keys, and they jump into your hand?",
+   "T: Money! Hmm. So it only does keys.",
    "That's what search does."
   ],
   "steps": [
@@ -837,16 +838,20 @@
     "Press the magnifying glass, at the top."
    ],
    [
-    "Type one word, or a name."
+    "Type one word. A job, a name, a team, anything."
    ],
    [
-    "Pick the one you want."
+    "Here are your jobs about cables. Pick the one you want."
    ],
    [
     "And here it is. It finds finished jobs, too."
+   ],
+   [
+    "It finds settings as well. Type, dark, and there's the switch for the lights.",
+    "T: I typed, holiday. It showed me a task. Rude."
    ]
   ],
-  "remember": "One word, and it's in your hand."
+  "remember": "Can't see it? Search it."
  },
  "months": {
   "open": [
@@ -1204,5 +1209,74 @@
    ]
   ],
   "remember": "If a job comes back, let 4DX bring it back."
+ },
+ "people": {
+  "open": [
+   "This is the People page. It shows everyone in your company. Here's what it's for."
+  ],
+  "idea": [
+   "You're at a party, and you don't know anybody.",
+   "T: I've called that man, boss, all night. He's the DJ.",
+   "Now, what if everyone had a name tag?",
+   "The People page is that name tag, for the whole company."
+  ],
+  "steps": [
+   [
+    "You need someone from the office. Press Team."
+   ],
+   [
+    "That's only your own team. Press People, to see everyone."
+   ],
+   [
+    "Here they are! Type a name, a role, or a team."
+   ],
+   [
+    "There's Ngozi, in the office. Press her name."
+   ],
+   [
+    "Here's her team, and her email.",
+    "T: She has email? I've been sending a pigeon.",
+    "Need a hand? Press, Ask Ngozi for help."
+   ],
+   [
+    "Say what you need."
+   ],
+   [
+    "Press Ask for help."
+   ],
+   [
+    "Ngozi gets a message. And nobody had to shout.",
+    "T: I liked the shouting."
+   ]
+  ],
+  "remember": "Don't know who to ask? Look in People."
+ },
+ "sortpeople": {
+  "open": [
+   "You look after everyone's account. Here's how to find the right one, fast."
+  ],
+  "idea": [
+   "This is your sock drawer.",
+   "T: Every sock in there is single. Like me.",
+   "Now put the socks in order, by colour.",
+   "Sorting does the same, to a list of people."
+  ],
+  "steps": [
+   [
+    "In Admin, type anything you know. A name, a team, even a date."
+   ],
+   [
+    "Type, network, and you only see that team.",
+    "T: I typed, handsome. Nobody came up. It's broken."
+   ],
+   [
+    "Now, who has the most to do? Sort by unfinished tasks."
+   ],
+   [
+    "There's Bola, at the top, with nine. Go and help him.",
+    "T: Nine? He told me he was free!"
+   ]
+  ],
+  "remember": "Type what you know. Sort what you see."
  }
 }

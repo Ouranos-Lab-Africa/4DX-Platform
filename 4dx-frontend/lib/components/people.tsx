@@ -8,7 +8,7 @@ import { useAction, useMe, useTaskUi } from "../app-state";
 import { TEAM_ROLE_LABEL } from "../format";
 import { roleLabel, type PeopleSort, type SortState } from "../people";
 import type { Person } from "../types";
-import { Avatar, Badge, Button, cn, ErrorNote, Field, Icon, IconButton, Input, Modal, PageLoading, Select, Textarea, toast } from "../ui";
+import { Avatar, Badge, Button, cn, ErrorNote, Field, Icon, IconButton, Input, Modal, PageLoading, Segmented, Select, Textarea, toast } from "../ui";
 
 const SORT_LABEL: Record<PeopleSort, string> = { name: "Name", email: "Email", role: "Role", team: "Team", tasks: "Unfinished tasks", added: "Date added" };
 /** What a first press on it should show: names from A, but the most tasks and the newest people. */
@@ -203,5 +203,21 @@ function AskHelp({ p, tasks, onBack, onSent }: { p: Person; tasks: { id: string;
         </Button>
       </div>
     </div>
+  );
+}
+
+/** The two halves of Team: your own team, and everyone in the company. */
+export function TeamTabs({ on }: { on: "team" | "people" }) {
+  const router = useRouter();
+  return (
+    <Segmented
+      tour="team-tabs"
+      value={on}
+      onChange={(v) => router.push(v === "people" ? "/dashboard/people" : "/dashboard/team")}
+      options={[
+        { value: "team", label: "Team" },
+        { value: "people", label: "People" },
+      ]}
+    />
   );
 }

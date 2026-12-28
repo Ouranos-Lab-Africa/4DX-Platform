@@ -22,17 +22,18 @@ import { GoalHistoryDialog, MeasureDetailDialog } from "@/lib/components/measure
 import { ORG_ROLE_LABEL, TEAM_ROLE_LABEL, fmtTime, timeAgo } from "@/lib/format";
 import type { Me } from "@/lib/types";
 import { Asker, Avatar, Button, cn, Icon, Menu, MenuItem, PageLoading, Toaster, useTuckedTitle } from "@/lib/ui";
+import { seesTeam } from "@/lib/people";
 import { Glide } from "@/lib/motion";
 
-type NavItem = { href: string; label: string; icon: string; show: (me: Me) => boolean; also?: string };
+type NavItem = { href: string; label: string; icon: string; show: (me: Me) => boolean; also?: string[] };
 
 const doesTasks = (me: Me) => !me.isAdmin || me.teams.length > 0;
 
 const NAV: NavItem[] = [
   { href: "/dashboard", label: "Tasks", icon: "checklist", show: doesTasks },
   { href: "/dashboard/scoreboard", label: "Progress", icon: "trending_up", show: () => true },
-  { href: "/dashboard/team", label: "Team", icon: "groups", show: (me) => me.teams.length > 0 || me.isOrgLeader, also: "/dashboard/meeting" },
-  { href: "/dashboard/people", label: "People", icon: "person", show: () => true },
+  { href: "/dashboard/team", label: "Team", icon: "groups", show: seesTeam, also: ["/dashboard/meeting", "/dashboard/people"] },
+  { href: "/dashboard/people", label: "People", icon: "person", show: (me) => !seesTeam(me) }, // Everyone else finds it inside Team.
   { href: "/dashboard/admin", label: "Admin", icon: "admin_panel_settings", show: (me) => me.isAdmin },
 ];
 
@@ -75,7 +76,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   const searching = useSearch((s) => s.open);
   const tucked = useTuckedTitle((s) => s.title);
   const page = useRef<HTMLElement>(null);
-  const isActive = (n: NavItem) => (n.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(n.href) || Boolean(n.also && pathname.startsWith(n.also)));
+  const isActive = (n: NavItem) => (n.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(n.href) || Boolean(n.also?.some((a) => pathname.startsWith(a))));
   const nav = me ? NAV.filter((n) => n.show(me)) : [];
   const everyone = me?.isOrgLeader ? "all" : "team";
   const shortcuts: Record<string, PhoneTab["shortcuts"]> = {
@@ -84,7 +85,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       { label: "Finished tasks", icon: "task_alt", go: "/dashboard?show=done" },
       ...(me?.isOrgLeader || me?.managesATeam ? [{ label: "Who is stuck", icon: "front_hand", go: `/dashboard?who=${everyone}&show=stuck` }, { label: "Tasks I gave out", icon: "outbox", go: "/dashboard?who=given" }] : []),
     ],
-    "/dashboard/team": [{ label: "Weekly meeting", icon: "event", go: "/dashboard/meeting" }],
+    "/dashboard/team": [{ label: "Everyone in the company", icon: "person", go: "/dashboard/people" }, { label: "Weekly meeting", icon: "event", go: "/dashboard/meeting" }],
     "/dashboard/admin": [
       { label: "People", icon: "person", go: "/dashboard/admin" },
       { label: "Teams", icon: "groups", go: "/dashboard/admin?tab=teams" },
