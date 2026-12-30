@@ -11,7 +11,7 @@
 | Tasks that repeat | `server/repeat.ts`. Called wherever a task becomes done or stops being done |
 | Goals that move by themselves, and "Is that right?" | `server/goalNumbers.ts` |
 | "On track" and "Behind" | `server/scoreboard.ts` |
-| Notifications and emails | `server/notify.ts`, `server/outlook.ts` |
+| Notifications and emails | `server/notify.ts`, `server/mailbox.ts`, with `outlook.ts` and `gmail.ts` |
 | Reminders and the morning summary | `server/schedule.ts` runs them every 5 minutes |
 | Messages to other apps, and the API | `server/tellApps.ts`, `server/api.ts` |
 | Error words people see | `server/plainError.ts` |

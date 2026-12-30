@@ -6,7 +6,7 @@ import { requireAdmin } from "../access";
 import { auditLog } from "../audit";
 import { appUrl } from "../appUrl";
 import { sendEmail } from "../email";
-import { microsoftApp } from "../outlook";
+import { PROVIDERS } from "../mailbox";
 import { seal, sha256 } from "../seal";
 import { APP_EVENTS, checkAddress, post, type AppEvent } from "../tellApps";
 
@@ -22,14 +22,14 @@ export const connectionsRouter = router({
   get: adminProcedure.query(async ({ ctx }) => {
     const { actor, db } = ctx;
     const [mailbox, keys, hooks] = await Promise.all([
-      db.mailbox.findUnique({ where: { orgId: actor.orgId }, select: { email: true, linkedAt: true, lastSentAt: true, problem: true } }),
+      db.mailbox.findUnique({ where: { orgId: actor.orgId }, select: { kind: true, email: true, linkedAt: true, lastSentAt: true, problem: true } }),
       db.apiKey.findMany({ where: { orgId: actor.orgId, revokedAt: null }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, hint: true, createdAt: true, lastUsedAt: true, user: { select: { name: true, deactivatedAt: true } } } }),
       db.webhook.findMany({ where: { orgId: actor.orgId }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, url: true, events: true, active: true, lastAt: true, lastResult: true, _count: { select: { messages: { where: { doneAt: null, nextTryAt: { not: null } } } } } } }),
     ]);
     return {
       site: appUrl(),
-      /** The Microsoft app's settings are in place, so linking can start. */
-      outlookReady: Boolean(microsoftApp()),
+      /** Whose settings are in place, so linking can start. */
+      ready: { OUTLOOK: Boolean(PROVIDERS.OUTLOOK.app()), GMAIL: Boolean(PROVIDERS.GMAIL.app()) },
       otherEmail: Boolean(process.env.RESEND_API_KEY),
       mailbox,
       keys,
@@ -37,16 +37,16 @@ export const connectionsRouter = router({
     };
   }),
 
-  unlinkOutlook: adminProcedure.mutation(async ({ ctx }) => {
+  unlinkMailbox: adminProcedure.mutation(async ({ ctx }) => {
     await ctx.db.mailbox.deleteMany({ where: { orgId: ctx.actor.orgId } });
-    await auditLog({ db: ctx.db, actorUserId: ctx.actor.userId, entityType: "Mailbox", entityId: ctx.actor.orgId, action: "OUTLOOK_UNLINKED" });
+    await auditLog({ db: ctx.db, actorUserId: ctx.actor.userId, entityType: "Mailbox", entityId: ctx.actor.orgId, action: "MAILBOX_UNLINKED" });
     return { ok: true };
   }),
 
   testEmail: adminProcedure.mutation(async ({ ctx }) => {
     const me = await ctx.db.user.findUniqueOrThrow({ where: { id: ctx.actor.userId }, select: { email: true } });
     const sent = await sendEmail({ to: me.email, subject: "4DX can send emails", html: `<p>It works. 4DX can now send emails.</p><p><a href="${appUrl()}/dashboard">Open 4DX</a></p>` });
-    if (!sent) throw new TRPCError({ code: "BAD_REQUEST", message: "The email didn't go out. Try again, or link Outlook again." });
+    if (!sent) throw new TRPCError({ code: "BAD_REQUEST", message: "The email didn't go out. Try again, or link the mailbox again." });
     return { to: me.email };
   }),
 

@@ -91,3 +91,11 @@ export const HelpRequestStatus = {
 } as const
 
 export type HelpRequestStatus = (typeof HelpRequestStatus)[keyof typeof HelpRequestStatus]
+
+
+export const MailboxKind = {
+  OUTLOOK: 'OUTLOOK',
+  GMAIL: 'GMAIL'
+} as const
+
+export type MailboxKind = (typeof MailboxKind)[keyof typeof MailboxKind]

@@ -11,7 +11,7 @@ Everything needed to run 4DX is in this repo, except the secrets and the data.
 | Site | Render, Yaga King's Workspace, Frankfurt, free plan | `4dx-app-6j4k`, made by the Blueprint `4dx-launch` |
 | Database | Neon, King's Lot Writing, Frankfurt, free plan. In use since 27 Dec 2026 | project `4dx`, database `fourdx` |
 | Old trial database | Render, same workspace. Not used any more; it expires on 25 Jan 2027 | `4dx-db` |
-| Emails | Ready for Outlook, not linked yet | see "Linking Outlook" |
+| Emails | Ready for Gmail and Outlook | see "Gmail, for now" and "Linking Outlook" |
 | CRM (Horizon) and other apps | Horizon's half is written (`apps/integrations/fourdx.py` in horizon-core), not switched on yet | see [API.md](API.md) |
 | Web address | `4dx.ouranos.com.ng` is added on Render. It works once Go54, where the domain is managed, has the record: CNAME, name `4dx`, value `fourdx-app-6j4k.onrender.com`. Then set `NEXTAUTH_URL` to `https://4dx.ouranos.com.ng` on Render, and `SITE_URL` in the GitHub repo | |
 
@@ -29,7 +29,22 @@ Set on the Render service's Environment page. `.env.example` lists them all.
 | `COMPANY_NAME`, `COMPANY_TIMEZONE`, `ADMIN_NAME`, `ADMIN_EMAIL` | Used once, when the database is empty | Already set |
 | `NEXTAUTH_URL` | Only if the site gets its own domain | A person |
 | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` (**secret**), `MICROSOFT_TENANT_ID` | Outlook email, and "Sign in with Outlook" | A person, see below |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (**secret**) | Email from a Gmail mailbox, until Outlook is ready | A person, see "Gmail, for now" |
 | `RESEND_API_KEY` (**secret**), `EMAIL_FROM` | Only for sending without Outlook | A person, if wanted |
+
+## Gmail, for now
+
+It goes over the web, because Render's free plan blocks the usual email ports.
+
+1. In console.cloud.google.com, make a project and turn on the Gmail API.
+2. Under Google Auth Platform, choose External and fill in the name and contact email. Press "Publish app". While it's only in testing, Google ends the link after 7 days.
+3. Under Clients, make a "Web application" client. Its redirect address is `https://YOUR-SITE/api/gmail/callback`.
+4. On Render's Environment page, fill in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` and save.
+5. In 4DX, sign in as Admin, open Admin > Connections and press "Link Gmail". Google says it hasn't checked the app: that's expected for our own app. Tick the box that lets 4DX send email. Then press "Send me a test".
+
+## Moving from Gmail to Outlook
+
+Do "Linking Outlook" below. Once the Microsoft settings are in, "Switch to Outlook" shows up under the Gmail mailbox. Gmail keeps sending until the switch works, then Outlook takes over. Nothing else changes. Afterwards, take the `GOOGLE_` settings off Render and remove 4DX under the Gmail account's third-party access.
 
 ## Linking Outlook
 

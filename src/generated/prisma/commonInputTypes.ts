@@ -457,6 +457,23 @@ export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
   _max?: Prisma.NestedJsonNullableFilter<$PrismaModel>
 }
 
+export type EnumMailboxKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.MailboxKind | Prisma.EnumMailboxKindFieldRefInput<$PrismaModel>
+  in?: $Enums.MailboxKind[] | Prisma.ListEnumMailboxKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MailboxKind[] | Prisma.ListEnumMailboxKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMailboxKindFilter<$PrismaModel> | $Enums.MailboxKind
+}
+
+export type EnumMailboxKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MailboxKind | Prisma.EnumMailboxKindFieldRefInput<$PrismaModel>
+  in?: $Enums.MailboxKind[] | Prisma.ListEnumMailboxKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MailboxKind[] | Prisma.ListEnumMailboxKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMailboxKindWithAggregatesFilter<$PrismaModel> | $Enums.MailboxKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMailboxKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMailboxKindFilter<$PrismaModel>
+}
+
 export type IntFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel>
   in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
@@ -884,6 +901,23 @@ export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
   gt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
   gte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
   not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+}
+
+export type NestedEnumMailboxKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.MailboxKind | Prisma.EnumMailboxKindFieldRefInput<$PrismaModel>
+  in?: $Enums.MailboxKind[] | Prisma.ListEnumMailboxKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MailboxKind[] | Prisma.ListEnumMailboxKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMailboxKindFilter<$PrismaModel> | $Enums.MailboxKind
+}
+
+export type NestedEnumMailboxKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MailboxKind | Prisma.EnumMailboxKindFieldRefInput<$PrismaModel>
+  in?: $Enums.MailboxKind[] | Prisma.ListEnumMailboxKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MailboxKind[] | Prisma.ListEnumMailboxKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMailboxKindWithAggregatesFilter<$PrismaModel> | $Enums.MailboxKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMailboxKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMailboxKindFilter<$PrismaModel>
 }
 
 export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {

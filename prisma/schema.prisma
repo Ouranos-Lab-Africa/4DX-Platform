@@ -563,13 +563,20 @@ model ApiKey {
   @@index([userId])
 }
 
-/// The Outlook mailbox 4DX sends its emails from.
+/// Outlook is the company's own. Gmail is for until Outlook is ready.
+enum MailboxKind {
+  OUTLOOK
+  GMAIL
+}
+
+/// The one mailbox 4DX sends its emails from.
 model Mailbox {
-  id         String    @id @default(cuid())
+  id         String      @id @default(cuid())
+  kind       MailboxKind @default(OUTLOOK)
   email      String
-  /// Microsoft's refresh token, encrypted. See server/seal.ts.
+  /// Microsoft's or Google's refresh token, encrypted. See server/seal.ts.
   token      String
-  linkedAt   DateTime  @default(now())
+  linkedAt   DateTime    @default(now())
   lastSentAt DateTime?
   /// Set while sending fails, cleared by the next email that goes out.
   problem    String?

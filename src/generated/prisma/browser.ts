@@ -124,7 +124,7 @@ export type AuditLog = Prisma.AuditLogModel
 export type ApiKey = Prisma.ApiKeyModel
 /**
  * Model Mailbox
- * The Outlook mailbox 4DX sends its emails from.
+ * The one mailbox 4DX sends its emails from.
  */
 export type Mailbox = Prisma.MailboxModel
 /**

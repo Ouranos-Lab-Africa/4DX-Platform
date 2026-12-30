@@ -146,7 +146,7 @@ export const TOURS = {
   adminConnections: {
     title: "Admin: Connections",
     steps: [
-      { target: "connect-outlook", title: "Email", body: "Link an Outlook mailbox here. Then 4DX can send emails from it.\nYou do this once." },
+      { target: "connect-outlook", title: "Email", body: "Link a mailbox here. Then 4DX can send emails from it.\nStart with Gmail if Outlook isn't ready. You can switch later." },
       { target: "connect-keys", title: "Let another app in", body: "A key is like a password for an app. With it, your CRM can add tasks here.\nDon't need it any more? Remove the key.", example: "A deal is won in the CRM. The goal here goes up by 1." },
       { target: "connect-apps", title: "Tell another app", body: "4DX can send news to other apps. You pick what they hear about.\nPress “Test” to see if it gets there." },
     ],
