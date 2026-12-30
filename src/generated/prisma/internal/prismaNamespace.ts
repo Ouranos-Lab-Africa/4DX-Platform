@@ -2621,6 +2621,7 @@ export type ApiKeyScalarFieldEnum = (typeof ApiKeyScalarFieldEnum)[keyof typeof 
 
 export const MailboxScalarFieldEnum = {
   id: 'id',
+  kind: 'kind',
   email: 'email',
   token: 'token',
   linkedAt: 'linkedAt',
@@ -2944,6 +2945,20 @@ export type EnumHelpRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType
  * Reference to a field of type 'HelpRequestStatus[]'
  */
 export type ListEnumHelpRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HelpRequestStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'MailboxKind'
+ */
+export type EnumMailboxKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MailboxKind'>
+    
+
+
+/**
+ * Reference to a field of type 'MailboxKind[]'
+ */
+export type ListEnumMailboxKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MailboxKind[]'>
     
 
 /**

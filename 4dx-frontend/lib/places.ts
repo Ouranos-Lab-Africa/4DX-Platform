@@ -30,7 +30,7 @@ export function placesFor(me: Me): Place[] {
     me.isAdmin && { name: "Admin: People", about: "Add people, change roles, set passwords", icon: "admin_panel_settings", also: "users accounts add person role reset password switch off remove staff", go: "/dashboard/admin" },
     me.isAdmin && { name: "Admin: Teams", about: "Make teams and choose who leads them", icon: "admin_panel_settings", also: "new team create lead deputy", go: "/dashboard/admin?tab=teams" },
     me.isAdmin && { name: "Admin: Organization", about: "Company name and time zone", icon: "admin_panel_settings", also: "timezone clock company settings", go: "/dashboard/admin?tab=org" },
-    me.isAdmin && { name: "Admin: Connections", about: "Outlook, your CRM and other apps", icon: "link", also: "email mailbox microsoft api key webhook integration", go: "/dashboard/admin?tab=connections" },
+    me.isAdmin && { name: "Admin: Connections", about: "Email, your CRM and other apps", icon: "link", also: "email mailbox outlook gmail google microsoft api key webhook integration", go: "/dashboard/admin?tab=connections" },
     { name: "Account settings", about: "Your name, email and role", icon: "settings", also: "profile preferences my account options", go: "/dashboard/settings" },
     { name: "Light or dark", about: "Account settings", icon: "settings", also: "theme dark mode light mode colours colors night appearance screen", go: "/dashboard/settings#theme" },
     { name: "Change password", about: "Account settings", icon: "key", also: "new password security sign in login", go: "/dashboard/settings#password" },

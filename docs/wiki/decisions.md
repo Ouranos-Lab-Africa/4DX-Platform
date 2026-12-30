@@ -8,6 +8,7 @@ Newest first.
 - **2026-12-27. Results for a goal can't repeat.** Winning a client happens once. Weekly work counts toward a weekly target instead.
 - **2026-12-27. The icon font holds only the icons in use** and sits inside the stylesheet. Loaded on its own, slow connections showed the icons' names as words.
 - **2026-12-27. The site visits itself on work days** so the free server stays awake and reminders go out. A paid plan makes this unnecessary.
+- **2026-12-30. One mailbox at a time, from Gmail or Outlook.** Gmail is for until the company allows Outlook. Linking Outlook takes its place.
 - **2026-12-29. The site now visits itself day and night,** because the morning timer never started. It fits in the free hours while 4DX is the only free web service there.
 - **2026-12-27. The database moved from Render to Neon,** because Render's free one is deleted after 30 days.
 - **2026-12-27. Other apps act as a person,** through a key an Admin makes. So a CRM can never do more than that person could.

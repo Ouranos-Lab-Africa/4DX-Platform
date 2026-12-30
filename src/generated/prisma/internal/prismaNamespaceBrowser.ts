@@ -385,6 +385,7 @@ export type ApiKeyScalarFieldEnum = (typeof ApiKeyScalarFieldEnum)[keyof typeof 
 
 export const MailboxScalarFieldEnum = {
   id: 'id',
+  kind: 'kind',
   email: 'email',
   token: 'token',
   linkedAt: 'linkedAt',

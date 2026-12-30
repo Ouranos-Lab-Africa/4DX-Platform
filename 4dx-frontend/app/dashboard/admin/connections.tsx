@@ -7,7 +7,7 @@ import { trpc } from "@/lib/trpc";
 import { useAction } from "@/lib/app-state";
 import { fmtRelative } from "@/lib/format";
 import type { RouterOutputs } from "@/lib/types";
-import { ask, Badge, Button, Card, ErrorNote, Field, IconButton, Icon, Input, Menu, MenuItem, Modal, PageLoading, Select, toast } from "@/lib/ui";
+import { ask, Badge, Button, Card, ErrorNote, Field, IconButton, Icon, Input, Menu, MenuItem, Modal, PageLoading, Segmented, Select, toast } from "@/lib/ui";
 
 type Data = RouterOutputs["connections"]["get"];
 type Person = { id: string; name: string; orgRole: string; deactivatedAt: Date | string | null };
@@ -21,31 +21,37 @@ const EVENTS = [
 ] as const;
 type AppEvent = (typeof EVENTS)[number][0];
 
-/** How the visit to Microsoft went, said once when they come back. */
-const CAME_BACK: Record<string, [string, "ok" | "error"]> = {
-  linked: ["Outlook is linked. 4DX can send emails now", "ok"],
-  cancelled: ["Outlook wasn't linked", "error"],
+type Kind = "OUTLOOK" | "GMAIL";
+const NAME: Record<Kind, string> = { OUTLOOK: "Outlook", GMAIL: "Gmail" };
+const linkMailbox = (kind: Kind) => window.location.assign(`/api/${kind.toLowerCase()}/link`);
+
+/** How the visit to Microsoft or Google went, said once when they come back. */
+const cameBack = (name: string): Record<string, [string, "ok" | "error"]> => ({
+  linked: [`${name} is linked. 4DX can send emails now`, "ok"],
+  cancelled: [`${name} wasn't linked`, "error"],
   admin: ["Your company's Microsoft admin has to allow 4DX first. Ask them, then try again", "error"],
-  notready: ["The Microsoft settings aren't in place yet", "error"],
-  failed: ["Outlook wasn't linked. Please try again", "error"],
-};
+  unticked: ["Google asks if 4DX may send email. Tick that box, then try again", "error"],
+  notready: [`The ${name} settings aren't in place yet`, "error"],
+  failed: [`${name} wasn't linked. Please try again`, "error"],
+});
 
 export function Connections({ people }: { people: Person[] }) {
   const params = useSearchParams();
-  const how = params.get("outlook");
+  const how = params.get("mail");
+  const from = params.get("from") === "GMAIL" ? "GMAIL" : "OUTLOOK";
   const { data, error } = trpc.connections.get.useQuery();
   useEffect(() => {
     if (!how) return;
-    const said = CAME_BACK[how];
+    const said = cameBack(NAME[from])[how];
     if (said) toast(...said);
     replaceQuery("/dashboard/admin?tab=connections");
-  }, [how]);
+  }, [how, from]);
 
   if (error) return <ErrorNote error={error} />;
   if (!data) return <PageLoading kind="rows" />;
   return (
     <div className="max-w-3xl space-y-8">
-      <Outlook data={data} />
+      <Email data={data} />
       <Keys data={data} people={people.filter((p) => !p.deactivatedAt && p.orgRole !== "ADMIN")} />
       <Apps data={data} />
     </div>
@@ -67,72 +73,147 @@ function Section({ title, body, action, children, tour }: { title: string; body:
   );
 }
 
-// ─── Outlook ────────────────────────────────────────────────────────────────
+// ─── Email ──────────────────────────────────────────────────────────────────
 
-function Outlook({ data }: { data: Data }) {
+function Email({ data }: { data: Data }) {
   const action = useAction();
   const test = trpc.connections.testEmail.useMutation({ onSuccess: ({ to }) => action.onSuccess(`Sent to ${to}. Check your inbox`), onError: action.onError });
-  const unlink = trpc.connections.unlinkOutlook.useMutation({ onSuccess: () => action.onSuccess("Outlook is unlinked"), onError: action.onError });
+  const unlink = trpc.connections.unlinkMailbox.useMutation({ onSuccess: () => action.onSuccess("The mailbox is unlinked"), onError: action.onError });
   const box = data.mailbox;
-  const link = () => window.location.assign("/api/outlook/link");
   return (
     <Section tour="connect-outlook" title="Email" body="4DX sends reminders, new tasks and forgotten-password links from this mailbox.">
-      <Card className="p-5">
+      <Card className="divide-y divide-zinc-100">
         {box ? (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-            <div className="min-w-0 flex-1 basis-56">
-              <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-zinc-900">
-                <span className="break-all">{box.email}</span>
-                {box.problem ? <Badge tone="amber">Needs a look</Badge> : <Badge tone="green">Linked</Badge>}
-              </p>
-              <p className="mt-0.5 text-[13px] text-zinc-500">{box.problem ?? (box.lastSentAt ? `Last email ${fmtRelative(box.lastSentAt)}` : "No emails sent yet")}</p>
-            </div>
-            <div className="flex items-center gap-2">
-              {box.problem && data.outlookReady && <Button variant="primary" onClick={link}>Link again</Button>}
-              <Button loading={test.isPending} onClick={() => test.mutate()}>
-                Send me a test
-              </Button>
-              <Menu trigger={(toggle) => <IconButton icon="more_horiz" label="More" onClick={toggle} />}>
-                {(close) => (
-                  <>
-                    {data.outlookReady && (
-                      <MenuItem icon="swap_horiz" onClick={() => { close(); link(); }}>
-                        Use another mailbox
-                      </MenuItem>
-                    )}
-                    <MenuItem icon="link_off" danger onClick={async () => { close(); if (await ask({ title: "Unlink Outlook?", body: "4DX will stop sending emails. People still get their messages inside 4DX.", yes: "Unlink", danger: true })) unlink.mutate(); }}>
-                      Unlink
-                    </MenuItem>
-                  </>
+          <>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3 p-5">
+              <div className="min-w-0 flex-1 basis-56">
+                <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-zinc-900">
+                  <span className="break-all">{box.email}</span>
+                  {box.problem ? <Badge tone="amber">Needs a look</Badge> : <Badge tone="green">Linked</Badge>}
+                </p>
+                <p className="mt-0.5 text-[13px] text-zinc-500">
+                  {NAME[box.kind]} · {box.problem ?? (box.lastSentAt ? `Last email ${fmtRelative(box.lastSentAt)}` : "No emails sent yet")}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {box.problem && data.ready[box.kind] && (
+                  <Button variant="primary" onClick={() => linkMailbox(box.kind)}>
+                    Link again
+                  </Button>
                 )}
-              </Menu>
+                <Button loading={test.isPending} onClick={() => test.mutate()}>
+                  Send me a test
+                </Button>
+                <Menu trigger={(toggle) => <IconButton icon="more_horiz" label="More" onClick={toggle} />}>
+                  {(close) => (
+                    <>
+                      {data.ready[box.kind] && (
+                        <MenuItem icon="swap_horiz" onClick={() => { close(); linkMailbox(box.kind); }}>
+                          Use another mailbox
+                        </MenuItem>
+                      )}
+                      <MenuItem icon="link_off" danger onClick={async () => { close(); if (await ask({ title: `Unlink ${NAME[box.kind]}?`, body: "4DX will stop sending emails. People still get their messages inside 4DX.", yes: "Unlink", danger: true })) unlink.mutate(); }}>
+                        Unlink
+                      </MenuItem>
+                    </>
+                  )}
+                </Menu>
+              </div>
             </div>
-          </div>
-        ) : data.outlookReady ? (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            {box.kind === "GMAIL" && <Switch data={data} />}
+          </>
+        ) : data.ready.OUTLOOK || data.ready.GMAIL ? (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 p-5">
             <p className="min-w-0 flex-1 basis-56 text-sm text-zinc-700">Choose a mailbox and say yes. 4DX can only send from it. It can&apos;t read your emails.</p>
-            <Button variant="primary" onClick={link}>
-              Link Outlook
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              {data.ready.GMAIL && (
+                <Button variant={data.ready.OUTLOOK ? undefined : "primary"} onClick={() => linkMailbox("GMAIL")}>
+                  Link Gmail
+                </Button>
+              )}
+              {data.ready.OUTLOOK && (
+                <Button variant="primary" onClick={() => linkMailbox("OUTLOOK")}>
+                  Link Outlook
+                </Button>
+              )}
+            </div>
           </div>
         ) : (
-          <div className="max-w-[65ch] space-y-3 text-sm text-zinc-700">
-            <p>{data.otherEmail ? "Emails go out through Resend for now. To send from Outlook, do this once:" : "No emails go out yet. To send from Outlook, do this once:"}</p>
-            <ol className="list-decimal space-y-2 pl-5">
-              <li>In Microsoft Entra, open App registrations and add an app for your company only.</li>
-              <li>
-                Give it these two web addresses to come back to:
-                <Copyable text={`${data.site}/api/outlook/callback`} />
-                <Copyable text={`${data.site}/api/auth/callback/azure-ad`} />
-              </li>
-              <li>Under API permissions, add Mail.Send and User.Read (delegated).</li>
-              <li>Put its client ID, client secret and tenant ID in the site&apos;s settings, as MICROSOFT_CLIENT_ID, MICROSOFT_CLIENT_SECRET and MICROSOFT_TENANT_ID.</li>
-            </ol>
-            <p className="text-[13px] text-zinc-500">After that, a “Link Outlook” button shows up here.</p>
-          </div>
+          <SetUp data={data} />
         )}
       </Card>
     </Section>
+  );
+}
+
+/** Under a Gmail mailbox: the way over to the company's own. */
+function Switch({ data }: { data: Data }) {
+  const [steps, setSteps] = useState(false);
+  if (data.ready.OUTLOOK)
+    return (
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 p-5">
+        <p className="min-w-0 flex-1 basis-56 text-sm text-zinc-700">Outlook is ready. Switch, and emails come from your company mailbox. Gmail keeps sending until then.</p>
+        <Button variant="primary" onClick={() => linkMailbox("OUTLOOK")}>
+          Switch to Outlook
+        </Button>
+      </div>
+    );
+  return (
+    <div className="p-5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <p className="min-w-0 flex-1 basis-56 text-sm text-zinc-700">Gmail is fine for now. You can move to your company&apos;s Outlook any time.</p>
+        <Button aria-expanded={steps} onClick={() => setSteps(!steps)}>
+          {steps ? "Hide the steps" : "See how"}
+        </Button>
+      </div>
+      {steps && (
+        <div className="mt-4">
+          <Steps kind="OUTLOOK" site={data.site} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SetUp({ data }: { data: Data }) {
+  const [kind, setKind] = useState<Kind>("OUTLOOK");
+  return (
+    <div className="space-y-4 p-5">
+      <p className="text-sm text-zinc-700">{data.otherEmail ? "Emails go out through Resend for now." : "No emails go out yet."} Pick where they should come from:</p>
+      <Segmented value={kind} onChange={setKind} options={[{ value: "OUTLOOK", label: "Company Outlook" }, { value: "GMAIL", label: "Gmail, for now" }]} />
+      <Steps kind={kind} site={data.site} />
+    </div>
+  );
+}
+
+/** What someone does once, before there's a button to press. */
+function Steps({ kind, site }: { kind: Kind; site: string }) {
+  return (
+    <div className="max-w-[65ch] space-y-3 text-sm text-zinc-700">
+      {kind === "OUTLOOK" ? (
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>In Microsoft Entra, open App registrations and add an app for your company only.</li>
+          <li>
+            Give it these two web addresses to come back to:
+            <Copyable text={`${site}/api/outlook/callback`} />
+            <Copyable text={`${site}/api/auth/callback/azure-ad`} />
+          </li>
+          <li>Under API permissions, add Mail.Send and User.Read (delegated).</li>
+          <li>Put its client ID, client secret and tenant ID in the site&apos;s settings, as MICROSOFT_CLIENT_ID, MICROSOFT_CLIENT_SECRET and MICROSOFT_TENANT_ID.</li>
+        </ol>
+      ) : (
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>In Google Cloud, make a project and turn on the Gmail API.</li>
+          <li>Set up its sign-in screen for External users, then publish it. If you don&apos;t publish it, the link stops after 7 days.</li>
+          <li>
+            Make a client for a web application. Give it this address to come back to:
+            <Copyable text={`${site}/api/gmail/callback`} />
+          </li>
+          <li>Put its client ID and client secret in the site&apos;s settings, as GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.</li>
+        </ol>
+      )}
+      <p className="text-[13px] text-zinc-500">After that, {kind === "OUTLOOK" ? "an Outlook" : "a Gmail"} button shows up here.</p>
+    </div>
   );
 }
 

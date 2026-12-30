@@ -34,6 +34,11 @@ services:
         sync: false
       - key: ADMIN_EMAIL
         sync: false
+      # A Google Cloud web client, for sending from Gmail until Outlook is ready.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
       # The company's Microsoft app, for sending from Outlook and "Sign in with Outlook".
       # Once they're in, an Admin presses "Link Outlook" on Admin > Connections.
       - key: MICROSOFT_CLIENT_ID

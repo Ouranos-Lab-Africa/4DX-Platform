@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Mailbox
- * The Outlook mailbox 4DX sends its emails from.
+ * The one mailbox 4DX sends its emails from.
  */
 export type MailboxModel = runtime.Types.Result.DefaultSelection<Prisma.$MailboxPayload>
 
@@ -26,6 +26,7 @@ export type AggregateMailbox = {
 
 export type MailboxMinAggregateOutputType = {
   id: string | null
+  kind: $Enums.MailboxKind | null
   email: string | null
   token: string | null
   linkedAt: Date | null
@@ -36,6 +37,7 @@ export type MailboxMinAggregateOutputType = {
 
 export type MailboxMaxAggregateOutputType = {
   id: string | null
+  kind: $Enums.MailboxKind | null
   email: string | null
   token: string | null
   linkedAt: Date | null
@@ -46,6 +48,7 @@ export type MailboxMaxAggregateOutputType = {
 
 export type MailboxCountAggregateOutputType = {
   id: number
+  kind: number
   email: number
   token: number
   linkedAt: number
@@ -58,6 +61,7 @@ export type MailboxCountAggregateOutputType = {
 
 export type MailboxMinAggregateInputType = {
   id?: true
+  kind?: true
   email?: true
   token?: true
   linkedAt?: true
@@ -68,6 +72,7 @@ export type MailboxMinAggregateInputType = {
 
 export type MailboxMaxAggregateInputType = {
   id?: true
+  kind?: true
   email?: true
   token?: true
   linkedAt?: true
@@ -78,6 +83,7 @@ export type MailboxMaxAggregateInputType = {
 
 export type MailboxCountAggregateInputType = {
   id?: true
+  kind?: true
   email?: true
   token?: true
   linkedAt?: true
@@ -161,6 +167,7 @@ export type MailboxGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 
 export type MailboxGroupByOutputType = {
   id: string
+  kind: $Enums.MailboxKind
   email: string
   token: string
   linkedAt: Date
@@ -192,6 +199,7 @@ export type MailboxWhereInput = {
   OR?: Prisma.MailboxWhereInput[]
   NOT?: Prisma.MailboxWhereInput | Prisma.MailboxWhereInput[]
   id?: Prisma.StringFilter<"Mailbox"> | string
+  kind?: Prisma.EnumMailboxKindFilter<"Mailbox"> | $Enums.MailboxKind
   email?: Prisma.StringFilter<"Mailbox"> | string
   token?: Prisma.StringFilter<"Mailbox"> | string
   linkedAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
@@ -203,6 +211,7 @@ export type MailboxWhereInput = {
 
 export type MailboxOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   email?: Prisma.SortOrder
   token?: Prisma.SortOrder
   linkedAt?: Prisma.SortOrder
@@ -218,6 +227,7 @@ export type MailboxWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.MailboxWhereInput | Prisma.MailboxWhereInput[]
   OR?: Prisma.MailboxWhereInput[]
   NOT?: Prisma.MailboxWhereInput | Prisma.MailboxWhereInput[]
+  kind?: Prisma.EnumMailboxKindFilter<"Mailbox"> | $Enums.MailboxKind
   email?: Prisma.StringFilter<"Mailbox"> | string
   token?: Prisma.StringFilter<"Mailbox"> | string
   linkedAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
@@ -228,6 +238,7 @@ export type MailboxWhereUniqueInput = Prisma.AtLeast<{
 
 export type MailboxOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   email?: Prisma.SortOrder
   token?: Prisma.SortOrder
   linkedAt?: Prisma.SortOrder
@@ -244,6 +255,7 @@ export type MailboxScalarWhereWithAggregatesInput = {
   OR?: Prisma.MailboxScalarWhereWithAggregatesInput[]
   NOT?: Prisma.MailboxScalarWhereWithAggregatesInput | Prisma.MailboxScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Mailbox"> | string
+  kind?: Prisma.EnumMailboxKindWithAggregatesFilter<"Mailbox"> | $Enums.MailboxKind
   email?: Prisma.StringWithAggregatesFilter<"Mailbox"> | string
   token?: Prisma.StringWithAggregatesFilter<"Mailbox"> | string
   linkedAt?: Prisma.DateTimeWithAggregatesFilter<"Mailbox"> | Date | string
@@ -254,6 +266,7 @@ export type MailboxScalarWhereWithAggregatesInput = {
 
 export type MailboxCreateInput = {
   id?: string
+  kind?: $Enums.MailboxKind
   email: string
   token: string
   linkedAt?: Date | string
@@ -264,6 +277,7 @@ export type MailboxCreateInput = {
 
 export type MailboxUncheckedCreateInput = {
   id?: string
+  kind?: $Enums.MailboxKind
   email: string
   token: string
   linkedAt?: Date | string
@@ -274,6 +288,7 @@ export type MailboxUncheckedCreateInput = {
 
 export type MailboxUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumMailboxKindFieldUpdateOperationsInput | $Enums.MailboxKind
   email?: Prisma.StringFieldUpdateOperationsInput | string
   token?: Prisma.StringFieldUpdateOperationsInput | string
   linkedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -284,6 +299,7 @@ export type MailboxUpdateInput = {
 
 export type MailboxUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumMailboxKindFieldUpdateOperationsInput | $Enums.MailboxKind
   email?: Prisma.StringFieldUpdateOperationsInput | string
   token?: Prisma.StringFieldUpdateOperationsInput | string
   linkedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -294,6 +310,7 @@ export type MailboxUncheckedUpdateInput = {
 
 export type MailboxCreateManyInput = {
   id?: string
+  kind?: $Enums.MailboxKind
   email: string
   token: string
   linkedAt?: Date | string
@@ -304,6 +321,7 @@ export type MailboxCreateManyInput = {
 
 export type MailboxUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumMailboxKindFieldUpdateOperationsInput | $Enums.MailboxKind
   email?: Prisma.StringFieldUpdateOperationsInput | string
   token?: Prisma.StringFieldUpdateOperationsInput | string
   linkedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -313,6 +331,7 @@ export type MailboxUpdateManyMutationInput = {
 
 export type MailboxUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumMailboxKindFieldUpdateOperationsInput | $Enums.MailboxKind
   email?: Prisma.StringFieldUpdateOperationsInput | string
   token?: Prisma.StringFieldUpdateOperationsInput | string
   linkedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -328,6 +347,7 @@ export type MailboxNullableScalarRelationFilter = {
 
 export type MailboxCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   email?: Prisma.SortOrder
   token?: Prisma.SortOrder
   linkedAt?: Prisma.SortOrder
@@ -338,6 +358,7 @@ export type MailboxCountOrderByAggregateInput = {
 
 export type MailboxMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   email?: Prisma.SortOrder
   token?: Prisma.SortOrder
   linkedAt?: Prisma.SortOrder
@@ -348,6 +369,7 @@ export type MailboxMaxOrderByAggregateInput = {
 
 export type MailboxMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   email?: Prisma.SortOrder
   token?: Prisma.SortOrder
   linkedAt?: Prisma.SortOrder
@@ -388,8 +410,13 @@ export type MailboxUncheckedUpdateOneWithoutOrgNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MailboxUpdateToOneWithWhereWithoutOrgInput, Prisma.MailboxUpdateWithoutOrgInput>, Prisma.MailboxUncheckedUpdateWithoutOrgInput>
 }
 
+export type EnumMailboxKindFieldUpdateOperationsInput = {
+  set?: $Enums.MailboxKind
+}
+
 export type MailboxCreateWithoutOrgInput = {
   id?: string
+  kind?: $Enums.MailboxKind
   email: string
   token: string
   linkedAt?: Date | string
@@ -399,6 +426,7 @@ export type MailboxCreateWithoutOrgInput = {
 
 export type MailboxUncheckedCreateWithoutOrgInput = {
   id?: string
+  kind?: $Enums.MailboxKind
   email: string
   token: string
   linkedAt?: Date | string
@@ -424,6 +452,7 @@ export type MailboxUpdateToOneWithWhereWithoutOrgInput = {
 
 export type MailboxUpdateWithoutOrgInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumMailboxKindFieldUpdateOperationsInput | $Enums.MailboxKind
   email?: Prisma.StringFieldUpdateOperationsInput | string
   token?: Prisma.StringFieldUpdateOperationsInput | string
   linkedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -433,6 +462,7 @@ export type MailboxUpdateWithoutOrgInput = {
 
 export type MailboxUncheckedUpdateWithoutOrgInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumMailboxKindFieldUpdateOperationsInput | $Enums.MailboxKind
   email?: Prisma.StringFieldUpdateOperationsInput | string
   token?: Prisma.StringFieldUpdateOperationsInput | string
   linkedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -444,6 +474,7 @@ export type MailboxUncheckedUpdateWithoutOrgInput = {
 
 export type MailboxSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  kind?: boolean
   email?: boolean
   token?: boolean
   linkedAt?: boolean
@@ -455,6 +486,7 @@ export type MailboxSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 
 export type MailboxSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  kind?: boolean
   email?: boolean
   token?: boolean
   linkedAt?: boolean
@@ -466,6 +498,7 @@ export type MailboxSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
 
 export type MailboxSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  kind?: boolean
   email?: boolean
   token?: boolean
   linkedAt?: boolean
@@ -477,6 +510,7 @@ export type MailboxSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
 
 export type MailboxSelectScalar = {
   id?: boolean
+  kind?: boolean
   email?: boolean
   token?: boolean
   linkedAt?: boolean
@@ -485,7 +519,7 @@ export type MailboxSelectScalar = {
   orgId?: boolean
 }
 
-export type MailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "token" | "linkedAt" | "lastSentAt" | "problem" | "orgId", ExtArgs["result"]["mailbox"]>
+export type MailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kind" | "email" | "token" | "linkedAt" | "lastSentAt" | "problem" | "orgId", ExtArgs["result"]["mailbox"]>
 export type MailboxInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   org?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
@@ -503,9 +537,10 @@ export type $MailboxPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    kind: $Enums.MailboxKind
     email: string
     /**
-     * Microsoft's refresh token, encrypted. See server/seal.ts.
+     * Microsoft's or Google's refresh token, encrypted. See server/seal.ts.
      */
     token: string
     linkedAt: Date
@@ -940,6 +975,7 @@ export interface Prisma__MailboxClient<T, Null = never, ExtArgs extends runtime.
  */
 export interface MailboxFieldRefs {
   readonly id: Prisma.FieldRef<"Mailbox", 'String'>
+  readonly kind: Prisma.FieldRef<"Mailbox", 'MailboxKind'>
   readonly email: Prisma.FieldRef<"Mailbox", 'String'>
   readonly token: Prisma.FieldRef<"Mailbox", 'String'>
   readonly linkedAt: Prisma.FieldRef<"Mailbox", 'DateTime'>
