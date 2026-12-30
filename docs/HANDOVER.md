@@ -76,7 +76,7 @@ Push to `main`, wait for the green check on GitHub, then press Manual Deploy on 
 
 ## The demo company
 
-The live site has a made-up MD, MD Assistant and five teams of ten in it, to look at 4DX with. `scripts/demo-data.ts` made them. Every id starts with `demo-`, and every address ends in `@team.ouranos.com.ng`, which can't get email.
+It was taken out of the live site on 30 December 2026. It's a made-up MD, MD Assistant and five teams of ten, to look at 4DX with. To put it back, set `DEMO_DATA` to `add`. `scripts/demo-data.ts` made them. Every id starts with `demo-`, and every address ends in `@team.ouranos.com.ng`, which can't get email.
 
 - **Take it out:** on Render, set `DEMO_DATA` to `remove` and deploy. Then delete the setting. It also takes out tasks given to or made by those people, and goals and meetings in those teams. Real people, and tasks between them, stay.
 - **Make it fresh again** (its weeks move with the calendar): the same, with `refresh`.
