@@ -37,7 +37,7 @@ Set on the Render service's Environment page. `.env.example` lists them all.
 It goes over the web, because Render's free plan blocks the usual email ports.
 
 1. In console.cloud.google.com, make a project and turn on the Gmail API.
-2. Under Google Auth Platform, choose External and fill in the name and contact email. Press "Publish app". While it's only in testing, Google ends the link after 7 days.
+2. Under Google Auth Platform, choose External and fill in the name and contact email. On its Branding page, give the home page (`https://YOUR-SITE/login`) and the privacy page (`https://YOUR-SITE/privacy`), or "Publish app" stays grey. Then press "Publish app" under Audience. While it's only in testing, Google ends the link after 7 days.
 3. Under Clients, make a "Web application" client. Its redirect address is `https://YOUR-SITE/api/gmail/callback`.
 4. On Render's Environment page, fill in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` and save.
 5. In 4DX, sign in as Admin, open Admin > Connections and press "Link Gmail". Google says it hasn't checked the app: that's expected for our own app. Tick the box that lets 4DX send email. Then press "Send me a test".

@@ -168,7 +168,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthFrame mood={inside ? "in" : loading ? "busy" : error ? "wrong" : "ready"} title="Sign in" subtitle="Pick up where your team left off" foot="No account yet? Ask your Admin to add you.">
+    <AuthFrame mood={inside ? "in" : loading ? "busy" : error ? "wrong" : "ready"} title="Sign in" subtitle="Pick up where your team left off" foot={<>No account yet? Ask your Admin to add you. <Link href="/privacy">Privacy</Link></>}>
       {why && !error && <AuthNote>{why}</AuthNote>}
       {error && <AuthNote tone="bad">{error}</AuthNote>}
 
