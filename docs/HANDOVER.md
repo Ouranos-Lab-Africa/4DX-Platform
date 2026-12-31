@@ -86,9 +86,9 @@ Take it out before real teams start, and before linking Outlook.
 
 ## Limits of free hosting
 
-- A free site sleeps after 15 quiet minutes and takes up to a minute to wake up. So 4DX visits itself every 10 minutes, day and night, and never sleeps (`server/keepAwake.ts`).
-- That uses at most 744 of the 750 free hours a workspace gets each month. **Keep 4DX the only free web service running in its workspace.** If the hours run out, Render stops the site until next month.
-- `.github/workflows/wake.yml` is only a spare. It did not start by itself on 28 or 29 December 2026.
+- A free site sleeps after 15 quiet minutes and takes up to a minute to wake up. So on work days 4DX visits itself every 10 minutes from 6:00 to 19:00 in Lagos (`server/keepAwake.ts`). At night and on weekends it sleeps until someone opens it, and reminders due then don't go out.
+- A workspace gets 750 free hours a month for all its sites together. 4DX uses at most 299 to stay awake, and Cradle, in the same workspace, does the same. **Don't add a third free web service there.** If the hours run out, Render stops all of them until next month. If 4DX is ever alone there, `KEEP_AWAKE` set to `always` keeps it up day and night.
+- Asleep, 4DX can't wake itself, so `.github/workflows/wake.yml` opens it each work morning. GitHub only runs timers that are on the `main` branch, so the same file must be there too: change both together.
 - Render's paid Starter plan never sleeps. Then delete `wake.yml` and set `KEEP_AWAKE` to `no`.
 - If the site's address changes, set the `SITE_URL` variable in the GitHub repo (Settings > Secrets and variables > Actions > Variables).
 - Neon's free plan holds 1 GB.
