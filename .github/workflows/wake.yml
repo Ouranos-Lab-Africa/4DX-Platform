@@ -1,12 +1,12 @@
 name: Wake the site
-# Render's free plan puts the site to sleep. This opens it each morning, before 7:00 in Lagos,
-# and the site then keeps itself awake until 22:00 (server/keepAwake.ts). A paid plan doesn't need it.
-# Tried three times, because GitHub can start these late.
+# Render's free plan puts the site to sleep, and asleep it can't wake itself. This opens it on work
+# mornings before 7:00 in Lagos, and the site then keeps itself awake until 19:00. A paid plan doesn't need it.
+# Tried three times, because GitHub can start these late. GitHub only runs timers from the main branch.
 on:
   schedule:
-    - cron: "23 4 * * *"
-    - cron: "53 4 * * *"
-    - cron: "33 5 * * *"
+    - cron: "7 5 * * 1-5"
+    - cron: "27 5 * * 1-5"
+    - cron: "47 5 * * 1-5"
   workflow_dispatch:
 permissions: {}
 jobs:

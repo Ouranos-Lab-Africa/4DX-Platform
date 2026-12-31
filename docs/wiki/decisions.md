@@ -2,6 +2,7 @@
 
 Newest first.
 
+- **2026-12-31. The site is awake in work hours only** (Monday to Friday, up by 7:00, until 19:00), because Cradle now shares the workspace's 750 free hours. The morning timer never started before because it wasn't on `main`, the only branch GitHub runs timers from.
 - **2026-12-27. The CRM reports work under the rep who did it** (`POST /api/v1/work`), and the goal's lead is always asked if it's right, even when the key works as the MD. A deal marked won by mistake must not move a goal unseen.
 - **2026-12-27. The demo company lives in the real one,** marked by ids that start with `demo-`, so it can be looked at with the real Admin account and taken out with one switch.
 - **2026-12-27. The next repeating task is made when the last one is finished,** not on a timer. So missed weeks don't pile up, and it works while the free server sleeps. Whoever is late gets the next date that's still ahead.
